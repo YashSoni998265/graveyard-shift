@@ -1,0 +1,13 @@
+title = "graveyard-shift gitleaks config"
+
+[extend]
+useDefault = true
+
+# The SonarQube Cloud project key (sonar-project.properties) is public, not a
+# secret, but the generic-api-key rule matches "sonar.projectKey=…".
+# Allow only that exact value. (gitleaks 8.24 ignores [[allowlists]] and the
+# "condition" key here, so a path filter would allow the whole file instead.)
+[allowlist]
+description = "Public SonarQube Cloud project key"
+regexTarget = "secret"
+regexes = ['''^YashSoni998265_graveyard-shift$''']

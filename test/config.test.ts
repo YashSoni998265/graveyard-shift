@@ -1,0 +1,293 @@
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { stringify } from 'yaml';
+import {
+  ConfigError,
+  DEFAULT_CONFIG_PATH,
+  loadConfig,
+  parseConfig,
+  validateConfig,
+} from '../src/config.ts';
+
+function validSettings(): Record<string, unknown> {
+  return {
+    repo: 'github.com/octo/widgets',
+    package_path: '.',
+    install_command: 'npm ci',
+    test_command: 'npx vitest --run',
+    test_runner: 'vitest',
+    sonarqube_project: 'octo_widgets',
+    base_branch: 'main',
+    allowed_paths: ['src/'],
+    issue_types: ['MAINTAINABILITY', 'RELIABILITY'],
+    max_prs_per_night: 8,
+    max_lines_changed_per_fix: 120,
+    max_test_lines_per_file: 300,
+    budget_usd: 15,
+    stop_at: '06:55',
+    min_hours: 6,
+    report: { discord_webhook_env: 'DISCORD_WEBHOOK_URL' },
+    dry_run: false,
+    models: {
+      writer: 'claude-sonnet-5-5',
+      scout: 'claude-haiku-5-5',
+      gatekeeper: 'claude-haiku-5-5',
+      prover: 'claude-sonnet-5-5',
+      reporter: 'claude-opus-5-5',
+    },
+  };
+}
+
+function problemsOf(run: () => unknown): readonly string[] {
+  try {
+    run();
+  } catch (error) {
+    expect(error).toBeInstanceOf(ConfigError);
+    return (error as ConfigError).problems;
+  }
+  throw new Error('expected a ConfigError');
+}
+
+function problemsFor(changes: Record<string, unknown>): readonly string[] {
+  return problemsOf(() => validateConfig({ ...validSettings(), ...changes }));
+}
+
+describe('loadConfig', () => {
+  let dir: string;
+
+  beforeAll(() => {
+    dir = mkdtempSync(join(tmpdir(), 'graveyard-config-'));
+  });
+
+  afterAll(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('loads the sample graveyard.yml in the repo root', () => {
+    const config = loadConfig(DEFAULT_CONFIG_PATH);
+    expect(config.test_runner).toBe('vitest');
+    expect(config.issue_types).toEqual(['MAINTAINABILITY', 'RELIABILITY']);
+    expect(config.stop_at).toBe('06:55');
+    expect(config.report.discord_webhook_env).toBe('DISCORD_WEBHOOK_URL');
+    expect(config.models.reporter).toBe('claude-opus-5-5');
+    expect(config.dry_run).toBe(false);
+  });
+
+  it('loads a file from a given path', () => {
+    const path = join(dir, 'custom.yml');
+    writeFileSync(path, stringify({ ...validSettings(), budget_usd: 2.5 }));
+    expect(loadConfig(path).budget_usd).toBe(2.5);
+  });
+
+  it('reports a missing file with a hint', () => {
+    const path = join(dir, 'missing.yml');
+    const error = (() => {
+      try {
+        loadConfig(path);
+      } catch (caught) {
+        return caught as ConfigError;
+      }
+      throw new Error('expected a ConfigError');
+    })();
+    expect(error).toBeInstanceOf(ConfigError);
+    expect(error.source).toBe(path);
+    expect(error.problems).toEqual([
+      'file not found (copy the sample graveyard.yml or pass --config)',
+    ]);
+    expect(error.message).toBe(
+      `${path} is invalid:\n  - file not found (copy the sample graveyard.yml or pass --config)`,
+    );
+  });
+
+  it('reports a directory given as the settings file', () => {
+    expect(problemsOf(() => loadConfig(dir))).toEqual(['is a directory, not a file']);
+  });
+
+  it.skipIf(process.getuid?.() === 0)('reports a file it may not read', () => {
+    const path = join(dir, 'locked.yml');
+    writeFileSync(path, stringify(validSettings()));
+    chmodSync(path, 0o000);
+    try {
+      expect(problemsOf(() => loadConfig(path))).toEqual(['permission denied']);
+    } finally {
+      chmodSync(path, 0o600);
+    }
+  });
+
+  it('names the file in validation errors', () => {
+    const path = join(dir, 'bad.yml');
+    writeFileSync(path, stringify({ ...validSettings(), test_runner: 'mocha' }));
+    expect(() => loadConfig(path)).toThrow(`${path} is invalid:\n  - test_runner: must be vitest or jest`);
+  });
+});
+
+describe('parseConfig', () => {
+  it('accepts valid settings and defaults dry_run to false', () => {
+    const settings = validSettings();
+    delete settings.dry_run;
+    const config = parseConfig(stringify(settings));
+    expect(config.dry_run).toBe(false);
+    expect(config.repo).toBe('github.com/octo/widgets');
+  });
+
+  it('reads an unquoted 24-hour stop_at as text', () => {
+    const text = stringify(validSettings()).replace(/stop_at: .*/, 'stop_at: 23:30');
+    expect(parseConfig(text).stop_at).toBe('23:30');
+  });
+
+  it('rejects an empty file', () => {
+    expect(problemsOf(() => parseConfig(''))).toEqual(['the file is empty']);
+    expect(problemsOf(() => parseConfig('# only a comment\n'))).toEqual(['the file is empty']);
+  });
+
+  it('rejects YAML syntax errors', () => {
+    const problems = problemsOf(() => parseConfig('repo: [unclosed\n'));
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/^YAML syntax error: /);
+  });
+
+  it('rejects duplicate keys', () => {
+    const problems = problemsOf(() => parseConfig('repo: a\nrepo: b\n'));
+    expect(problems[0]).toMatch(/^YAML syntax error: .*unique/i);
+  });
+
+  it('rejects a list or a plain value at the top level', () => {
+    expect(problemsOf(() => parseConfig('- a\n- b\n'))).toEqual([
+      'expected a mapping of settings, got a list',
+    ]);
+    expect(problemsOf(() => parseConfig('just text\n'))).toEqual([
+      'expected a mapping of settings, got a string',
+    ]);
+    expect(problemsOf(() => parseConfig('null\n'))).toEqual([
+      'expected a mapping of settings, got null',
+    ]);
+  });
+
+  it('uses graveyard.yml as the default source name', () => {
+    expect(() => parseConfig('')).toThrow('graveyard.yml is invalid:');
+  });
+});
+
+describe('validateConfig', () => {
+  it('returns the settings unchanged when they are valid', () => {
+    expect(validateConfig(validSettings())).toEqual(validSettings());
+  });
+
+  it('rejects null at the top level', () => {
+    expect(problemsOf(() => validateConfig(null))).toEqual([
+      'expected a mapping of settings, got null',
+    ]);
+  });
+
+  it('says which settings are missing', () => {
+    const settings = validSettings();
+    delete settings.repo;
+    delete settings.models;
+    expect(problemsOf(() => validateConfig(settings))).toEqual([
+      'repo: is required',
+      'models: is required',
+    ]);
+  });
+
+  it('says which nested setting is missing', () => {
+    const settings = validSettings();
+    settings.models = { writer: 'a', scout: 'b', gatekeeper: 'c', prover: 'd' };
+    expect(problemsOf(() => validateConfig(settings))).toEqual(['models.reporter: is required']);
+  });
+
+  it('rejects unknown settings, top-level and nested', () => {
+    expect(problemsFor({ max_prs: 3, budget: 1 })).toEqual(['unknown settings: max_prs, budget']);
+    expect(
+      problemsFor({ report: { discord_webhook_env: 'X', slack: 'y' } }),
+    ).toEqual(['unknown setting in report: slack']);
+  });
+
+  it('refuses SECURITY issues with a reason', () => {
+    expect(problemsFor({ issue_types: ['RELIABILITY', 'SECURITY'] })).toEqual([
+      'issue_types[1]: SECURITY is not allowed: security issues always go to a person',
+    ]);
+  });
+
+  it('rejects other issue types and an empty list', () => {
+    expect(problemsFor({ issue_types: ['BUG'] })).toEqual([
+      'issue_types[0]: must be MAINTAINABILITY or RELIABILITY',
+    ]);
+    expect(problemsFor({ issue_types: [] })).toEqual([
+      'issue_types: must list at least one issue type',
+    ]);
+  });
+
+  it('rejects a repo that is not github.com/OWNER/NAME', () => {
+    for (const repo of ['octo/widgets', 'https://github.com/octo/widgets', 'github.com/octo']) {
+      expect(problemsFor({ repo })).toEqual(['repo: must look like github.com/OWNER/NAME']);
+    }
+  });
+
+  it('rejects paths outside the repo', () => {
+    expect(problemsFor({ package_path: '/abs/path' })).toEqual([
+      'package_path: must be a path inside the repo (relative, without "..")',
+    ]);
+    expect(problemsFor({ allowed_paths: ['src/', '../other'] })).toEqual([
+      'allowed_paths[1]: must be a path inside the repo (relative, without "..")',
+    ]);
+    expect(problemsFor({ allowed_paths: [] })).toEqual([
+      'allowed_paths: must list at least one path',
+    ]);
+  });
+
+  it('rejects blank commands', () => {
+    expect(problemsFor({ test_command: '   ' })).toEqual(['test_command: must not be empty']);
+  });
+
+  it('rejects the wrong types with what it got', () => {
+    expect(problemsFor({ max_prs_per_night: '8' })).toEqual([
+      'max_prs_per_night: must be a number, got a string',
+    ]);
+    expect(problemsFor({ allowed_paths: 'src/' })).toEqual([
+      'allowed_paths: must be a list, got a string',
+    ]);
+    expect(problemsFor({ dry_run: 'yes' })).toEqual(['dry_run: must be a boolean, got a string']);
+    expect(problemsFor({ models: ['a'] })).toEqual(['models: must be a mapping, got a list']);
+  });
+
+  it('rejects caps that are not positive whole numbers', () => {
+    expect(problemsFor({ max_prs_per_night: 0 })).toEqual([
+      'max_prs_per_night: must be greater than 0',
+    ]);
+    expect(problemsFor({ max_test_lines_per_file: 2.5 })).toEqual([
+      'max_test_lines_per_file: must be a whole number',
+    ]);
+    expect(problemsFor({ budget_usd: -1 })).toEqual(['budget_usd: must be greater than 0']);
+  });
+
+  it('checks min_hours is between 0 and 24', () => {
+    expect(problemsFor({ min_hours: 0 })).toEqual(['min_hours: must be greater than 0']);
+    expect(problemsFor({ min_hours: 25 })).toEqual(['min_hours: must be at most 24']);
+    expect(validateConfig({ ...validSettings(), min_hours: 24 }).min_hours).toBe(24);
+  });
+
+  it('checks stop_at is a 24-hour time', () => {
+    for (const stop_at of ['24:00', '6:55', '06:60', '0655']) {
+      expect(problemsFor({ stop_at })).toEqual([
+        'stop_at: must be a 24-hour time in quotes, like "06:55"',
+      ]);
+    }
+    expect(validateConfig({ ...validSettings(), stop_at: '00:00' }).stop_at).toBe('00:00');
+  });
+
+  it('checks the Discord webhook setting names an environment variable', () => {
+    expect(problemsFor({ report: { discord_webhook_env: 'https://discord.com/x' } })).toEqual([
+      'report.discord_webhook_env: must be an environment variable name, like DISCORD_WEBHOOK_URL',
+    ]);
+  });
+
+  it('lists every problem at once', () => {
+    const problems = problemsFor({ test_runner: 'mocha', budget_usd: 0, extra: true });
+    expect(problems).toHaveLength(3);
+    expect(problems).toContain('test_runner: must be vitest or jest');
+    expect(problems).toContain('budget_usd: must be greater than 0');
+    expect(problems).toContain('unknown setting: extra');
+  });
+});
