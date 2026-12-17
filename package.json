@@ -12,7 +12,9 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "night": "node --disable-warning=ExperimentalWarning src/cli.ts night",
+    "shift": "node --disable-warning=ExperimentalWarning src/shift.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.5.0",

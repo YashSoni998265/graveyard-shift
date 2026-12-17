@@ -67,6 +67,8 @@ export interface NightLogOptions {
   readonly dir: string;
   /** The clock. Tests pass a fixed one. */
   readonly now?: () => Date;
+  /** Also gets each night.log line, for a person watching (the CLI prints them). */
+  readonly echo?: (line: string) => void;
 }
 
 export interface SayDetails {
@@ -81,12 +83,14 @@ export class NightLog {
   readonly logPath: string;
   readonly eventsPath: string;
   private readonly now: () => Date;
+  private readonly echo: ((line: string) => void) | undefined;
 
   constructor(options: NightLogOptions) {
     this.dir = options.dir;
     this.logPath = join(options.dir, NIGHT_LOG_FILE);
     this.eventsPath = join(options.dir, EVENTS_FILE);
     this.now = options.now ?? (() => new Date());
+    this.echo = options.echo;
     mkdirSync(options.dir, { recursive: true });
   }
 
@@ -98,7 +102,9 @@ export class NightLog {
     }
     const at = this.now();
     const event = this.append(at, role, details.type ?? LINE_EVENT_TYPE, text, details.data);
-    appendFileSync(this.logPath, `${formatLine(at, role, text)}\n`);
+    const line = formatLine(at, role, text);
+    appendFileSync(this.logPath, `${line}\n`);
+    this.echo?.(line);
     return event;
   }
 
