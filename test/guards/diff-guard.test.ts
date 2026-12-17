@@ -91,7 +91,7 @@ describe('checkDiff, task B (the one file)', () => {
   });
 
   it('reads paths for a single-package repo and folders written loosely', () => {
-    const single = { ...RULES_B, packagePath: '.', allowedPaths: ['./src'], targetFile: './src/pricing.ts' };
+    const single = { ...RULES_B, packagePath: './', allowedPaths: ['./src//'], targetFile: './src/pricing.ts' };
     expect(checkDiff([change('src/pricing.ts')], single).ok).toBe(true);
     expect(rules(checkDiff([change('lib/pricing.ts')], single))).toEqual(['not_the_target_file', 'outside_allowed_paths']);
   });

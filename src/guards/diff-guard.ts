@@ -73,7 +73,9 @@ export function isTestFile(path: string): boolean {
 
 /** Normalises a folder like `./src/` or `src` to `src/`, and '.' or '' to ''. */
 function folderPrefix(folder: string): string {
-  const normal = posix.normalize(folder.replaceAll('\\', '/')).replace(/^\.\/?/, '').replace(/\/+$/, '');
+  // posix.normalize collapses repeated slashes, so at most one trailing slash is left to drop.
+  const normalized = posix.normalize(folder.replaceAll('\\', '/')).replace(/^\.\/?/, '');
+  const normal = normalized.endsWith('/') ? normalized.slice(0, -1) : normalized;
   return normal === '' || normal === '.' ? '' : `${normal}/`;
 }
 
