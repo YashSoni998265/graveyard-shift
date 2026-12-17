@@ -1,6 +1,6 @@
 # Graveyard Shift: design
 
-> Tirion reads this file (`docs/design.md` in the repo) before planning or building anything. Updated on 17 Dec 2026 for the event's final rules, SonarQube Cloud's Free plan and Sonar's guidance on Vortex, and again after the plan review: the build plan is in `docs/plan.md`, and **"Decisions after the plan review" near the end of this file overrides anything above it.**
+> Tirion reads this file (`docs/design.md` in the repo) before planning or building anything. Updated on 17 Dec 2026 for the event's final rules, SonarQube Cloud's Free plan and Sonar's guidance on Vortex, again after the plan review, and again after the Omega spike (`docs/omega-notes.md`, which has the real import paths and what resume does). The build plan is in `docs/plan.md`, and **"Decisions after the plan review" near the end of this file overrides anything above it.**
 
 ## What we are building
 
@@ -10,7 +10,7 @@ It proves this with mutation testing (Stryker): it plants small bugs in the code
 
 - **Tagline:** "It breaks your code before it's allowed to fix it."
 - **Built with:** Tirion (Sonar's coding agent) writes every code change, both while we build this project and at night.
-- **Runs on:** Omega (`@future-agi/omega-core`, `@future-agi/omega-sdk`, `@future-agi/omega-memory`). **Never install anything from the `@omega` npm scope.**
+- **Runs on:** Omega (`@future-agi/omega-core`, `@future-agi/omega-sdk`, `@future-agi/omega-memory`). Every Omega API below is imported from `@future-agi/omega-core`. **Never install anything from the `@omega` npm scope** (the cookbook's `@omega/core` is the Omega monorepo's internal name).
 - **Language:** TypeScript on Node.js 22.18+, tested with Vitest. Coverage goes to SonarQube Cloud through CI, and the quality gate must pass on `main`.
 
 ## What sets us apart (priorities when making choices)
@@ -102,17 +102,17 @@ models:
 
 ## How it must use Omega (scored by Future AGI; "Best use of Omega" is picked from this)
 
-1. One night is an Omega workflow that loops over files with `mapStep` (`maxConcurrency: 1`). **A file must never fail the workflow**; it returns `gave_up` instead (a failing item stops the rest).
-2. Progress is saved with Omega's own checkpointer: `createWorkflowCheckpointer` with a `SqliteWorkflowRunStore`, run through `app.runWorkflow(night, input, { threadId, checkpointer })`. Running the same command again resumes the stopped run. The thread id is saved in `state/current-night.json`, not derived from the date.
-3. Step outputs hold only small values (paths, ids, counts), because every checkpoint stores the full state.
-4. Every outside action (push, open PR, label, post to Discord) saves its intent with a fixed id first, and after a restart checks GitHub's real state before acting (the durable-task journal pattern, `runOmegaDurableTaskEpoch`, cookbook recipe 42). Nothing is ever done twice.
+1. One night is an Omega workflow that loops over files with `mapStep` (`maxConcurrency: 1`); each item runs a small child workflow whose one tool step is `fileJob`. **A file must never fail the workflow**; it returns `gave_up` instead. A failing item stops the rest, and running the thread again after a failed run starts a new run from the first file rather than resuming it.
+2. Progress is saved with Omega's own checkpointer: `createWorkflowCheckpointer` with a `SqliteWorkflowRunStore` (opened with `await SqliteWorkflowRunStore.open(path)`), run through `app.runWorkflow(night, input, { threadId, checkpointer })` on the app `createOmega()` returns. Running the same command again after a crash resumes the stopped run under its own run id: mapStep items that finished are not run again, and the item that was in flight starts its tool step over. The resume is refused if the workflow graph changed in between, so the code must not change between a crash and the restart. The thread id is saved in `state/current-night.json`, not derived from the date.
+3. Step outputs hold only small values (paths, ids, counts), because every checkpoint stores the full state: the input, every finished step's output and the full step records, which copy each output several times.
+4. Every outside action (push, open PR, label, post to Discord) saves its intent with a fixed id first, and after a restart checks GitHub's real state before acting (the durable-task journal pattern, `runOmegaDurableTaskEpoch`, cookbook recipe 42). Nothing is ever done twice. The fixed id is the step's `idempotencyKey`: a step that threw cannot run again in the same epoch, so a retry uses a new epoch id, and the fixed keys make the actions that already succeeded replay in it.
 5. Tirion runs through `CommandSubagentRunner`/`SubagentSupervisor` (recipe 52):
    - a timeout of at least 15 minutes (the default of 120 seconds is too short);
-   - the provider key passed with `secretEnv`;
-   - the exit code read directly (75 means connection lost and is retried once; 143 means timed out).
+   - no keys passed: a `LocalSandbox` with `inheritEnv: false`, so Tirion gets only `PATH`, `HOME` and the temp variables (`secretEnv` is a sandbox option naming host variables to copy in, and it stays empty; decision 13);
+   - the exit code read directly (75 means connection lost and is retried once; 143 means Tirion's own `--timeout` ended the run). The runner's own timeout is reported as `status: "timed_out"` with `timedOut: true` and exit code 1, not 143.
 6. On startup: take a single-instance lock, kill leftover processes tagged `_OMEGA_SBX_REAP_ID`, and reset the work folder. Work folders live outside `$TMPDIR`.
 7. Watch mode: if the work or the budget runs out before the night ends, check the night's open PRs (CI, gate, review comments) and upstream every 15 minutes with no model calls, and log each check. It never starts new files. **The night ends at the later of `stop_at` and start + `min_hours`.**
-8. Spending cap with `spendBudget` (recipe 9). Possibly-harmless mutants go to Omega's durable approval inbox (recipe 13). Each agent has its own model. Traces go to Future AGI when `FI_API_KEY` and `FI_SECRET_KEY` are set.
+8. Spending cap with `spendBudget` (recipe 9): one ledger for the night (`createSpendBudgetLedger` plus `createSpendBudgetedModelProvider`), with a `priceTable` entry for each Claude model. It meters only Omega's own model calls, so Tirion's reported cost is added by our code and carried into the ledger as `initialSpend`. Possibly-harmless mutants go to Omega's durable approval inbox (recipe 13: `PermissionController` over a `FilePermissionStore`) as a gated `accept_mutant` call for each mutant key; a person approves it in the morning, and the grant covers that mutant on later nights. Omega's file stores are encrypted with the key in `~/.omega/store.key` (or `OMEGA_STORE_KEY`). Each agent has its own model. Traces go to Future AGI when `FI_API_KEY` and `FI_SECRET_KEY` are set.
 
 ## How it must use Tirion and SonarQube (scored by Sonar; "Best use of Tirion" is picked from this)
 
@@ -206,7 +206,7 @@ These answer the 24 open points in `docs/plan.md` §6 (same numbers). They overr
    - not caught: Survived or NoCoverage;
    - CompileError and RuntimeError are invalid and count neither way (logged);
    - Ignored counts as not caught, and the diff guard rejects any new `Stryker disable` comment.
-3. **Resume inside a file:** add the file journal (`src/state/file-journal.ts`). After each Writer run that passes the Prover, our code makes a local commit and journals its SHA.
+3. **Resume inside a file:** add the file journal (`src/state/file-journal.ts`). After each Writer run that passes the Prover, our code makes a local commit and journals its SHA. The spike confirmed it is needed: after a crash Omega skips the files that finished, but starts the file in flight over from the beginning of its tool step.
 4. **Line ranges, not incremental mode:** `--mutate path:start-end` for each issue range. Incremental mode is only an optional speed-up.
 5. **Linking tests to mutants:** use `coverageAnalysis: "perTest"` and the JSON report's `killedBy`. No hand-applied mutants.
 6. **A fix that adds untested logic:**
@@ -238,7 +238,7 @@ These answer the 24 open points in `docs/plan.md` §6 (same numbers). They overr
 
 13. **Secrets:**
     - Tirion keeps its own: the model key in its credential store (`tirion auth`) and the SonarQube token in its protected MCP credential store;
-    - our runner passes Tirion no secrets (`inheritEnv: false`, PATH and HOME only);
+    - our runner passes Tirion no secrets (`inheritEnv: false`: PATH, HOME and the temp-directory variables only);
     - `GITHUB_TOKEN` never reaches Tirion; only our Gatekeeper code uses it.
 14. **Tirion's savings exist without Vortex** (see above). Read them from each run's final JSON event, then from `tirion savings --scope workspace`. If neither has them, the report says "not reported".
 15. **Timeouts:** Tirion gets `--timeout 900` and the runner 960 s. Hand-backs run `tirion --resume <session id> --prompt @handback.md …`.
