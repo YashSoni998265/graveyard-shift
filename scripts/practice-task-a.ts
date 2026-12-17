@@ -1,6 +1,6 @@
 // One real task A on practice/ (docs/plan.md §5 step 6): Break #1, start-fix, the Writer (Tirion, headless), then the
-// Prover, with up to two hand-backs on the same Tirion session. Until night.ts exists (step 7) this is how the Writer
-// and the Prover run end to end.
+// Prover, with up to two hand-backs on the same Tirion session. The whole night runs with `npm run night -- --practice`
+// (src/night.ts); this script stays for trying task A alone.
 //
 //   node scripts/practice-task-a.ts [src/pricing.ts]
 //

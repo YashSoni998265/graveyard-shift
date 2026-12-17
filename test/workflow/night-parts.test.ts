@@ -1,0 +1,295 @@
+// The parts of the night around the workflow: the drill's countdown, preflight's Tirion checks, the practice Scout
+// and fileJob's edge cases.
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { NightLog, readEvents } from '../../src/log.ts';
+import { RedoCounter, openFileJournal } from '../../src/state/file-journal.ts';
+import { prepareWorkFolder } from '../../src/state/workdir.ts';
+import { commitAll, diffAgainstHead, discardChanges, git, headSha, resetBranch } from '../../src/tools/git.ts';
+import { readIssuesFile } from '../../src/tools/issues.ts';
+import type { ProcessResult } from '../../src/tools/process.ts';
+import { countdownMarks, drillPause } from '../../src/workflow/drill.ts';
+import { type FileJobInput, fileJob } from '../../src/workflow/file-job.ts';
+import { fileIdFor, planFiles, readPlan, scoutPractice } from '../../src/workflow/practice-scout.ts';
+import { PreflightError, permissionDecision, tirionChecks, tirionErrorText } from '../../src/workflow/preflight.ts';
+import { effectCounts, fakeNightDeps } from '../helpers/night-fakes.ts';
+
+const PRACTICE = join(import.meta.dirname, '..', '..', 'practice');
+const ISSUES = readIssuesFile(join(PRACTICE, 'issues.json'));
+
+let root: string;
+let counter = 0;
+
+beforeAll(() => {
+  root = mkdtempSync(join(tmpdir(), 'graveyard-parts-'));
+});
+
+afterAll(() => {
+  rmSync(root, { recursive: true, force: true });
+});
+
+function fresh(): string {
+  counter += 1;
+  const dir = join(root, `case-${String(counter)}`);
+  mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+describe('the drill', () => {
+  it('counts down every 5 s, then each of the last 5', () => {
+    expect(countdownMarks(30)).toEqual([30, 25, 20, 15, 10, 5, 4, 3, 2, 1]);
+    expect(countdownMarks(3)).toEqual([3, 2, 1]);
+    expect(countdownMarks(0)).toEqual([]);
+  });
+
+  it('logs the pause and sleeps a second per step of the countdown', async () => {
+    const log = new NightLog({ dir: fresh() });
+    const written: string[] = [];
+    const slept: number[] = [];
+    const pause = drillPause({ log, seconds: 6, write: (text) => written.push(text), sleep: (ms) => Promise.resolve(void slept.push(ms)) });
+    await pause('scout');
+    expect(readFileSync(log.logPath, 'utf8')).toContain('drill: scout saved; pull the plug now (6 s)');
+    expect(written).toEqual(['drill: 5…\n', 'drill: 4…\n', 'drill: 3…\n', 'drill: 2…\n', 'drill: 1…\n', 'drill: carrying on\n']);
+    expect(slept).toEqual([1000, 1000, 1000, 1000, 1000, 1000]);
+  });
+});
+
+function result(exitCode: number | null, stdout: string, stderr = '', timedOut = false): ProcessResult {
+  return { command: ['tirion'], exitCode, signal: exitCode === null ? 'SIGTERM' : null, timedOut, durationMs: 1, output: stdout + stderr, stdout };
+}
+
+describe("preflight's Tirion checks", () => {
+  it('reads Tirion\'s JSON error, else the last line of output', () => {
+    expect(tirionErrorText('noise\n{"schema":1,"error":{"message":"HTTP 401"}}\n')).toBe('HTTP 401');
+    expect(tirionErrorText('first\nlast line\n\n')).toBe('last line');
+    expect(tirionErrorText('')).toBe('(no output)');
+  });
+
+  it("reads the permission check's decision", () => {
+    expect(permissionDecision('{"data":{"decision":"Allow"}}')).toBe('Allow');
+    expect(permissionDecision('{"data":{}}')).toBeUndefined();
+    expect(permissionDecision('✖ multiple live Sessions')).toBeUndefined();
+  });
+
+  it('passes when both commands say so, running them in the work folder', async () => {
+    const calls: string[] = [];
+    const checks = await tirionChecks({
+      cwd: '/work',
+      command: '/bin/tirion',
+      run: (command, options) => {
+        calls.push(`${options.cwd}: ${command.join(' ')}`);
+        return Promise.resolve(result(0, command.includes('permissions') ? '{"data":{"decision":"Allow"}}' : ''));
+      },
+    });
+    expect(checks.every((check) => check.ok)).toBe(true);
+    expect(calls).toEqual([
+      '/work: /bin/tirion mcp test sonarqube --json',
+      '/work: /bin/tirion permissions check mcp --target mcp__sonarqube__show_rule --json',
+    ]);
+  });
+
+  it('says why each check failed', async () => {
+    const failing = await tirionChecks({
+      cwd: '/work',
+      run: (command) =>
+        Promise.resolve(
+          command.includes('permissions')
+            ? result(1, '', '✖ multiple live Sessions in this workspace\n')
+            : result(null, '', '', true),
+        ),
+    });
+    expect(failing.map((check) => [check.ok, check.detail])).toEqual([
+      [false, 'timed out: (no output)'],
+      [false, 'exit 1: ✖ multiple live Sessions in this workspace'],
+    ]);
+    const killed = await tirionChecks({ cwd: '/w', run: () => Promise.resolve(result(null, '{"data":{"decision":"Deny"}}')) });
+    expect(killed.map((check) => check.detail)).toEqual(['ended by SIGTERM: {"data":{"decision":"Deny"}}', 'says Deny, not Allow']);
+    const missing = await tirionChecks({ cwd: '/w', run: () => Promise.reject(new Error('could not start tirion: ENOENT')) });
+    expect(missing.map((check) => check.detail)).toEqual(['could not start tirion: ENOENT', 'could not start tirion: ENOENT']);
+    const odd = await tirionChecks({ cwd: '/w', run: () => Promise.reject(new Error('x')) });
+    expect(new PreflightError(odd).message).toBe(
+      'preflight failed: tirion mcp test sonarqube: x; tirion permissions check mcp --target mcp__sonarqube__show_rule: x',
+    );
+  });
+});
+
+describe('the practice Scout', () => {
+  it('names files after their path', () => {
+    expect(fileIdFor('practice', 'src/pricing.ts')).toBe('practice-src-pricing');
+    expect(fileIdFor('fork', 'packages/Loot-Core/src/a.b.test.tsx')).toBe('fork-packages-loot-core-src-a-b-test');
+  });
+
+  it('groups issues by file in order, and leaves out SECURITY, other paths and files over the cap', () => {
+    const first = ISSUES[0];
+    if (first === undefined) throw new Error('practice/issues.json has no issues');
+    const security = { ...first, key: 'SEC-1', impacts: [{ softwareQuality: 'SECURITY' as const, severity: 'HIGH' }, ...first.impacts] };
+    const outside = { ...first, key: 'OUT-1', component: 'graveyard-practice:scripts/x.ts' };
+    const plan = planFiles({ issues: [...ISSUES, security, outside], allowedPaths: ['src'], maxFiles: 1, idPrefix: 'practice', source: 'test' });
+    expect(plan.files.map((item) => [item.fileId, item.issues.map((issue) => issue.key)])).toEqual([
+      ['practice-src-pricing', ['PRACTICE-0001', 'PRACTICE-0002', 'PRACTICE-0003']],
+    ]);
+    expect(plan.skipped).toEqual([
+      { key: 'SEC-1', file: 'src/pricing.ts', why: 'has a SECURITY impact: a person handles it' },
+      { key: 'OUT-1', file: 'scripts/x.ts', why: 'outside allowed_paths' },
+      { key: 'PRACTICE-0004', file: 'src/text.ts', why: 'over max_prs_per_night' },
+      { key: 'PRACTICE-0005', file: 'src/text.ts', why: 'over max_prs_per_night' },
+    ]);
+  });
+
+  it('saves plan.json and logs a line per file and per issue left out', () => {
+    const dir = fresh();
+    const log = new NightLog({ dir });
+    const { planPath, plan } = scoutPractice({ workDir: PRACTICE, runDir: dir, allowedPaths: ['src/'], maxFiles: 1, log });
+    expect(readPlan(planPath)).toEqual(JSON.parse(JSON.stringify(plan)));
+    const text = readFileSync(log.logPath, 'utf8');
+    expect(text).toContain('1 files tonight, 2 issues left out');
+    expect(text).toContain('src/pricing.ts: 3 issues (PRACTICE-0001, PRACTICE-0002, PRACTICE-0003)');
+    expect(text).toContain('left out PRACTICE-0004 in src/text.ts: over max_prs_per_night');
+  });
+});
+
+describe('the git helpers', () => {
+  it('commit, diff, reset and discard in the work folder', async () => {
+    const dir = fresh();
+    const source = join(dir, 'source');
+    mkdirSync(source);
+    writeFileSync(join(source, 'a.txt'), 'a\n');
+    const workDir = join(dir, 'work');
+    const base = await prepareWorkFolder({ sourceDir: source, workDir, tempRoots: [] });
+    expect(await commitAll(workDir, 'nothing')).toBeUndefined();
+    writeFileSync(join(workDir, 'b.txt'), 'b\n');
+    expect(await diffAgainstHead(workDir)).toContain('+b');
+    const sha = await commitAll(workDir, 'add b');
+    expect(sha).toBe(await headSha(workDir));
+    writeFileSync(join(workDir, 'c.txt'), 'c\n');
+    await discardChanges(workDir);
+    expect((await git(workDir, ['status', '--porcelain'])).trim()).toBe('');
+    await resetBranch(workDir, 'graveyard/x', base);
+    expect((await git(workDir, ['log', '--format=%s'])).trim()).toBe('Graveyard Shift: base');
+    await expect(git(workDir, ['rev-parse', 'no-such-ref'])).rejects.toThrow(/git rev-parse no-such-ref failed \(exit 128\)/);
+  });
+});
+
+describe('fileJob', () => {
+  async function jobInput(extra: Partial<FileJobInput> = {}): Promise<{ input: FileJobInput; effects: string; log: NightLog }> {
+    const dir = fresh();
+    const workDir = join(dir, 'work');
+    const baseSha = await prepareWorkFolder({ sourceDir: PRACTICE, workDir, tempRoots: [] });
+    const effects = join(dir, 'effects.jsonl');
+    const log = new NightLog({ dir: join(dir, 'runs') });
+    const item = { fileId: 'practice-src-pricing', file: 'src/pricing.ts', issues: ISSUES.slice(0, 3) };
+    const input: FileJobInput = {
+      item,
+      workDir,
+      baseSha,
+      runDir: join(dir, 'runs'),
+      journalDir: join(dir, 'journal'),
+      settings: {
+        packagePath: '.',
+        testCommand: 'npx vitest run',
+        testRunner: 'vitest',
+        allowedPaths: ['src/'],
+        maxLinesChangedPerFix: 120,
+        maxTestLinesPerFile: 300,
+        writerModel: 'claude-sonnet-5-5',
+      },
+      log,
+      practice: true,
+      deps: fakeNightDeps(effects),
+      ...extra,
+    };
+    return { input, effects, log };
+  }
+
+  it('returns a finished file from the journal without redoing anything', async () => {
+    const { input, effects, log } = await jobInput();
+    const journal = openFileJournal(input.journalDir, input.item.fileId);
+    journal.begin('result');
+    journal.finish('result', { fileId: input.item.fileId, status: 'fixed' });
+    expect(await fileJob(input)).toEqual({ fileId: 'practice-src-pricing', status: 'fixed' });
+    expect(effectCounts(effects)).toEqual({});
+    expect(readFileSync(log.logPath, 'utf8')).toContain('src/pricing.ts: already finished (fixed), nothing to redo');
+  });
+
+  it('redoes a stage a crash cut off, and says so', async () => {
+    const redo = new RedoCounter();
+    const { input, effects, log } = await jobInput({ redo });
+    openFileJournal(input.journalDir, input.item.fileId).begin('break-1');
+    expect((await fileJob(input)).status).toBe('fixed');
+    expect(effectCounts(effects)['break:mutants-1:src/pricing.ts']).toBe(1);
+    const text = readFileSync(log.logPath, 'utf8');
+    expect(text).toContain('redoing src/pricing.ts break-1: a crash cut it off before it finished');
+    expect(text).toContain('src/pricing.ts: started (3 issues)');
+    expect(redo.count).toBe(0);
+  });
+
+  it('gives up when the gate still refuses after task A', async () => {
+    const { input, effects } = await jobInput();
+    const deps = fakeNightDeps(effects);
+    const outcome = await fileJob({
+      ...input,
+      deps: {
+        ...deps,
+        // Task A "passes", but its re-break still has a mutant that is not caught.
+        proveTaskA: async (prove) => {
+          const verdict = await deps.proveTaskA(prove);
+          const summaryPath = verdict.breakResult?.summaryPath ?? '';
+          const summary = JSON.parse(readFileSync(summaryPath, 'utf8')) as { mutants: { status: string; verdict: string }[] };
+          summary.mutants[0] = { ...summary.mutants[0], status: 'Survived', verdict: 'not_caught' };
+          writeFileSync(summaryPath, JSON.stringify(summary));
+          return verdict;
+        },
+      },
+    });
+    expect(outcome.status).toBe('gave_up');
+    expect(outcome.reason).toMatch(/^refused src\/pricing\.ts: 1 of \d+ mutants on line/);
+  });
+
+  it('gives up when task A passes without a Stryker run, or changes nothing', async () => {
+    const { input, effects } = await jobInput();
+    const deps = fakeNightDeps(effects);
+    const noBreak = await fileJob({
+      ...input,
+      deps: { ...deps, proveTaskA: async (prove) => ({ ...(await deps.proveTaskA(prove)), breakResult: undefined }) as never },
+    });
+    expect(noBreak).toEqual({ fileId: 'practice-src-pricing', status: 'gave_up', reason: 'task A passed without a Stryker run to check the gate against' });
+
+    const second = await jobInput();
+    const quiet = await fileJob({
+      ...second.input,
+      deps: { ...second.input.deps, runWriter: (options) => Promise.resolve({ status: 'succeeded', exitCode: 0, attempts: [], savingsSource: 'not_reported', sonarCalls: [], task: options.task, label: options.label, promptPath: '', resultPath: '' }) },
+    });
+    expect(quiet).toEqual({ fileId: 'practice-src-pricing', status: 'gave_up', reason: 'task A changed nothing' });
+  });
+
+  it('turns a broken work folder into gave_up, with a log line', async () => {
+    const { input, log } = await jobInput();
+    const outcome = await fileJob({ ...input, baseSha: '0000000000000000000000000000000000000000' });
+    expect(outcome.status).toBe('gave_up');
+    expect(outcome.reason).toMatch(/^unexpected error: git checkout/);
+    expect(readEvents(log.eventsPath).at(-1)?.data).toMatchObject({ status: 'gave_up', error: true });
+  });
+
+  it('cuts a long reason to one short line, and still answers when even the log fails', async () => {
+    const { input } = await jobInput();
+    const say = (): never => {
+      throw new Error(`disk full ${'x'.repeat(400)}`);
+    };
+    const outcome = await fileJob({ ...input, log: { say } as unknown as NightLog });
+    expect(outcome.status).toBe('gave_up');
+    expect(outcome.reason?.length).toBe(300);
+    expect(outcome.reason?.endsWith('…')).toBe(true);
+  });
+
+  it('refuses to run the Gatekeeper outside practice mode until step 9', async () => {
+    const { input } = await jobInput({ practice: false });
+    const outcome = await fileJob(input);
+    expect(outcome).toMatchObject({ status: 'gave_up', reason: 'unexpected error: the Gatekeeper is not built yet (docs/plan.md §5 step 9)' });
+    // The proven work stays committed on the file's branch.
+    const subjects = execFileSync('git', ['-C', input.workDir, 'log', '--format=%s'], { encoding: 'utf8' });
+    expect(subjects).toContain('fix(src/pricing.ts)');
+  });
+});
