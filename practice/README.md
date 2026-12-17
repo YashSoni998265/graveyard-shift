@@ -17,4 +17,7 @@ npm test
 npm run mutate    # full Stryker run; the report lands in reports/mutation/
 ```
 
+`node scripts/practice-task-a.ts` (from the repo root) runs one real task A here: Break #1, start-fix, the Writer
+(Tirion, headless) and the Prover, logging to `runs/practice/`.
+
 practice/ is kept out of the crew's own lint, typecheck and SonarQube analysis.
