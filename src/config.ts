@@ -1,0 +1,166 @@
+import { readFileSync } from 'node:fs';
+import { parseDocument } from 'yaml';
+import { z } from 'zod';
+
+/** The settings file read when no `--config` is given. */
+export const DEFAULT_CONFIG_PATH = 'graveyard.yml';
+
+/** Thrown for any problem with a settings file; `problems` lists one line per problem. */
+export class ConfigError extends Error {
+  readonly source: string;
+  readonly problems: readonly string[];
+
+  constructor(source: string, problems: readonly string[]) {
+    super(`${source} is invalid:\n${problems.map((problem) => `  - ${problem}`).join('\n')}`);
+    this.name = 'ConfigError';
+    this.source = source;
+    this.problems = problems;
+  }
+}
+
+const nonEmpty = z.string().trim().min(1, 'must not be empty');
+const positiveInt = z.number().int('must be a whole number').positive('must be greater than 0');
+
+const relativePath = nonEmpty.refine(
+  (value) => !value.startsWith('/') && !value.split('/').includes('..'),
+  'must be a path inside the repo (relative, without "..")',
+);
+
+const HH_MM = /^([01]\d|2[0-3]):[0-5]\d$/;
+const ENV_NAME = /^[A-Z_][A-Z0-9_]*$/;
+const GITHUB_REPO = /^github\.com\/[\w.-]+\/[\w.-]+$/;
+
+const issueType = z.enum(['MAINTAINABILITY', 'RELIABILITY'], {
+  error: (issue) =>
+    issue.input === 'SECURITY'
+      ? 'SECURITY is not allowed: security issues always go to a person'
+      : 'must be MAINTAINABILITY or RELIABILITY',
+});
+
+const model = nonEmpty;
+
+export const configSchema = z.strictObject({
+  repo: z.string().regex(GITHUB_REPO, 'must look like github.com/OWNER/NAME'),
+  package_path: relativePath,
+  install_command: nonEmpty,
+  test_command: nonEmpty,
+  test_runner: z.enum(['vitest', 'jest'], { error: 'must be vitest or jest' }),
+  sonarqube_project: nonEmpty,
+  base_branch: nonEmpty,
+  allowed_paths: z.array(relativePath).min(1, 'must list at least one path'),
+  issue_types: z.array(issueType).min(1, 'must list at least one issue type'),
+  max_prs_per_night: positiveInt,
+  max_lines_changed_per_fix: positiveInt,
+  max_test_lines_per_file: positiveInt,
+  budget_usd: z.number().positive('must be greater than 0'),
+  stop_at: z.string().regex(HH_MM, 'must be a 24-hour time in quotes, like "06:55"'),
+  min_hours: z.number().positive('must be greater than 0').max(24, 'must be at most 24'),
+  report: z.strictObject({
+    discord_webhook_env: z
+      .string()
+      .regex(ENV_NAME, 'must be an environment variable name, like DISCORD_WEBHOOK_URL'),
+  }),
+  dry_run: z.boolean().default(false),
+  models: z.strictObject({
+    writer: model,
+    scout: model,
+    gatekeeper: model,
+    prover: model,
+    reporter: model,
+  }),
+});
+
+export type GraveyardConfig = z.output<typeof configSchema>;
+
+function formatPath(path: readonly PropertyKey[]): string {
+  let out = '';
+  for (const key of path) {
+    if (typeof key === 'number') {
+      out += `[${String(key)}]`;
+    } else {
+      out += out === '' ? String(key) : `.${String(key)}`;
+    }
+  }
+  return out;
+}
+
+function describeIssue(issue: z.core.$ZodIssue): string {
+  if (issue.code === 'unrecognized_keys') {
+    const where = issue.path.length > 0 ? ` in ${formatPath(issue.path)}` : '';
+    return `unknown setting${issue.keys.length > 1 ? 's' : ''}${where}: ${issue.keys.join(', ')}`;
+  }
+  const where = issue.path.length > 0 ? formatPath(issue.path) : '(top level)';
+  return `${where}: ${issue.message}`;
+}
+
+function typeName(value: unknown): string {
+  if (value === null) return 'null';
+  if (Array.isArray(value)) return 'a list';
+  return typeof value === 'object' ? 'a mapping' : `a ${typeof value}`;
+}
+
+function expectedName(expected: string): string {
+  if (expected === 'array') return 'a list';
+  if (expected === 'object') return 'a mapping';
+  return `a ${expected}`;
+}
+
+/** Validates already-parsed settings. `source` names the file in error messages. */
+export function validateConfig(data: unknown, source = DEFAULT_CONFIG_PATH): GraveyardConfig {
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+    throw new ConfigError(source, [`expected a mapping of settings, got ${typeName(data)}`]);
+  }
+  const result = configSchema.safeParse(data, {
+    error: (issue) => {
+      if (issue.code === 'invalid_type' && issue.input === undefined) return 'is required';
+      if (issue.code === 'invalid_type') {
+        return `must be ${expectedName(issue.expected)}, got ${typeName(issue.input)}`;
+      }
+      return undefined;
+    },
+  });
+  if (!result.success) {
+    throw new ConfigError(source, result.error.issues.map(describeIssue));
+  }
+  return result.data;
+}
+
+/** Parses and validates the text of a settings file. */
+export function parseConfig(text: string, source = DEFAULT_CONFIG_PATH): GraveyardConfig {
+  const doc = parseDocument(text, { prettyErrors: true, uniqueKeys: true });
+  if (doc.errors.length > 0) {
+    throw new ConfigError(
+      source,
+      doc.errors.map((error) => `YAML syntax error: ${error.message.split('\n')[0] ?? error.code}`),
+    );
+  }
+  if (doc.contents === null) {
+    throw new ConfigError(source, ['the file is empty']);
+  }
+  return validateConfig(doc.toJS(), source);
+}
+
+function readFailureReason(error: unknown): string {
+  const code = (error as NodeJS.ErrnoException | undefined)?.code;
+  switch (code) {
+    case 'ENOENT':
+      return 'file not found (copy the sample graveyard.yml or pass --config)';
+    case 'EISDIR':
+      return 'is a directory, not a file';
+    case 'EACCES':
+      return 'permission denied';
+    default:
+      return `cannot be read (${code ?? String(error)})`;
+  }
+}
+
+/** Reads, parses and validates a settings file (default `graveyard.yml`). */
+export function loadConfig(path = DEFAULT_CONFIG_PATH): GraveyardConfig {
+  let text: string;
+  try {
+    text = readFileSync(path, 'utf8');
+  } catch (error) {
+    throw new ConfigError(path, [readFailureReason(error)]);
+  }
+  return parseConfig(text, path);
+}

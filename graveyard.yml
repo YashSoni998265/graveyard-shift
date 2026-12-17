@@ -1,0 +1,24 @@
+# Settings for the current target. See docs/design.md, "The input".
+repo: github.com/OWNER/NAME          # the target (we use our own forks)
+package_path: packages/loot-core     # '.' for a single-package repo
+install_command: yarn install
+test_command: yarn vitest --run
+test_runner: vitest                  # vitest | jest (decides the Stryker runner)
+sonarqube_project: OWNER_NAME
+base_branch: master                  # the target's main branch; PRs go here (Free plan only checks PRs into it)
+allowed_paths: [src/]
+issue_types: [MAINTAINABILITY, RELIABILITY]   # never SECURITY: those go to a person
+max_prs_per_night: 8                 # one PR per file
+max_lines_changed_per_fix: 120       # source lines in task B
+max_test_lines_per_file: 300         # test lines in task A
+budget_usd: 15
+stop_at: "06:55"
+min_hours: 6                         # the night ends at the later of stop_at and start + min_hours
+report: { discord_webhook_env: DISCORD_WEBHOOK_URL }
+dry_run: false                       # true = only report what it would do
+models:
+  writer: claude-sonnet-5-5          # Tirion's model at night
+  scout: claude-haiku-5-5
+  gatekeeper: claude-haiku-5-5
+  prover: claude-sonnet-5-5
+  reporter: claude-opus-5-5
