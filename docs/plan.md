@@ -2,7 +2,7 @@
 
 > Written by Tirion in the planning session on 17 Dec 2026, before any code. Its open points (§6) are answered in `docs/design.md` under "Decisions after the plan review", which wins where the two differ.
 >
-> **§1 is out of date.** That session saw no SonarQube tools because Tirion's SonarQube server was limited to folders linked to a SonarQube project. It was fixed the same day. Tirion now has the hosted server's read tools (no `analyze_code_snippet`; see the design).
+> **§1 is out of date.** That session saw no SonarQube tools because Tirion's built-in SonarQube server signs in through the Vortex connection, and Tirion turns it off in every session while Vortex is unavailable. It was replaced the same day with a plain HTTP server. Tirion now has the hosted server's read tools (no `analyze_code_snippet`; see the design).
 
 I read all of `docs/design.md`. The repo has nothing else yet: just `LICENSE` and `docs/`. I couldn't check any of the Omega API names the design uses (`mapStep`, `createWorkflowCheckpointer`, `SqliteWorkflowRunStore`, `runOmegaDurableTaskEpoch`, `CommandSubagentRunner`, `spendBudget`, recipes 9/13/42/52), because no package is installed. The plan below takes the design's word for them, and the build order checks them first.
 

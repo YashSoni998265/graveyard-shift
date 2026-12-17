@@ -66,7 +66,7 @@ models:
 4. Secrets in `.env` (never committed; `.env.example` lists the names):
    - `ANTHROPIC_API_KEY`;
    - `GITHUB_TOKEN` (fine-grained, for the target repo only);
-   - `SONARQUBE_TOKEN` (a SonarQube **user** token, for SonarQube's Web API, used by our code only; Tirion's SonarQube tools use Tirion's own saved SonarQube connection);
+   - `SONARQUBE_TOKEN` (a SonarQube **user** token, for SonarQube's Web API, used by our code only; Tirion keeps its own copy in its protected credential store);
    - `DISCORD_WEBHOOK_URL`;
    - `FI_API_KEY` and `FI_SECRET_KEY`.
 
@@ -117,7 +117,13 @@ models:
 ## How it must use Tirion and SonarQube (scored by Sonar; "Best use of Tirion" is picked from this)
 
 - **Vortex is not available** (a paid add-on; Sonar confirmed it won't be enabled for the hackathon). Tirion uses **SonarQube's MCP server** instead, which is included in the Free plan.
-- **The SonarQube tools Tirion has** (checked on 17 Dec): Sonar's hosted SonarQube MCP Server (`https://api.sonarcloud.io/mcp`), saved in Tirion's User settings as `sonarqube` and signed in through Tirion's saved SonarQube connection, so no token sits in the environment. It offers read tools such as:
+- **The SonarQube tools Tirion has** (checked on 17 Dec): Sonar's hosted SonarQube MCP Server (`https://api.sonarcloud.io/mcp`), saved in Tirion's User settings as a plain HTTP server named `sonarqube`:
+  - the header `SONARQUBE_ORG=yashsoni998265`;
+  - a SonarQube **user** token sent as `Authorization: Bearer …`, kept in Tirion's protected credential store (`tirion mcp secret set sonarqube --header Authorization`), so no token sits in the environment and the agent's commands can't read it.
+
+  Tirion's built-in "Add SonarQube" server, which signs in through the Vortex connection, is turned off in every session while Vortex is unavailable, so we don't use it.
+
+  The server offers read tools such as:
   - `search_sonar_issues_in_projects` (issues, also for one pull request);
   - `get_project_quality_gate_status` (also for one pull request);
   - `show_rule`, `list_pull_requests`, `get_component_measures`;
@@ -231,7 +237,7 @@ These answer the 24 open points in `docs/plan.md` §6 (same numbers). They overr
 **Secrets and Tirion**
 
 13. **Secrets:**
-    - Tirion keeps its own: the model key in its credential store (`tirion auth`) and the SonarQube token in its saved SonarQube connection;
+    - Tirion keeps its own: the model key in its credential store (`tirion auth`) and the SonarQube token in its protected MCP credential store;
     - our runner passes Tirion no secrets (`inheritEnv: false`, PATH and HOME only);
     - `GITHUB_TOKEN` never reaches Tirion; only our Gatekeeper code uses it.
 14. **Tirion's savings exist without Vortex** (see above). Read them from each run's final JSON event, then from `tirion savings --scope workspace`. If neither has them, the report says "not reported".
