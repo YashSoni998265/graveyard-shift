@@ -1,6 +1,6 @@
 # Graveyard Shift: design
 
-> Tirion reads this file (`docs/design.md` in the repo) before planning or building anything. Updated on 17 Dec 2026 for the event's final rules, SonarQube Cloud's Free plan and Sonar's guidance on Vortex.
+> Tirion reads this file (`docs/design.md` in the repo) before planning or building anything. Updated on 17 Dec 2026 for the event's final rules, SonarQube Cloud's Free plan and Sonar's guidance on Vortex, and again after the plan review: the build plan is in `docs/plan.md`, and **"Decisions after the plan review" near the end of this file overrides anything above it.**
 
 ## What we are building
 
@@ -48,10 +48,11 @@ base_branch: master                  # the target's main branch; PRs go here (Fr
 allowed_paths: [src/]
 issue_types: [MAINTAINABILITY, RELIABILITY]   # never SECURITY: those go to a person
 max_prs_per_night: 8                 # one PR per file
-max_lines_changed_per_fix: 120
+max_lines_changed_per_fix: 120      # source lines in task B
+max_test_lines_per_file: 300         # test lines in task A
 budget_usd: 15
 stop_at: "06:55"
-min_hours: 6                         # never stop before this
+min_hours: 6                         # the night ends at the later of stop_at and start + min_hours
 report: { discord_webhook_env: DISCORD_WEBHOOK_URL }
 dry_run: false                       # true = only report what it would do
 models:
@@ -65,7 +66,7 @@ models:
 4. Secrets in `.env` (never committed; `.env.example` lists the names):
    - `ANTHROPIC_API_KEY`;
    - `GITHUB_TOKEN` (fine-grained, for the target repo only);
-   - `SONARQUBE_TOKEN` (a SonarQube **user** token, for SonarQube's Web API and its MCP server);
+   - `SONARQUBE_TOKEN` (a SonarQube **user** token, for SonarQube's Web API, used by our code only; Tirion's SonarQube tools use Tirion's own saved SonarQube connection);
    - `DISCORD_WEBHOOK_URL`;
    - `FI_API_KEY` and `FI_SECRET_KEY`.
 
@@ -89,9 +90,9 @@ models:
 | Role | Kind | Job | Hands to |
 | --- | --- | --- | --- |
 | **Scout** | Omega agent | Reads SonarQube (open issues with text ranges; coverage and complexity per file); ranks tonight's files (risky code first); skips files that open PRs by people already touch; groups each file's issues into one job; says in one line why each matters | Breaker |
-| **Breaker** | Tool (Stryker) | Runs Stryker on the file, mutating only the issues' line ranges (incremental mode); returns caught and surviving mutants | Scout or Writer |
-| **Writer** | Tirion, run headless, with SonarQube's MCP tools | Task A, "strengthen tests": write tests that catch the surviving mutants; edit test files only. Task B, "fix the issues": fix this file's SonarQube issues, change only this file, keep behaviour identical. **Before finishing either task, it checks every changed file with SonarQube's `analyze_code_snippet` tool, reads the rule (`show_rule`) for anything found, and fixes it** | Prover |
-| **Prover** | Omega agent with check tools | For A: only test files changed; new tests pass 5 runs in a row; each test fails when its mutant is put back; full suite passes. For B: only the allowed file changed; full suite passes; every mutant in the changed ranges is still caught; the SonarQube issues are gone. On failure, hands back to the Writer with reasons (at most 2 retries, same Tirion session via `--resume`) | Gatekeeper, or back to Writer |
+| **Breaker** | Tool (Stryker) | Runs Stryker on the file, mutating only the issues' line ranges (`--mutate path:start-end`); returns caught and surviving mutants | Scout or Writer |
+| **Writer** | Tirion, run headless, with SonarQube's MCP tools | Task A, "strengthen tests": write tests that catch the surviving mutants; edit test files only. Task B, "fix the issues": fix this file's SonarQube issues, change only this file, keep behaviour identical. **Before editing, it reads the issues it is fixing and each rule with its SonarQube tools (`search_sonar_issues_in_projects`, `show_rule`). When the PR's gate fails, it reads the PR's issues and gate with the same tools and fixes them** | Prover |
+| **Prover** | Omega agent with check tools | For A: only test files changed; new tests pass 5 runs in a row; every mutant that survived before is now killed, and Stryker's `killedBy` names one of the new tests; full suite passes. For B: only the allowed file changed; full suite passes; every mutant in the changed ranges is still caught; the SonarQube issues are gone. On failure, hands back to the Writer with reasons (at most 2 retries, same Tirion session via `--resume`) | Gatekeeper, or back to Writer |
 | **Gatekeeper** | Omega agent with git, gh and SonarQube tools | Commits on a branch with a fixed name (commit 1: the tests; commit 2: the fix), opens **one PR per file into the target's main branch** (only if none exists), waits for CI and **SonarQube's quality gate on that PR**, and hands SonarQube's findings back to the Writer if it fails. When green, it labels the PR `graveyard:ready` for the morning. **It never merges** | Next file |
 | **Reporter** | Omega agent | At the end: writes the morning report from the run's records only, checks every number against the log, and posts it to Discord | — |
 
@@ -110,27 +111,40 @@ models:
    - the provider key passed with `secretEnv`;
    - the exit code read directly (75 means connection lost and is retried once; 143 means timed out).
 6. On startup: take a single-instance lock, kill leftover processes tagged `_OMEGA_SBX_REAP_ID`, and reset the work folder. Work folders live outside `$TMPDIR`.
-7. Watch mode: if the work or the budget runs out before `stop_at`, check upstream and SonarQube every 15 minutes with no model calls, and log each check. **Never stop before `min_hours`.**
+7. Watch mode: if the work or the budget runs out before the night ends, check the night's open PRs (CI, gate, review comments) and upstream every 15 minutes with no model calls, and log each check. It never starts new files. **The night ends at the later of `stop_at` and start + `min_hours`.**
 8. Spending cap with `spendBudget` (recipe 9). Possibly-harmless mutants go to Omega's durable approval inbox (recipe 13). Each agent has its own model. Traces go to Future AGI when `FI_API_KEY` and `FI_SECRET_KEY` are set.
 
 ## How it must use Tirion and SonarQube (scored by Sonar; "Best use of Tirion" is picked from this)
 
 - **Vortex is not available** (a paid add-on; Sonar confirmed it won't be enabled for the hackathon). Tirion uses **SonarQube's MCP server** instead, which is included in the Free plan.
-- **Unattended runs** use a separate server added to Tirion's User settings, following Sonar's guidance in tirioncode/tirion discussion #4:
-  - its name is `sonarqube_ci`, at `https://api.sonarcloud.io/mcp`, with the header `SONARQUBE_ORG=yashsoni998265`;
-  - it authenticates with the token in `SONARQUBE_TOKEN`, and is `required`;
-  - only read tools are enabled, each with a matching `MCP(mcp__sonarqube_ci__<tool>)` allow rule;
-  - **never enable `change_sonar_issue_status` or `change_security_hotspot_status`.**
+- **The SonarQube tools Tirion has** (checked on 17 Dec): Sonar's hosted SonarQube MCP Server (`https://api.sonarcloud.io/mcp`), saved in Tirion's User settings as `sonarqube` and signed in through Tirion's saved SonarQube connection, so no token sits in the environment. It offers read tools such as:
+  - `search_sonar_issues_in_projects` (issues, also for one pull request);
+  - `get_project_quality_gate_status` (also for one pull request);
+  - `show_rule`, `list_pull_requests`, `get_component_measures`;
+  - `get_file_coverage_details`, `search_files_by_coverage`, `get_duplications`.
 
-  Runs use `--prompt-permission-mode fail-on-ask` and no `--mcp-config`.
-- Night-time Tirion call: `tirion --prompt @task.md --cd <worktree> --format jsonl --timeout 900 --prompt-permission-mode fail-on-ask`. Save the session id, cost and cost savings from the final JSON event; log every SonarQube tool call and finding.
+  Its only write tool, `change_sonar_issue_status`, is blocked (`blocked_tools`), so the agent is never offered it. **The hosted server has no `analyze_code_snippet`.** The SonarQube check is therefore SonarQube Cloud's own analysis of each pull request.
+- **How Tirion works with SonarQube, by day and by night:**
+  1. Tirion pushes a branch and opens a PR.
+  2. CI runs the tests and SonarQube Cloud's scan.
+  3. Tirion reads the PR's quality gate and issues with the tools above, and reads the rule behind each issue.
+  4. It fixes them and pushes again, until the gate passes.
+
+  Our code then checks the gate again itself. It never takes the agent's word for it.
+- **Unattended runs** use the same `sonarqube` server, following Sonar's guidance in tirioncode/tirion discussion #4:
+  - it stays in User settings and is `required = true`;
+  - the allow rule is `MCP(mcp__sonarqube__*)`;
+  - `change_sonar_issue_status` stays blocked.
+
+  Runs use `--prompt-permission-mode fail-on-ask` and no `--mcp-config`, which ignores allow rules. Preflight runs `tirion mcp test sonarqube`.
+- Night-time Tirion call: `tirion --prompt @task.md --cd <worktree> --format jsonl --timeout 900 --prompt-permission-mode fail-on-ask`. Hand-backs add `--resume <session id>`. Save the session id, cost and cost savings from the final JSON event; log every SonarQube tool call and finding.
 - SonarQube Web API (token from `SONARQUBE_TOKEN`):
   - open issues: `api/issues/search`;
   - measures: `api/measures/component_tree` with `metricKeys=coverage,cognitive_complexity`;
   - PR gate: `api/qualitygates/project_status?projectKey=…&pullRequest=…`, for the PR's current head commit.
 - **The Free plan analyses the main branch and PRs that target it.** So the crew's PRs target the target repo's main branch.
-- **Never import mutation results into this repo's own SonarQube project.** The target fork's CI imports surviving mutants on the changed files (Stryker's SonarQube converter, `sonar.externalIssuesReportPaths`), so a fix that adds untested logic fails SonarQube's gate.
-- **Tirion's cost savings:** record what Tirion reports it saved, per run and per night, and show the total in the report.
+- **Never import mutation results into this repo's own SonarQube project.** The target fork's CI imports surviving mutants on the changed lines (our own small converter to SonarQube's generic external issues format, `sonar.externalIssuesReportPaths`), so a fix that adds untested logic fails SonarQube's gate.
+- **Tirion's cost savings:** record what Tirion reports it saved, per run and per night, and show the total in the report. They exist without Vortex: on 17 Dec, `tirion savings` showed the planning session billed $0.43 and saved about $0.44.
 
 ## Outputs
 
@@ -152,7 +166,7 @@ models:
 - Test-only changes for task A; one small PR per file.
 - **It never merges.** No pushes to the main branch. No security issues.
 - Allowed paths only, a cap on lines changed, a budget and a stop time.
-- A pause switch: a GitHub label `graveyard:pause` or a `STOP` file, checked before each step.
+- A pause switch: the label `graveyard:pause` on the pinned "Night switch" issue in this repo, or a `STOP` file, checked before each step.
 - Read-only SonarQube tools.
 - Secrets never reach the AI (sandbox with `inheritEnv: false`). gitleaks runs in CI.
 
@@ -171,7 +185,76 @@ src/onboard.ts         onboarding a new repo
 practice/              a small TypeScript repo with known weak tests (for --practice)
 runs/                  logs and reports (committed; no secrets)
 docs/design.md         this file
+docs/plan.md           the build plan from the plan review
 ```
+
+## Decisions after the plan review (17 Dec 2026)
+
+These answer the 24 open points in `docs/plan.md` §6 (same numbers). They override anything above. **Build in the order of `docs/plan.md` §5**: the Omega spike comes right after the skeleton.
+
+**Proof logic**
+
+1. **No mutants in a range:** widen to the enclosing function. If there are still none, refuse the file ("nothing to prove") and list it under "needs a person". An empty range never counts as proven.
+2. **What counts as caught:**
+   - caught: Killed or Timeout;
+   - not caught: Survived or NoCoverage;
+   - CompileError and RuntimeError are invalid and count neither way (logged);
+   - Ignored counts as not caught, and the diff guard rejects any new `Stryker disable` comment.
+3. **Resume inside a file:** add the file journal (`src/state/file-journal.ts`). After each Writer run that passes the Prover, our code makes a local commit and journals its SHA.
+4. **Line ranges, not incremental mode:** `--mutate path:start-end` for each issue range. Incremental mode is only an optional speed-up.
+5. **Linking tests to mutants:** use `coverageAnalysis: "perTest"` and the JSON report's `killedBy`. No hand-applied mutants.
+6. **A fix that adds untested logic:**
+   - one hand-back to Writer B with the surviving mutants ("make the fix add no untested logic");
+   - if they still survive, revert the fix and return `gave_up`;
+   - never ship a fix with surviving mutants.
+7. **Mutant keys:** a hash of file path, enclosing function name, mutator, original text and replacement. Never line numbers or Stryker's ids.
+
+**SonarQube**
+
+8. **The gate for the head commit:**
+   - the target's CI runs the scan with `sonar.qualitygate.wait=true`, so the CI check on the head SHA is green only if the gate passed for that commit;
+   - the Gatekeeper waits for the checks on the PR's head SHA (`gh api repos/OWNER/NAME/commits/<sha>/check-runs`);
+   - it then reads `api/qualitygates/project_status?pullRequest=` for the details.
+9. **Hand-backs:** one budget of 2 hand-backs per file, shared by the Prover and the Gatekeeper. Fixes after the PR is open are new commits ("commit 3: address SonarQube findings"). Never force-push.
+10. **SECURITY:** drop any issue with any SECURITY impact. Never touch security hotspots.
+11. **The Stryker-to-SonarQube converter:**
+    - it is our own, `templates/stryker-to-sonar.ts`, because there is no official one;
+    - it writes SonarQube's generic external issues format;
+    - it includes only surviving mutants on lines the PR changed, each with a RELIABILITY impact;
+    - in the fork's CI, Stryker runs only on the changed files and ranges, for at most 10 minutes;
+    - check on the first fork PR that these issues fail the gate.
+12. **Practice mode:**
+    - the Scout reads `practice/issues.json`, a saved SonarQube response;
+    - there are no PRs and no gate;
+    - Tirion can still read rules with `show_rule`, and the log says what was skipped.
+
+**Secrets and Tirion**
+
+13. **Secrets:**
+    - Tirion keeps its own: the model key in its credential store (`tirion auth`) and the SonarQube token in its saved SonarQube connection;
+    - our runner passes Tirion no secrets (`inheritEnv: false`, PATH and HOME only);
+    - `GITHUB_TOKEN` never reaches Tirion; only our Gatekeeper code uses it.
+14. **Tirion's savings exist without Vortex** (see above). Read them from each run's final JSON event, then from `tirion savings --scope workspace`. If neither has them, the report says "not reported".
+15. **Timeouts:** Tirion gets `--timeout 900` and the runner 960 s. Hand-backs run `tirion --resume <session id> --prompt @handback.md …`.
+16. **Preflight:** `tirion mcp test sonarqube` must pass, and `tirion permissions check mcp --target mcp__sonarqube__show_rule` must say allow. If either fails, the night stops before any model call and posts why.
+
+**Time, control and scope**
+
+17. **When the night ends:** at the later of `stop_at` and start + `min_hours`. `npm run shift` prints the real end time when it starts. We start by 00:30.
+18. **Watch mode** never starts new files. It re-checks open PRs and pending gates, and logs each check.
+19. **Pause:** add the label `graveyard:pause` to the pinned "Night switch" issue in this repo, or create a `STOP` file in the repo root.
+20. **The work folder on resume:** reset it to the last journaled commit, never to the base. An interrupted Writer run is redone and logged as redone.
+21. **Several repos in one night:**
+    - `--config` can be repeated;
+    - the Scout builds one ordered list of (repo, file) items with each repo's caps;
+    - one mapStep and one thread id per night;
+    - the report has one row per repo.
+22. **The 30-second check:** the PR body names one caught mutant as a one-line edit ("change `>=` to `>` on line 42") and the one test command that then fails. No Stryker run.
+23. **Voice note:** macOS `say`, converted to `.m4a` with `afconvert` and attached to the Discord post. On other systems it is skipped with a log line.
+24. **Smaller points:**
+    - `max_lines_changed_per_fix` counts task B's source lines only. Task A has `max_test_lines_per_file`.
+    - The model ids `claude-opus-5-5`, `claude-sonnet-5-5` and `claude-haiku-5-5` are correct (checked with Tirion and Omega).
+    - Each gate wait stops after 20 minutes. The PR is then marked "gate pending" and watch mode re-checks it.
 
 ## Not building
 
