@@ -76,6 +76,17 @@ describe('formatLine', () => {
       '01:02  prover      tests failed: / - a / - b',
     );
   });
+
+  it('drops blank lines and accepts old Mac line breaks', () => {
+    expect(formatLine(at(1, 2), 'writer', 'first\n\n   \t \nsecond\rthird')).toBe('01:02  writer      first / second / third');
+  });
+
+  it('handles a long run of spaces in linear time', () => {
+    const message = `${' '.repeat(200_000)}x${' '.repeat(200_000)}y`;
+    const started = performance.now();
+    expect(formatLine(at(1, 2), 'writer', message)).toBe(`01:02  writer      x${' '.repeat(200_000)}y`);
+    expect(performance.now() - started).toBeLessThan(1_000);
+  });
 });
 
 describe('NightLog', () => {

@@ -31,7 +31,7 @@ export const LINE_EVENT_TYPE = 'log.line';
 
 const ROLE_WIDTH = Math.max(...ROLES.map((role) => role.length));
 const EVENT_TYPE = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/;
-const LINE_BREAKS = /\s*[\r\n]+\s*/g;
+const LINE_BREAK = /\r\n?|\n/;
 
 /** The local date a night started, `YYYY-MM-DD`: the `<date>` of `runs/<date>`. */
 export function nightDate(start: Date): string {
@@ -48,9 +48,13 @@ export function nightRunDir(runsRoot: string, start: Date): string {
   return join(runsRoot, nightDate(start));
 }
 
-/** A message as one night.log line: line breaks become " / ", and the ends are trimmed. */
+/** A message as one night.log line: its non-blank lines, each trimmed, joined with " / ". */
 function oneLine(message: string): string {
-  return message.trim().replace(LINE_BREAKS, ' / ');
+  return message
+    .split(LINE_BREAK)
+    .map((line) => line.trim())
+    .filter((line) => line !== '')
+    .join(' / ');
 }
 
 /** The night.log line for a message: `HH:MM  role  message`, with the role padded so messages line up. */
