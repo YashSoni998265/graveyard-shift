@@ -1,0 +1,363 @@
+// Stryker, restricted to line ranges: `stryker run <config> --mutate path:start-end,...` in the target's package
+// folder, with coverageAnalysis "perTest" so the JSON report's `killedBy` names the tests that caught each mutant
+// (design decisions 4 and 5). The report is read into caught / not caught / invalid (decision 2), and each mutant
+// gets a key that survives code moving around (decision 7).
+//
+// Stryker is installed in the target (practice/, or the target's work folder), never in the crew: it has to load
+// the target's own test runner. `ensureStryker` installs it there when it is missing.
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { z } from 'zod';
+import { type ProcessResult, minimalEnv, runProcess } from './process.ts';
+import { type LineRange, type Position, formatRange, functionNamer, mergeRanges, textBetween } from './source.ts';
+
+/** The Stryker version the crew is built and tested against (practice/package.json pins the same). */
+export const STRYKER_VERSION = '10.1.1';
+
+export type TestRunner = 'vitest' | 'jest';
+
+/** Decision 2: caught = Killed or Timeout; not caught = Survived, NoCoverage or Ignored; invalid = the rest. */
+export type Verdict = 'caught' | 'not_caught' | 'invalid';
+
+const CAUGHT = new Set(['Killed', 'Timeout']);
+const NOT_CAUGHT = new Set(['Survived', 'NoCoverage', 'Ignored']);
+
+export function verdictOf(status: string): Verdict {
+  if (CAUGHT.has(status)) return 'caught';
+  if (NOT_CAUGHT.has(status)) return 'not_caught';
+  return 'invalid';
+}
+
+/** A test named in the report. */
+export interface TestRef {
+  readonly id: string;
+  /** Like `discountRate > gives members 15 %`; the id itself when the report has no name for it. */
+  readonly name: string;
+  /** The test file, relative to the package folder, when the report says. */
+  readonly file?: string;
+}
+
+export interface Mutant {
+  /** Stable across runs and code moves; see `mutantKey`. */
+  readonly key: string;
+  /** Relative to the package folder. */
+  readonly file: string;
+  /** The innermost enclosing function, like `discountRate` or `Cart.total`; `<module>` outside functions. */
+  readonly functionName: string;
+  readonly mutator: string;
+  /** The source text Stryker replaced. */
+  readonly original: string;
+  readonly replacement: string;
+  /** Stryker's status, like `Killed` or `Survived`. */
+  readonly status: string;
+  readonly verdict: Verdict;
+  readonly statusReason?: string;
+  readonly start: Position;
+  /** End position; its column is exclusive. */
+  readonly end: Position;
+  readonly killedBy: readonly TestRef[];
+  readonly coveredBy: readonly TestRef[];
+}
+
+/** Mutants sorted into decision 2's three groups. */
+export interface MutantGroups {
+  readonly caught: readonly Mutant[];
+  readonly notCaught: readonly Mutant[];
+  readonly invalid: readonly Mutant[];
+}
+
+export function groupMutants(mutants: readonly Mutant[]): MutantGroups {
+  return {
+    caught: mutants.filter((mutant) => mutant.verdict === 'caught'),
+    notCaught: mutants.filter((mutant) => mutant.verdict === 'not_caught'),
+    invalid: mutants.filter((mutant) => mutant.verdict === 'invalid'),
+  };
+}
+
+const positionSchema = z.object({ line: z.number().int().positive(), column: z.number().int().positive() });
+
+const reportSchema = z.object({
+  files: z.record(
+    z.string(),
+    z.object({
+      source: z.string(),
+      mutants: z.array(
+        z.object({
+          id: z.string(),
+          mutatorName: z.string(),
+          replacement: z.string().optional(),
+          status: z.string(),
+          statusReason: z.string().optional(),
+          killedBy: z.array(z.string()).optional(),
+          coveredBy: z.array(z.string()).optional(),
+          location: z.object({ start: positionSchema, end: positionSchema }),
+        }),
+      ),
+    }),
+  ),
+  testFiles: z
+    .record(
+      z.string(),
+      z.object({ tests: z.array(z.object({ id: z.string(), name: z.string() })) }),
+    )
+    .optional(),
+});
+
+/** Collapses runs of whitespace, so re-indented code keeps its mutant keys. */
+function normalise(text: string): string {
+  return text.replace(/\s+/g, ' ').trim();
+}
+
+/** What a mutant key is made of (decision 7): never line numbers or Stryker's ids. */
+export interface MutantKeyParts {
+  readonly file: string;
+  readonly functionName: string;
+  readonly mutator: string;
+  readonly original: string;
+  readonly replacement: string;
+}
+
+/** A 16-hex-digit hash of the file, enclosing function, mutator, original text and replacement. */
+export function mutantKey(parts: MutantKeyParts): string {
+  const material = JSON.stringify([
+    parts.file,
+    parts.functionName,
+    parts.mutator,
+    normalise(parts.original),
+    normalise(parts.replacement),
+  ]);
+  return createHash('sha256').update(material).digest('hex').slice(0, 16);
+}
+
+/**
+ * Reads a Stryker JSON report (mutation-testing-report-schema) into mutants with stable keys. Identical mutants
+ * in one function (same text, same replacement) get `-2`, `-3`, ... after the key, in source order.
+ */
+export function parseReport(report: unknown): Mutant[] {
+  const parsed = reportSchema.safeParse(report);
+  if (!parsed.success) {
+    throw new TypeError(`not a Stryker JSON report: ${parsed.error.issues[0]?.message ?? 'unknown problem'}`);
+  }
+  const tests = new Map<string, TestRef>();
+  for (const [file, testFile] of Object.entries(parsed.data.testFiles ?? {})) {
+    for (const test of testFile.tests) tests.set(test.id, { id: test.id, name: test.name, ...(file === '' ? {} : { file }) });
+  }
+  const testRef = (id: string): TestRef => tests.get(id) ?? { id, name: id };
+
+  const mutants: Mutant[] = [];
+  for (const [file, entry] of Object.entries(parsed.data.files)) {
+    const nameAt = functionNamer(entry.source, file);
+    const ordered = [...entry.mutants].sort(
+      (a, b) =>
+        a.location.start.line - b.location.start.line ||
+        a.location.start.column - b.location.start.column ||
+        a.mutatorName.localeCompare(b.mutatorName),
+    );
+    const seen = new Map<string, number>();
+    for (const raw of ordered) {
+      const { start, end } = raw.location;
+      const functionName = nameAt(start);
+      const original = textBetween(entry.source, start, end);
+      const replacement = raw.replacement ?? '';
+      const baseKey = mutantKey({ file, functionName, mutator: raw.mutatorName, original, replacement });
+      const count = (seen.get(baseKey) ?? 0) + 1;
+      seen.set(baseKey, count);
+      mutants.push({
+        key: count === 1 ? baseKey : `${baseKey}-${String(count)}`,
+        file,
+        functionName,
+        mutator: raw.mutatorName,
+        original,
+        replacement,
+        status: raw.status,
+        verdict: verdictOf(raw.status),
+        ...(raw.statusReason === undefined ? {} : { statusReason: raw.statusReason }),
+        start,
+        end,
+        killedBy: (raw.killedBy ?? []).map(testRef),
+        coveredBy: (raw.coveredBy ?? []).map(testRef),
+      });
+    }
+  }
+  return mutants;
+}
+
+/** The `--mutate` value: `file:start-end` for each merged range, joined with commas. */
+export function mutateArg(file: string, ranges: readonly LineRange[]): string {
+  if (file.trim() === '' || file.includes(',') || file.includes(':')) {
+    throw new TypeError(`cannot pass "${file}" to --mutate`);
+  }
+  const merged = mergeRanges(ranges);
+  if (merged.length === 0) {
+    throw new TypeError('--mutate needs at least one line range');
+  }
+  return merged.map((range) => `${file}:${String(range.startLine)}-${String(range.endLine)}`).join(',');
+}
+
+/** The Stryker config the crew writes for each run; `--mutate` is passed on the command line. */
+export function strykerConfig(testRunner: TestRunner, reportPath: string): Record<string, unknown> {
+  return {
+    testRunner,
+    coverageAnalysis: 'perTest',
+    reporters: ['json'],
+    jsonReporter: { fileName: reportPath },
+    incremental: false,
+    cleanTempDir: 'always',
+    logLevel: 'warn',
+    fileLogLevel: 'off',
+    allowConsoleColors: false,
+  };
+}
+
+/** Thrown when Stryker or its runner plugin is not installed in the package folder (or a folder above it). */
+export class StrykerNotInstalledError extends Error {
+  readonly missing: string;
+
+  constructor(cwd: string, missing: string) {
+    super(`${missing} is not installed in ${cwd}: install Stryker in the target (ensureStryker), not in the crew`);
+    this.name = 'StrykerNotInstalledError';
+    this.missing = missing;
+  }
+}
+
+/** Thrown when a Stryker run fails or leaves no report. */
+export class StrykerRunError extends Error {
+  readonly result: ProcessResult;
+
+  constructor(message: string, result: ProcessResult) {
+    super(`${message}\n${result.output.slice(-2_000)}`);
+    this.name = 'StrykerRunError';
+    this.result = result;
+  }
+}
+
+export function runnerPackage(testRunner: TestRunner): string {
+  return `@stryker-mutator/${testRunner}-runner`;
+}
+
+/** The folder of an installed package, looked up from `cwd` upwards as Node does; undefined when missing. */
+function findPackage(cwd: string, name: string): string | undefined {
+  let dir = resolve(cwd);
+  for (;;) {
+    const candidate = join(dir, 'node_modules', name);
+    if (existsSync(join(candidate, 'package.json'))) return candidate;
+    const parent = dirname(dir);
+    if (parent === dir) return undefined;
+    dir = parent;
+  }
+}
+
+/** The path of Stryker's CLI script as installed for `cwd`. Throws StrykerNotInstalledError. */
+export function resolveStryker(cwd: string, testRunner: TestRunner): string {
+  const core = findPackage(cwd, '@stryker-mutator/core');
+  if (core === undefined) throw new StrykerNotInstalledError(cwd, '@stryker-mutator/core');
+  if (findPackage(cwd, runnerPackage(testRunner)) === undefined) {
+    throw new StrykerNotInstalledError(cwd, runnerPackage(testRunner));
+  }
+  const manifest = JSON.parse(readFileSync(join(core, 'package.json'), 'utf8')) as { bin?: string | Record<string, string> };
+  const bin = typeof manifest.bin === 'string' ? manifest.bin : manifest.bin?.stryker;
+  if (bin === undefined) throw new StrykerNotInstalledError(cwd, '@stryker-mutator/core (it has no stryker command)');
+  return join(core, bin);
+}
+
+export interface EnsureStrykerOptions {
+  readonly cwd: string;
+  readonly testRunner: TestRunner;
+  /** Runs the install command; tests pass a fake. */
+  readonly run?: typeof runProcess;
+  readonly timeoutMs?: number;
+}
+
+/**
+ * Makes sure Stryker and the runner plugin are installed in the target's package folder. When missing, installs
+ * them there with `npm install --no-save --no-package-lock`, so the target's package.json and lockfile stay
+ * untouched (the diff guard would refuse any change to them).
+ */
+export async function ensureStryker(options: EnsureStrykerOptions): Promise<'present' | 'installed'> {
+  try {
+    resolveStryker(options.cwd, options.testRunner);
+    return 'present';
+  } catch (error) {
+    if (!(error instanceof StrykerNotInstalledError)) throw error;
+  }
+  const run = options.run ?? runProcess;
+  const result = await run(
+    [
+      'npm',
+      'install',
+      '--no-save',
+      '--no-package-lock',
+      '--no-audit',
+      '--no-fund',
+      `@stryker-mutator/core@${STRYKER_VERSION}`,
+      `${runnerPackage(options.testRunner)}@${STRYKER_VERSION}`,
+    ],
+    { cwd: options.cwd, timeoutMs: options.timeoutMs ?? 10 * 60_000, env: minimalEnv() },
+  );
+  if (result.exitCode !== 0 || result.timedOut) {
+    throw new StrykerRunError(`installing Stryker in ${options.cwd} failed`, result);
+  }
+  resolveStryker(options.cwd, options.testRunner);
+  return 'installed';
+}
+
+export interface RunStrykerOptions {
+  /** The package folder: Stryker runs here, and `file` is relative to it. */
+  readonly cwd: string;
+  readonly file: string;
+  readonly ranges: readonly LineRange[];
+  readonly testRunner: TestRunner;
+  /** Where the config and the report go (outside the package folder, so the target's git status stays clean). */
+  readonly outDir: string;
+  /** Names the files: `<label>.stryker.json`, `<label>.report.json`. */
+  readonly label: string;
+  readonly timeoutMs?: number;
+}
+
+export interface StrykerRun extends MutantGroups {
+  readonly mutants: readonly Mutant[];
+  readonly reportPath: string;
+  readonly durationMs: number;
+  /** The `--mutate` value used. */
+  readonly mutate: string;
+}
+
+/** Runs Stryker on `file`, mutating only `ranges`, and reads the report. */
+export async function runStryker(options: RunStrykerOptions): Promise<StrykerRun> {
+  const mutate = mutateArg(options.file, options.ranges);
+  const bin = resolveStryker(options.cwd, options.testRunner);
+  const outDir = resolve(options.outDir);
+  mkdirSync(outDir, { recursive: true });
+  const reportPath = join(outDir, `${options.label}.report.json`);
+  const configPath = join(outDir, `${options.label}.stryker.json`);
+  writeFileSync(configPath, `${JSON.stringify(strykerConfig(options.testRunner, reportPath), null, 2)}\n`);
+
+  const result = await runProcess([process.execPath, bin, 'run', configPath, '--mutate', mutate], {
+    cwd: options.cwd,
+    timeoutMs: options.timeoutMs ?? 30 * 60_000,
+    env: minimalEnv(),
+  });
+  if (result.timedOut) throw new StrykerRunError(`Stryker timed out on ${mutate}`, result);
+  if (result.exitCode !== 0) throw new StrykerRunError(`Stryker failed on ${mutate} (exit ${String(result.exitCode)})`, result);
+  if (!existsSync(reportPath)) throw new StrykerRunError(`Stryker left no report for ${mutate}`, result);
+
+  const mutants = parseReport(JSON.parse(readFileSync(reportPath, 'utf8')) as unknown).filter(
+    (mutant) => mutant.file === options.file,
+  );
+  return { mutants, ...groupMutants(mutants), reportPath, durationMs: result.durationMs, mutate };
+}
+
+/** One line per mutant for logs and hand-backs: `src/a.ts:23:9 discountRate EqualityOperator: total >= 100 → total > 100`. */
+export function describeMutant(mutant: Mutant): string {
+  return (
+    `${mutant.file}:${String(mutant.start.line)}:${String(mutant.start.column)} ${mutant.functionName} ` +
+    `${mutant.mutator}: ${normalise(mutant.original)} → ${normalise(mutant.replacement)}`
+  );
+}
+
+/** `src/a.ts lines 11, 23-27` for logs. */
+export function describeRanges(file: string, ranges: readonly LineRange[]): string {
+  const merged = mergeRanges(ranges);
+  return `${file} line${merged.length === 1 && merged[0]?.startLine === merged[0]?.endLine ? '' : 's'} ${merged.map(formatRange).join(', ')}`;
+}
