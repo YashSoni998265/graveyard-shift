@@ -3,7 +3,8 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['coverage/', 'node_modules/', 'state/', 'runs/'] },
+  // practice/ is a separate project (its own package.json); it is linted and analysed by no one.
+  { ignores: ['coverage/', 'node_modules/', 'state/', 'runs/', 'practice/'] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   {

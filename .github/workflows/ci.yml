@@ -21,7 +21,12 @@ jobs:
         with:
           node-version: 22.18
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            practice/package-lock.json
       - run: npm ci
+      # practice/ has its own Vitest and Stryker; the proof tests run Stryker there.
+      - run: npm ci --prefix practice
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:coverage
