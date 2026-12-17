@@ -129,7 +129,7 @@ models:
   - `show_rule`, `list_pull_requests`, `get_component_measures`;
   - `get_file_coverage_details`, `search_files_by_coverage`, `get_duplications`.
 
-  Its only write tool, `change_sonar_issue_status`, is blocked (`blocked_tools`), so the agent is never offered it. **The hosted server has no `analyze_code_snippet`.** The SonarQube check is therefore SonarQube Cloud's own analysis of each pull request.
+  Its two write tools, `change_sonar_issue_status` and `change_security_hotspot_status`, are blocked (`blocked_tools`), so the agent is never offered them. That leaves 17 read tools, including `search_security_hotspots` and `show_security_hotspot`. **The hosted server has no `analyze_code_snippet`.** The SonarQube check is therefore SonarQube Cloud's own analysis of each pull request.
 - **How Tirion works with SonarQube, by day and by night:**
   1. Tirion pushes a branch and opens a PR.
   2. CI runs the tests and SonarQube Cloud's scan.
@@ -140,7 +140,7 @@ models:
 - **Unattended runs** use the same `sonarqube` server, following Sonar's guidance in tirioncode/tirion discussion #4:
   - it stays in User settings and is `required = true`;
   - the allow rule is `MCP(mcp__sonarqube__*)`;
-  - `change_sonar_issue_status` stays blocked.
+  - both write tools stay blocked.
 
   Runs use `--prompt-permission-mode fail-on-ask` and no `--mcp-config`, which ignores allow rules. Preflight runs `tirion mcp test sonarqube`.
 - Night-time Tirion call: `tirion --prompt @task.md --cd <worktree> --format jsonl --timeout 900 --prompt-permission-mode fail-on-ask`. Hand-backs add `--resume <session id>`. Save the session id, cost and cost savings from the final JSON event; log every SonarQube tool call and finding.
