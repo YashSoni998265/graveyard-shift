@@ -304,6 +304,8 @@ describe('resolveStryker and ensureStryker', () => {
     expect(progress).toEqual({ tested: 12, total: 30, survived: 3, timedOut: 1 });
     expect(describeProgress(progress ?? { tested: 0, total: 0, survived: 0, timedOut: 0 })).toBe('12/30 mutants tested (3 survived)');
     expect(parseProgress('Starting initial test run')).toBeUndefined();
+    expect(parseProgress('x tested (1 survived, 0 timed out)\n3/4 tested (oops)')).toBeUndefined();
+    expect(parseProgress(`${'9'.repeat(100_000)}/ tested (`)).toBeUndefined();
   });
 
   it('reports a failed install with its output', async () => {

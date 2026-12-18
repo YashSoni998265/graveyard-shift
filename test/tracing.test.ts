@@ -38,10 +38,10 @@ describe('Future AGI tracing', () => {
 });
 
 describe('the crew commit', () => {
-  it("names this checkout's commit, and says unknown outside git", () => {
-    const commit = crewCommit(CONFIG_ROOT);
+  it("names this checkout's commit, and says unknown outside git", async () => {
+    const commit = await crewCommit(CONFIG_ROOT);
     expect(commit.sha).toMatch(/^[0-9a-f]{7}$/);
     expect(describeCommit({ sha: 'abc1234', dirty: true })).toBe('graveyard-shift abc1234 (with uncommitted changes)');
-    expect(crewCommit(tmpdir())).toEqual({ sha: 'unknown', dirty: false });
+    expect(await crewCommit(tmpdir())).toEqual({ sha: 'unknown', dirty: false });
   });
 });

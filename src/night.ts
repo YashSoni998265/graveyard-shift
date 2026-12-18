@@ -22,7 +22,6 @@
 // current-night.json by its first start (decision 17): after the fix files, the survey_watch step runs the mutation
 // survey and watch mode until then (src/workflow/until-end.ts), and only then the report. The Reporter's morning
 // report comes in docs/plan.md §5 step 11.
-import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
@@ -57,6 +56,7 @@ import { type CloneOptions, cloneUrl, cloneWorkFolder, defaultWorkRoot, prepareW
 import { GitHubRepo, openPullRequests, repoSlug } from './tools/github.ts';
 import { minimalEnv, runProcess, splitCommand } from './tools/process.ts';
 import { SonarQubeClient } from './tools/sonarqube.ts';
+import { git } from './tools/git.ts';
 import { type TestRunner, ensureStryker } from './tools/stryker.ts';
 import { NO_TRACING, type Tracing, futureAgiTracing } from './tracing.ts';
 import { type CrewCommit, crewCommit, describeCommit } from './version.ts';
@@ -130,7 +130,7 @@ export interface NightDeps extends FileJobDeps {
   /** Future AGI tracing; from .env's keys by default. */
   readonly tracing: Tracing;
   /** The graveyard-shift commit for night.log's first line. */
-  readonly crewCommit: () => CrewCommit;
+  readonly crewCommit: () => Promise<CrewCommit>;
 }
 
 /** The secrets a dry run needs: SonarQube's Web API and the Scout's model. A real night needs the same; GITHUB_TOKEN
@@ -1173,7 +1173,7 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
     const app = createOmega({ ...tracing.options });
     const snapshot = await app.getWorkflowState(night.threadId, { checkpointer });
     const resumed = snapshot?.status === 'running' || snapshot?.status === 'waiting';
-    const commit = (deps.crewCommit ?? (() => crewCommit(REPO_ROOT)))();
+    const commit = await (deps.crewCommit ?? (() => crewCommit(REPO_ROOT)))();
     const kept = `${ctx.isNight ? `; the night still ends at ${hhmm(window.end)}, as its first start worked out` : ''}; runs from ${describeCommit(commit)}`;
     if (resumed) {
       log.say('night', `picked up again: thread ${night.threadId}; ${describeStoppedRun(snapshot)}${kept}`, {
@@ -1239,14 +1239,21 @@ function endWords(ctx: NightContext): string {
 /** Reads the pinned "Night switch" issue of this repo with gh (real nights and dry runs; practice mode reads only STOP). */
 function defaultSwitchReader(mode: NightMode, secrets: Secrets): { readSwitch?: () => Promise<SwitchIssue | undefined> } {
   if (mode === 'practice') return {};
-  const slug = crewSlug();
-  return slug === undefined ? {} : { readSwitch: () => readNightSwitch(slug, undefined, ghEnv(secrets)) };
+  let slug: Promise<string | undefined> | undefined;
+  return {
+    readSwitch: async () => {
+      slug ??= crewSlug();
+      const found = await slug;
+      // No GitHub remote: only the STOP file counts.
+      return found === undefined ? undefined : readNightSwitch(found, undefined, ghEnv(secrets));
+    },
+  };
 }
 
 /** This repo's OWNER/NAME on GitHub, from its origin remote; undefined when it has none. */
-function crewSlug(): string | undefined {
+async function crewSlug(): Promise<string | undefined> {
   try {
-    return slugFromRemote(execFileSync('git', ['-C', REPO_ROOT, 'remote', 'get-url', 'origin'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 10_000 }));
+    return slugFromRemote(await git(REPO_ROOT, ['remote', 'get-url', 'origin'], { timeoutMs: 10_000 }));
   } catch {
     return undefined;
   }

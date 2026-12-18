@@ -341,14 +341,25 @@ export interface StrykerProgress {
   readonly timedOut: number;
 }
 
-const PROGRESS = /(\d+)\/(\d+) tested \((\d+) survived, (\d+) timed out\)/g;
+const TESTED = ' tested (';
+/** What follows `12/30 tested (`; anchored, with bounded counts, so it runs in linear time. */
+const PROGRESS_TAIL = /^(\d{1,9}) survived, (\d{1,9}) timed out\)/;
+const COUNT = /^\d{1,9}$/;
+
+/** One line's progress, read without a backtracking search: the `12/30` word before " tested (", then the tail. */
+function progressOf(line: string): StrykerProgress | undefined {
+  const at = line.lastIndexOf(TESTED);
+  if (at < 0) return undefined;
+  const [tested = '', total = ''] = (line.slice(0, at).split(' ').at(-1) ?? '').split('/');
+  const tail = PROGRESS_TAIL.exec(line.slice(at + TESTED.length));
+  if (!COUNT.test(tested) || !COUNT.test(total) || tail === null) return undefined;
+  return { tested: Number(tested), total: Number(total), survived: Number(tail[1]), timedOut: Number(tail[2]) };
+}
 
 /** The last progress line in `text`, or undefined. */
 export function parseProgress(text: string): StrykerProgress | undefined {
   let last: StrykerProgress | undefined;
-  for (const match of text.matchAll(PROGRESS)) {
-    last = { tested: Number(match[1]), total: Number(match[2]), survived: Number(match[3]), timedOut: Number(match[4]) };
-  }
+  for (const line of text.split('\n')) last = progressOf(line) ?? last;
   return last;
 }
 

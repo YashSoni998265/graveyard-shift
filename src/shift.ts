@@ -171,7 +171,7 @@ async function shiftMain(args: readonly string[]): Promise<number> {
   const { runDir, endLine } = shiftStart(args, new Date());
   const log = new NightLog({ dir: runDir, echo: (line) => process.stdout.write(`${line}\n`) });
   const command = nightCommand(args);
-  log.say('shift', `shift started: ${endLine}; runs from ${describeCommit(crewCommit(REPO_ROOT))}; running ${command.slice(0, 3).join(' ')} …`, { type: 'shift.started' });
+  log.say('shift', `shift started: ${endLine}; runs from ${describeCommit(await crewCommit(REPO_ROOT))}; running ${command.slice(0, 3).join(' ')} …`, { type: 'shift.started' });
   return supervise({
     start: () => startNight(command),
     say: (message) => log.say('shift', message, { type: 'shift.line' }),

@@ -1,7 +1,6 @@
 // Which graveyard-shift commit a night runs from, for night.log's first line: the short SHA of HEAD, and whether
 // tracked files differ from it (a night run from uncommitted code says so).
-import { execFileSync } from 'node:child_process';
-import { minimalEnv } from './tools/process.ts';
+import { git } from './tools/git.ts';
 
 export interface CrewCommit {
   /** The short SHA, or `unknown` when git cannot say. */
@@ -10,15 +9,11 @@ export interface CrewCommit {
   readonly dirty: boolean;
 }
 
-function gitOut(repoRoot: string, args: readonly string[]): string {
-  return execFileSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8', env: minimalEnv(), stdio: ['ignore', 'pipe', 'ignore'], timeout: 10_000 }).trim();
-}
-
 /** The commit `repoRoot` is at; never throws. */
-export function crewCommit(repoRoot: string): CrewCommit {
+export async function crewCommit(repoRoot: string): Promise<CrewCommit> {
   try {
-    const sha = gitOut(repoRoot, ['rev-parse', '--short=7', 'HEAD']);
-    const dirty = gitOut(repoRoot, ['status', '--porcelain', '--untracked-files=no']) !== '';
+    const sha = (await git(repoRoot, ['rev-parse', '--short=7', 'HEAD'], { timeoutMs: 10_000 })).trim();
+    const dirty = (await git(repoRoot, ['status', '--porcelain', '--untracked-files=no'], { timeoutMs: 10_000 })).trim() !== '';
     return { sha, dirty };
   } catch {
     return { sha: 'unknown', dirty: false };

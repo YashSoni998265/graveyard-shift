@@ -150,7 +150,7 @@ export function fakeNightDeps(effectsPath: string, behaviour: FakeBehaviour = {}
     sleep: () => Promise.resolve(),
     readNightSwitch: () => Promise.resolve(undefined),
     tracing: NO_TRACING,
-    crewCommit: () => ({ sha: 'abc1234', dirty: false }),
+    crewCommit: () => Promise.resolve({ sha: 'abc1234', dirty: false }),
     runCommand: (command) => {
       const words = command.join(' ');
       record(effectsPath, `preflight:${words.includes('mcp test') ? 'mcp' : 'permission'}`);
