@@ -47,13 +47,30 @@ const issueType = z.enum(['MAINTAINABILITY', 'RELIABILITY'], {
 
 const model = nonEmpty;
 
+/** Variables the crew sets itself; a target's `env` may not replace them. */
+const RESERVED_ENV: readonly string[] = ['PATH', 'HOME', 'CI'];
+
+/** Environment settings for the target's tests and Stryker, locally and in its CI (like `TZ: UTC`). */
+const targetEnv = z
+  .record(
+    z
+      .string()
+      .regex(ENV_NAME, 'must be an environment variable name, like TZ')
+      .refine((name) => !RESERVED_ENV.includes(name), 'is set by the crew and cannot be changed here'),
+    z.string().refine((value) => !value.includes('\n'), 'must be one line'),
+  )
+  .default({});
+
 export const configSchema = z.strictObject({
   repo: z.string().regex(GITHUB_REPO, 'must look like github.com/OWNER/NAME'),
   package_path: relativePath,
   install_command: nonEmpty,
   test_command: nonEmpty,
   test_runner: z.enum(['vitest', 'jest'], { error: 'must be vitest or jest' }),
+  env: targetEnv,
   sonarqube_project: nonEmpty,
+  /** The SonarQube Cloud organization key; the target's CI (templates/target-ci.yml) needs it. */
+  sonarqube_organization: nonEmpty.optional(),
   base_branch: nonEmpty,
   allowed_paths: z.array(relativePath).min(1, 'must list at least one path'),
   issue_types: z.array(issueType).min(1, 'must list at least one issue type'),
@@ -98,7 +115,9 @@ function describeIssue(issue: z.core.$ZodIssue): string {
     return `unknown setting${issue.keys.length > 1 ? 's' : ''}${where}: ${issue.keys.join(', ')}`;
   }
   const where = issue.path.length > 0 ? formatPath(issue.path) : '(top level)';
-  return `${where}: ${issue.message}`;
+  // A bad key in a mapping (like env's names) carries its own reason inside.
+  const message = issue.code === 'invalid_key' ? (issue.issues[0]?.message ?? issue.message) : issue.message;
+  return `${where}: ${message}`;
 }
 
 function typeName(value: unknown): string {

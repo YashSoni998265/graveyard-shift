@@ -226,6 +226,41 @@ describe('fileJob', () => {
     expect(redo.count).toBe(0);
   });
 
+  it('gives the target\u2019s env settings to Stryker and the Prover, and shows them in the Writer\u2019s test command', async () => {
+    const { input, effects } = await jobInput();
+    const deps = fakeNightDeps(effects);
+    const seen: { breaks: unknown[]; proofs: unknown[]; prompts: string[] } = { breaks: [], proofs: [], prompts: [] };
+    const outcome = await fileJob({
+      ...input,
+      settings: { ...input.settings, env: { TZ: 'UTC' } },
+      deps: {
+        ...deps,
+        breakFile: (options) => {
+          seen.breaks.push(options.env);
+          return deps.breakFile(options);
+        },
+        runWriter: (options) => {
+          seen.prompts.push(options.prompt);
+          return deps.runWriter(options);
+        },
+        proveTaskA: (prove) => {
+          seen.proofs.push(prove.env);
+          return deps.proveTaskA(prove);
+        },
+        proveTaskB: (prove) => {
+          seen.proofs.push(prove.env);
+          return deps.proveTaskB(prove);
+        },
+      },
+    });
+    expect(outcome.status).toBe('fixed');
+    expect(seen.breaks.length).toBeGreaterThan(0);
+    expect(seen.breaks.every((env) => JSON.stringify(env) === '{"TZ":"UTC"}')).toBe(true);
+    expect(seen.proofs).toEqual([{ TZ: 'UTC' }, { TZ: 'UTC' }]);
+    expect(seen.prompts).toHaveLength(2);
+    for (const prompt of seen.prompts) expect(prompt).toContain('TZ=UTC npx vitest run');
+  });
+
   it('gives up when the gate still refuses after task A', async () => {
     const { input, effects } = await jobInput();
     const deps = fakeNightDeps(effects);

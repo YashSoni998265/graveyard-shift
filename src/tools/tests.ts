@@ -65,6 +65,20 @@ export function selectionArgs(selection: TestSelection): string[] {
   return [...files, ...(pattern === undefined ? [] : ['-t', pattern])];
 }
 
+/** A value as one POSIX shell word: as it is when it is plain, else in single quotes. */
+function shellWord(value: string): string {
+  return /^[\w@%+=:,./-]+$/.test(value) ? value : `'${value.replaceAll("'", String.raw`'\''`)}'`;
+}
+
+/**
+ * The test command as a person (or the Writer, in its shell) would type it with the target's environment settings in
+ * front, like `TZ=UTC npx jest`. The crew itself never runs this string: it passes the settings as the environment.
+ */
+export function commandWithEnv(command: string, env: Readonly<Record<string, string>> = {}): string {
+  const settings = Object.entries(env).map(([name, value]) => `${name}=${shellWord(value)}`);
+  return [...settings, command].join(' ');
+}
+
 /** Runs the whole suite once. */
 export async function runSuite(options: RunSuiteOptions): Promise<TestRun> {
   return toTestRun(await runProcess(commandWords(options.command), options));

@@ -335,11 +335,12 @@ describe('repoSettings and scoutTargets', () => {
   it("runs a target with every command and cap from its own settings file", () => {
     expect(repoSettings(cron)).toMatchObject({
       packagePath: '.',
-      testCommand: 'npx cross-env TZ=UTC jest',
+      testCommand: 'npx jest',
       testRunner: 'jest',
       allowedPaths: ['src/'],
       sonarProject: 'YashSoni998265_cron-parser',
       writerModel: 'claude-sonnet-5-5',
+      env: { TZ: 'UTC' },
     });
   });
 

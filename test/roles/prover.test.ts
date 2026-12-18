@@ -148,6 +148,19 @@ describe('proveTaskA', () => {
     expect(readEvents(log.eventsPath).map((event) => event.type)).toEqual(['prover.check', 'prover.check', 'prover.check', 'prover.check', 'prover.verdict']);
   });
 
+  it('gives the target\u2019s env settings to every test run and to Stryker, on top of the minimal environment', async () => {
+    const { deps, calls } = fakeDeps({ changes: [change(NEW_TEST, 'added')], mutants: [killedBy(SURVIVOR, NEW_TEST)] });
+    const verdict = await proveTaskA(inputA(deps, { env: { TZ: 'UTC' } }));
+    expect(verdict.passed).toBe(true);
+    for (const options of [...calls.repeated, ...calls.suite]) {
+      expect(options.env).toMatchObject({ TZ: 'UTC', CI: 'true' });
+      expect(options.env).not.toHaveProperty('GITHUB_TOKEN');
+    }
+    expect(calls.repeated).toHaveLength(1);
+    expect(calls.suite).toHaveLength(1);
+    expect(calls.breaks[0]?.env).toEqual({ TZ: 'UTC' });
+  });
+
   it('stops after the diff guard when task A touches source code', async () => {
     const { deps, calls } = fakeDeps({ changes: [change('src/pricing.ts'), change(NEW_TEST, 'added')] });
     const verdict = await proveTaskA(inputA(deps));

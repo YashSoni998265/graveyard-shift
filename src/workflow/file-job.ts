@@ -33,6 +33,7 @@ import { commitAll, diffAgainstHead, discardChanges, resetBranch } from '../tool
 import { type SonarIssue, rangesForIssues } from '../tools/issues.ts';
 import type { LineRange } from '../tools/source.ts';
 import type { Mutant, TestRunner } from '../tools/stryker.ts';
+import { commandWithEnv } from '../tools/tests.ts';
 import { type Pause, NO_PAUSE } from './drill.ts';
 import type { StageCheck } from './clock.ts';
 
@@ -67,6 +68,8 @@ export interface FileJobSettings {
   /** Absent in practice mode, where SonarQube has no project (decision 12). */
   readonly sonarProject?: string;
   readonly strykerTimeoutMs?: number;
+  /** The target's environment settings (`env` in graveyard.yml) for its tests and Stryker; absent in practice mode. */
+  readonly env?: Readonly<Record<string, string>>;
 }
 
 /** The crew a file job calls; tests replace them with fakes. */
@@ -276,6 +279,7 @@ class FileRun {
       outDir: this.outDir,
       log: this.input.log,
       ...(timeoutMs === undefined ? {} : { timeoutMs }),
+      ...(this.input.settings.env === undefined ? {} : { env: this.input.settings.env }),
     };
   }
 
@@ -323,6 +327,7 @@ class FileRun {
       breakLabel,
       log: this.input.log,
       ...(settings.strykerTimeoutMs === undefined ? {} : { strykerTimeoutMs: settings.strykerTimeoutMs }),
+      ...(settings.env === undefined ? {} : { env: settings.env }),
     };
   }
 
@@ -364,7 +369,7 @@ class FileRun {
       packagePath: settings.packagePath,
       ranges: decision.ranges,
       mutants: decision.notCaught,
-      testCommand: settings.testCommand,
+      testCommand: commandWithEnv(settings.testCommand, settings.env),
       maxTestLines: settings.maxTestLinesPerFile,
     });
     const verdict = await this.writerLoop('A', prompt, (attempt) =>
@@ -385,7 +390,7 @@ class FileRun {
       packagePath: settings.packagePath,
       issues: item.issues,
       ...(settings.sonarProject === undefined ? {} : { sonarProject: settings.sonarProject }),
-      testCommand: settings.testCommand,
+      testCommand: commandWithEnv(settings.testCommand, settings.env),
       maxLines: settings.maxLinesChangedPerFix,
     });
     const verdict = await this.writerLoop('B', prompt, (attempt) => this.deps.proveTaskB(this.proverInput(`mutants-b-${String(attempt)}`)));

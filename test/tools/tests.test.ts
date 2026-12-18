@@ -2,7 +2,8 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { runSuite, runTestsRepeatedly, selectionArgs } from '../../src/tools/tests.ts';
+import { minimalEnv } from '../../src/tools/process.ts';
+import { commandWithEnv, runSuite, runTestsRepeatedly, selectionArgs } from '../../src/tools/tests.ts';
 
 const node = process.execPath;
 
@@ -56,6 +57,20 @@ describe('selectionArgs', () => {
   });
 });
 
+describe('commandWithEnv', () => {
+  it('puts the env settings in front of the command, as a shell would take them', () => {
+    expect(commandWithEnv('npx jest', { TZ: 'UTC' })).toBe('TZ=UTC npx jest');
+    expect(commandWithEnv('npx jest', { TZ: 'UTC', LANG: 'en_US.UTF-8' })).toBe('TZ=UTC LANG=en_US.UTF-8 npx jest');
+    expect(commandWithEnv('npx jest')).toBe('npx jest');
+  });
+
+  it('quotes values a shell would split or expand', () => {
+    expect(commandWithEnv('npx jest', { NAME: 'a b' })).toBe("NAME='a b' npx jest");
+    expect(commandWithEnv('npx jest', { NAME: "it's $HOME" })).toBe(String.raw`NAME='it'\''s $HOME' npx jest`);
+    expect(commandWithEnv('npx jest', { EMPTY: '' })).toBe("EMPTY='' npx jest");
+  });
+});
+
 describe('runSuite', () => {
   it('passes on exit code 0 and fails otherwise', async () => {
     const passing = await runSuite({ cwd: root, command: [node, '-e', 'process.exit(0)'] });
@@ -69,6 +84,11 @@ describe('runSuite', () => {
     const run = await runSuite({ cwd: root, command: [node, '-e', 'setTimeout(() => {}, 30000)'], timeoutMs: 200 });
     expect(run.passed).toBe(false);
     expect(run.timedOut).toBe(true);
+  });
+
+  it('runs with the environment it is given, like a target\u2019s TZ setting', async () => {
+    const run = await runSuite({ cwd: root, command: [node, '-e', 'process.stdout.write(String(process.env.TZ))'], env: minimalEnv(process.env, { TZ: 'UTC' }) });
+    expect(run.stdout).toBe('UTC');
   });
 
   it('accepts the command as one string, as graveyard.yml writes it', async () => {
