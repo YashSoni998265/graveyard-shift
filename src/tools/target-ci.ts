@@ -22,7 +22,7 @@ export const CONVERTER_TARGET_PATH = '.github/graveyard-shift/stryker-to-sonar.m
 /** Test files SonarQube should not count as source when they sit next to it. */
 export const SONAR_TEST_EXCLUSIONS = ['**/*.test.*', '**/*.spec.*', '**/__tests__/**', '**/__mocks__/**'];
 
-const SAFE_PATH = /^[\w.-]+(?:\/[\w.-]+)*\/?$/;
+const PATH_PART = /^[\w.-]+$/;
 const SONAR_KEY = /^[\w.:-]+$/;
 
 /** Thrown when a setting cannot go into the workflow safely. */
@@ -47,8 +47,11 @@ function checkText(name: string, value: string): string {
 }
 
 function safePath(name: string, value: string): string {
-  const path = posix.normalize(value).replace(/\/+$/, '') || '.';
-  if (!SAFE_PATH.test(path) || path.split('/').includes('..') || path.startsWith('/')) {
+  let end = value.length;
+  while (end > 1 && value[end - 1] === '/') end -= 1;
+  const path = posix.normalize(value.slice(0, end));
+  const parts = path.split('/');
+  if (!parts.every((part) => PATH_PART.test(part)) || parts.includes('..')) {
     throw new TargetCiError(`${name} "${value}" must be a plain relative path (letters, digits, . _ - /)`);
   }
   return path;

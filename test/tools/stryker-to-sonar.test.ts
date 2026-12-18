@@ -1,5 +1,6 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { repoTempDir } from '../helpers/repo-tmp.ts';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -24,7 +25,8 @@ import {
 let root: string;
 
 beforeAll(() => {
-  root = mkdtempSync(join(tmpdir(), 'graveyard-stryker-sonar-'));
+  // Inside the repo: the command line only takes files inside the folder it runs in (the tests run in the repo).
+  root = repoTempDir('stryker-sonar-');
 });
 
 afterAll(() => {
@@ -290,7 +292,7 @@ describe('main', () => {
     writeFileSync(diffPath, ['--- a/src/take.ts', '+++ b/src/take.ts', '@@ -1,0 +2,3 @@', '+a', '+b', '+c'].join('\n'));
     const reportPath = join(root, 'mutation.json');
     writeFileSync(reportPath, JSON.stringify(report([{ status: 'Survived', start: [2, 7], end: [2, 21], replacement: 'false' }])));
-    const out = join(root, 'out', 'sonar.json');
+    const out = join(root, 'sonar.json');
     const io = capture();
     expect(main(['convert', '--diff', diffPath, '--report', reportPath, '--out', out], io)).toBe(0);
     const written = JSON.parse(readFileSync(out, 'utf8')) as SonarExternalReport;
@@ -315,6 +317,30 @@ describe('main', () => {
     const wrong = capture();
     expect(main(['convert', '--diff', join(root, 'changes.diff'), '--report', notReport, '--out', join(root, 'x.json')], wrong)).toBe(1);
     expect(wrong.errors).toEqual(['stryker-to-sonar: not a Stryker JSON report: it has no "files"']);
+  });
+
+  it('refuses files outside the folder it runs in, an output folder that does not exist, and an output that names no file', () => {
+    const outside = mkdtempSync(join(tmpdir(), 'graveyard-outside-'));
+    try {
+      const diffPath = join(outside, 'changes.diff');
+      writeFileSync(diffPath, DIFF);
+      const io = capture();
+      expect(main(['ranges', '--diff', diffPath], io)).toBe(1);
+      expect(io.errors[0]).toMatch(/changes\.diff is outside /);
+      const inside = join(root, 'changes.diff');
+      const report = join(root, 'mutation.json');
+      const elsewhere = capture();
+      expect(main(['convert', '--diff', inside, '--report', report, '--out', join(outside, 'x.json')], elsewhere)).toBe(1);
+      expect(elsewhere.errors[0]).toContain('is outside');
+    } finally {
+      rmSync(outside, { recursive: true, force: true });
+    }
+    const noFolder = capture();
+    expect(main(['convert', '--diff', join(root, 'changes.diff'), '--report', join(root, 'mutation.json'), '--out', join(root, 'nope', 'x.json')], noFolder)).toBe(1);
+    expect(noFolder.errors[0]).toContain('ENOENT');
+    const noName = capture();
+    expect(main(['convert', '--diff', join(root, 'changes.diff'), '--report', join(root, 'mutation.json'), '--out', `${root}/..`], noName)).toBe(2);
+    expect(noName.errors[0]).toContain('--out must name a file');
   });
 
   it('imports only Node\u2019s own modules, so a target repo can run its copy as it is', () => {

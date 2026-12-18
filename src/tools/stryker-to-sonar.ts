@@ -11,9 +11,10 @@
 //   node stryker-to-sonar.ts convert --diff <changes.diff> --report <mutation.json> --out <issues.json> [--package-path <dir>]
 //
 // The diff is `git diff` of the pull request (any context size); its paths are relative to the repo root. Stryker runs
-// in the package folder, so the report's paths and the `--mutate` value are relative to that folder.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, posix, resolve } from 'node:path';
+// in the package folder, so the report's paths and the `--mutate` value are relative to that folder. Every file on the
+// command line must be inside the folder the command runs in (the output's folder must exist already).
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, posix, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -35,7 +36,8 @@ export const NOT_CAUGHT_STATUSES: readonly string[] = ['Survived', 'NoCoverage',
 
 const SOURCE_FILE = /\.(?:[cm]?[jt]s|[jt]sx)$/;
 const DECLARATION_FILE = /\.d\.[cm]?ts$/;
-const TEST_FILE = /(?:^|\/)(?:__tests__|__mocks__)\/|\.(?:test|spec)\.[^/]+$/;
+const TEST_FOLDER = /(?:^|\/)(?:__tests__|__mocks__)\//;
+const TEST_NAME = /\.(?:test|spec)\.[^/]+$/;
 const HUNK_HEADER = /^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/;
 const SNIPPET_LENGTH = 60;
 
@@ -54,9 +56,17 @@ function toRanges(lines: readonly number[]): ChangedRange[] {
   return ranges;
 }
 
+/** `path` without its trailing slashes; a loop rather than a regex, so it stays linear (SonarQube S8786). */
+function withoutTrailingSlashes(path: string): string {
+  let end = path.length;
+  while (end > 0 && path[end - 1] === '/') end -= 1;
+  return path.slice(0, end);
+}
+
 /** The path after `+++ `, without git's `b/` prefix; undefined for a deleted file. */
 function newPath(header: string): string | undefined {
-  let path = header.slice(4).replace(/\t.*$/, '');
+  const tab = header.indexOf('\t');
+  let path = header.slice(4, tab < 0 ? undefined : tab);
   if (path.startsWith('"') && path.endsWith('"')) path = path.slice(1, -1);
   if (path === '/dev/null') return undefined;
   return path.startsWith('b/') ? path.slice(2) : path;
@@ -111,7 +121,7 @@ export function changedLines(diff: string): Map<string, ChangedRange[]> {
 
 /** `path` relative to the package folder; undefined when it is outside it. */
 export function packageRelative(repoPath: string, packagePath: string): string | undefined {
-  const pkg = posix.normalize(packagePath).replace(/\/+$/, '');
+  const pkg = withoutTrailingSlashes(posix.normalize(packagePath));
   if (pkg === '.' || pkg === '') return repoPath;
   return repoPath.startsWith(`${pkg}/`) ? repoPath.slice(pkg.length + 1) : undefined;
 }
@@ -123,13 +133,13 @@ export function repoRelative(packageFile: string, packagePath: string): string {
 
 /** True for a JavaScript or TypeScript source file that Stryker should mutate: not a test, mock or declaration file. */
 export function isMutableSource(path: string): boolean {
-  return SOURCE_FILE.test(path) && !DECLARATION_FILE.test(path) && !TEST_FILE.test(path);
+  return SOURCE_FILE.test(path) && !DECLARATION_FILE.test(path) && !TEST_FOLDER.test(path) && !TEST_NAME.test(path);
 }
 
 function isIncluded(path: string, include: readonly string[]): boolean {
   if (include.length === 0) return true;
   return include.some((entry) => {
-    const prefix = posix.normalize(entry).replace(/\/+$/, '');
+    const prefix = withoutTrailingSlashes(posix.normalize(entry));
     return prefix === '.' || path === prefix || path.startsWith(`${prefix}/`);
   });
 }
@@ -369,12 +379,30 @@ class UsageError extends Error {
   }
 }
 
+/**
+ * The real path of `path`, which must be inside the folder the command runs in (SonarQube S8707): the CI keeps its
+ * files in the checkout, and nothing on the command line can reach outside it.
+ */
+export function pathInsideCwd(path: string): string {
+  const base = realpathSync(process.cwd());
+  const real = realpathSync(path);
+  if (real !== base && !real.startsWith(base + sep)) throw new Error(`${path} is outside ${base}`);
+  return real;
+}
+
+/** Where to write `path`: its folder must exist inside the folder the command runs in. */
+function outputPathInsideCwd(path: string): string {
+  const name = basename(path);
+  if (name === '' || name === '.' || name === '..') throw new UsageError(`--out must name a file, not "${path}"`);
+  return join(pathInsideCwd(dirname(path)), name);
+}
+
 function runRanges(args: readonly string[], io: Io): void {
   const { values } = parseArgs({
     args: [...args],
     options: { diff: { type: 'string' }, 'package-path': { type: 'string', default: '.' }, include: { type: 'string', multiple: true } },
   });
-  const changed = changedLines(readFileSync(required(values, 'diff'), 'utf8'));
+  const changed = changedLines(readFileSync(pathInsideCwd(required(values, 'diff')), 'utf8'));
   io.out(mutateSpec(changed, { packagePath: values['package-path'], include: values.include ?? [] }));
 }
 
@@ -389,11 +417,11 @@ function runConvert(args: readonly string[], io: Io): void {
     },
   });
   const [diffPath, reportPath, out] = [required(values, 'diff'), required(values, 'report'), required(values, 'out')];
-  const changed = changedLines(readFileSync(diffPath, 'utf8'));
-  const report = readStrykerReport(JSON.parse(readFileSync(reportPath, 'utf8')) as unknown);
+  const target = outputPathInsideCwd(out);
+  const changed = changedLines(readFileSync(pathInsideCwd(diffPath), 'utf8'));
+  const report = readStrykerReport(JSON.parse(readFileSync(pathInsideCwd(reportPath), 'utf8')) as unknown);
   const sonar = toSonarReport(report, changed, { packagePath: values['package-path'] });
-  mkdirSync(dirname(resolve(out)), { recursive: true });
-  writeFileSync(out, `${JSON.stringify(sonar, null, 2)}\n`);
+  writeFileSync(target, `${JSON.stringify(sonar, null, 2)}\n`);
   for (const issue of sonar.issues) {
     const { filePath, textRange, message } = issue.primaryLocation;
     io.out(`${filePath}:${String(textRange.startLine)}: ${message}`);

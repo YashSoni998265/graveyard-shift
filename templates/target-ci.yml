@@ -32,13 +32,15 @@ jobs:
       - name: Tests with coverage (lcov)
         working-directory: %%PACKAGE_PATH%%
         run: %%COVERAGE_COMMAND%%
-      # On a pull request the checkout is GitHub's merge commit; its first parent is the base branch.
+      # On a pull request the checkout is GitHub's merge commit; its first parent is the base branch. The converter only
+      # reads and writes files inside the checkout, so its files go to .graveyard-shift/ (never committed, never scanned).
       - name: Lines this pull request changed
         id: changes
         if: github.event_name == 'pull_request'
         run: |
-          git diff --no-color --no-ext-diff --unified=0 HEAD^1 HEAD > "$RUNNER_TEMP/changes.diff"
-          mutate="$(node --disable-warning=ExperimentalWarning %%CONVERTER%% ranges --diff "$RUNNER_TEMP/changes.diff" --package-path %%PACKAGE_PATH%% %%INCLUDE_ARGS%%)"
+          mkdir -p .graveyard-shift
+          git diff --no-color --no-ext-diff --unified=0 HEAD^1 HEAD > .graveyard-shift/changes.diff
+          mutate="$(node --disable-warning=ExperimentalWarning %%CONVERTER%% ranges --diff .graveyard-shift/changes.diff --package-path %%PACKAGE_PATH%% %%INCLUDE_ARGS%%)"
           echo "Stryker will mutate: ${mutate:-nothing}"
           echo "mutate=$mutate" >> "$GITHUB_OUTPUT"
       - name: Install Stryker
@@ -57,7 +59,7 @@ jobs:
       - name: Mutants not caught → SonarQube external issues
         id: convert
         if: steps.stryker.outcome == 'success'
-        run: node --disable-warning=ExperimentalWarning %%CONVERTER%% convert --diff "$RUNNER_TEMP/changes.diff" --report %%PACKAGE_PATH%%/reports/mutation/mutation.json --out "$RUNNER_TEMP/stryker-sonar.json" --package-path %%PACKAGE_PATH%%
+        run: node --disable-warning=ExperimentalWarning %%CONVERTER%% convert --diff .graveyard-shift/changes.diff --report %%PACKAGE_PATH%%/reports/mutation/mutation.json --out .graveyard-shift/stryker-sonar.json --package-path %%PACKAGE_PATH%%
       - name: SonarQube Cloud scan
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         env:
@@ -71,7 +73,7 @@ jobs:
             -Dsonar.javascript.lcov.reportPaths=%%LCOV_PATH%%
             -Dsonar.qualitygate.wait=true
             -Dsonar.qualitygate.timeout=600
-            ${{ steps.convert.outcome == 'success' && format('-Dsonar.externalIssuesReportPaths={0}/stryker-sonar.json', runner.temp) || '' }}
+            ${{ steps.convert.outcome == 'success' && '-Dsonar.externalIssuesReportPaths=.graveyard-shift/stryker-sonar.json' || '' }}
       # A pull request whose mutants could not be checked is not green, even when its gate passed.
       - name: Fail when Stryker did not finish
         if: steps.stryker.outcome == 'failure' || steps.stryker.outcome == 'cancelled'

@@ -95,7 +95,8 @@ describe('renderTargetCi for cron-parser', () => {
     expect(stryker.run).toBe('npx stryker run --testRunner jest --coverageAnalysis perTest --reporters json,clear-text --mutate "$MUTATE"');
     const convert = step(flow, 'Mutants not caught → SonarQube external issues');
     expect(convert.if).toBe("steps.stryker.outcome == 'success'");
-    expect(convert.run).toContain('convert --diff "$RUNNER_TEMP/changes.diff" --report ./reports/mutation/mutation.json');
+    expect(convert.run).toContain('convert --diff .graveyard-shift/changes.diff --report ./reports/mutation/mutation.json --out .graveyard-shift/stryker-sonar.json');
+    expect(changes.run).toContain('mkdir -p .graveyard-shift');
     expect(step(flow, 'Fail when Stryker did not finish').if).toBe("steps.stryker.outcome == 'failure' || steps.stryker.outcome == 'cancelled'");
   });
 
@@ -111,7 +112,7 @@ describe('renderTargetCi for cron-parser', () => {
       '-Dsonar.exclusions=**/*.test.*,**/*.spec.*,**/__tests__/**,**/__mocks__/**',
       '-Dsonar.javascript.lcov.reportPaths=coverage/lcov.info',
       '-Dsonar.qualitygate.wait=true',
-      "format('-Dsonar.externalIssuesReportPaths={0}/stryker-sonar.json', runner.temp)",
+      "'-Dsonar.externalIssuesReportPaths=.graveyard-shift/stryker-sonar.json'",
     ]) {
       expect(args).toContain(arg);
     }
