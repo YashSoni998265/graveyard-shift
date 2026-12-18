@@ -1,13 +1,29 @@
 // The night as an Omega workflow, in practice mode, with Tirion, Stryker and the Prover faked
 // (test/helpers/night-fakes.ts). Each test gets its own state, runs and work folders.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { readEvents } from '../src/log.ts';
-import { EXIT, FINAL_EXIT_CODES, type NightOptions, practiceSettings, runNight, spentSince } from '../src/night.ts';
-import { loadConfig } from '../src/config.ts';
+import {
+  EXIT,
+  FINAL_EXIT_CODES,
+  type NightOptions,
+  nightRequest,
+  practiceSettings,
+  repoSettings,
+  runDirFor,
+  runNight,
+  scoutTargets,
+  spentSince,
+  stateDirFor,
+} from '../src/night.ts';
+import { ConfigError, loadConfig } from '../src/config.ts';
+import { Secrets } from '../src/env.ts';
+import type { ScoutSources } from '../src/roles/scout.ts';
+import { type CloneOptions, cloneWorkFolder } from '../src/state/workdir.ts';
+import type { SonarIssue } from '../src/tools/issues.ts';
 import { LOCK_FILE } from '../src/state/lock.ts';
 import { CURRENT_NIGHT_FILE } from '../src/state/thread.ts';
 import { type FakeBehaviour, effectCounts, fakeNightDeps } from './helpers/night-fakes.ts';
@@ -221,11 +237,15 @@ describe('the night stops on purpose', () => {
     expect(readFileSync(s.logPath, 'utf8')).toContain('killed 1 leftover processes: 4242 (tirion)');
   });
 
-  it('runs only in practice mode until the real Scout exists', async () => {
+  it('refuses a real night until the Gatekeeper exists, and mixed or doubled modes', async () => {
     const s = setup();
-    const outcome = await runNight({ ...s.options, practice: false });
-    expect(outcome.exitCode).toBe(EXIT.usage);
-    expect(outcome.message).toContain('only `--practice` runs for now');
+    const real = await runNight({ ...s.options, practice: false });
+    expect(real.exitCode).toBe(EXIT.usage);
+    expect(real.message).toContain('add --dry-run to plan only, or --practice');
+    const both = await runNight({ ...s.options, dryRun: true });
+    expect(both).toMatchObject({ exitCode: EXIT.usage, message: expect.stringContaining('do not go together') as string });
+    const two = await runNight({ ...s.options, configPaths: ['graveyard.yml', 'targets/cron-parser.yml'] });
+    expect(two).toMatchObject({ exitCode: EXIT.usage, message: expect.stringContaining('--practice takes one --config') as string });
   });
 
   it('refuses settings that do not validate', async () => {
@@ -234,7 +254,7 @@ describe('the night stops on purpose', () => {
     try {
       const configPath = join(dir, 'bad.yml');
       writeFileSync(configPath, 'repo: nowhere\n');
-      const outcome = await runNight({ ...s.options, configPath });
+      const outcome = await runNight({ ...s.options, configPaths: [configPath] });
       expect(outcome.exitCode).toBe(EXIT.usage);
       expect(outcome.message).toContain('bad.yml is invalid');
       expect(outcome.message).toContain('repo: must look like github.com/OWNER/NAME');
@@ -247,7 +267,7 @@ describe('the night stops on purpose', () => {
     const s = setup();
     const configPath = join(s.dir, 'elsewhere.yml');
     writeFileSync(configPath, 'repo: nowhere\n');
-    const outcome = await runNight({ ...s.options, configPath });
+    const outcome = await runNight({ ...s.options, configPaths: [configPath] });
     expect(outcome.exitCode).toBe(EXIT.usage);
     expect(outcome.message).toContain('elsewhere.yml is invalid');
     expect(outcome.message).toContain('is outside the repository');
@@ -306,5 +326,145 @@ describe('practiceSettings', () => {
       writerModel: config.models.writer,
     });
     expect(practiceSettings(config).sonarProject).toBeUndefined();
+  });
+});
+
+describe('repoSettings and scoutTargets', () => {
+  const cron = loadConfig('targets/cron-parser.yml');
+
+  it("runs a target with every command and cap from its own settings file", () => {
+    expect(repoSettings(cron)).toMatchObject({
+      packagePath: '.',
+      testCommand: 'npx cross-env TZ=UTC jest',
+      testRunner: 'jest',
+      allowedPaths: ['src/'],
+      sonarProject: 'YashSoni998265_cron-parser',
+      writerModel: 'claude-sonnet-5-5',
+    });
+  });
+
+  it('names file ids after the repo, adding the owner when two repos share a name, and refuses a repo twice', () => {
+    const other = { ...cron, repo: 'github.com/Someone/Cron-Parser' };
+    expect(scoutTargets([{ config: cron, path: 'a.yml' }]).map((target) => target.idPrefix)).toEqual(['cron-parser']);
+    expect(scoutTargets([{ config: cron, path: 'a.yml' }, { config: other, path: 'b.yml' }]).map((target) => target.idPrefix)).toEqual([
+      'yashsoni998265-cron-parser',
+      'someone-cron-parser',
+    ]);
+    expect(() => scoutTargets([{ config: cron, path: 'a.yml' }, { config: cron, path: 'b.yml' }])).toThrow(ConfigError);
+    expect(() => scoutTargets([{ config: cron, path: 'a.yml' }, { config: cron, path: 'b.yml' }])).toThrow(
+      'repo: github.com/YashSoni998265/cron-parser is already in a.yml',
+    );
+  });
+
+  it('keeps each kind of night in its own state and run folders', () => {
+    const start = new Date('2026-12-18T00:30:00');
+    expect(stateDirFor('/s', 'practice')).toBe(join('/s', 'practice'));
+    expect(stateDirFor('/s', 'dry-run')).toBe(join('/s', 'dry-run'));
+    expect(stateDirFor('/s', 'real')).toBe('/s');
+    expect(runDirFor('/r', 'practice', start)).toBe(join('/r', 'practice'));
+    expect(runDirFor('/r', 'dry-run', start)).toBe(join('/r', '2026-12-18-dry-run'));
+    expect(runDirFor('/r', 'real', start)).toBe(join('/r', '2026-12-18'));
+  });
+});
+
+describe('a dry-run night', () => {
+  const SECRETS = new Secrets({ SONARQUBE_TOKEN: 'sqa_fake', ANTHROPIC_API_KEY: 'sk-ant-fake' });
+
+  /** A local git repo with a master branch, standing in for a fork on GitHub. */
+  function upstream(dir: string): string {
+    const repo = join(dir, 'upstream');
+    mkdirSync(join(repo, 'src'), { recursive: true });
+    writeFileSync(join(repo, 'src', 'a.ts'), 'export const a = 1;\n');
+    const git = (args: string[]): void => {
+      execFileSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args]);
+    };
+    git(['init', '-q', '-b', 'master']);
+    git(['add', '-A']);
+    git(['commit', '-q', '-m', 'upstream']);
+    return repo;
+  }
+
+  function issue(key: string, path: string): SonarIssue {
+    return { key, rule: 'typescript:S1', component: `p:${path}`, message: 'm', line: 1, impacts: [{ softwareQuality: 'MAINTAINABILITY', severity: 'LOW' }] };
+  }
+
+  function sources(): ScoutSources {
+    return {
+      openIssues: (project) => Promise.resolve(project === 'YashSoni998265_cron-parser' ? [issue('C1', 'src/CronDate.ts')] : [issue('O1', 'src/o.ts')]),
+      fileMeasures: () => Promise.resolve(new Map([['src/CronDate.ts', { path: 'src/CronDate.ts', coverage: 50, cognitiveComplexity: 40 }]])),
+      openPullRequests: () => Promise.resolve([]),
+      writeReasons: () => Promise.resolve('{"reasons": {"cron-parser-src-crondate": "Date maths with half the branches untested."}}'),
+    };
+  }
+
+  it('clones every target, plans them as one list and runs no file job', async () => {
+    const s = setup();
+    const source = upstream(s.dir);
+    const dir = repoTempDir('dry-run-');
+    try {
+      const otherConfig = join(dir, 'other.yml');
+      writeFileSync(otherConfig, readFileSync('targets/cron-parser.yml', 'utf8').replace('YashSoni998265/cron-parser', 'o/other').replace('YashSoni998265_cron-parser', 'o_other'));
+      const cloned: string[] = [];
+      const deps = {
+        ...s.options.deps,
+        cloneRepo: (options: CloneOptions) => {
+          cloned.push(`${options.url} ${options.branch}`);
+          return cloneWorkFolder({ ...options, url: source });
+        },
+        scoutSources: sources(),
+      };
+      const outcome = await runNight({ ...s.options, practice: false, dryRun: true, configPaths: ['targets/cron-parser.yml', otherConfig], secrets: SECRETS, deps });
+
+      expect(outcome.exitCode).toBe(EXIT.ok);
+      expect(cloned).toEqual(['https://github.com/YashSoni998265/cron-parser.git master', 'https://github.com/o/other.git master']);
+      expect(gitLog(join(s.dir, 'work', 'cron-parser'), 'graveyard-base')).toEqual(['upstream']);
+      const runs = join(s.dir, 'runs');
+      const [runName] = readdirSync(runs);
+      expect(runName).toMatch(/^\d{4}-\d{2}-\d{2}-dry-run$/);
+      const log = readFileSync(join(runs, runName ?? '', 'night.log'), 'utf8');
+      expect(log).toMatch(/night started \(dry run: plans only, no pull requests; github\.com\/YashSoni998265\/cron-parser, github\.com\/o\/other\); thread night-\d{4}-\d{2}-\d{2}-dry-run-/);
+      expect(log).toMatch(/work folder \S+cron-parser: a fresh clone of github\.com\/YashSoni998265\/cron-parser master, base [0-9a-f]{7}/);
+      expect(log).toContain("dry run: no Writer runs tonight, so Tirion's preflight checks are skipped");
+      expect(log).toContain('plan: 2 files from 2 repos, 0 issues left out (plan.md)');
+      expect(log).toContain('#1 src/CronDate.ts (YashSoni998265/cron-parser): 1 issue, 50% covered, cognitive complexity 40, risk 20 — Date maths with half the branches untested.');
+      expect(log).toContain('dry run: no file jobs tonight; the plan is in');
+      expect(log).toContain('dry run: no pull requests to watch');
+      expect(log).toContain('dry run: 2 files planned (plan.md); no file jobs ran and no pull requests were opened');
+      expect(log).toMatch(/night finished: run \S+ succeeded/);
+      expect(existsSync(join(runs, runName ?? '', 'plan.md'))).toBe(true);
+      expect(effectCounts(s.effects)).toEqual({});
+      expect(existsSync(join(s.dir, 'state', 'dry-run', CURRENT_NIGHT_FILE))).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('stops before cloning or any model call when a secret is missing, naming it but no value', async () => {
+    const s = setup();
+    let clones = 0;
+    const deps = { ...s.options.deps, cloneRepo: () => Promise.resolve(String(++clones)), scoutSources: sources() };
+    const outcome = await runNight({
+      ...s.options,
+      practice: false,
+      configPaths: ['targets/cron-parser.yml'],
+      dryRun: true,
+      secrets: new Secrets({ SONARQUBE_TOKEN: 'sqa_fake' }, '/x/.env'),
+      deps,
+    });
+    expect(outcome.exitCode).toBe(EXIT.preflight);
+    expect(outcome.message).toBe('preflight failed: ANTHROPIC_API_KEY in /x/.env: missing');
+    expect(outcome.message).not.toContain('sqa_fake');
+    expect(clones).toBe(0);
+  });
+
+  it('runs as a dry run when every settings file says dry_run: true', () => {
+    const dir = repoTempDir('dry-flag-');
+    try {
+      const path = join(dir, 'dry.yml');
+      writeFileSync(path, readFileSync('targets/cron-parser.yml', 'utf8').replace('dry_run: false', 'dry_run: true'));
+      expect(nightRequest({ practice: false, configPaths: [path] })).toMatchObject({ mode: 'dry-run' });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

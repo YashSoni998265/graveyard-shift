@@ -1,0 +1,56 @@
+09:42  night       starting thread night-2026-12-18-dry-run-c78f36df again: it has no run to resume
+09:42  night       preflight: ok — SONARQUBE_TOKEN in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+09:42  night       preflight: ok — ANTHROPIC_API_KEY in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+09:42  night       work folder /Users/yashsoni/.graveyard/work/cron-parser: a fresh clone of github.com/YashSoni998265/cron-parser master, base 47acb2d
+09:42  night       dry run: no Writer runs tonight, so Tirion's preflight checks are skipped
+09:42  scout       github.com/YashSoni998265/cron-parser: 28 open issues in SonarQube (YashSoni998265_cron-parser), measures for 40 files, 0 open pull requests by people; 5 files kept (max_prs_per_night 8), 11 issues left out
+09:42  scout       github.com/YashSoni998265/cron-parser: claude-haiku-5-5 wrote 5 of 5 reason lines
+09:42  scout       plan: 5 files from 1 repos, 11 issues left out (plan.md)
+09:42  scout       #1 src/CronExpression.ts (YashSoni998265/cron-parser): 1 issues, no coverage measure, cognitive complexity 96, risk 96 — Swaps global parseInt for Number.parseInt at line 219 in a file with complexity 96 and no test coverage.
+09:42  scout       #2 src/CronExpressionParser.ts (YashSoni998265/cron-parser): 13 issues, no coverage measure, cognitive complexity 85, risk 85 — Clears 13 S7773 flags (parseInt, isNaN, NaN calls) in a complexity-85 file with no test coverage, so behaviour changes need careful review.
+09:42  scout       #3 src/CronFieldCollection.ts (YashSoni998265/cron-parser): 1 issues, no coverage measure, cognitive complexity 70, risk 70 — Fixes one parseInt call at line 168 in a file with complexity 70 and no test coverage, so the change lacks test safety net.
+09:42  scout       #4 src/fields/CronField.ts (YashSoni998265/cron-parser): 1 issues, no coverage measure, cognitive complexity 24, risk 24 — Changes the object-literal default on the options parameter at line 95 in a complexity-24 file that has no test coverage.
+09:42  scout       #5 src/CronFileParser.ts (YashSoni998265/cron-parser): 1 issues, no coverage measure, cognitive complexity 8, risk 8 — Simplifies the line 60 regex, whose super-linear backtracking can slow parsing, in a low-complexity file with no coverage measure.
+09:42  scout       left out AaKAKGGqi1fEi6AzsH90 in .github/workflows/release.yml: has a SECURITY impact: a person handles it
+09:42  scout       left out AaKAKGFTi1fEi6AzsH9z in .github/workflows/pr-quality.yml: has a SECURITY impact: a person handles it
+09:42  scout       left out AaKAKGHni1fEi6AzsH-O in scripts/render-pr-quality-comment.mjs: has a SECURITY impact: a person handles it
+09:42  scout       left out AaKAKGHmi1fEi6AzsH-N in scripts/generate-coverage-badges.mjs: has a SECURITY impact: a person handles it
+09:42  scout       left out AaKAKGGri1fEi6AzsH91 in .github/workflows/documentation.yml: has a SECURITY impact: a person handles it
+09:42  scout       left out AaKAKGHii1fEi6AzsH-I in benchmarks/index.ts: outside allowed_paths
+09:42  scout       left out AaKAKGHii1fEi6AzsH-J in benchmarks/index.ts: outside allowed_paths
+09:42  scout       left out AaKAKGHki1fEi6AzsH-L in benchmarks/pattern.ts: outside allowed_paths
+09:42  scout       left out AaKAKGHki1fEi6AzsH-M in benchmarks/pattern.ts: outside allowed_paths
+09:42  scout       left out AaKAKGHji1fEi6AzsH-K in benchmarks/version-manager.ts: has a SECURITY impact: a person handles it
+09:42  scout       left out AaKAKGGri1fEi6AzsH92 in .github/workflows/push.yml: has a SECURITY impact: a person handles it
+09:42  scout       dry run: no file jobs tonight; the plan is in /Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-18-dry-run/plan.md
+09:42  watch       dry run: no pull requests to watch (watch mode comes in docs/plan.md §5 step 10)
+09:42  reporter    dry run: 5 files planned (plan.md); no file jobs ran and no pull requests were opened
+09:42  night       night finished: run workflow_run_b0a5baf9-6e30-4a71-9f7e-15b6a78d088c succeeded
+09:43  night       night started (dry run: plans only, no pull requests; github.com/YashSoni998265/cron-parser); thread night-2026-12-18-dry-run-8a7eaac0; the night ends at 06:55 (stop_at 06:55; start 09:43 + 6 h = 15:43)
+09:43  night       preflight: ok — SONARQUBE_TOKEN in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+09:43  night       preflight: ok — ANTHROPIC_API_KEY in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+09:43  night       work folder /Users/yashsoni/.graveyard/work/cron-parser: a fresh clone of github.com/YashSoni998265/cron-parser master, base 47acb2d
+09:43  night       dry run: no Writer runs tonight, so Tirion's preflight checks are skipped
+09:43  scout       github.com/YashSoni998265/cron-parser: 28 open issues in SonarQube (YashSoni998265_cron-parser), measures for 40 files (SonarQube has no coverage for this project, so files rank by complexity alone), 0 open pull requests by people; 5 files kept (max_prs_per_night 8), 11 issues left out
+09:44  scout       github.com/YashSoni998265/cron-parser: claude-haiku-5-5 wrote 5 of 5 reason lines
+09:44  scout       plan: 5 files from 1 repo, 11 issues left out (plan.md)
+09:44  scout       #1 src/CronExpression.ts (YashSoni998265/cron-parser): 1 issue, coverage unknown, cognitive complexity 96, risk 96 — Replaces a global parseInt call at line 219 in a very complex file (complexity 96); a low-risk edit, but the parsing logic is hard to follow.
+09:44  scout       #2 src/CronExpressionParser.ts (YashSoni998265/cron-parser): 13 issues, coverage unknown, cognitive complexity 85, risk 85 — Thirteen mostly mechanical fixes replace global parseInt, isNaN and NaN with Number equivalents between lines 293 and 612 in a complexity-85 parser.
+09:44  scout       #3 src/CronFieldCollection.ts (YashSoni998265/cron-parser): 1 issue, coverage unknown, cognitive complexity 70, risk 70 — Swapping the parseInt call at line 168 for Number.parseInt is a one-line change in a complexity-70 collection, so review is quick.
+09:44  scout       #4 src/fields/CronField.ts (YashSoni998265/cron-parser): 1 issue, coverage unknown, cognitive complexity 24, risk 24 — Line 95 uses an object literal as the default for options; the fix is small in this field class (complexity 24).
+09:44  scout       #5 src/CronFileParser.ts (YashSoni998265/cron-parser): 1 issue, coverage unknown, cognitive complexity 8, risk 8 — The regex at line 60 backtracks super-linearly and may slow parsing on long inputs; the file is simple (complexity 8), so the fix is contained.
+09:44  scout       left out AaKAKGGqi1fEi6AzsH90 in .github/workflows/release.yml: has a SECURITY impact: a person handles it
+09:44  scout       left out AaKAKGFTi1fEi6AzsH9z in .github/workflows/pr-quality.yml: has a SECURITY impact: a person handles it
+09:44  scout       left out AaKAKGHni1fEi6AzsH-O in scripts/render-pr-quality-comment.mjs: has a SECURITY impact: a person handles it
+09:44  scout       left out AaKAKGHmi1fEi6AzsH-N in scripts/generate-coverage-badges.mjs: has a SECURITY impact: a person handles it
+09:44  scout       left out AaKAKGGri1fEi6AzsH91 in .github/workflows/documentation.yml: has a SECURITY impact: a person handles it
+09:44  scout       left out AaKAKGHii1fEi6AzsH-I in benchmarks/index.ts: outside allowed_paths
+09:44  scout       left out AaKAKGHii1fEi6AzsH-J in benchmarks/index.ts: outside allowed_paths
+09:44  scout       left out AaKAKGHki1fEi6AzsH-L in benchmarks/pattern.ts: outside allowed_paths
+09:44  scout       left out AaKAKGHki1fEi6AzsH-M in benchmarks/pattern.ts: outside allowed_paths
+09:44  scout       left out AaKAKGHji1fEi6AzsH-K in benchmarks/version-manager.ts: has a SECURITY impact: a person handles it
+09:44  scout       left out AaKAKGGri1fEi6AzsH92 in .github/workflows/push.yml: has a SECURITY impact: a person handles it
+09:44  scout       dry run: no file jobs tonight; the plan is in /Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-18-dry-run/plan.md
+09:44  watch       dry run: no pull requests to watch (watch mode comes in docs/plan.md §5 step 10)
+09:44  reporter    dry run: 5 files planned (plan.md); no file jobs ran and no pull requests were opened
+09:44  night       night finished: run workflow_run_8493963c-9efd-4715-b171-1be0f46a52f4 succeeded

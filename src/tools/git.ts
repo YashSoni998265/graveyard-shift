@@ -1,6 +1,7 @@
 // The few git commands the night runs in its work folder: commits with the crew's own identity, the current SHA,
 // and resets. Every command runs without a shell, with the minimal environment (no secrets).
-// Pushes, branches on GitHub and pull requests come with the Gatekeeper (docs/plan.md §5 step 9).
+// Real nights clone their target here. Pushes, branches on GitHub and pull requests come with the Gatekeeper
+// (docs/plan.md §5 step 9).
 import { minimalEnv, runProcess } from './process.ts';
 
 /** The crew's commit identity; commits are never signed. */
@@ -18,6 +19,18 @@ export async function git(repoDir: string, args: readonly string[]): Promise<str
     throw new Error(`git ${args.join(' ')} failed (exit ${String(result.exitCode)}): ${result.output.slice(-1_000).trim()}`);
   }
   return result.stdout;
+}
+
+/** `git clone --branch <branch> <url> <dir>`, run from `dir`'s parent; throws with the output's tail on failure. */
+export async function cloneRepo(url: string, dir: string, branch: string, parentDir: string): Promise<void> {
+  const result = await runProcess(['git', ...IDENTITY, 'clone', '--quiet', '--single-branch', '--branch', branch, '--', url, dir], {
+    cwd: parentDir,
+    timeoutMs: 600_000,
+    env: minimalEnv(),
+  });
+  if (result.exitCode !== 0) {
+    throw new Error(`git clone ${url} (${branch}) failed (exit ${String(result.exitCode)}): ${result.output.slice(-1_000).trim()}`);
+  }
 }
 
 /** The SHA of HEAD. */

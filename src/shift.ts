@@ -6,9 +6,9 @@ import { spawn } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ConfigError, DEFAULT_CONFIG_PATH, loadConfig } from './config.ts';
-import { NightLog, nightRunDir } from './log.ts';
-import { EXIT, FINAL_EXIT_CODES, REPO_ROOT } from './night.ts';
-import { CURRENT_NIGHT_FILE, readCurrentNight } from './state/thread.ts';
+import { NightLog } from './log.ts';
+import { EXIT, FINAL_EXIT_CODES, REPO_ROOT, runDirFor, stateDirFor } from './night.ts';
+import { CURRENT_NIGHT_FILE, type NightMode, readCurrentNight } from './state/thread.ts';
 import { describeNightEnd, nightWindow } from './workflow/clock.ts';
 
 /** How long the shift waits before restarting a crashed night. */
@@ -121,12 +121,19 @@ function startNight(command: readonly string[]): NightProcess {
   };
 }
 
+/** The kind of night the flags ask for. */
+export function shiftMode(args: readonly string[]): NightMode {
+  if (args.includes('--practice')) return 'practice';
+  return args.includes('--dry-run') ? 'dry-run' : 'real';
+}
+
 /** The night's folder and the line saying when it ends, read from the settings and current-night.json. */
 export function shiftStart(args: readonly string[], now: Date): { runDir: string; endLine: string } {
-  const practice = args.includes('--practice');
+  const mode = shiftMode(args);
+  // The first --config sets the night's window (night.ts uses its stop_at and min_hours too).
   const configIndex = args.indexOf('--config');
   const configPath = configIndex >= 0 ? (args[configIndex + 1] ?? '') : join(REPO_ROOT, DEFAULT_CONFIG_PATH);
-  const stateDir = join(REPO_ROOT, 'state', practice ? 'practice' : '');
+  const stateDir = stateDirFor(join(REPO_ROOT, 'state'), mode);
   let start = now;
   try {
     const saved = readCurrentNight(join(stateDir, CURRENT_NIGHT_FILE));
@@ -134,7 +141,7 @@ export function shiftStart(args: readonly string[], now: Date): { runDir: string
   } catch {
     // The night itself reports a broken current-night.json.
   }
-  const runDir = practice ? join(REPO_ROOT, 'runs', 'practice') : nightRunDir(join(REPO_ROOT, 'runs'), start);
+  const runDir = runDirFor(join(REPO_ROOT, 'runs'), mode, start);
   try {
     return { runDir, endLine: describeNightEnd(nightWindow(start, loadConfig(configPath))) };
   } catch (error) {

@@ -5,7 +5,7 @@
 import { cpSync, existsSync, mkdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
-import { commitAll, git } from '../tools/git.ts';
+import { cloneRepo, commitAll, git, headSha } from '../tools/git.ts';
 
 /** `~/.graveyard/work`. */
 export function defaultWorkRoot(home: string = homedir()): string {
@@ -61,6 +61,34 @@ export interface PrepareOptions {
   readonly workDir: string;
   /** The temp folders to stay out of; tests pass their own. */
   readonly tempRoots?: readonly string[];
+}
+
+export interface CloneOptions {
+  /** What to clone: `https://github.com/OWNER/NAME.git`, or a local path in tests. */
+  readonly url: string;
+  /** The target's main branch (base_branch). */
+  readonly branch: string;
+  readonly workDir: string;
+  readonly tempRoots?: readonly string[];
+}
+
+/** `https://github.com/OWNER/NAME.git` for `github.com/OWNER/NAME`. */
+export function cloneUrl(repo: string): string {
+  return `https://${repo}.git`;
+}
+
+/**
+ * A fresh clone of the target's main branch at `workDir`, with its head on the local branch `graveyard-base` too.
+ * Whatever was there before is removed. Returns the base commit's SHA.
+ */
+export async function cloneWorkFolder(options: CloneOptions): Promise<string> {
+  const workDir = assertOutsideTemp(options.workDir, options.tempRoots);
+  rmSync(workDir, { recursive: true, force: true });
+  mkdirSync(dirname(workDir), { recursive: true });
+  await cloneRepo(options.url, workDir, options.branch, dirname(workDir));
+  writeFileSync(join(workDir, '.git', 'info', 'exclude'), 'node_modules\nreports/\n.stryker-tmp/\n');
+  await git(workDir, ['branch', '-f', BASE_BRANCH, 'HEAD']);
+  return headSha(workDir);
 }
 
 /**

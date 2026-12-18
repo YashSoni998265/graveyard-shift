@@ -8,9 +8,13 @@
 // skips the steps and files that finished, and the file journal skips the stages inside the file in flight.
 // After a resume night.log says `picked up again: …` and, at the end, `finished steps redone: N`.
 //
-// Step outputs hold only paths, ids and counts (design rule 3); the details live on disk. Until the real Scout,
-// Gatekeeper, watch mode and Reporter exist (docs/plan.md §5 steps 8-11), only `--practice` runs: the Scout reads
-// practice/issues.json, there is no pull request, and watch and report write one line each.
+// Step outputs hold only paths, ids and counts (design rule 3); the details live on disk. Two kinds of night run until
+// the Gatekeeper, watch mode and Reporter exist (docs/plan.md §5 steps 9-11):
+//   - `--practice`: the Scout reads practice/issues.json, there is no pull request, and watch and report write one
+//     line each;
+//   - `--dry-run`: preflight clones each target (one per --config, decision 21) into the work folder, the real Scout
+//     reads SonarQube and gh and writes the plan, and no file job runs.
+// A real night (pull requests) is refused until the Gatekeeper exists.
 import { join, resolve } from 'node:path';
 import {
   SqliteWorkflowRunStore,
@@ -26,17 +30,21 @@ import {
 } from '@future-agi/omega-core';
 import type { OmegaWorkflow, JsonObject as StepOutput } from '@future-agi/omega-core';
 import { ConfigError, DEFAULT_CONFIG_PATH, type GraveyardConfig, loadConfig } from './config.ts';
-import { type JsonObject, NightLog, readEvents } from './log.ts';
+import { Secrets } from './env.ts';
+import { type JsonObject, NightLog, nightRunDir, readEvents } from './log.ts';
+import { type ScoutSources, type ScoutTarget, omegaReasonWriter, scout } from './roles/scout.ts';
 import { type StageJournal, RedoCounter, journalDir, openStepJournal } from './state/file-journal.ts';
 import { LOCK_FILE, LockBusyError, acquireLock } from './state/lock.ts';
 import { type Reaped, reapLeftovers } from './state/reaper.ts';
-import { CURRENT_NIGHT_FILE, type CurrentNight, clearCurrentNight, openNight } from './state/thread.ts';
-import { defaultWorkRoot, prepareWorkFolder } from './state/workdir.ts';
+import { CURRENT_NIGHT_FILE, type CurrentNight, type NightMode, clearCurrentNight, openNight } from './state/thread.ts';
+import { type CloneOptions, cloneUrl, cloneWorkFolder, defaultWorkRoot, prepareWorkFolder } from './state/workdir.ts';
+import { openPullRequests, repoSlug } from './tools/github.ts';
+import { SonarQubeClient } from './tools/sonarqube.ts';
 import { type NightWindow, type StageCheck, checkStage, describeNightEnd, nightWindow } from './workflow/clock.ts';
 import { NO_PAUSE, type Pause, drillPause } from './workflow/drill.ts';
 import { type FileJobDeps, type FileJobResult, type FileJobSettings, fileJob } from './workflow/file-job.ts';
-import { readPlan, scoutPractice } from './workflow/practice-scout.ts';
-import { type CommandRunner, PreflightError, tirionChecks } from './workflow/preflight.ts';
+import { PLAN_FILE, readPlan, scoutPractice } from './workflow/practice-scout.ts';
+import { type CommandRunner, type PreflightCheck, PreflightError, tirionChecks } from './workflow/preflight.ts';
 
 /** The process's exit codes; `npm run shift` restarts the night only after a crash (any other code or a signal). */
 export const EXIT = {
@@ -68,13 +76,26 @@ export interface NightDeps extends FileJobDeps {
   readonly reap: () => Promise<Reaped[]>;
   /** The drill's sleep. */
   readonly sleep: (ms: number) => Promise<void>;
+  /** Clones a target into its work folder; returns the base SHA. */
+  readonly cloneRepo: (options: CloneOptions) => Promise<string>;
+  /** What the real Scout reads (SonarQube, gh, the model). */
+  readonly scoutSources: ScoutSources;
 }
+
+/** The secrets a dry run needs: SonarQube's Web API and the Scout's model. */
+export const DRY_RUN_SECRETS = ['SONARQUBE_TOKEN', 'ANTHROPIC_API_KEY'] as const;
 
 export interface NightOptions {
   readonly practice: boolean;
+  /** Plan and report only: no file jobs and no pull requests. */
+  readonly dryRun?: boolean;
   readonly drill?: boolean;
   readonly drillSeconds?: number;
-  readonly configPath?: string;
+  /** One settings file per target repo (`--config`, repeatable); graveyard.yml when none. The first one's
+   * night-wide settings (stop_at, min_hours, budget_usd) set the night's window. */
+  readonly configPaths?: readonly string[];
+  /** The project's .env by default. */
+  readonly secrets?: Secrets;
   /** state/; practice mode uses state/practice inside it. */
   readonly stateRoot?: string;
   readonly runsRoot?: string;
@@ -101,9 +122,14 @@ export interface NightOutcome {
 
 /** Everything the steps share. Built anew by every process; the graph itself never depends on it. */
 interface NightContext {
+  /** The first settings file: the night-wide settings. */
   readonly config: GraveyardConfig;
+  readonly targets: readonly ScoutTarget[];
+  readonly mode: NightMode;
   readonly practice: boolean;
   readonly settings: FileJobSettings;
+  readonly secrets: Secrets;
+  readonly workRoot: string;
   readonly log: NightLog;
   readonly runDir: string;
   readonly journalDir: string;
@@ -137,6 +163,40 @@ export function practiceSettings(config: GraveyardConfig): FileJobSettings {
   };
 }
 
+/** The settings a target repo's file jobs run with, all from its settings file. */
+export function repoSettings(config: GraveyardConfig): FileJobSettings {
+  return {
+    packagePath: config.package_path,
+    testCommand: config.test_command,
+    testRunner: config.test_runner,
+    allowedPaths: config.allowed_paths,
+    maxLinesChangedPerFix: config.max_lines_changed_per_fix,
+    maxTestLinesPerFile: config.max_test_lines_per_file,
+    writerModel: config.models.writer,
+    sonarProject: config.sonarqube_project,
+    strykerTimeoutMs: STRYKER_TIMEOUT_MS,
+  };
+}
+
+/**
+ * One Scout target per settings file. File ids start with the repo's name, or `owner-name` when two targets share a
+ * name. The same repo twice is refused.
+ */
+export function scoutTargets(configs: readonly { readonly config: GraveyardConfig; readonly path: string }[]): ScoutTarget[] {
+  const seen = new Map<string, string>();
+  for (const { config, path } of configs) {
+    const earlier = seen.get(config.repo);
+    if (earlier !== undefined) throw new ConfigError(path, [`repo: ${config.repo} is already in ${earlier}`]);
+    seen.set(config.repo, path);
+  }
+  const names = configs.map(({ config }) => (repoSlug(config.repo).split('/')[1] ?? '').toLowerCase());
+  return configs.map(({ config, path }, index) => {
+    const name = names[index] ?? '';
+    const shared = names.filter((other) => other === name).length > 1;
+    return { config, configPath: path, idPrefix: (shared ? repoSlug(config.repo).replace('/', '-') : name).toLowerCase() };
+  });
+}
+
 /** Dollars the Writer's runs reported since the night started (Omega meters only its own model calls). */
 export function spentSince(eventsPath: string, since: string): number {
   let micros = 0;
@@ -160,23 +220,19 @@ function stringArg(args: Readonly<Record<string, unknown>>, key: string): string
   return value;
 }
 
-async function preflightStep(ctx: NightContext): Promise<StepOutput> {
-  ctx.steps.begin('preflight');
-  const workDir = ctx.workDir;
-  const baseSha = await prepareWorkFolder({
-    sourceDir: ctx.practiceDir,
-    workDir,
-    ...(ctx.tempRoots === undefined ? {} : { tempRoots: ctx.tempRoots }),
-  });
-  ctx.log.say('night', `work folder ${workDir}: a fresh copy of practice/, base ${baseSha.slice(0, 7)}`, {
-    type: 'preflight.work_folder',
-    data: { workDir, baseSha },
-  });
-  const checks = await tirionChecks({
-    cwd: workDir,
-    ...(ctx.tirionCommand === undefined ? {} : { command: ctx.tirionCommand }),
-    ...(ctx.deps.runCommand === undefined ? {} : { run: ctx.deps.runCommand }),
-  });
+/** One target's work folder, as preflight hands it to the Scout. */
+interface WorkRepo {
+  readonly repo: string;
+  readonly workDir: string;
+  readonly baseSha: string;
+}
+
+function tempRootsOf(ctx: NightContext): { tempRoots?: readonly string[] } {
+  return ctx.tempRoots === undefined ? {} : { tempRoots: ctx.tempRoots };
+}
+
+/** Logs each check and stops the night before any model call when one failed. */
+function settleChecks(ctx: NightContext, checks: readonly PreflightCheck[]): void {
   for (const check of checks) {
     ctx.log.say('night', `preflight: ${check.ok ? 'ok' : 'FAILED'} — ${check.name} (${check.detail})`, {
       type: 'preflight.check',
@@ -188,16 +244,100 @@ async function preflightStep(ctx: NightContext): Promise<StepOutput> {
     ctx.log.say('night', `the night stops before any model call: ${ctx.preflightError.message}`, { type: 'preflight.failed' });
     throw ctx.preflightError;
   }
-  ctx.steps.finish('preflight', { workDir, baseSha });
+}
+
+/** Which secrets are set; names only, never values. */
+export function secretChecks(secrets: Secrets, names: readonly string[]): PreflightCheck[] {
+  return names.map((name) => ({
+    name: `${name} in ${secrets.source}`,
+    ok: secrets.has(name),
+    detail: secrets.has(name) ? 'set' : 'missing',
+  }));
+}
+
+async function practicePreflight(ctx: NightContext): Promise<WorkRepo[]> {
+  const workDir = ctx.workDir;
+  const baseSha = await prepareWorkFolder({ sourceDir: ctx.practiceDir, workDir, ...tempRootsOf(ctx) });
+  ctx.log.say('night', `work folder ${workDir}: a fresh copy of practice/, base ${baseSha.slice(0, 7)}`, {
+    type: 'preflight.work_folder',
+    data: { workDir, baseSha },
+  });
+  settleChecks(
+    ctx,
+    await tirionChecks({
+      cwd: workDir,
+      ...(ctx.tirionCommand === undefined ? {} : { command: ctx.tirionCommand }),
+      ...(ctx.deps.runCommand === undefined ? {} : { run: ctx.deps.runCommand }),
+    }),
+  );
+  return [{ repo: 'practice', workDir, baseSha }];
+}
+
+async function dryRunPreflight(ctx: NightContext): Promise<WorkRepo[]> {
+  settleChecks(ctx, secretChecks(ctx.secrets, DRY_RUN_SECRETS));
+  const clone = ctx.deps.cloneRepo ?? cloneWorkFolder;
+  const repos: WorkRepo[] = [];
+  for (const target of ctx.targets) {
+    const workDir = join(ctx.workRoot, target.idPrefix);
+    const branch = target.config.base_branch;
+    const baseSha = await clone({ url: cloneUrl(target.config.repo), branch, workDir, ...tempRootsOf(ctx) });
+    ctx.log.say('night', `work folder ${workDir}: a fresh clone of ${target.config.repo} ${branch}, base ${baseSha.slice(0, 7)}`, {
+      type: 'preflight.work_folder',
+      data: { repo: target.config.repo, workDir, baseSha },
+    });
+    repos.push({ repo: target.config.repo, workDir, baseSha });
+  }
+  ctx.log.say('night', "dry run: no Writer runs tonight, so Tirion's preflight checks are skipped", { type: 'preflight.tirion_skipped' });
+  return repos;
+}
+
+async function preflightStep(ctx: NightContext): Promise<StepOutput> {
+  ctx.steps.begin('preflight');
+  const repos = ctx.practice ? await practicePreflight(ctx) : await dryRunPreflight(ctx);
+  ctx.steps.finish('preflight', { repos: repos.map((repo) => ({ ...repo })) });
   ctx.lastSaved = 'preflight';
-  return { runDir: ctx.runDir, workDir, baseSha };
+  return { runDir: ctx.runDir, repos: repos.map((repo) => ({ ...repo })) };
+}
+
+/** The `repos` argument preflight hands the Scout. */
+function workReposArg(args: Readonly<Record<string, unknown>>): WorkRepo[] {
+  const value = args.repos;
+  if (!Array.isArray(value) || value.length === 0) throw new TypeError('the step needs a "repos" list argument');
+  return value.map((item: unknown) => {
+    const repo = asRecord(item);
+    return { repo: stringArg(repo, 'repo'), workDir: stringArg(repo, 'workDir'), baseSha: stringArg(repo, 'baseSha') };
+  });
+}
+
+/** The real Scout's sources: SonarQube's Web API, gh and the Scout's model, with the secrets from .env. */
+function realScoutSources(secrets: Secrets): ScoutSources {
+  const sonar = new SonarQubeClient({ token: secrets.require('SONARQUBE_TOKEN') });
+  return {
+    openIssues: (project) => sonar.openIssues(project),
+    fileMeasures: (project) => sonar.fileMeasures(project),
+    openPullRequests: (repo) => openPullRequests(repo),
+    writeReasons: omegaReasonWriter(secrets),
+  };
 }
 
 async function scoutStep(ctx: NightContext, args: Readonly<Record<string, unknown>>): Promise<StepOutput> {
   await pauseForLastSaved(ctx);
   ctx.steps.begin('scout');
-  const workDir = stringArg(args, 'workDir');
-  const baseSha = stringArg(args, 'baseSha');
+  const repos = workReposArg(args);
+  if (!ctx.practice) {
+    const { planPath, plan } = await scout({
+      targets: ctx.targets,
+      sources: ctx.deps.scoutSources ?? realScoutSources(ctx.secrets),
+      runDir: ctx.runDir,
+      log: ctx.log,
+      dryRun: true,
+    });
+    ctx.log.say('scout', `dry run: no file jobs tonight; the plan is in ${join(ctx.runDir, 'plan.md')}`, { type: 'scout.dry_run' });
+    ctx.steps.finish('scout', { planPath, files: plan.files.length });
+    ctx.lastSaved = 'scout';
+    return { planPath, files: [] };
+  }
+  const [{ workDir, baseSha }] = repos as [WorkRepo];
   const { planPath, plan } = scoutPractice({
     workDir,
     runDir: ctx.runDir,
@@ -254,13 +394,9 @@ async function fileStep(ctx: NightContext, args: Readonly<Record<string, unknown
 async function watchStep(ctx: NightContext): Promise<StepOutput> {
   await pauseForLastSaved(ctx);
   ctx.steps.begin('watch');
-  ctx.log.say(
-    'watch',
-    ctx.practice
-      ? 'practice mode: no pull requests to watch (watch mode comes in docs/plan.md §5 step 10)'
-      : 'watch mode is not built yet (docs/plan.md §5 step 10)',
-    { type: 'watch.skipped' },
-  );
+  ctx.log.say('watch', `${ctx.practice ? 'practice mode' : 'dry run'}: no pull requests to watch (watch mode comes in docs/plan.md §5 step 10)`, {
+    type: 'watch.skipped',
+  });
   ctx.steps.finish('watch', { checks: 0 });
   ctx.lastSaved = 'watch';
   return { checks: 0 };
@@ -277,6 +413,16 @@ async function reportStep(ctx: NightContext, args: Readonly<Record<string, unkno
   ctx.steps.begin('report');
   const files = Array.isArray(args.files) ? (args.files as FileJobResult[]) : [];
   const counts = countStatuses(files);
+  if (!ctx.practice) {
+    const planned = readPlan(join(ctx.runDir, PLAN_FILE)).files.length;
+    ctx.log.say('reporter', `dry run: ${String(planned)} files planned (plan.md); no file jobs ran and no pull requests were opened`, {
+      type: 'report.dry_run',
+      data: { planned },
+    });
+    const output = { files: 0, planned, ...counts };
+    ctx.steps.finish('report', output);
+    return output;
+  }
   ctx.log.say(
     'reporter',
     `${String(files.length)} files: ${String(counts.fixed)} fixed, ${String(counts.refused)} refused, ` +
@@ -297,14 +443,14 @@ const FILE_ITEM_SCHEMA = { fileId: 'string', planPath: 'string', workDir: 'strin
 function nightWorkflow(ctx: NightContext): OmegaWorkflow {
   const preflight = tool({
     name: 'preflight',
-    description: 'Prepares the work folder and checks Tirion and its SonarQube tools before any model call.',
+    description: 'Prepares the work folders and checks what the night needs before any model call.',
     inputSchema: {},
     execute: () => preflightStep(ctx),
   });
   const scout = tool({
     name: 'scout',
     description: "Picks tonight's files and saves the plan; returns only ids.",
-    inputSchema: { workDir: 'string', baseSha: 'string' },
+    inputSchema: { repos: { type: 'array' } },
     execute: (args: JsonObject) => scoutStep(ctx, args),
   });
   const job = tool({
@@ -342,9 +488,7 @@ function nightWorkflow(ctx: NightContext): OmegaWorkflow {
     steps: [
       inputStep(),
       toolStep('preflight', preflight, { arguments: {} }),
-      toolStep('scout', scout, {
-        arguments: { workDir: '{{nodes.preflight.content.workDir}}', baseSha: '{{nodes.preflight.content.baseSha}}' },
-      }),
+      toolStep('scout', scout, { arguments: { repos: '{{nodes.preflight.content.repos}}' } }),
       mapStep('files', item, { inputFrom: 'nodes.scout.content.files', maxConcurrency: 1 }),
       toolStep('watch', watch, { arguments: {} }),
       toolStep('report', report, { arguments: { files: '{{nodes.files}}' } }),
@@ -380,23 +524,55 @@ async function defaultSleep(ms: number): Promise<void> {
   await new Promise<void>((resolveSleep) => setTimeout(resolveSleep, ms));
 }
 
-/** Runs (or resumes) tonight's shift. Never throws for an expected stop: the outcome's exit code says. */
-export async function runNight(options: NightOptions): Promise<NightOutcome> {
-  let config: GraveyardConfig;
+/** Where a night of `mode` keeps its state: state/practice, state/dry-run, or state/ itself for real nights. */
+export function stateDirFor(stateRoot: string, mode: NightMode): string {
+  return mode === 'real' ? stateRoot : join(stateRoot, mode);
+}
+
+/** Where a night of `mode` logs: runs/practice, runs/<date>-dry-run, or runs/<date>. */
+export function runDirFor(runsRoot: string, mode: NightMode, start: Date): string {
+  if (mode === 'practice') return join(runsRoot, 'practice');
+  const dir = nightRunDir(runsRoot, start);
+  return mode === 'dry-run' ? `${dir}-dry-run` : dir;
+}
+
+/** What the flags and settings ask for, once checked. */
+interface NightRequest {
+  readonly mode: NightMode;
+  readonly targets: readonly ScoutTarget[];
+}
+
+function usage(message: string): NightOutcome {
+  return { exitCode: EXIT.usage, message };
+}
+
+/** Loads every settings file and decides the night's mode; a NightOutcome when the night cannot run. */
+export function nightRequest(options: NightOptions): NightRequest | NightOutcome {
+  const paths = options.configPaths === undefined || options.configPaths.length === 0 ? [join(REPO_ROOT, DEFAULT_CONFIG_PATH)] : options.configPaths;
+  let targets: ScoutTarget[];
   try {
-    config = loadConfig(options.configPath ?? join(REPO_ROOT, DEFAULT_CONFIG_PATH));
+    targets = scoutTargets(paths.map((path) => ({ config: loadConfig(path), path })));
   } catch (error) {
-    if (error instanceof ConfigError) return { exitCode: EXIT.usage, message: error.message };
+    if (error instanceof ConfigError) return usage(error.message);
     throw error;
   }
-  if (!options.practice) {
-    return {
-      exitCode: EXIT.usage,
-      message:
-        'only `--practice` runs for now: the real Scout, Gatekeeper, watch mode and Reporter come in docs/plan.md §5 steps 8-11',
-    };
+  if (options.practice) {
+    if (options.dryRun === true) return usage('--practice and --dry-run do not go together: practice mode opens no pull requests anyway');
+    if (targets.length > 1) return usage('--practice takes one --config: it runs on practice/ with that file\'s caps and models');
+    return { mode: 'practice', targets };
   }
-  const stateDir = join(options.stateRoot ?? join(REPO_ROOT, 'state'), 'practice');
+  if (options.dryRun === true || targets.every((target) => target.config.dry_run)) return { mode: 'dry-run', targets };
+  return usage(
+    'a real night opens pull requests, and the Gatekeeper that does that comes in docs/plan.md §5 step 9: ' +
+      'add --dry-run to plan only, or --practice',
+  );
+}
+
+/** Runs (or resumes) tonight's shift. Never throws for an expected stop: the outcome's exit code says. */
+export async function runNight(options: NightOptions): Promise<NightOutcome> {
+  const request = nightRequest(options);
+  if ('exitCode' in request) return request;
+  const stateDir = stateDirFor(options.stateRoot ?? join(REPO_ROOT, 'state'), request.mode);
   let lock;
   try {
     lock = acquireLock(join(stateDir, LOCK_FILE));
@@ -405,20 +581,26 @@ export async function runNight(options: NightOptions): Promise<NightOutcome> {
     throw error;
   }
   try {
-    return await runLocked(options, config, stateDir, lock.tookOverFrom?.pid);
+    return await runLocked(options, request, stateDir, lock.tookOverFrom?.pid);
   } finally {
     lock.release();
   }
 }
 
-async function runLocked(options: NightOptions, config: GraveyardConfig, stateDir: string, staleLockPid: number | undefined): Promise<NightOutcome> {
+function startLine(ctx: NightContext): string {
+  if (ctx.practice) return 'practice mode: GitHub and SonarQube projects skipped';
+  return `dry run: plans only, no pull requests; ${ctx.targets.map((target) => target.config.repo).join(', ')}`;
+}
+
+async function runLocked(options: NightOptions, request: NightRequest, stateDir: string, staleLockPid: number | undefined): Promise<NightOutcome> {
   const now = options.now ?? (() => new Date());
   const deps = options.deps ?? {};
-  const { night, existing } = openNight(join(stateDir, CURRENT_NIGHT_FILE), { mode: 'practice', now: now() });
+  const { mode, targets } = request;
+  const [first] = targets as [ScoutTarget, ...ScoutTarget[]];
+  const config = first.config;
+  const { night, existing } = openNight(join(stateDir, CURRENT_NIGHT_FILE), { mode, now: now() });
   const start = new Date(night.startedAt);
-  const runsRoot = options.runsRoot ?? join(REPO_ROOT, 'runs');
-  // Practice nights all log to runs/practice; real nights will use nightRunDir(runsRoot, start).
-  const runDir = join(runsRoot, 'practice');
+  const runDir = runDirFor(options.runsRoot ?? join(REPO_ROOT, 'runs'), mode, start);
   const log = new NightLog({ dir: runDir, now, ...(options.echo === undefined ? {} : { echo: options.echo }) });
 
   if (staleLockPid !== undefined) {
@@ -436,16 +618,21 @@ async function runLocked(options: NightOptions, config: GraveyardConfig, stateDi
   const redo = new RedoCounter();
   const dir = journalDir(stateDir, night.threadId);
   const echo = options.echo;
+  const workRoot = options.workRoot ?? defaultWorkRoot();
   const ctx: NightContext = {
     config,
-    practice: options.practice,
-    settings: practiceSettings(config),
+    targets,
+    mode,
+    practice: mode === 'practice',
+    settings: mode === 'practice' ? practiceSettings(config) : repoSettings(config),
+    secrets: options.secrets ?? (mode === 'practice' ? new Secrets({}) : Secrets.load()),
+    workRoot,
     log,
     runDir,
     journalDir: dir,
     steps: openStepJournal(dir, { redo, now }),
     redo,
-    workDir: join(options.workRoot ?? defaultWorkRoot(), 'practice'),
+    workDir: join(workRoot, 'practice'),
     practiceDir: options.practiceDir ?? join(REPO_ROOT, 'practice'),
     ...(options.tempRoots === undefined ? {} : { tempRoots: options.tempRoots }),
     window,
@@ -482,7 +669,7 @@ async function runLocked(options: NightOptions, config: GraveyardConfig, stateDi
         data: { threadId: night.threadId },
       });
     } else {
-      log.say('night', `night started (practice mode: GitHub and SonarQube projects skipped); thread ${night.threadId}; ${describeNightEnd(window)}`, {
+      log.say('night', `night started (${startLine(ctx)}); thread ${night.threadId}; ${describeNightEnd(window)}`, {
         type: 'night.started',
         data: { threadId: night.threadId, end: window.end.toISOString() },
       });
