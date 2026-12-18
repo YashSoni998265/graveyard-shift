@@ -1,0 +1,25 @@
+# Our fork of harrisiirak/cron-parser. Use with `npm run night -- --dry-run --config targets/cron-parser.yml`.
+# See docs/design.md, "The input"; graveyard.yml documents every setting.
+repo: github.com/YashSoni998265/cron-parser
+package_path: .
+install_command: npm ci
+test_command: npx cross-env TZ=UTC jest   # the repo's own `test:unit`; its tests assume UTC
+test_runner: jest
+sonarqube_project: YashSoni998265_cron-parser
+base_branch: master
+allowed_paths: [src/]
+issue_types: [MAINTAINABILITY, RELIABILITY]
+max_prs_per_night: 8
+max_lines_changed_per_fix: 120
+max_test_lines_per_file: 300
+budget_usd: 15
+stop_at: "06:55"
+min_hours: 6
+report: { discord_webhook_env: DISCORD_WEBHOOK_URL }
+dry_run: false
+models:
+  writer: claude-sonnet-5-5
+  scout: claude-haiku-5-5
+  gatekeeper: claude-haiku-5-5
+  prover: claude-sonnet-5-5
+  reporter: claude-opus-5-5

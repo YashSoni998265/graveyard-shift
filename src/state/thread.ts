@@ -9,7 +9,9 @@ import { nightDate } from '../log.ts';
 
 export const CURRENT_NIGHT_FILE = 'current-night.json';
 
-export type NightMode = 'practice' | 'real';
+export type NightMode = 'practice' | 'dry-run' | 'real';
+
+const NIGHT_MODES: readonly string[] = ['practice', 'dry-run', 'real'] satisfies NightMode[];
 
 export interface CurrentNight {
   readonly threadId: string;
@@ -28,7 +30,8 @@ function isCurrentNight(value: unknown): value is CurrentNight {
     THREAD_ID.test(night.threadId) &&
     typeof night.startedAt === 'string' &&
     !Number.isNaN(Date.parse(night.startedAt)) &&
-    (night.mode === 'practice' || night.mode === 'real')
+    typeof night.mode === 'string' &&
+    NIGHT_MODES.includes(night.mode)
   );
 }
 

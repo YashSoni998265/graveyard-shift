@@ -124,7 +124,7 @@ function processResult(command: readonly string[], exitCode: number, stdout: str
 }
 
 /** The night's dependencies with Tirion, Stryker and the Prover faked. */
-export function fakeNightDeps(effectsPath: string, behaviour: FakeBehaviour = {}): NightDeps {
+export function fakeNightDeps(effectsPath: string, behaviour: FakeBehaviour = {}): Omit<NightDeps, 'cloneRepo' | 'scoutSources'> {
   const calls = { A: 0, B: 0 };
   return {
     reap: () => Promise.resolve([]),

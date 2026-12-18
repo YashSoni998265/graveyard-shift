@@ -1,0 +1,510 @@
+// The Scout (docs/design.md, "The crew"; docs/plan.md §4): an Omega agent that picks tonight's files.
+//
+// For each repo (one per --config, decision 21), in code:
+//   1. reads the project's open issues from SonarQube (text ranges and impacts);
+//   2. leaves out issues not on a file, any issue with a SECURITY impact (decision 10), issues with none of the
+//      repo's issue_types, and issues outside package_path or allowed_paths;
+//   3. leaves out files that open pull requests by people touch (gh), so the crew never races a person;
+//   4. groups the rest by file and ranks the files by risk: cognitive complexity times the share of the file the tests
+//      do not cover, so complex, poorly tested code comes first;
+//   5. keeps the repo's first max_prs_per_night files.
+// Then it merges the repos into one ordered list (same ranking) and has the model (models.scout) write one
+// plain-English reason line per file. The model writes only that line; every choice above is made in code. The plan
+// goes to plan.json (read by the file jobs) and plan.md (for people); the step returns only ids.
+import { writeFileSync } from 'node:fs';
+import { join, posix } from 'node:path';
+import { AnthropicMessagesProvider, type RunOutput, runAgent } from '@future-agi/omega-core';
+import type { GraveyardConfig } from '../config.ts';
+import type { Secrets } from '../env.ts';
+import type { NightLog } from '../log.ts';
+import { type OpenPullRequest, filesTouchedByPeople, isCrewPullRequest } from '../tools/github.ts';
+import { type SonarIssue, issueFile, issueRange } from '../tools/issues.ts';
+import type { FileMeasures } from '../tools/sonarqube.ts';
+import type { PlanFile } from '../workflow/file-job.ts';
+import { PLAN_FILE, fileIdFor } from '../workflow/practice-scout.ts';
+
+export const PLAN_MARKDOWN_FILE = 'plan.md';
+/** Said when a project has no coverage at all. */
+export const NO_COVERAGE = 'SonarQube has no coverage for this project, so files rank by complexity alone';
+/** The longest reason line kept from the model. */
+export const MAX_REASON_CHARS = 200;
+/** The longest issue message shown to the model. */
+const MAX_MESSAGE_CHARS = 160;
+
+/** One repo of the night: its settings and the prefix of its file ids. */
+export interface ScoutTarget {
+  readonly config: GraveyardConfig;
+  readonly configPath: string;
+  readonly idPrefix: string;
+}
+
+/** What the Scout reads; the night wires SonarQube, gh and the model in, tests pass fakes. */
+export interface ScoutSources {
+  readonly openIssues: (projectKey: string) => Promise<SonarIssue[]>;
+  readonly fileMeasures: (projectKey: string) => Promise<Map<string, FileMeasures>>;
+  readonly openPullRequests: (repo: string) => Promise<OpenPullRequest[]>;
+  /** Asks the model for the reason lines; returns its raw answer. */
+  readonly writeReasons: (request: ReasonRequest) => Promise<string>;
+}
+
+export interface SkippedIssue {
+  readonly repo: string;
+  readonly key: string;
+  readonly file: string;
+  readonly why: string;
+}
+
+/** A file of tonight's plan, with what the ranking and the reason line used. */
+export interface ScoutPlanFile extends PlanFile {
+  /** github.com/OWNER/NAME. */
+  readonly repo: string;
+  /** 1 = first tonight. */
+  readonly rank: number;
+  /** Path inside the SonarQube project (package_path + file). */
+  readonly projectPath: string;
+  readonly coverage: number | null;
+  readonly cognitiveComplexity: number | null;
+  readonly risk: number;
+  readonly reason: string;
+  /** Who wrote the reason line: the model, or the code when the model gave none. */
+  readonly reasonBy: 'model' | 'code';
+}
+
+export interface RepoSummary {
+  readonly repo: string;
+  readonly project: string;
+  readonly configPath: string;
+  readonly openIssues: number;
+  readonly files: number;
+  readonly skipped: number;
+  readonly openPrsByPeople: number;
+  /** False when SonarQube has no coverage for any file (no report imported): the ranking is by complexity alone. */
+  readonly coverageMeasured: boolean;
+  /** Why the whole repo was left out tonight, when it was. */
+  readonly error?: string;
+}
+
+export interface ScoutPlan {
+  readonly source: 'sonarqube';
+  readonly dryRun: boolean;
+  readonly repos: readonly RepoSummary[];
+  readonly files: readonly ScoutPlanFile[];
+  readonly skipped: readonly SkippedIssue[];
+}
+
+/** A file waiting for its rank and reason line. */
+export interface RankedFile {
+  readonly repo: string;
+  readonly fileId: string;
+  readonly file: string;
+  readonly projectPath: string;
+  readonly issues: readonly SonarIssue[];
+  readonly coverage: number | null;
+  readonly cognitiveComplexity: number | null;
+  readonly risk: number;
+}
+
+export interface ReasonRequest {
+  readonly model: string;
+  readonly repo: string;
+  readonly files: readonly RankedFile[];
+}
+
+function folderPrefix(path: string): string {
+  const normal = posix.normalize(path.replaceAll('\\', '/'));
+  if (normal === '.' || normal === '' || normal === './') return '';
+  return normal.endsWith('/') ? normal : `${normal}/`;
+}
+
+function hasSecurityImpact(issue: SonarIssue): boolean {
+  return issue.impacts.some((impact) => impact.softwareQuality === 'SECURITY');
+}
+
+function hasWantedType(issue: SonarIssue, types: readonly string[]): boolean {
+  return issue.impacts.some((impact) => types.includes(impact.softwareQuality));
+}
+
+function inAllowedPaths(file: string, allowedPaths: readonly string[]): boolean {
+  return allowedPaths.some((path) => {
+    const prefix = folderPrefix(path);
+    return file === path || file.startsWith(prefix);
+  });
+}
+
+/** The project path of an issue, or undefined when it is on the project rather than a file. */
+function projectPathOf(issue: SonarIssue): string | undefined {
+  try {
+    return issueFile(issue);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Why the Scout leaves an issue out, or undefined when it keeps it. Checks run in the order the header lists. */
+export function whyLeftOut(issue: SonarIssue, config: Pick<GraveyardConfig, 'issue_types' | 'package_path' | 'allowed_paths'>): string | undefined {
+  const projectPath = projectPathOf(issue);
+  if (projectPath === undefined) return 'is on the project, not a file';
+  if (hasSecurityImpact(issue)) return 'has a SECURITY impact: a person handles it';
+  if (!hasWantedType(issue, config.issue_types)) {
+    const found = issue.impacts.map((impact) => impact.softwareQuality).join(', ') || 'no impact';
+    return `none of issue_types (${config.issue_types.join(', ')}); it has ${found}`;
+  }
+  const prefix = folderPrefix(config.package_path);
+  if (!projectPath.startsWith(prefix)) return `outside package_path (${config.package_path})`;
+  if (!inAllowedPaths(projectPath.slice(prefix.length), config.allowed_paths)) return 'outside allowed_paths';
+  return undefined;
+}
+
+export interface FilteredIssues {
+  /** Kept issues by file (relative to the package folder), in SonarQube's order. */
+  readonly byFile: Map<string, SonarIssue[]>;
+  readonly skipped: SkippedIssue[];
+}
+
+/** Steps 2 and 3: filters one repo's issues and groups the rest by file. */
+export function filterIssues(
+  issues: readonly SonarIssue[],
+  config: Pick<GraveyardConfig, 'repo' | 'issue_types' | 'package_path' | 'allowed_paths'>,
+  touched: ReadonlyMap<string, readonly OpenPullRequest[]> = new Map(),
+): FilteredIssues {
+  const prefix = folderPrefix(config.package_path);
+  const byFile = new Map<string, SonarIssue[]>();
+  const skipped: SkippedIssue[] = [];
+  for (const issue of issues) {
+    const projectPath = projectPathOf(issue) ?? issue.component;
+    const why = whyLeftOut(issue, config) ?? touchedWhy(touched.get(projectPath));
+    if (why !== undefined) {
+      skipped.push({ repo: config.repo, key: issue.key, file: projectPath, why });
+      continue;
+    }
+    const file = projectPath.slice(prefix.length);
+    const list = byFile.get(file) ?? [];
+    list.push(issue);
+    byFile.set(file, list);
+  }
+  return { byFile, skipped };
+}
+
+function touchedWhy(prs: readonly OpenPullRequest[] | undefined): string | undefined {
+  if (prs === undefined || prs.length === 0) return undefined;
+  const names = prs.map((pr) => `#${String(pr.number)} by ${pr.author}`).join(', ');
+  return `open pull request ${names} touches it`;
+}
+
+/** Cognitive complexity times the uncovered share (0-1); a file with no coverage measure counts as uncovered. */
+export function riskOf(measures: FileMeasures | undefined): number {
+  const complexity = measures?.cognitiveComplexity ?? 0;
+  const uncovered = 1 - Math.min(Math.max(measures?.coverage ?? 0, 0), 100) / 100;
+  return Math.round(complexity * uncovered * 100) / 100;
+}
+
+/** Risk first, then complexity, then less coverage, then more issues, then the path. */
+export function compareFiles(a: RankedFile, b: RankedFile): number {
+  return (
+    b.risk - a.risk ||
+    (b.cognitiveComplexity ?? 0) - (a.cognitiveComplexity ?? 0) ||
+    (a.coverage ?? 0) - (b.coverage ?? 0) ||
+    b.issues.length - a.issues.length ||
+    a.projectPath.localeCompare(b.projectPath) ||
+    a.repo.localeCompare(b.repo)
+  );
+}
+
+/** Step 4: one repo's files with their measures, ranked. */
+export function rankFiles(target: ScoutTarget, byFile: ReadonlyMap<string, readonly SonarIssue[]>, measures: ReadonlyMap<string, FileMeasures>): RankedFile[] {
+  const prefix = folderPrefix(target.config.package_path);
+  const files: RankedFile[] = [];
+  for (const [file, issues] of byFile) {
+    const projectPath = `${prefix}${file}`;
+    const measure = measures.get(projectPath);
+    files.push({
+      repo: target.config.repo,
+      fileId: fileIdFor(target.idPrefix, file),
+      file,
+      projectPath,
+      issues,
+      coverage: measure?.coverage ?? null,
+      cognitiveComplexity: measure?.cognitiveComplexity ?? null,
+      risk: riskOf(measure),
+    });
+  }
+  return files.sort(compareFiles);
+}
+
+/** Step 5: the repo's first `max` files; the issues of the rest are left out. */
+export function capFiles(files: readonly RankedFile[], max: number): { kept: RankedFile[]; skipped: SkippedIssue[] } {
+  const skipped = files.slice(max).flatMap((item) =>
+    item.issues.map((issue) => ({ repo: item.repo, key: issue.key, file: item.projectPath, why: 'over max_prs_per_night' })),
+  );
+  return { kept: files.slice(0, max), skipped };
+}
+
+function percent(value: number | null): string {
+  return value === null ? 'coverage unknown' : `${String(Math.round(value * 10) / 10)}% covered`;
+}
+
+function plural(count: number, word: string): string {
+  return `${String(count)} ${word}${count === 1 ? '' : 's'}`;
+}
+
+/** `typescript:S7773 ×13, typescript:S1 ×1`: each rule once, with its count, in first-seen order. */
+export function ruleCounts(issues: readonly SonarIssue[]): string {
+  const counts = new Map<string, number>();
+  for (const issue of issues) counts.set(issue.rule, (counts.get(issue.rule) ?? 0) + 1);
+  return [...counts].map(([rule, count]) => `${rule} ×${String(count)}`).join(', ');
+}
+
+function complexityText(value: number | null): string {
+  return value === null ? 'no complexity measure' : `cognitive complexity ${String(value)}`;
+}
+
+function oneLine(text: string, max: number): string {
+  const line = text.replaceAll(/\s+/g, ' ').trim();
+  return line.length > max ? `${line.slice(0, max - 1)}…` : line;
+}
+
+function issueLine(issue: SonarIssue): string {
+  const range = issueRange(issue);
+  const where = range === undefined ? 'file' : `line ${String(range.startLine)}`;
+  const impacts = issue.impacts.map((impact) => `${impact.softwareQuality} ${impact.severity}`).join(', ');
+  return `  - ${issue.rule} at ${where} (${impacts}): ${oneLine(issue.message, MAX_MESSAGE_CHARS)}`;
+}
+
+export const SCOUT_INSTRUCTIONS = [
+  'You are the Scout of Graveyard Shift, a crew that fixes SonarQube issues overnight, one pull request per file.',
+  'The files are already chosen and ranked. For each file, write ONE plain-English sentence (at most 25 words) that',
+  'tells the person who merges in the morning why fixing these issues in this file matters. Be concrete about the',
+  'issues and the risk (complexity, how much the tests cover); do not invent facts, numbers or behaviour.',
+  'When coverage is unknown, say nothing about how well the file is tested: unknown is not the same as untested.',
+  'Answer with JSON only, no prose and no code fence: {"reasons": {"<fileId>": "<sentence>", ...}} with every fileId.',
+].join(' ');
+
+/** The user turn for one repo's reason lines. */
+export function reasonPrompt(request: ReasonRequest): string {
+  const blocks = request.files.map((item) =>
+    [
+      `fileId: ${item.fileId}`,
+      `file: ${item.projectPath} (${percent(item.coverage)}, ${complexityText(item.cognitiveComplexity)})`,
+      `issues (${String(item.issues.length)}):`,
+      ...item.issues.map(issueLine),
+    ].join('\n'),
+  );
+  return `Repo: ${request.repo}\n\n${blocks.join('\n\n')}`;
+}
+
+function jsonObjectIn(text: string): unknown {
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start < 0 || end <= start) return undefined;
+  try {
+    return JSON.parse(text.slice(start, end + 1));
+  } catch {
+    return undefined;
+  }
+}
+
+/** The model's reason lines by file id: only known ids, each cut to one line; anything else is dropped. */
+export function parseReasons(answer: string, fileIds: readonly string[]): Map<string, string> {
+  const parsed = jsonObjectIn(answer);
+  const reasons = new Map<string, string>();
+  if (typeof parsed !== 'object' || parsed === null) return reasons;
+  const inner = (parsed as { reasons?: unknown }).reasons;
+  const table = typeof inner === 'object' && inner !== null ? (inner as Record<string, unknown>) : (parsed as Record<string, unknown>);
+  for (const id of fileIds) {
+    const value = table[id];
+    if (typeof value !== 'string') continue;
+    const line = oneLine(value, MAX_REASON_CHARS);
+    if (line !== '') reasons.set(id, line);
+  }
+  return reasons;
+}
+
+/** The reason line the code writes when the model gave none. */
+export function fallbackReason(item: RankedFile): string {
+  const qualities = [...new Set(item.issues.flatMap((issue) => issue.impacts.map((impact) => impact.softwareQuality.toLowerCase())))];
+  const kinds = qualities.length === 0 ? '' : `${qualities.join('/')} `;
+  return `${plural(item.issues.length, `${kinds}issue`)} in code with ${complexityText(item.cognitiveComplexity)}, ${percent(item.coverage)}.`;
+}
+
+/** Reads the text of an Omega run's answer. */
+export function contentText(content: RunOutput['content']): string {
+  if (typeof content === 'string') return content;
+  return content.map((part) => (part.type === 'text' ? part.text : '')).join('');
+}
+
+/** The real reason writer: an Omega agent on Anthropic's API, keyed with ANTHROPIC_API_KEY from .env. */
+export function omegaReasonWriter(secrets: Secrets, options: { readonly fetch?: typeof fetch } = {}): (request: ReasonRequest) => Promise<string> {
+  return async (request) => {
+    const provider = new AnthropicMessagesProvider({
+      id: `scout-${request.model}`,
+      model: request.model,
+      authMode: 'apiKey',
+      token: () => secrets.require('ANTHROPIC_API_KEY'),
+      maxTokens: 2_000,
+      timeoutMs: 120_000,
+      ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
+    });
+    const result = await runAgent(
+      { id: 'scout', name: 'Scout', instructions: SCOUT_INSTRUCTIONS, model: provider.id },
+      reasonPrompt(request),
+      { providers: [provider] },
+    );
+    return contentText(result.content);
+  };
+}
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+interface RepoResult {
+  readonly target: ScoutTarget;
+  readonly summary: RepoSummary;
+  readonly files: RankedFile[];
+  readonly skipped: SkippedIssue[];
+}
+
+async function scoutRepo(target: ScoutTarget, sources: ScoutSources, log: NightLog): Promise<RepoResult> {
+  const { config } = target;
+  const base = { repo: config.repo, project: config.sonarqube_project, configPath: target.configPath };
+  try {
+    const issues = await sources.openIssues(config.sonarqube_project);
+    const prs = await sources.openPullRequests(config.repo);
+    const touched = filesTouchedByPeople(prs);
+    const byPeople = prs.filter((pr) => !isCrewPullRequest(pr)).length;
+    const filtered = filterIssues(issues, config, touched);
+    const measures = await sources.fileMeasures(config.sonarqube_project);
+    const capped = capFiles(rankFiles(target, filtered.byFile, measures), config.max_prs_per_night);
+    const skipped = [...filtered.skipped, ...capped.skipped];
+    const coverageMeasured = [...measures.values()].some((measure) => measure.coverage !== undefined);
+    const summary: RepoSummary = {
+      ...base,
+      openIssues: issues.length,
+      files: capped.kept.length,
+      skipped: skipped.length,
+      openPrsByPeople: byPeople,
+      coverageMeasured,
+    };
+    log.say(
+      'scout',
+      `${config.repo}: ${plural(issues.length, 'open issue')} in SonarQube (${config.sonarqube_project}), measures for ` +
+        `${plural(measures.size, 'file')}${coverageMeasured ? '' : ` (${NO_COVERAGE})`}, ${plural(byPeople, 'open pull request')} by people; ` +
+        `${plural(capped.kept.length, 'file')} kept (max_prs_per_night ${String(config.max_prs_per_night)}), ${plural(skipped.length, 'issue')} left out`,
+      { type: 'scout.repo', data: { ...summary } },
+    );
+    return { target, summary, files: capped.kept, skipped };
+  } catch (error) {
+    const why = errorText(error);
+    log.say('scout', `${config.repo}: left out tonight: ${why}`, { type: 'scout.repo_failed', data: { ...base, error: why } });
+    return { target, summary: { ...base, openIssues: 0, files: 0, skipped: 0, openPrsByPeople: 0, coverageMeasured: false, error: why }, files: [], skipped: [] };
+  }
+}
+
+async function reasonsFor(result: RepoResult, sources: ScoutSources, log: NightLog): Promise<Map<string, string>> {
+  if (result.files.length === 0) return new Map();
+  const model = result.target.config.models.scout;
+  const ids = result.files.map((item) => item.fileId);
+  try {
+    const answer = await sources.writeReasons({ model, repo: result.target.config.repo, files: result.files });
+    const reasons = parseReasons(answer, ids);
+    const missing = ids.filter((id) => !reasons.has(id));
+    log.say(
+      'scout',
+      `${result.target.config.repo}: ${model} wrote ${String(reasons.size)} of ${String(ids.length)} reason lines` +
+        (missing.length === 0 ? '' : `; the code wrote the rest (${missing.join(', ')})`),
+      { type: 'scout.reasons', data: { repo: result.target.config.repo, model, written: reasons.size, missing } },
+    );
+    return reasons;
+  } catch (error) {
+    log.say('scout', `${result.target.config.repo}: ${model} wrote no reason lines (${errorText(error)}); the code writes them`, {
+      type: 'scout.reasons_failed',
+      data: { repo: result.target.config.repo, model, error: errorText(error) },
+    });
+    return new Map();
+  }
+}
+
+function cell(text: string): string {
+  return text.replaceAll('|', '\\|');
+}
+
+/** plan.md: the plan for people. */
+export function renderPlan(plan: ScoutPlan, title: string): string {
+  const lines = [`# ${title}`, ''];
+  for (const repo of plan.repos) {
+    const coverage = repo.coverageMeasured ? '' : `; ${NO_COVERAGE}`;
+    const state =
+      repo.error === undefined
+        ? `${plural(repo.openIssues, 'open issue')}, ${plural(repo.files, 'file')} tonight, ${plural(repo.skipped, 'issue')} left out${coverage}`
+        : `left out: ${repo.error}`;
+    lines.push(`- **${repo.repo}** (SonarQube \`${repo.project}\`, ${repo.configPath}): ${state}`);
+  }
+  lines.push('', '| # | File | Issues | Coverage | Cognitive complexity | Risk | Why |', '| --- | --- | --- | --- | --- | --- | --- |');
+  for (const item of plan.files) {
+    const coverage = item.coverage === null ? '—' : `${String(item.coverage)}%`;
+    const complexity = item.cognitiveComplexity === null ? '—' : String(item.cognitiveComplexity);
+    const issues = ruleCounts(item.issues);
+    lines.push(`| ${String(item.rank)} | ${cell(`${item.repo.replace(/^github\.com\//, '')}: ${item.projectPath}`)} | ${String(item.issues.length)} (${cell(issues)}) | ${coverage} | ${complexity} | ${String(item.risk)} | ${cell(item.reason)}${item.reasonBy === 'code' ? ' *(written by the code)*' : ''} |`);
+  }
+  if (plan.files.length === 0) lines.push('| — | nothing to do tonight | | | | | |');
+  lines.push('', `## Left out (${String(plan.skipped.length)} issues)`, '');
+  for (const skip of plan.skipped) lines.push(`- ${cell(skip.key)} in ${skip.repo.replace(/^github\.com\//, '')}: ${skip.file}: ${skip.why}`);
+  return `${lines.join('\n')}\n`;
+}
+
+export interface ScoutOptions {
+  readonly targets: readonly ScoutTarget[];
+  readonly sources: ScoutSources;
+  readonly runDir: string;
+  readonly log: NightLog;
+  readonly dryRun: boolean;
+}
+
+/** Plans the night: writes plan.json and plan.md and returns the plan. */
+export async function scout(options: ScoutOptions): Promise<{ planPath: string; plan: ScoutPlan }> {
+  const { log } = options;
+  const results: RepoResult[] = [];
+  for (const target of options.targets) results.push(await scoutRepo(target, options.sources, log));
+
+  const reasons = new Map<string, string>();
+  for (const result of results) {
+    for (const [id, line] of await reasonsFor(result, options.sources, log)) reasons.set(id, line);
+  }
+  const files: ScoutPlanFile[] = results
+    .flatMap((result) => result.files)
+    .sort(compareFiles)
+    .map((item, index) => {
+      const reason = reasons.get(item.fileId);
+      return { ...item, rank: index + 1, reason: reason ?? fallbackReason(item), reasonBy: reason === undefined ? 'code' : 'model' };
+    });
+  const plan: ScoutPlan = {
+    source: 'sonarqube',
+    dryRun: options.dryRun,
+    repos: results.map((result) => result.summary),
+    files,
+    skipped: results.flatMap((result) => result.skipped),
+  };
+  const planPath = join(options.runDir, PLAN_FILE);
+  writeFileSync(planPath, `${JSON.stringify(plan, null, 2)}\n`);
+  writeFileSync(join(options.runDir, PLAN_MARKDOWN_FILE), renderPlan(plan, options.dryRun ? "Tonight's plan (dry run: no pull requests)" : "Tonight's plan"));
+  logPlan(plan, planPath, log);
+  return { planPath, plan };
+}
+
+function logPlan(plan: ScoutPlan, planPath: string, log: NightLog): void {
+  log.say('scout', `plan: ${plural(plan.files.length, 'file')} from ${plural(plan.repos.length, 'repo')}, ${plural(plan.skipped.length, 'issue')} left out (${PLAN_MARKDOWN_FILE})`, {
+    type: 'scout.plan',
+    data: { planPath, files: plan.files.map((item) => item.fileId), skipped: plan.skipped.length },
+  });
+  for (const item of plan.files) {
+    log.say(
+      'scout',
+      `#${String(item.rank)} ${item.projectPath} (${item.repo.replace(/^github\.com\//, '')}): ${plural(item.issues.length, 'issue')}, ` +
+        `${percent(item.coverage)}, ${complexityText(item.cognitiveComplexity)}, risk ${String(item.risk)} — ${item.reason}`,
+      { type: 'scout.file', data: { fileId: item.fileId, repo: item.repo, file: item.file, rank: item.rank, issues: item.issues.map((issue) => issue.key), reasonBy: item.reasonBy } },
+    );
+  }
+  for (const skip of plan.skipped) {
+    log.say('scout', `left out ${skip.key} in ${skip.file}: ${skip.why}`, { type: 'scout.skipped', data: { ...skip } });
+  }
+}

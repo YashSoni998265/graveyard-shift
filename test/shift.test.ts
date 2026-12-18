@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { USAGE, main, parseNightArgs } from '../src/cli.ts';
 import { EXIT, type NightOptions } from '../src/night.ts';
-import { type NightExit, type NightProcess, describeExit, isDeliberate, nightCommand, shiftStart, supervise } from '../src/shift.ts';
+import { type NightExit, type NightProcess, describeExit, isDeliberate, nightCommand, shiftMode, shiftStart, supervise } from '../src/shift.ts';
 
 /** Night processes that exit as scripted, one per start. */
 function scripted(exits: readonly NightExit[], startedAt: number[] = []): { start: () => NightProcess; kills: NodeJS.Signals[] } {
@@ -132,6 +132,8 @@ describe('the shift supervisor', () => {
     expect(practice.endLine).toMatch(/^the night ends at \d\d:\d\d/);
     const real = shiftStart(['--config', 'no-such.yml'], start);
     expect(real.runDir).toMatch(/runs[/\\]2026-12-18$/);
+    expect(shiftStart(['--dry-run'], start).runDir).toMatch(/runs[/\\]2026-12-18-dry-run$/);
+    expect([shiftMode(['--practice']), shiftMode(['--dry-run']), shiftMode([])]).toEqual(['practice', 'dry-run', 'real']);
     expect(real.endLine).toMatch(/^the settings could not be read/);
     expect(real.endLine).toContain('no-such.yml: file not found');
     const outside = shiftStart(['--config', '/etc/passwd'], start);
@@ -150,9 +152,13 @@ describe('the command line', () => {
   });
 
   it('reads the night flags', () => {
-    expect(parseNightArgs(['--practice', '--drill'])).toEqual({ ok: true, options: { practice: true, drill: true } });
-    expect(parseNightArgs(['--config', 'x.yml'])).toEqual({ ok: true, options: { practice: false, drill: false, configPath: 'x.yml' } });
-    expect(parseNightArgs(['--dry-run'])).toEqual({ ok: false, message: '--dry-run comes with the real Scout (docs/plan.md §5 step 8)' });
+    expect(parseNightArgs(['--practice', '--drill'])).toEqual({ ok: true, options: { practice: true, dryRun: false, drill: true } });
+    expect(parseNightArgs(['--config', 'x.yml'])).toEqual({ ok: true, options: { practice: false, dryRun: false, drill: false, configPaths: ['x.yml'] } });
+    expect(parseNightArgs(['--dry-run', '--config', 'a.yml', '--config', 'b.yml'])).toEqual({
+      ok: true,
+      options: { practice: false, dryRun: true, drill: false, configPaths: ['a.yml', 'b.yml'] },
+    });
+    expect(parseNightArgs(['--dry-run', '--practice'])).toEqual({ ok: false, message: `--practice and --dry-run do not go together\n${USAGE}` });
     const bad = parseNightArgs(['--nope']);
     expect(bad.ok).toBe(false);
     expect(bad.ok ? '' : bad.message).toContain(USAGE);
@@ -185,8 +191,9 @@ describe('the command line', () => {
     const io = { out: () => undefined, err: (line: string) => err.push(line) };
     expect(await main([], io)).toBe(EXIT.usage);
     expect(await main(['board'], io)).toBe(EXIT.usage);
-    expect(await main(['night', '--dry-run'], io)).toBe(EXIT.usage);
+    expect(await main(['night', '--dry-run', '--practice'], io)).toBe(EXIT.usage);
     expect(err[0]).toBe(USAGE);
     expect(err[1]).toBe(`unknown command "board"\n${USAGE}`);
+    expect(err[2]).toBe(`--practice and --dry-run do not go together\n${USAGE}`);
   });
 });

@@ -1,26 +1,27 @@
-// The command line: `node src/cli.ts night [--practice] [--drill] [--config <file>]` (`npm run night -- …`).
+// The command line: `node src/cli.ts night [--practice | --dry-run] [--drill] [--config <file>]…` (`npm run night -- …`).
+// `--config` can be repeated: one settings file per target repo, all in one night (decision 21).
 // Board, report and onboard come in later steps of docs/plan.md §5.
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { EXIT, type NightOptions, type NightOutcome, runNight } from './night.ts';
 
-export const USAGE = 'usage: npm run night -- [--practice] [--drill] [--config <graveyard.yml>]';
+export const USAGE = 'usage: npm run night -- [--practice | --dry-run] [--drill] [--config <graveyard.yml>]...';
 
 export type ParsedCommand =
-  | { readonly ok: true; readonly options: Pick<NightOptions, 'practice' | 'drill' | 'configPath'> }
+  | { readonly ok: true; readonly options: Pick<NightOptions, 'practice' | 'dryRun' | 'drill' | 'configPaths'> }
   | { readonly ok: false; readonly message: string };
 
 /** Reads `night`'s arguments (everything after the command name). */
 export function parseNightArgs(args: readonly string[]): ParsedCommand {
-  let values: { practice?: boolean; drill?: boolean; config?: string; 'dry-run'?: boolean };
+  let values: { practice?: boolean; drill?: boolean; config?: string[]; 'dry-run'?: boolean };
   try {
     ({ values } = parseArgs({
       args: [...args],
       options: {
         practice: { type: 'boolean' },
         drill: { type: 'boolean' },
-        config: { type: 'string' },
+        config: { type: 'string', multiple: true },
         'dry-run': { type: 'boolean' },
       },
       strict: true,
@@ -29,15 +30,16 @@ export function parseNightArgs(args: readonly string[]): ParsedCommand {
   } catch (error) {
     return { ok: false, message: `${error instanceof Error ? error.message : String(error)}\n${USAGE}` };
   }
-  if (values['dry-run'] === true) {
-    return { ok: false, message: '--dry-run comes with the real Scout (docs/plan.md §5 step 8)' };
+  if (values['dry-run'] === true && values.practice === true) {
+    return { ok: false, message: `--practice and --dry-run do not go together\n${USAGE}` };
   }
   return {
     ok: true,
     options: {
       practice: values.practice === true,
+      dryRun: values['dry-run'] === true,
       drill: values.drill === true,
-      ...(values.config === undefined ? {} : { configPath: values.config }),
+      ...(values.config === undefined ? {} : { configPaths: values.config }),
     },
   };
 }
