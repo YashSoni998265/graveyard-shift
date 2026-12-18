@@ -29,6 +29,7 @@ import {
   type HandbackResult,
   type SonarPort,
   gatekeep,
+  pushOnce,
   readProof,
 } from '../roles/gatekeeper.ts';
 import { type ProveTaskAInput, type ProveTaskBInput, type ProverInput, type ProverVerdict, proveTaskA, proveTaskB } from '../roles/prover.ts';
@@ -43,12 +44,13 @@ import {
   taskBPrompt,
 } from '../roles/writer.ts';
 import { type RedoCounter, type StageJournal, openFileJournal } from '../state/file-journal.ts';
+import type { ApprovalInbox } from '../state/approvals.ts';
 import type { IntentJournal } from '../state/journal.ts';
 import { fileBranch } from '../state/workdir.ts';
 import { commitAll, diffAgainstHead, discardChanges, resetBranch } from '../tools/git.ts';
 import { type SonarIssue, rangesForIssues } from '../tools/issues.ts';
 import type { LineRange } from '../tools/source.ts';
-import type { Mutant, TestRunner } from '../tools/stryker.ts';
+import { type Mutant, type TestRunner, describeMutant } from '../tools/stryker.ts';
 import { commandWithEnv } from '../tools/tests.ts';
 import { type Pause, NO_PAUSE } from './drill.ts';
 import type { StageCheck } from './clock.ts';
@@ -115,6 +117,8 @@ export interface GateContext {
   readonly waitMs?: number;
   readonly pollMs?: number;
   readonly sleep?: (ms: number) => Promise<void>;
+  /** Survey work while the Gatekeeper waits for CI (see GatekeeperInput.idle). */
+  readonly idle?: (leftMs: number) => Promise<boolean>;
 }
 
 export interface FileJobInput {
@@ -137,6 +141,12 @@ export interface FileJobInput {
   readonly pause?: Pause;
   /** The clock and budget check before each stage. */
   readonly checkStage?: () => StageCheck;
+  /** The pause switch, read before each stage: `ended` when the night ended while paused. */
+  readonly waitIfPaused?: (next: string) => Promise<'go' | 'resumed' | 'ended'>;
+  /** The morning approval inbox: approved mutants count as caught; task A's last survivors are filed there. */
+  readonly approvals?: ApprovalInbox;
+  /** The file's repo (github.com/OWNER/NAME), for the approval requests; `practice` in practice mode. */
+  readonly repo?: string;
   readonly now?: () => Date;
   readonly deps?: Partial<FileJobDeps>;
 }
@@ -263,7 +273,8 @@ class FileRun {
   private finish(outcome: FileJobResult): FileJobResult {
     this.journal.begin('result');
     this.journal.finish('result', outcome);
-    const reason = outcome.reason === undefined ? '' : `: ${outcome.reason}`;
+    // The start-fix gate's own message already starts with "refused <file>: "; say it once.
+    const reason = outcome.reason === undefined ? '' : `: ${outcome.reason.replace(`${outcome.status} ${this.file}: `, '')}`;
     this.say(`${this.file}: ${outcome.status}${reason}`, 'file.finished', { status: outcome.status });
     return outcome;
   }
@@ -272,6 +283,7 @@ class FileRun {
   private async stage(name: string, work: () => Promise<JsonObject>): Promise<JsonObject> {
     const saved = this.journal.finished(name);
     if (saved !== undefined) return saved;
+    if ((await this.input.waitIfPaused?.(`${this.file} ${name}`)) === 'ended') throw new StopFile(`paused (the pause switch) until the night ended, before ${name}`);
     const check = this.input.checkStage?.() ?? { ok: true };
     if (!check.ok) throw new StopFile(check.message);
     if (this.journal.begin(name).interrupted) {
@@ -381,6 +393,7 @@ class FileRun {
       ...(context.waitMs === undefined ? {} : { waitMs: context.waitMs }),
       ...(context.pollMs === undefined ? {} : { pollMs: context.pollMs }),
       ...(context.sleep === undefined ? {} : { sleep: context.sleep }),
+      ...(context.idle === undefined ? {} : { idle: context.idle }),
     });
     return {
       status: outcome.status,
@@ -438,11 +451,15 @@ class FileRun {
   }
 
   private async decide(label: string, ranges: readonly LineRange[], mutants: readonly Mutant[]): Promise<{ decisionPath: string; decision: StartFixDecision }> {
+    const inbox = this.input.approvals;
+    const notCaught = mutants.filter((mutant) => mutant.verdict === 'not_caught').map((mutant) => mutant.key);
+    const approvedKeys = inbox === undefined || notCaught.length === 0 ? new Set<string>() : await inbox.approvedKeys(notCaught);
     const decision = await checkStartFix({
       file: this.file,
       source: readFileSync(join(this.packageDir, this.file), 'utf8'),
       ranges,
       mutants,
+      approvedKeys,
       rebreak: async (wide) => (await this.deps.breakFile({ ...this.breakOptions(), ranges: wide, label: `${label}-widened` })).mutants,
     });
     this.say(decision.message, 'startfix.decision', { allowed: decision.allowed });
@@ -537,12 +554,57 @@ class FileRun {
     const { verdict, handbacks } = await this.writerLoop('A', prompt, (attempt) =>
       this.deps.proveTaskA({ ...this.proverInput(`mutants-${String(attempt + 1)}`), ranges: decision.ranges, survivors: decision.notCaught }),
     );
+    if (!verdict.passed) await this.fileForTheMorning(decision.notCaught, verdict.breakResult?.mutants);
     const mutantsPath = verdict.breakResult?.summaryPath;
     if (verdict.passed && mutantsPath === undefined) {
       return { handbacks, passed: false, reason: 'task A passed without a Stryker run to check the gate against' };
     }
     const count = String(decision.notCaught.length);
     return this.settle('A', verdict, `test(${this.file}): catch ${count} surviving mutants`, { handbacks, ...(mutantsPath === undefined ? {} : { mutantsPath }) });
+  }
+
+  /**
+   * Task A could not kill these mutants: they may be harmless (equivalent). Each one Stryker still shows alive goes to
+   * the morning approval inbox, never applied by the crew itself.
+   */
+  private async fileForTheMorning(survivors: readonly Mutant[], now: readonly Mutant[] | undefined): Promise<void> {
+    const inbox = this.input.approvals;
+    if (inbox === undefined || now === undefined) return;
+    const alive = survivors.filter((survivor) => now.some((mutant) => mutant.key === survivor.key && mutant.verdict === 'not_caught'));
+    if (alive.length === 0) return;
+    const answers = await inbox.ask(alive.map((mutant) => ({ key: mutant.key, description: describeMutant(mutant), repo: this.input.repo ?? 'practice' })));
+    const queued = answers.filter((answer) => answer.status === 'queued');
+    this.say(
+      `${this.file}: ${String(queued.length)} possibly harmless mutant(s) the new tests could not kill went to the morning approval inbox (npm run approve); the crew never accepts them itself`,
+      'approvals.queued',
+      { keys: queued.map((answer) => answer.key), requests: queued.map((answer) => answer.requestId ?? '') },
+    );
+  }
+
+  /**
+   * Watch mode's hand-back of a failed gate on this file's open pull request: Writer B on the file's branch, proven by
+   * Prover B, committed and pushed on top. Within the file's one budget of hand-backs; never a new file.
+   */
+  async watchHandback(request: { prNumber: number; reasons: readonly string[] }): Promise<WatchHandbackResult> {
+    const context = this.input.gate;
+    if (context === undefined) throw new Error('a watch hand-back needs the Gatekeeper\u2019s GitHub and SonarQube context');
+    if (this.handbacksUsed() >= MAX_HANDBACKS) return { status: 'no_handbacks', reason: `${this.file} used its ${String(MAX_HANDBACKS)} hand-backs` };
+    const commit = this.journal.lastCommit() ?? this.input.baseSha;
+    await resetBranch(this.input.workDir, fileBranch(this.fileId), commit);
+    const number = this.journal.finishedStages().filter((stage) => stage.startsWith('gate-handback-')).length + 1;
+    try {
+      const answer = await this.gateHandback(context, { attempt: number, prNumber: request.prNumber, reasons: request.reasons }, number);
+      if (!answer.passed || answer.commit === undefined) return { status: 'not_proven', reason: (answer.reasons ?? []).join('; ') || 'not proven' };
+      await pushOnce({ workDir: this.input.workDir, branch: fileBranch(this.fileId), fileId: this.fileId, journal: context.journal, ...(context.gitEnv === undefined ? {} : { gitEnv: context.gitEnv }) }, answer.commit);
+      this.input.log.say('gatekeeper', `pull request #${String(request.prNumber)}: hand-back ${String(number)} proven and pushed as ${answer.commit.slice(0, 7)}; watch mode reads its gate next`, {
+        type: 'watch.handback_pushed',
+        data: { fileId: this.fileId, prNumber: request.prNumber, commit: answer.commit },
+      });
+      return { status: 'pushed', commit: answer.commit };
+    } catch (error) {
+      if (error instanceof StopFile) return { status: 'not_proven', reason: error.message };
+      throw error;
+    }
   }
 
   private async taskB(): Promise<JsonObject> {
@@ -563,6 +625,21 @@ class FileRun {
       ...(sessionId === undefined ? {} : { sessionId }),
       ...(breakPath === undefined ? {} : { breakPath }),
     });
+  }
+}
+
+export interface WatchHandbackResult {
+  readonly status: 'pushed' | 'not_proven' | 'no_handbacks';
+  readonly commit?: string;
+  readonly reason?: string;
+}
+
+/** Watch mode's hand-back of a failed gate (see FileRun.watchHandback). Never throws: an error is `not_proven`. */
+export async function watchHandback(input: FileJobInput, request: { prNumber: number; reasons: readonly string[] }): Promise<WatchHandbackResult> {
+  try {
+    return await new FileRun(input).watchHandback(request);
+  } catch (error) {
+    return { status: 'not_proven', reason: `unexpected error: ${errorText(error)}` };
   }
 }
 

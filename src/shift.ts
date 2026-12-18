@@ -9,6 +9,7 @@ import { ConfigError, DEFAULT_CONFIG_PATH, loadConfig } from './config.ts';
 import { NightLog } from './log.ts';
 import { EXIT, FINAL_EXIT_CODES, REPO_ROOT, runDirFor, stateDirFor } from './night.ts';
 import { CURRENT_NIGHT_FILE, type NightMode, readCurrentNight } from './state/thread.ts';
+import { crewCommit, describeCommit } from './version.ts';
 import { describeNightEnd, nightWindow } from './workflow/clock.ts';
 
 /** How long the shift waits before restarting a crashed night. */
@@ -127,23 +128,39 @@ export function shiftMode(args: readonly string[]): NightMode {
   return args.includes('--dry-run') ? 'dry-run' : 'real';
 }
 
-/** The night's folder and the line saying when it ends, read from the settings and current-night.json. */
-export function shiftStart(args: readonly string[], now: Date): { runDir: string; endLine: string } {
+/** The value after `flag` in the arguments, if any. */
+function flagValue(args: readonly string[], flag: string): string | undefined {
+  const index = args.indexOf(flag);
+  return index >= 0 ? args[index + 1] : undefined;
+}
+
+/**
+ * The night's folder and the line saying when it ends, read from the settings, `--stop-at` and current-night.json
+ * (a restart keeps the end the first start worked out). A run with --only is a test run, not a night.
+ */
+export function shiftStart(args: readonly string[], now: Date, stateRoot: string = join(REPO_ROOT, 'state')): { runDir: string; endLine: string } {
   const mode = shiftMode(args);
   // The first --config sets the night's window (night.ts uses its stop_at and min_hours too).
-  const configIndex = args.indexOf('--config');
-  const configPath = configIndex >= 0 ? (args[configIndex + 1] ?? '') : join(REPO_ROOT, DEFAULT_CONFIG_PATH);
-  const stateDir = stateDirFor(join(REPO_ROOT, 'state'), mode);
+  const configPath = flagValue(args, '--config') ?? join(REPO_ROOT, DEFAULT_CONFIG_PATH);
+  const stateDir = stateDirFor(stateRoot, mode);
   let start = now;
+  let saved;
   try {
-    const saved = readCurrentNight(join(stateDir, CURRENT_NIGHT_FILE));
+    saved = readCurrentNight(join(stateDir, CURRENT_NIGHT_FILE));
     if (saved !== undefined) start = new Date(saved.startedAt);
   } catch {
     // The night itself reports a broken current-night.json.
   }
   const runDir = runDirFor(join(REPO_ROOT, 'runs'), mode, start);
+  if (saved?.testRun ?? args.includes('--only')) {
+    return { runDir, endLine: 'a short test run (--only), not a night: it ends when its files are done, with no survey and no 6-hour wait' };
+  }
+  if (mode !== 'real') return { runDir, endLine: `${mode === 'practice' ? 'practice mode' : 'a dry run'} is not a night: it ends when it is done` };
   try {
-    return { runDir, endLine: describeNightEnd(nightWindow(start, loadConfig(configPath))) };
+    const config = loadConfig(configPath);
+    const stopAt = saved?.stopAt ?? flagValue(args, '--stop-at') ?? config.stop_at;
+    const window = nightWindow(start, { stop_at: stopAt, min_hours: saved?.minHours ?? config.min_hours });
+    return { runDir, endLine: describeNightEnd(window) };
   } catch (error) {
     const reason = error instanceof ConfigError ? `${error.source}: ${error.problems.join('; ')}` : String(error);
     return { runDir, endLine: `the settings could not be read, so the night will say what is wrong (${reason})` };
@@ -154,7 +171,7 @@ async function shiftMain(args: readonly string[]): Promise<number> {
   const { runDir, endLine } = shiftStart(args, new Date());
   const log = new NightLog({ dir: runDir, echo: (line) => process.stdout.write(`${line}\n`) });
   const command = nightCommand(args);
-  log.say('shift', `shift started: ${endLine}; running ${command.slice(0, 3).join(' ')} …`, { type: 'shift.started' });
+  log.say('shift', `shift started: ${endLine}; runs from ${describeCommit(crewCommit(REPO_ROOT))}; running ${command.slice(0, 3).join(' ')} …`, { type: 'shift.started' });
   return supervise({
     start: () => startNight(command),
     say: (message) => log.say('shift', message, { type: 'shift.line' }),

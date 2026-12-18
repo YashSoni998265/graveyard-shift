@@ -35,7 +35,8 @@ export type CheckId =
   | 'full_suite'
   | 'survivors_killed_by_new_tests'
   | 'changed_lines_caught'
-  | 'sonar_issues_gone';
+  | 'sonar_issues_gone'
+  | 'tests_review';
 
 export const CHECK_TITLES: Readonly<Record<CheckId, string>> = {
   diff_guard: 'only allowed files changed',
@@ -44,6 +45,7 @@ export const CHECK_TITLES: Readonly<Record<CheckId, string>> = {
   survivors_killed_by_new_tests: 'every surviving mutant is killed by a new test',
   changed_lines_caught: 'every mutant on the changed lines is caught',
   sonar_issues_gone: 'the SonarQube issues are gone',
+  tests_review: 'the new tests are meaningful, readable and not duplicates (the Prover agent)',
 };
 
 export type CheckOutcome = 'passed' | 'failed' | 'skipped';
@@ -307,7 +309,7 @@ function finish(task: WriterTask, input: ProverInput, list: CheckList, changes: 
   return verdict;
 }
 
-function logVerdict(log: NightLog | undefined, verdict: ProverVerdict): void {
+export function logVerdict(log: NightLog | undefined, verdict: ProverVerdict): void {
   if (log === undefined) return;
   for (const check of verdict.checks) {
     const data: JsonObject = { task: verdict.task, file: verdict.file, check: check.id, outcome: check.outcome, detail: check.detail };

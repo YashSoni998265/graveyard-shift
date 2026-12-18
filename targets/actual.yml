@@ -1,0 +1,30 @@
+# Our fork of actualbudget/actual: the loot-core package of a yarn 4 monorepo (nodeLinker: node-modules).
+# Survey only until the fork has its CI (templates/target-ci.yml): no file jobs and no pull requests, only the
+# mutation survey. Use with `npm run night -- --config targets/actual.yml` (one --only file is a short test run).
+# See docs/design.md, "The input"; graveyard.yml documents every setting.
+repo: github.com/YashSoni998265/actual
+package_path: packages/loot-core
+install_command: corepack yarn install   # yarn 4.19 from packageManager; installs the whole workspace (about 1 min)
+test_command: corepack yarn vitest --run # loot-core's `test:node` is `ENV=node vitest --run` (env below); 1 831 tests, about 2 min
+test_runner: vitest
+env: { ENV: node }
+sonarqube_project: YashSoni998265_actual
+sonarqube_organization: yashsoni998265
+base_branch: master
+allowed_paths: [src/]
+issue_types: [MAINTAINABILITY, RELIABILITY]
+max_prs_per_night: 8
+max_lines_changed_per_fix: 120
+max_test_lines_per_file: 300
+budget_usd: 15
+stop_at: "06:55"
+min_hours: 6
+report: { discord_webhook_env: DISCORD_WEBHOOK_URL }
+dry_run: false
+survey_only: true                        # until the fork's CI exists: no pull requests
+models:
+  writer: claude-sonnet-5-5
+  scout: claude-haiku-5-5
+  gatekeeper: claude-haiku-5-5
+  prover: claude-sonnet-5-5
+  reporter: claude-opus-5-5

@@ -1,0 +1,3 @@
+# 18 Dec 2026, 16:52–16:55: a dry run on Actual (not a night)
+
+`npm run night -- --dry-run --config targets/actual.yml`: the plan only. Actual is survey only, so there are no file jobs; `survey-plan.json` ranks the 283 loot-core source files SonarQube measured for the mutation survey (by cognitive complexity alone: the project has no coverage in SonarQube yet). The lines were copied here from `runs/2026-12-18-dry-run/`, where every dry run of that day logs; its first line is a restart line because an earlier attempt stopped in preflight (`ps` was not allowed in a sandbox) before writing anything.

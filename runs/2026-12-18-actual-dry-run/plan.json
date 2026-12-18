@@ -1,0 +1,18 @@
+{
+  "source": "sonarqube",
+  "dryRun": true,
+  "repos": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "project": "YashSoni998265_actual",
+      "configPath": "targets/actual.yml",
+      "openIssues": 401,
+      "files": 0,
+      "skipped": 291,
+      "openPrsByPeople": 0,
+      "coverageMeasured": false
+    }
+  ],
+  "files": [],
+  "skipped": []
+}

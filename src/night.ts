@@ -16,7 +16,14 @@
 //   - a real night: preflight also checks gh's login, installs each target's dependencies and Stryker, and runs
 //     Tirion's checks; each file runs Break #1 → task A → start-fix → task B → Prover → Gatekeeper, whose outside
 //     actions go through the night's intent journal (state/nights/<threadId>/intents.sqlite).
-// `--only <path>` limits any night to one file. Watch mode and the Reporter come in docs/plan.md §5 steps 10-11.
+// `--only <path>` limits any night to one file and makes it a short test run (docs/plan.md §7).
+//
+// A real night (no --only) never ends before its end time, `max(stop_at, first start + min_hours)`, saved in
+// current-night.json by its first start (decision 17): after the fix files, the survey_watch step runs the mutation
+// survey and watch mode until then (src/workflow/until-end.ts), and only then the report. The Reporter's morning
+// report comes in docs/plan.md §5 step 11.
+import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
   SqliteWorkflowRunStore,
@@ -33,9 +40,14 @@ import {
 import type { OmegaWorkflow, JsonObject as StepOutput } from '@future-agi/omega-core';
 import { ConfigError, DEFAULT_CONFIG_PATH, type GraveyardConfig, loadConfig } from './config.ts';
 import { Secrets } from './env.ts';
+import { PauseSwitch, type SwitchIssue, readNightSwitch, slugFromRemote, waitWhilePaused } from './guards/pause.ts';
 import { type JsonObject, NightLog, nightRunDir, readEvents } from './log.ts';
-import type { GitHubPort, SonarPort } from './roles/gatekeeper.ts';
+import { describeNightTimes, nightTimes } from './report/night-time.ts';
+import { type GitHubPort, type SonarPort, labelReady } from './roles/gatekeeper.ts';
+import { proverAgent } from './roles/prover-agent.ts';
 import { type ScoutPlanFile, type ScoutSources, type ScoutTarget, omegaReasonWriter, scout } from './roles/scout.ts';
+import { APPROVALS_FILE, ApprovalInbox } from './state/approvals.ts';
+import { NightBudget, spentSince as spentSinceInBudget } from './state/budget.ts';
 import { INTENT_JOURNAL_FILE, IntentJournal } from './state/journal.ts';
 import { type StageJournal, RedoCounter, journalDir, openStepJournal } from './state/file-journal.ts';
 import { LOCK_FILE, LockBusyError, acquireLock } from './state/lock.ts';
@@ -46,11 +58,28 @@ import { GitHubRepo, openPullRequests, repoSlug } from './tools/github.ts';
 import { minimalEnv, runProcess, splitCommand } from './tools/process.ts';
 import { SonarQubeClient } from './tools/sonarqube.ts';
 import { type TestRunner, ensureStryker } from './tools/stryker.ts';
-import { type NightWindow, type StageCheck, checkStage, describeNightEnd, nightWindow } from './workflow/clock.ts';
+import { NO_TRACING, type Tracing, futureAgiTracing } from './tracing.ts';
+import { type CrewCommit, crewCommit, describeCommit } from './version.ts';
+import { type NightWindow, type StageCheck, checkStage, checkTime, describeNightEnd, durationText, hhmm, nightWindow, parseStopAt } from './workflow/clock.ts';
 import { NO_PAUSE, type Pause, drillPause } from './workflow/drill.ts';
-import { FILE_STATUSES, type FileJobDeps, type FileJobResult, type FileJobSettings, type FileJobStatus, type GateContext, fileJob } from './workflow/file-job.ts';
+import {
+  FILE_STATUSES,
+  type FileJobDeps,
+  type FileJobInput,
+  type FileJobResult,
+  type FileJobSettings,
+  type FileJobStatus,
+  type GateContext,
+  type PlanFile,
+  fileJob,
+  watchHandback,
+} from './workflow/file-job.ts';
+import { withHeartbeat } from './workflow/heartbeat.ts';
 import { PLAN_FILE, readPlan, scoutPractice } from './workflow/practice-scout.ts';
 import { type CommandRunner, type PreflightCheck, PreflightError, tirionChecks } from './workflow/preflight.ts';
+import { SURVEY_PLAN_FILE, Survey, mutationScore } from './workflow/survey.ts';
+import { untilEnd } from './workflow/until-end.ts';
+import { type WatchFinding, type WatchTarget, type WatchedPullRequest, watchCheck } from './workflow/watch.ts';
 
 /** The process's exit codes; `npm run shift` restarts the night only after a crash (any other code or a signal). */
 export const EXIT = {
@@ -94,6 +123,14 @@ export interface NightDeps extends FileJobDeps {
   readonly installTarget: (options: InstallOptions) => Promise<string>;
   /** The Gatekeeper's wait for the checks; tests shorten it. */
   readonly gateWait: { readonly waitMs: number; readonly pollMs: number };
+  /** Reads the pinned "Night switch" issue of this repo; gh by default. */
+  readonly readNightSwitch: () => Promise<SwitchIssue | undefined>;
+  /** The morning approval inbox; state/approvals.json by default. */
+  readonly approvals: ApprovalInbox;
+  /** Future AGI tracing; from .env's keys by default. */
+  readonly tracing: Tracing;
+  /** The graveyard-shift commit for night.log's first line. */
+  readonly crewCommit: () => CrewCommit;
 }
 
 /** The secrets a dry run needs: SonarQube's Web API and the Scout's model. A real night needs the same; GITHUB_TOKEN
@@ -102,6 +139,8 @@ export const DRY_RUN_SECRETS = ['SONARQUBE_TOKEN', 'ANTHROPIC_API_KEY'] as const
 
 export interface InstallOptions {
   readonly packageDir: string;
+  /** The work folder's root: Stryker goes into its `.graveyard-stryker/` when missing. */
+  readonly repoDir?: string;
   /** install_command from the settings. */
   readonly command: string;
   readonly testRunner: TestRunner;
@@ -121,7 +160,7 @@ export async function installTarget(options: InstallOptions): Promise<string> {
     const why = result.timedOut ? 'timed out' : `exit ${String(result.exitCode)}`;
     throw new Error(`${options.command} failed (${why}): ${result.output.trim().split('\n').at(-1) ?? ''}`);
   }
-  const stryker = await ensureStryker({ cwd: options.packageDir, testRunner: options.testRunner });
+  const stryker = await ensureStryker({ cwd: options.packageDir, testRunner: options.testRunner, ...(options.repoDir === undefined ? {} : { installRoot: options.repoDir }) });
   return `${options.command} done; Stryker ${stryker === 'present' ? 'already there' : 'installed'}`;
 }
 
@@ -153,6 +192,10 @@ export interface NightOptions {
   /** The temp folders a work folder must stay out of; tests pass their own. */
   readonly tempRoots?: readonly string[];
   readonly tirionCommand?: string;
+  /** `--stop-at HH:MM`: replaces stop_at for this run; a restart keeps the end the first start worked out. */
+  readonly stopAt?: string;
+  /** Where the STOP file is looked for; this repo's root by default. */
+  readonly pauseRoot?: string;
   readonly now?: () => Date;
   /** Gets each night.log line and the drill's countdown. */
   readonly echo?: (line: string) => void;
@@ -196,9 +239,20 @@ interface NightContext {
   readonly pause: Pause;
   readonly deps: Partial<NightDeps>;
   readonly tirionCommand?: string;
+  /** A real night that lasts until its end time: survey and watch mode after the fixes. Not practice, a dry run or --only. */
+  readonly isNight: boolean;
+  readonly testRun: boolean;
+  readonly budget: NightBudget;
+  readonly tracing: Tracing;
+  readonly pauseSwitch: PauseSwitch;
+  readonly approvals?: ApprovalInbox;
   /** What finished and was saved last in this process; the drill pauses for it when the next step starts. */
   lastSaved: string | undefined;
   preflightError?: PreflightError;
+  /** The survey, once its plan exists (built on first use, also after a restart). */
+  survey?: Survey;
+  /** Gate-wait survey work is off while one runs. */
+  surveyBusy?: boolean;
 }
 
 /** The settings practice mode runs practice/ with: graveyard.yml's caps and models, practice/'s own commands. */
@@ -250,15 +304,9 @@ export function scoutTargets(configs: readonly { readonly config: GraveyardConfi
   });
 }
 
-/** Dollars the Writer's runs reported since the night started (Omega meters only its own model calls). */
+/** Dollars spent since the night started: what the Writer's runs reported plus every agent call (src/state/budget.ts). */
 export function spentSince(eventsPath: string, since: string): number {
-  let micros = 0;
-  for (const event of readEvents(eventsPath)) {
-    if (event.type !== 'writer.finished' || event.at < since) continue;
-    const cost = event.data?.costUsdMicros;
-    if (typeof cost === 'number') micros += cost;
-  }
-  return micros / 1_000_000;
+  return spentSinceInBudget(eventsPath, since);
 }
 
 async function pauseForLastSaved(ctx: NightContext): Promise<void> {
@@ -351,7 +399,7 @@ async function installChecks(ctx: NightContext, repos: readonly WorkRepo[]): Pro
     const packageDir = join(repo.workDir, target.config.package_path);
     const name = `install ${target.config.repo} (${target.config.install_command})`;
     try {
-      const detail = await install({ packageDir, command: target.config.install_command, testRunner: target.config.test_runner, env: target.config.env });
+      const detail = await install({ packageDir, repoDir: repo.workDir, command: target.config.install_command, testRunner: target.config.test_runner, env: target.config.env });
       checks.push({ name, ok: true, detail });
     } catch (error) {
       checks.push({ name, ok: false, detail: errorText(error) });
@@ -364,6 +412,10 @@ async function realPreflight(ctx: NightContext): Promise<WorkRepo[]> {
   settleChecks(ctx, [...secretChecks(ctx.secrets, DRY_RUN_SECRETS), ...(await ghChecks(ctx))]);
   const repos = await cloneTargets(ctx);
   settleChecks(ctx, await installChecks(ctx, repos));
+  if (ctx.targets.every((target) => target.config.survey_only)) {
+    ctx.log.say('night', "every target is survey only: no Writer runs tonight, so Tirion's preflight checks are skipped", { type: 'preflight.tirion_skipped' });
+    return repos;
+  }
   const [first] = repos as [WorkRepo];
   settleChecks(
     ctx,
@@ -401,11 +453,14 @@ async function cloneTargets(ctx: NightContext): Promise<WorkRepo[]> {
 }
 
 async function preflightStep(ctx: NightContext): Promise<StepOutput> {
+  await pauseBeforeStep(ctx, 'preflight');
   ctx.steps.begin('preflight');
-  let repos: WorkRepo[];
-  if (ctx.practice) repos = await practicePreflight(ctx);
-  else if (ctx.mode === 'dry-run') repos = await dryRunPreflight(ctx);
-  else repos = await realPreflight(ctx);
+  // Cloning and installing a big monorepo takes minutes: the heartbeat says so.
+  const repos = await withHeartbeat({ log: ctx.log, role: 'night', now: ctx.now, what: () => 'preflight (cloning the targets and installing their dependencies)' }, () => {
+    if (ctx.practice) return practicePreflight(ctx);
+    if (ctx.mode === 'dry-run') return dryRunPreflight(ctx);
+    return realPreflight(ctx);
+  });
   ctx.steps.finish('preflight', { repos: repos.map((repo) => ({ ...repo })) });
   ctx.lastSaved = 'preflight';
   return { runDir: ctx.runDir, repos: repos.map((repo) => ({ ...repo })) };
@@ -422,28 +477,37 @@ function workReposArg(args: Readonly<Record<string, unknown>>): WorkRepo[] {
 }
 
 /** The real Scout's sources: SonarQube's Web API, gh and the Scout's model, with the secrets from .env. */
-function realScoutSources(secrets: Secrets): ScoutSources {
-  const sonar = new SonarQubeClient({ token: secrets.require('SONARQUBE_TOKEN') });
+function realScoutSources(ctx: NightContext): ScoutSources {
+  const sonar = new SonarQubeClient({ token: ctx.secrets.require('SONARQUBE_TOKEN') });
   return {
     openIssues: (project) => sonar.openIssues(project),
     fileMeasures: (project) => sonar.fileMeasures(project),
     openPullRequests: (repo) => openPullRequests(repo),
-    writeReasons: omegaReasonWriter(secrets),
+    writeReasons: omegaReasonWriter(ctx.secrets, { budget: ctx.budget, tracing: ctx.tracing }),
   };
+}
+
+/** Whether tonight ranks files for the survey: a night, a dry run (the plan only), or a test run on a survey-only target. */
+function plansSurvey(ctx: NightContext): boolean {
+  if (ctx.practice) return false;
+  if (ctx.isNight || ctx.mode === 'dry-run') return true;
+  return ctx.testRun && ctx.targets.some((target) => target.config.survey_only);
 }
 
 async function scoutStep(ctx: NightContext, args: Readonly<Record<string, unknown>>): Promise<StepOutput> {
   await pauseForLastSaved(ctx);
+  await pauseBeforeStep(ctx, 'the Scout');
   ctx.steps.begin('scout');
   const repos = workReposArg(args);
   if (!ctx.practice) {
     const dryRun = ctx.mode === 'dry-run';
     const { planPath, plan } = await scout({
       targets: ctx.targets,
-      sources: ctx.deps.scoutSources ?? realScoutSources(ctx.secrets),
+      sources: ctx.deps.scoutSources ?? realScoutSources(ctx),
       runDir: ctx.runDir,
       log: ctx.log,
       dryRun,
+      survey: plansSurvey(ctx),
       ...(ctx.only === undefined ? {} : { only: ctx.only }),
     });
     ctx.steps.finish('scout', { planPath, files: plan.files.length });
@@ -478,8 +542,54 @@ function stageCheck(ctx: NightContext): StageCheck {
     window: ctx.window,
     budgetUsd: ctx.config.budget_usd,
     now: ctx.now(),
-    spentUsd: spentSince(ctx.log.eventsPath, ctx.night.startedAt),
+    spentUsd: ctx.budget.spentUsd(),
   });
+}
+
+/** The pause switch before a step: `ended` when the night ended while paused (a test run has no night to wait in). */
+function waitIfPaused(ctx: NightContext, next: string): Promise<'go' | 'resumed' | 'ended'> {
+  return waitWhilePaused(ctx.pauseSwitch, {
+    log: ctx.log,
+    now: ctx.now,
+    sleep: ctx.deps.sleep ?? defaultSleep,
+    next,
+    ...(ctx.isNight ? { endAt: ctx.window.end } : {}),
+  });
+}
+
+async function pauseBeforeStep(ctx: NightContext, step: string): Promise<void> {
+  if ((await waitIfPaused(ctx, step)) === 'ended') throw new Error(`paused by the pause switch: ${step} did not start`);
+}
+
+/** The model work of a file: the Prover as an Omega agent on models.prover, unless tests pass their own Prover. */
+function fileDeps(ctx: NightContext, config: GraveyardConfig): Partial<FileJobDeps> {
+  if (ctx.deps.proveTaskA !== undefined && ctx.deps.proveTaskB !== undefined) return ctx.deps;
+  const agent = proverAgent({ model: config.models.prover, secrets: ctx.secrets, budget: ctx.budget, tracing: ctx.tracing, log: ctx.log });
+  return { proveTaskA: agent.proveTaskA, proveTaskB: agent.proveTaskB, ...ctx.deps };
+}
+
+/** Everything a file job (or watch mode's hand-back on its pull request) needs. */
+function fileJobInput(ctx: NightContext, item: PlanFile, workDir: string, baseSha: string): FileJobInput {
+  const target = ctx.practice ? undefined : targetOf(ctx, item);
+  return {
+    item,
+    workDir,
+    baseSha,
+    runDir: ctx.runDir,
+    journalDir: ctx.journalDir,
+    settings: target === undefined ? ctx.settings : repoSettings(target.config),
+    log: ctx.log,
+    practice: ctx.practice,
+    ...(target === undefined ? {} : { gate: gateContext(ctx, target, workDir) }),
+    redo: ctx.redo,
+    pause: ctx.pause,
+    checkStage: () => stageCheck(ctx),
+    waitIfPaused: (next) => waitIfPaused(ctx, next),
+    ...(ctx.approvals === undefined ? {} : { approvals: ctx.approvals }),
+    repo: target?.config.repo ?? 'practice',
+    now: ctx.now,
+    deps: fileDeps(ctx, target?.config ?? ctx.config),
+  };
 }
 
 async function fileStep(ctx: NightContext, args: Readonly<Record<string, unknown>>): Promise<FileJobResult> {
@@ -490,24 +600,11 @@ async function fileStep(ctx: NightContext, args: Readonly<Record<string, unknown
     const plan = readPlan(stringArg(args, 'planPath'));
     const item = plan.files.find((candidate) => candidate.fileId === fileId);
     if (item === undefined) throw new Error(`${fileId} is not in the plan`);
-    const workDir = stringArg(args, 'workDir');
-    const target = ctx.practice ? undefined : targetOf(ctx, item);
-    const outcome = await fileJob({
-      item,
-      workDir,
-      baseSha: stringArg(args, 'baseSha'),
-      runDir: ctx.runDir,
-      journalDir: ctx.journalDir,
-      settings: target === undefined ? ctx.settings : repoSettings(target.config),
-      log: ctx.log,
-      practice: ctx.practice,
-      ...(target === undefined ? {} : { gate: gateContext(ctx, target, workDir) }),
-      redo: ctx.redo,
-      pause: ctx.pause,
-      checkStage: () => stageCheck(ctx),
-      now: ctx.now,
-      deps: ctx.deps,
-    });
+    const input = fileJobInput(ctx, item, stringArg(args, 'workDir'), stringArg(args, 'baseSha'));
+    const outcome = await withHeartbeat(
+      { log: ctx.log, role: 'night', now: ctx.now, what: () => `${item.file} (its file job: Breaker, Writer, Prover or the gate wait)` },
+      () => fileJob(input),
+    );
     ctx.steps.finish(`file:${fileId}`, outcome);
     ctx.lastSaved = `file ${item.file}`;
     return outcome;
@@ -539,7 +636,48 @@ function gateContext(ctx: NightContext, target: ScoutTarget, workDir: string): G
     ...(Object.keys(gitEnv).length === 0 ? {} : { gitEnv }),
     ...(wait === undefined ? {} : { waitMs: wait.waitMs, pollMs: wait.pollMs }),
     ...(ctx.deps.sleep === undefined ? {} : { sleep: ctx.deps.sleep }),
+    ...(ctx.isNight ? { idle: (leftMs: number) => surveyWhileWaiting(ctx, leftMs) } : {}),
   };
+}
+
+/** The survey of tonight's ranked files, once the Scout wrote its plan (also after a restart). */
+function surveyOf(ctx: NightContext): Survey | undefined {
+  if (ctx.survey !== undefined) return ctx.survey;
+  const planPath = join(ctx.runDir, SURVEY_PLAN_FILE);
+  if (!existsSync(planPath)) return undefined;
+  ctx.survey = new Survey({
+    planPath,
+    targets: ctx.targets.map((target) => ({
+      repo: target.config.repo,
+      workDir: join(ctx.workRoot, target.idPrefix),
+      packagePath: target.config.package_path,
+      testRunner: target.config.test_runner,
+      env: target.config.env,
+    })),
+    runDir: ctx.runDir,
+    journalDir: ctx.journalDir,
+    log: ctx.log,
+    now: ctx.now,
+    redo: ctx.redo,
+    ...(ctx.deps.breakFile === undefined ? {} : { breakFile: ctx.deps.breakFile }),
+  });
+  return ctx.survey;
+}
+
+/** The Gatekeeper's idle time: one survey file, cut off when the wait's time is up. True when it surveyed. */
+async function surveyWhileWaiting(ctx: NightContext, leftMs: number): Promise<boolean> {
+  const survey = surveyOf(ctx);
+  if (survey === undefined || ctx.surveyBusy === true || !checkTime(ctx.window, ctx.now()).ok) return false;
+  ctx.surveyBusy = true;
+  try {
+    const limitMs = Math.min(leftMs, ctx.window.end.getTime() - ctx.now().getTime());
+    return (await survey.runNext({ limitMs, inGateWait: true })) !== 'none';
+  } catch (error) {
+    ctx.log.say('breaker', `survey: could not run while waiting for CI (${errorText(error)}); the gate wait goes on`, { type: 'survey.error' });
+    return false;
+  } finally {
+    ctx.surveyBusy = false;
+  }
 }
 
 function modeWords(ctx: NightContext): string {
@@ -547,16 +685,143 @@ function modeWords(ctx: NightContext): string {
   return ctx.mode === 'dry-run' ? 'dry run' : 'real night';
 }
 
-async function watchStep(ctx: NightContext): Promise<StepOutput> {
-  await pauseForLastSaved(ctx);
-  ctx.steps.begin('watch');
-  const what = ctx.mode === 'real' ? 'gate-pending pull requests are not re-checked yet' : 'no pull requests to watch';
-  ctx.log.say('watch', `${modeWords(ctx)}: ${what} (watch mode comes in docs/plan.md §5 step 10)`, {
-    type: 'watch.skipped',
+/** Tonight's pull requests, from the file jobs' results. */
+function watchedPullRequests(ctx: NightContext, files: readonly FileJobResult[], planPath: string | undefined): WatchedPullRequest[] {
+  const plan = planPath === undefined || !existsSync(planPath) ? undefined : readPlan(planPath);
+  return files.flatMap((result) => {
+    const item = plan?.files.find((candidate) => candidate.fileId === result.fileId) as Partial<ScoutPlanFile> | undefined;
+    if (result.prNumber === undefined || item?.repo === undefined || item.file === undefined) return [];
+    return [{ fileId: result.fileId, file: item.file, repo: item.repo, prNumber: result.prNumber, status: result.status }];
   });
-  ctx.steps.finish('watch', { checks: 0 });
-  ctx.lastSaved = 'watch';
-  return { checks: 0 };
+}
+
+function watchTargets(ctx: NightContext, repos: readonly WorkRepo[]): WatchTarget[] {
+  return ctx.targets.flatMap((target) => {
+    const repo = repos.find((candidate) => candidate.repo === target.config.repo);
+    if (repo === undefined || target.config.survey_only) return [];
+    return [
+      {
+        repo: target.config.repo,
+        baseBranch: target.config.base_branch,
+        baseSha: repo.baseSha,
+        sonarProject: target.config.sonarqube_project,
+        github: githubFor(ctx, target.config.repo, repo.workDir),
+        sonar: ctx.deps.gateSonar ?? new SonarQubeClient({ token: ctx.secrets.require('SONARQUBE_TOKEN') }),
+      },
+    ];
+  });
+}
+
+/** Acts on a watch check: labels a pull request that turned green, hands a failed gate back to Writer B. */
+async function handleFindings(ctx: NightContext, findings: readonly WatchFinding[], planPath: string, repos: readonly WorkRepo[], tried: Set<string>): Promise<void> {
+  for (const finding of findings) {
+    const { pr } = finding;
+    const target = ctx.targets.find((candidate) => candidate.config.repo === pr.repo);
+    const repo = repos.find((candidate) => candidate.repo === pr.repo);
+    if (target === undefined || repo === undefined || ctx.intents === undefined) continue;
+    if (finding.state === 'passed' && !finding.labelled) {
+      try {
+        await labelReady({ github: githubFor(ctx, pr.repo, repo.workDir), journal: ctx.intents, fileId: pr.fileId }, { number: pr.prNumber });
+        ctx.log.say('watch', `pull request #${String(pr.prNumber)} turned green: labelled graveyard:ready for a person to review and merge`, { type: 'watch.labelled', data: { prNumber: pr.prNumber } });
+      } catch (error) {
+        ctx.log.say('watch', `pull request #${String(pr.prNumber)}: could not be labelled (${errorText(error)}); the next check tries again`, { type: 'watch.label_failed' });
+      }
+      continue;
+    }
+    if (finding.state !== 'failed' || finding.reading === undefined || finding.headSha === undefined) continue;
+    const key = `${pr.fileId}@${finding.headSha}`;
+    if (tried.has(key)) continue;
+    tried.add(key);
+    const budget = ctx.budget.check();
+    if (!budget.ok) {
+      ctx.log.say('watch', `pull request #${String(pr.prNumber)}: the gate failed, but ${budget.message}: no more model work tonight; it waits for a person`, { type: 'watch.handback_skipped', data: { prNumber: pr.prNumber, why: 'budget' } });
+      continue;
+    }
+    const item = readPlan(planPath).files.find((candidate) => candidate.fileId === pr.fileId);
+    if (item === undefined) continue;
+    const reasons = gateReasonsOf(finding);
+    ctx.log.say('watch', `pull request #${String(pr.prNumber)}: the gate failed on ${finding.headSha.slice(0, 7)}; handing ${String(reasons.length)} finding(s) back to Writer B`, { type: 'watch.handback', data: { prNumber: pr.prNumber, reasons } });
+    const answer = await watchHandback(fileJobInput(ctx, item, repo.workDir, repo.baseSha), { prNumber: pr.prNumber, reasons });
+    if (answer.status !== 'pushed') {
+      ctx.log.say('watch', `pull request #${String(pr.prNumber)}: no new commit (${answer.status === 'no_handbacks' ? 'no hand-backs left' : 'not proven'}: ${answer.reason ?? ''}); it waits for a person`, {
+        type: 'watch.handback_failed',
+        data: { prNumber: pr.prNumber, status: answer.status },
+      });
+    }
+  }
+}
+
+function gateReasonsOf(finding: WatchFinding): string[] {
+  const reading = finding.reading;
+  if (reading === undefined) return [];
+  const reasons = [
+    ...reading.checks.failed.map((check) => `the check "${check.name}" ended ${check.conclusion ?? 'without a conclusion'}${check.summary === undefined ? '' : `: ${check.summary}`}`),
+    ...(reading.gate?.conditions ?? []).filter((condition) => condition.status === 'ERROR').map((condition) => `SonarQube's quality gate: ${condition.metricKey} is ${condition.actualValue ?? '?'}`),
+    ...reading.issues.map((issue) => `SonarQube issue ${issue.key} (${issue.rule}): ${issue.message}`),
+  ];
+  return reasons.length === 0 ? ['the gate failed'] : reasons;
+}
+
+/** A test run on a survey-only target surveys its one file; nothing else runs after the files. */
+async function testRunSurvey(ctx: NightContext): Promise<number> {
+  const survey = surveyOf(ctx);
+  if (survey === undefined) return 0;
+  let surveyed = 0;
+  while ((await survey.runNext({ limitMs: Number.MAX_SAFE_INTEGER, onBase: true })) !== 'none') surveyed += 1;
+  return surveyed;
+}
+
+async function surveyWatchStep(ctx: NightContext, args: Readonly<Record<string, unknown>>): Promise<StepOutput> {
+  await pauseForLastSaved(ctx);
+  ctx.steps.begin('survey_watch');
+  const files = Array.isArray(args.files) ? (args.files as FileJobResult[]) : [];
+  const scoutOut = asRecord(args.scout);
+  const planPath = typeof scoutOut.planPath === 'string' ? scoutOut.planPath : join(ctx.runDir, PLAN_FILE);
+  const repos = ctx.practice || ctx.mode === 'dry-run' ? [] : workReposOf(ctx);
+  let output: StepOutput;
+  if (ctx.isNight) {
+    const prs = watchedPullRequests(ctx, files, planPath);
+    const targets = watchTargets(ctx, repos);
+    const tried = new Set<string>();
+    const done = await untilEnd({
+      log: ctx.log,
+      now: ctx.now,
+      sleep: ctx.deps.sleep ?? defaultSleep,
+      endAt: ctx.window.end,
+      pause: ctx.pauseSwitch,
+      ...(surveyOf(ctx) === undefined ? {} : { survey: surveyOf(ctx) as Survey }),
+      watch: (number) => watchCheck({ prs, targets, log: ctx.log, number }),
+      handle: (findings) => handleFindings(ctx, findings, planPath, repos, tried),
+    });
+    output = { checks: done.checks, surveyed: done.surveyed, ...(done.noWorkSince === undefined ? {} : { noWorkSince: done.noWorkSince }) };
+  } else if (ctx.mode === 'real') {
+    const surveyed = await testRunSurvey(ctx);
+    const prs = watchedPullRequests(ctx, files, planPath);
+    if (prs.length > 0) await watchCheck({ prs, targets: watchTargets(ctx, repos), log: ctx.log, number: 1 });
+    ctx.log.say('watch', `test run (--only): not a night, so it ends now that its files are done: no survey of other files, no watch mode until an end time and no 6-hour wait`, {
+      type: 'watch.test_run',
+      data: { surveyed, prs: prs.length },
+    });
+    output = { checks: prs.length > 0 ? 1 : 0, surveyed };
+  } else {
+    const survey = ctx.mode === 'dry-run' ? surveyOf(ctx) : undefined;
+    const surveyWords = survey === undefined ? '' : `; the survey plan ranks ${String(survey.size)} files, and a dry run runs no Stryker`;
+    ctx.log.say('watch', `${modeWords(ctx)}: no pull requests to watch${surveyWords}`, { type: 'watch.skipped' });
+    output = { checks: 0, surveyed: 0 };
+  }
+  ctx.steps.finish('survey_watch', output);
+  ctx.lastSaved = 'survey and watch';
+  return output;
+}
+
+/** The work folders preflight made, from the step journal (they live under the work root, one per target). */
+function workReposOf(ctx: NightContext): WorkRepo[] {
+  const saved = ctx.steps.finished('preflight')?.repos;
+  if (!Array.isArray(saved)) return [];
+  return saved.map((item) => {
+    const repo = asRecord(item);
+    return { repo: String(repo.repo), workDir: String(repo.workDir), baseSha: String(repo.baseSha) };
+  });
 }
 
 function countStatuses(files: readonly FileJobResult[]): Record<FileJobStatus, number> {
@@ -592,8 +857,7 @@ async function reportStep(ctx: NightContext, args: Readonly<Record<string, unkno
       },
     );
     const output = { files: files.length, ...counts };
-    ctx.steps.finish('report', output);
-    return output;
+    return finishReport(ctx, output);
   }
   if (!ctx.practice) {
     const planned = readPlan(join(ctx.runDir, PLAN_FILE)).files.length;
@@ -602,8 +866,7 @@ async function reportStep(ctx: NightContext, args: Readonly<Record<string, unkno
       data: { planned },
     });
     const output = { files: 0, planned, ...counts };
-    ctx.steps.finish('report', output);
-    return output;
+    return finishReport(ctx, output);
   }
   ctx.log.say(
     'reporter',
@@ -612,6 +875,35 @@ async function reportStep(ctx: NightContext, args: Readonly<Record<string, unkno
     { type: 'report.summary', data: { files: files.length, ...counts } },
   );
   const output = { files: files.length, ...counts };
+  return finishReport(ctx, output);
+}
+
+/** The report's last lines: the survey, whether work ran out, and how long the night ran. */
+function finishReport(ctx: NightContext, output: StepOutput): StepOutput {
+  const survey = surveyOf(ctx);
+  const results = ctx.mode === 'real' && survey !== undefined ? survey.results() : [];
+  if (results.length > 0 && survey !== undefined) {
+    const done = results.filter((result) => result.status === 'done');
+    const caught = done.reduce((sum, result) => sum + result.caught, 0);
+    const notCaught = done.reduce((sum, result) => sum + result.notCaught, 0);
+    const score = mutationScore(caught, notCaught);
+    const time = results.reduce((sum, result) => sum + result.durationMs, 0);
+    ctx.log.say(
+      'reporter',
+      `survey: ${String(done.length)} of ${String(survey.size)} ranked files surveyed in ${durationText(time)} (${String(results.length - done.length)} cut off or failed), ` +
+        `${String(caught + notCaught)} valid mutants, ${String(caught)} caught: mutation score ${score === null ? 'n/a' : `${String(score)}%`}; the test-strength map is in survey.md`,
+      { type: 'report.survey', data: { surveyed: done.length, ranked: survey.size, caught, notCaught, durationMs: time } },
+    );
+  }
+  const noWork = readEvents(ctx.log.eventsPath).find((event) => event.type === 'night.no_work' && event.at >= ctx.night.startedAt);
+  if (noWork !== undefined) {
+    ctx.log.say('reporter', `no work left from ${hhmm(new Date(noWork.at))}: ${noWork.message?.replace(/^no work left: /, '') ?? ''}`, { type: 'report.no_work' });
+  }
+  const times = nightTimes(readEvents(ctx.log.eventsPath), new Date(ctx.night.startedAt), ctx.now());
+  ctx.log.say('reporter', describeNightTimes(times), {
+    type: 'report.times',
+    data: { ranMs: times.ranMs, activeMs: times.activeMs, longestGapMs: times.longestGapMs, end: ctx.window.end.toISOString() },
+  });
   ctx.steps.finish('report', output);
   return output;
 }
@@ -641,11 +933,11 @@ function nightWorkflow(ctx: NightContext): OmegaWorkflow {
     inputSchema: FILE_ITEM_SCHEMA,
     execute: (args: JsonObject) => fileStep(ctx, args),
   });
-  const watch = tool({
-    name: 'watch',
-    description: "Watches the night's pull requests until the night ends, with no model calls.",
-    inputSchema: {},
-    execute: () => watchStep(ctx),
+  const surveyWatch = tool({
+    name: 'survey_watch',
+    description: "Until the night ends: the mutation survey and watch mode over the night's pull requests, with no new file.",
+    inputSchema: { files: { type: 'array' }, scout: { type: 'object' } },
+    execute: (args: JsonObject) => surveyWatchStep(ctx, args),
   });
   const report = tool({
     name: 'report',
@@ -672,7 +964,7 @@ function nightWorkflow(ctx: NightContext): OmegaWorkflow {
       toolStep('preflight', preflight, { arguments: {} }),
       toolStep('scout', scout, { arguments: { repos: '{{nodes.preflight.content.repos}}' } }),
       mapStep('files', item, { inputFrom: 'nodes.scout.content.files', maxConcurrency: 1 }),
-      toolStep('watch', watch, { arguments: {} }),
+      toolStep('survey_watch', surveyWatch, { arguments: { files: '{{nodes.files}}', scout: '{{nodes.scout.content}}' } }),
       toolStep('report', report, { arguments: { files: '{{nodes.files}}' } }),
       outputStep('final', { inputFrom: 'nodes.report.content' }),
     ],
@@ -738,6 +1030,13 @@ export function nightRequest(options: NightOptions): NightRequest | NightOutcome
     if (error instanceof ConfigError) return usage(error.message);
     throw error;
   }
+  if (options.stopAt !== undefined) {
+    try {
+      parseStopAt(options.stopAt);
+    } catch (error) {
+      return usage(`--stop-at: ${errorText(error).replace('stop_at must be', 'it must be')}`);
+    }
+  }
   if (options.practice) {
     if (options.dryRun === true) return usage('--practice and --dry-run do not go together: practice mode opens no pull requests anyway');
     if (targets.length > 1) return usage('--practice takes one --config: it runs on practice/ with that file\'s caps and models');
@@ -775,6 +1074,7 @@ function startLine(ctx: NightContext): string {
   if (ctx.practice) return `practice mode: GitHub and SonarQube projects skipped${only}`;
   const repos = ctx.targets.map((target) => target.config.repo).join(', ');
   if (ctx.mode === 'dry-run') return `dry run: plans only, no pull requests; ${repos}${only}`;
+  if (ctx.targets.every((target) => target.config.survey_only)) return `real night, survey only: the mutation survey, no pull requests; ${repos}${only}`;
   return `real night: one pull request per proven file, never merged; ${repos}${only}`;
 }
 
@@ -784,7 +1084,13 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
   const { mode, targets } = request;
   const [first] = targets as [ScoutTarget, ...ScoutTarget[]];
   const config = first.config;
-  const { night, existing } = openNight(join(stateDir, CURRENT_NIGHT_FILE), { mode, now: now() });
+  const stopAt = options.stopAt ?? config.stop_at;
+  const testRun = options.only !== undefined;
+  const { night, existing } = openNight(join(stateDir, CURRENT_NIGHT_FILE), {
+    mode,
+    now: now(),
+    plan: (begin) => ({ stopAt, minHours: config.min_hours, endsAt: nightWindow(begin, { stop_at: stopAt, min_hours: config.min_hours }).end.toISOString(), testRun }),
+  });
   const start = new Date(night.startedAt);
   const runDir = runDirFor(options.runsRoot ?? join(REPO_ROOT, 'runs'), mode, start);
   const log = new NightLog({ dir: runDir, now, ...(options.echo === undefined ? {} : { echo: options.echo }) });
@@ -800,7 +1106,16 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
     });
   }
 
-  const window = nightWindow(start, config);
+  // The end the first start worked out (decision 17): a restart never moves it, whatever the flags or settings say now.
+  const window = nightWindow(start, { stop_at: night.stopAt ?? stopAt, min_hours: night.minHours ?? config.min_hours });
+  if (existing && options.stopAt !== undefined && night.stopAt !== undefined && options.stopAt !== night.stopAt) {
+    log.say('night', `--stop-at ${options.stopAt} is not used: this night started with stop_at ${night.stopAt} and still ends at ${hhmm(window.end)} (state/current-night.json)`, {
+      type: 'night.stop_at_kept',
+    });
+  }
+  const isTestRun = night.testRun ?? testRun;
+  const secrets = options.secrets ?? (mode === 'practice' ? new Secrets({}) : Secrets.load());
+  const tracing = deps.tracing ?? (mode === 'practice' ? NO_TRACING : futureAgiTracing(secrets));
   const redo = new RedoCounter();
   const dir = journalDir(stateDir, night.threadId);
   const echo = options.echo;
@@ -814,7 +1129,7 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
     ...(options.only === undefined ? {} : { only: options.only }),
     ...(intents === undefined ? {} : { intents }),
     settings: mode === 'practice' ? practiceSettings(config) : repoSettings(config),
-    secrets: options.secrets ?? (mode === 'practice' ? new Secrets({}) : Secrets.load()),
+    secrets,
     workRoot,
     log,
     runDir,
@@ -839,30 +1154,44 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
     deps,
     lastSaved: undefined,
     ...(options.tirionCommand === undefined ? {} : { tirionCommand: options.tirionCommand }),
+    isNight: mode === 'real' && !isTestRun,
+    testRun: isTestRun,
+    budget: new NightBudget({ budgetUsd: config.budget_usd, eventsPath: log.eventsPath, since: night.startedAt, id: night.threadId, log }),
+    tracing,
+    pauseSwitch: new PauseSwitch({
+      repoRoot: options.pauseRoot ?? REPO_ROOT,
+      log,
+      now,
+      ...(deps.readNightSwitch !== undefined ? { readSwitch: deps.readNightSwitch } : defaultSwitchReader(mode, secrets)),
+    }),
+    ...(mode === 'real' ? { approvals: deps.approvals ?? new ApprovalInbox(join(options.stateRoot ?? join(REPO_ROOT, 'state'), APPROVALS_FILE)) } : {}),
   };
 
   const store = await SqliteWorkflowRunStore.open(join(stateDir, RUN_STORE_FILE));
   try {
     const checkpointer = createWorkflowCheckpointer({ store });
-    const app = createOmega();
+    const app = createOmega({ ...tracing.options });
     const snapshot = await app.getWorkflowState(night.threadId, { checkpointer });
     const resumed = snapshot?.status === 'running' || snapshot?.status === 'waiting';
+    const commit = (deps.crewCommit ?? (() => crewCommit(REPO_ROOT)))();
+    const kept = `${ctx.isNight ? `; the night still ends at ${hhmm(window.end)}, as its first start worked out` : ''}; runs from ${describeCommit(commit)}`;
     if (resumed) {
-      log.say('night', `picked up again: thread ${night.threadId}; ${describeStoppedRun(snapshot)}`, {
+      log.say('night', `picked up again: thread ${night.threadId}; ${describeStoppedRun(snapshot)}${kept}`, {
         type: 'night.picked_up',
-        data: { threadId: night.threadId, runId: snapshot.runId, next: [...snapshot.nextNodeIds] },
+        data: { threadId: night.threadId, runId: snapshot.runId, next: [...snapshot.nextNodeIds], end: window.end.toISOString() },
       });
     } else if (existing) {
-      log.say('night', `starting thread ${night.threadId} again: it has no run to resume${snapshot === undefined ? '' : ` (its last run ${snapshot.status})`}`, {
+      log.say('night', `starting thread ${night.threadId} again: it has no run to resume${snapshot === undefined ? '' : ` (its last run ${snapshot.status})`}${kept}`, {
         type: 'night.restarted',
-        data: { threadId: night.threadId },
-      });
-    } else {
-      log.say('night', `night started (${startLine(ctx)}); thread ${night.threadId}; ${describeNightEnd(window)}`, {
-        type: 'night.started',
         data: { threadId: night.threadId, end: window.end.toISOString() },
       });
+    } else {
+      log.say('night', `night started (${startLine(ctx)}); thread ${night.threadId}; ${endWords(ctx)}; runs from ${describeCommit(commit)}`, {
+        type: 'night.started',
+        data: { threadId: night.threadId, end: window.end.toISOString(), commit: commit.sha, dirty: commit.dirty, night: ctx.isNight },
+      });
     }
+    log.say('night', tracing.on ? `traces go to Future AGI (project ${tracing.project ?? ''})` : 'traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env', { type: 'night.tracing' });
     if (options.drill === true) {
       log.say('night', `drill: pausing ${String(options.drillSeconds ?? 30)} s after each saved step`, { type: 'drill.on' });
     }
@@ -894,5 +1223,31 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
   } finally {
     store.close();
     intents?.close();
+    await tracing.flush();
+  }
+}
+
+/** When this run ends, for its first line. */
+function endWords(ctx: NightContext): string {
+  if (ctx.isNight) return describeNightEnd(ctx.window);
+  if (ctx.practice) return 'practice mode is not a night: it ends when its files are done (no survey, no 6-hour wait)';
+  if (ctx.mode === 'dry-run') return 'a dry run is not a night: it ends when the plan is written (no survey run, no 6-hour wait)';
+  if (ctx.targets.every((target) => target.config.survey_only)) return 'a short test run (--only), not a night: it ends when its one survey file is done, with no other file and no 6-hour wait';
+  return 'a short test run (--only), not a night: it ends when its files are done, with no survey and no 6-hour wait';
+}
+
+/** Reads the pinned "Night switch" issue of this repo with gh (real nights and dry runs; practice mode reads only STOP). */
+function defaultSwitchReader(mode: NightMode, secrets: Secrets): { readSwitch?: () => Promise<SwitchIssue | undefined> } {
+  if (mode === 'practice') return {};
+  const slug = crewSlug();
+  return slug === undefined ? {} : { readSwitch: () => readNightSwitch(slug, undefined, ghEnv(secrets)) };
+}
+
+/** This repo's OWNER/NAME on GitHub, from its origin remote; undefined when it has none. */
+function crewSlug(): string | undefined {
+  try {
+    return slugFromRemote(execFileSync('git', ['-C', REPO_ROOT, 'remote', 'get-url', 'origin'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 10_000 }));
+  } catch {
+    return undefined;
   }
 }

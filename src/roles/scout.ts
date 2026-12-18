@@ -13,15 +13,18 @@
 // goes to plan.json (read by the file jobs) and plan.md (for people); the step returns only ids.
 import { writeFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { AnthropicMessagesProvider, type RunOutput, runAgent } from '@future-agi/omega-core';
+import { type RunOutput, runAgent } from '@future-agi/omega-core';
 import type { GraveyardConfig } from '../config.ts';
 import type { Secrets } from '../env.ts';
 import type { NightLog } from '../log.ts';
+import { type NightBudget, anthropicModel } from '../state/budget.ts';
+import { NO_TRACING, type Tracing } from '../tracing.ts';
 import { type OpenPullRequest, filesTouchedByPeople, isCrewPullRequest } from '../tools/github.ts';
 import { type SonarIssue, issueFile, issueRange } from '../tools/issues.ts';
 import type { FileMeasures } from '../tools/sonarqube.ts';
 import type { PlanFile } from '../workflow/file-job.ts';
 import { PLAN_FILE, fileIdFor } from '../workflow/practice-scout.ts';
+import { SURVEY_PLAN_FILE, type SurveyFile, rankSurvey, surveyCandidates, writeSurveyPlan } from '../workflow/survey.ts';
 
 export const PLAN_MARKDOWN_FILE = 'plan.md';
 /** Said when a project has no coverage at all. */
@@ -332,22 +335,21 @@ export function contentText(content: RunOutput['content']): string {
   return content.map((part) => (part.type === 'text' ? part.text : '')).join('');
 }
 
-/** The real reason writer: an Omega agent on Anthropic's API, keyed with ANTHROPIC_API_KEY from .env. */
-export function omegaReasonWriter(secrets: Secrets, options: { readonly fetch?: typeof fetch } = {}): (request: ReasonRequest) => Promise<string> {
+/**
+ * The real reason writer: an Omega agent on its own model (models.scout) through Anthropic's API, keyed with
+ * ANTHROPIC_API_KEY from .env, charged to the night's budget and traced when tracing is on.
+ */
+export function omegaReasonWriter(
+  secrets: Secrets,
+  options: { readonly fetch?: typeof fetch; readonly budget?: NightBudget; readonly tracing?: Tracing } = {},
+): (request: ReasonRequest) => Promise<string> {
   return async (request) => {
-    const provider = new AnthropicMessagesProvider({
-      id: `scout-${request.model}`,
-      model: request.model,
-      authMode: 'apiKey',
-      token: () => secrets.require('ANTHROPIC_API_KEY'),
-      maxTokens: 2_000,
-      timeoutMs: 120_000,
-      ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
-    });
+    const base = anthropicModel({ secrets, model: request.model, agent: 'scout', ...(options.fetch === undefined ? {} : { fetch: options.fetch }) });
+    const provider = options.budget === undefined ? base : options.budget.budgeted(base, 'scout');
     const result = await runAgent(
       { id: 'scout', name: 'Scout', instructions: SCOUT_INSTRUCTIONS, model: provider.id },
       reasonPrompt(request),
-      { providers: [provider] },
+      { providers: [provider], ...(options.tracing ?? NO_TRACING).options },
     );
     return contentText(result.content);
   };
@@ -362,6 +364,8 @@ interface RepoResult {
   readonly summary: RepoSummary;
   readonly files: RankedFile[];
   readonly skipped: SkippedIssue[];
+  /** The repo's files for the mutation survey (every measured source file), not ranked yet. */
+  readonly survey: Omit<SurveyFile, 'rank'>[];
 }
 
 /** `src/x.ts` for `./src/x.ts`. */
@@ -394,9 +398,24 @@ async function scoutRepo(target: ScoutTarget, sources: ScoutSources, log: NightL
     const byPeople = prs.filter((pr) => !isCrewPullRequest(pr)).length;
     const filtered = filterIssues(issues, config, touched);
     const measures = await sources.fileMeasures(config.sonarqube_project);
-    const byFile = only === undefined ? filtered.byFile : keepOnly(filtered.byFile, only, config, log);
+    const issueCounts = new Map<string, number>();
+    for (const issue of issues) {
+      const path = projectPathOf(issue);
+      if (path !== undefined) issueCounts.set(path, (issueCounts.get(path) ?? 0) + 1);
+    }
+    const survey = surveyCandidates(target, measures, issueCounts);
+    if (config.survey_only) {
+      log.say('scout', `${config.repo}: survey only (survey_only: true): no file jobs and no pull requests; ${plural(survey.length, 'file')} for the mutation survey`, {
+        type: 'scout.survey_only',
+        data: { repo: config.repo, survey: survey.length },
+      });
+    }
+    let byFile = filtered.byFile;
+    if (config.survey_only) byFile = new Map<string, SonarIssue[]>();
+    else if (only !== undefined) byFile = keepOnly(filtered.byFile, only, config, log);
     const capped = capFiles(rankFiles(target, byFile, measures), config.max_prs_per_night);
-    const skipped = [...filtered.skipped, ...capped.skipped];
+    // A survey-only target works on no issue tonight, so none is "left out".
+    const skipped = config.survey_only ? [] : [...filtered.skipped, ...capped.skipped];
     const coverageMeasured = [...measures.values()].some((measure) => measure.coverage !== undefined);
     const summary: RepoSummary = {
       ...base,
@@ -413,11 +432,11 @@ async function scoutRepo(target: ScoutTarget, sources: ScoutSources, log: NightL
         `${plural(capped.kept.length, 'file')} kept (max_prs_per_night ${String(config.max_prs_per_night)}), ${plural(skipped.length, 'issue')} left out`,
       { type: 'scout.repo', data: { ...summary } },
     );
-    return { target, summary, files: capped.kept, skipped };
+    return { target, summary, files: capped.kept, skipped, survey };
   } catch (error) {
     const why = errorText(error);
     log.say('scout', `${config.repo}: left out tonight: ${why}`, { type: 'scout.repo_failed', data: { ...base, error: why } });
-    return { target, summary: { ...base, openIssues: 0, files: 0, skipped: 0, openPrsByPeople: 0, coverageMeasured: false, error: why }, files: [], skipped: [] };
+    return { target, summary: { ...base, openIssues: 0, files: 0, skipped: 0, openPrsByPeople: 0, coverageMeasured: false, error: why }, files: [], skipped: [], survey: [] };
   }
 }
 
@@ -481,10 +500,18 @@ export interface ScoutOptions {
   readonly dryRun: boolean;
   /** `--only`: plan this one file (path in the package folder or the repo), if it has issues to fix. */
   readonly only?: string;
+  /** Rank the mutation survey's files too (survey-plan.json). */
+  readonly survey?: boolean;
 }
 
-/** Plans the night: writes plan.json and plan.md and returns the plan. */
-export async function scout(options: ScoutOptions): Promise<{ planPath: string; plan: ScoutPlan }> {
+/** `--only` on the survey: the one file, by its path in the package folder or the repo. */
+function surveyOnly(files: readonly Omit<SurveyFile, 'rank'>[], only: string, prefixOf: (repo: string) => string): Omit<SurveyFile, 'rank'>[] {
+  const wanted = normalPath(only);
+  return files.filter((item) => item.file === wanted || `${prefixOf(item.repo)}${item.file}` === wanted || item.projectPath === wanted);
+}
+
+/** Plans the night: writes plan.json and plan.md (and survey-plan.json when asked) and returns the plan. */
+export async function scout(options: ScoutOptions): Promise<{ planPath: string; plan: ScoutPlan; surveyPath?: string; survey?: SurveyFile[] }> {
   const { log } = options;
   const results: RepoResult[] = [];
   for (const target of options.targets) results.push(await scoutRepo(target, options.sources, log, options.only));
@@ -509,9 +536,37 @@ export async function scout(options: ScoutOptions): Promise<{ planPath: string; 
   };
   const planPath = join(options.runDir, PLAN_FILE);
   writeFileSync(planPath, `${JSON.stringify(plan, null, 2)}\n`);
-  writeFileSync(join(options.runDir, PLAN_MARKDOWN_FILE), renderPlan(plan, options.dryRun ? "Tonight's plan (dry run: no pull requests)" : "Tonight's plan"));
   logPlan(plan, planPath, log);
-  return { planPath, plan };
+  let markdown = renderPlan(plan, options.dryRun ? "Tonight's plan (dry run: no pull requests)" : "Tonight's plan");
+  if (options.survey !== true) {
+    writeFileSync(join(options.runDir, PLAN_MARKDOWN_FILE), markdown);
+    return { planPath, plan };
+  }
+  const candidates = results.flatMap((result) => result.survey);
+  const prefixOf = (repo: string): string => folderPrefix(options.targets.find((target) => target.config.repo === repo)?.config.package_path ?? '.');
+  // A test run (--only) surveys its one file only on a survey-only target; elsewhere it is a fix.
+  const surveyOnlyRepos = new Set(options.targets.filter((target) => target.config.survey_only).map((target) => target.config.repo));
+  const picked = options.only === undefined ? candidates : surveyOnly(candidates.filter((item) => surveyOnlyRepos.has(item.repo)), options.only, prefixOf);
+  const survey = rankSurvey(picked);
+  const surveyPath = writeSurveyPlan(options.runDir, survey);
+  markdown += renderSurveyPlan(survey);
+  writeFileSync(join(options.runDir, PLAN_MARKDOWN_FILE), markdown);
+  log.say('scout', `survey: ${plural(survey.length, 'file')} ranked by cognitive complexity and coverage for the mutation survey (${SURVEY_PLAN_FILE})${survey[0] === undefined ? '' : `; first ${survey[0].projectPath}`}`, {
+    type: 'scout.survey',
+    data: { surveyPath, files: survey.length },
+  });
+  return { planPath, plan, surveyPath, survey };
+}
+
+/** The survey's first files, for plan.md. */
+function renderSurveyPlan(survey: readonly SurveyFile[]): string {
+  const lines = ['', `## The mutation survey (${plural(survey.length, 'file')}, riskiest first)`, '', '| # | File | Coverage | Cognitive complexity | Risk | Open issues |', '| --- | --- | --- | --- | --- | --- |'];
+  for (const item of survey.slice(0, 30)) {
+    lines.push(`| ${String(item.rank)} | ${cell(`${item.repo.replace(/^github\.com\//, '')}: ${item.projectPath}`)} | ${item.coverage === null ? '—' : `${String(item.coverage)}%`} | ${item.cognitiveComplexity === null ? '—' : String(item.cognitiveComplexity)} | ${String(item.risk)} | ${String(item.issues)} |`);
+  }
+  if (survey.length > 30) lines.push(`| … | ${String(survey.length - 30)} more in ${SURVEY_PLAN_FILE} | | | | |`);
+  if (survey.length === 0) lines.push('| — | nothing to survey | | | | |');
+  return `${lines.join('\n')}\n`;
 }
 
 function logPlan(plan: ScoutPlan, planPath: string, log: NightLog): void {

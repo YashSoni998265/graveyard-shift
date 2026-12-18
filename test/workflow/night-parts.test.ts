@@ -14,6 +14,8 @@ import type { ProcessResult } from '../../src/tools/process.ts';
 import { countdownMarks, drillPause } from '../../src/workflow/drill.ts';
 import { InMemoryOmegaDurableTaskJournalStore } from '@future-agi/omega-core';
 import { IntentJournal } from '../../src/state/journal.ts';
+import { ApprovalInbox } from '../../src/state/approvals.ts';
+import type { ProveTaskAInput } from '../../src/roles/prover.ts';
 import { type FileJobInput, type GateContext, fileJob } from '../../src/workflow/file-job.ts';
 import { fileIdFor, planFiles, readPlan, scoutPractice } from '../../src/workflow/practice-scout.ts';
 import { PreflightError, permissionDecision, tirionChecks, tirionErrorText } from '../../src/workflow/preflight.ts';
@@ -292,6 +294,47 @@ describe('fileJob', () => {
     });
     expect(outcome.status).toBe('gave_up');
     expect(outcome.reason).toMatch(/^refused src\/pricing\.ts: 1 of \d+ mutants on line/);
+  });
+
+  it('files the mutants task A could not kill for the morning, and lets task B start once a person approved them', async () => {
+    const { input, effects, log } = await jobInput();
+    const inbox = new ApprovalInbox(join(fresh(), 'approvals.json'));
+    const deps = fakeNightDeps(effects, { proveA: [false] });
+    const keepSurvivors = {
+      ...deps,
+      // Task A fails, and its re-break still shows the boundary mutants alive.
+      proveTaskA: async (prove: ProveTaskAInput) => {
+        const verdict = await deps.proveTaskA(prove);
+        const mutants = (verdict.breakResult?.mutants ?? []).map((mutant) => (mutant.original.includes('>=') ? { ...mutant, status: 'Survived', verdict: 'not_caught' as const } : mutant));
+        return verdict.breakResult === undefined ? verdict : { ...verdict, breakResult: { ...verdict.breakResult, mutants } };
+      },
+    };
+    const outcome = await fileJob({ ...input, approvals: inbox, repo: 'github.com/o/n', deps: keepSurvivors });
+    expect(outcome.status).toBe('gave_up');
+    const pending = await inbox.pending();
+    expect(pending).toHaveLength(2);
+    expect(pending[0]?.reason).toMatch(/^possibly harmless mutant in github\.com\/o\/n: src\/pricing\.ts:23:1 discountRate EqualityOperator: /);
+    expect(readFileSync(log.logPath, 'utf8')).toContain('src/pricing.ts: 2 possibly harmless mutant(s) the new tests could not kill went to the morning approval inbox (npm run approve)');
+
+    for (const item of pending) await inbox.approve(item.id, 'yash', 'equivalent');
+    const next = await jobInput();
+    const again = await fileJob({ ...next.input, approvals: inbox, repo: 'github.com/o/n' });
+    expect(again.status).toBe('fixed');
+    expect(effectCounts(next.effects)['writer:a-1:src/pricing.ts']).toBeUndefined();
+    expect(readFileSync(next.log.logPath, 'utf8')).toMatch(/task B may start on src\/pricing\.ts: all \d+ mutants on line .* caught \(2 approved as harmless\)/);
+  });
+
+  it('pauses before a stage, and stops the file when the night ended while paused', async () => {
+    const asked: string[] = [];
+    const { input } = await jobInput({
+      waitIfPaused: (next) => {
+        asked.push(next);
+        return Promise.resolve(asked.length < 2 ? 'go' : 'ended');
+      },
+    });
+    const outcome = await fileJob(input);
+    expect(outcome).toEqual({ fileId: 'practice-src-pricing', status: 'stopped', reason: 'paused (the pause switch) until the night ended, before task-a' });
+    expect(asked).toEqual(['src/pricing.ts break-1', 'src/pricing.ts task-a']);
   });
 
   it('gives up when task A passes without a Stryker run, or changes nothing', async () => {

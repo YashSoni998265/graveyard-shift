@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { USAGE, main, parseNightArgs } from '../src/cli.ts';
 import { EXIT, type NightOptions } from '../src/night.ts';
@@ -127,19 +130,49 @@ describe('the shift supervisor', () => {
 
   it('says when the night ends, and where it logs', () => {
     const start = new Date('2026-12-18T00:30:00');
-    const practice = shiftStart(['--practice'], start);
+    // Its own state folder: a night running on this machine must not change the answer.
+    const stateRoot = mkdtempSync(join(tmpdir(), 'graveyard-shift-ends-'));
+    const shiftStartAt = (args: string[], at: Date): ReturnType<typeof shiftStart> => shiftStart(args, at, stateRoot);
+    const practice = shiftStartAt(['--practice'], start);
     expect(practice.runDir).toMatch(/runs[/\\]practice$/);
-    expect(practice.endLine).toMatch(/^the night ends at \d\d:\d\d/);
-    const real = shiftStart(['--config', 'no-such.yml'], start);
+    expect(practice.endLine).toBe('practice mode is not a night: it ends when it is done');
+    const real = shiftStartAt(['--config', 'no-such.yml'], start);
     expect(real.runDir).toMatch(/runs[/\\]2026-12-18$/);
-    expect(shiftStart(['--dry-run'], start).runDir).toMatch(/runs[/\\]2026-12-18-dry-run$/);
+    expect(shiftStartAt(['--dry-run'], start).runDir).toMatch(/runs[/\\]2026-12-18-dry-run$/);
     expect([shiftMode(['--practice']), shiftMode(['--dry-run']), shiftMode([])]).toEqual(['practice', 'dry-run', 'real']);
     expect(real.endLine).toMatch(/^the settings could not be read/);
     expect(real.endLine).toContain('no-such.yml: file not found');
-    const outside = shiftStart(['--config', '/etc/passwd'], start);
+    const outside = shiftStartAt(['--config', '/etc/passwd'], start);
     expect(outside.endLine).toContain('/etc/passwd: must be a .yml or .yaml file');
-    const traversal = shiftStart(['--config', '../graveyard.yml'], start);
+    const traversal = shiftStartAt(['--config', '../graveyard.yml'], start);
     expect(traversal.endLine).toContain('../graveyard.yml: is outside the repository');
+    rmSync(stateRoot, { recursive: true, force: true });
+  });
+
+  it('uses --stop-at for a run by day, keeps the 6-hour minimum, and says a --only run is no night', () => {
+    const stateRoot = mkdtempSync(join(tmpdir(), 'graveyard-shift-state-'));
+    try {
+      const config = ['--config', 'targets/cron-parser.yml'];
+      // Without --stop-at a 07:00 start runs to the next morning's stop_at.
+      expect(shiftStart(config, new Date('2026-12-19T07:00:00'), stateRoot).endLine).toBe('the night ends at 06:55 (stop_at 06:55; start 07:00 + 6 h = 13:00)');
+      expect(shiftStart([...config, '--stop-at', '13:05'], new Date('2026-12-19T07:00:00'), stateRoot).endLine).toBe(
+        'the night ends at 13:05 (stop_at 13:05; start 07:00 + 6 h = 13:00)',
+      );
+      expect(shiftStart([...config, '--stop-at', '09:00'], new Date('2026-12-19T07:00:00'), stateRoot).endLine).toBe(
+        'the night ends at 13:00 (start 07:00 + 6 h = 13:00, later than stop_at 09:00)',
+      );
+      expect(shiftStart([...config, '--only', 'src/a.ts'], new Date('2026-12-19T07:00:00'), stateRoot).endLine).toMatch(/^a short test run \(--only\), not a night/);
+      // A restart reads the first start's saved end, whatever the flags say now.
+      writeFileSync(
+        join(stateRoot, 'current-night.json'),
+        JSON.stringify({ threadId: 'night-2026-12-19-real-abcd', startedAt: new Date('2026-12-19T07:00:00').toISOString(), mode: 'real', stopAt: '13:05', minHours: 6, endsAt: new Date('2026-12-19T13:05:00').toISOString() }),
+      );
+      expect(shiftStart([...config, '--stop-at', '08:00'], new Date('2026-12-19T09:30:00'), stateRoot).endLine).toBe(
+        'the night ends at 13:05 (stop_at 13:05; start 07:00 + 6 h = 13:00)',
+      );
+    } finally {
+      rmSync(stateRoot, { recursive: true, force: true });
+    }
   });
 });
 
@@ -164,6 +197,8 @@ describe('the command line', () => {
       options: { practice: false, dryRun: false, drill: false, configPaths: ['c.yml'], only: 'src/CronFieldCollection.ts' },
     });
     expect(parseNightArgs(['--only', ' '])).toEqual({ ok: false, message: `--only needs a file path\n${USAGE}` });
+    expect(parseNightArgs(['--stop-at', '13:05'])).toEqual({ ok: true, options: { practice: false, dryRun: false, drill: false, stopAt: '13:05' } });
+    expect(parseNightArgs(['--stop-at', '25:00'])).toEqual({ ok: false, message: `--stop-at needs a 24-hour time like 13:05, got "25:00"\n${USAGE}` });
     const bad = parseNightArgs(['--nope']);
     expect(bad.ok).toBe(false);
     expect(bad.ok ? '' : bad.message).toContain(USAGE);

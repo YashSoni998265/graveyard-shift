@@ -175,3 +175,28 @@ After a resume, the log shows `picked up again: …` and `finished steps redone:
     - `max_lines_changed_per_fix`: does it cover the test lines in task A?
     - The model names (`claude-*-5-5`) need checking against the account.
     - Serial gate waits of several minutes per PR eat into the night.
+
+## 7. Step 10: budget, approvals, pause switch, watch mode and the survey (planned 18 Dec 2026)
+
+The hackathon's qualifying rule: the agents run untouched for at least 6 hours in a row, and the log shows it. So a real night never ends, and never reports, before `max(stop_at, first start + min_hours)`, and it does real work for that whole time instead of padding it.
+
+**The end time (decision 17).** The first start of a night saves `stopAt`, `minHours` and `endsAt` in `state/current-night.json`; every restart reads them back, so a crash never moves the end. `--stop-at HH:MM` (night and shift) replaces `stop_at` for one run, so a run can happen by day; the 6-hour minimum still holds. night.log's first line names the end time and the graveyard-shift commit; its last lines say how long the night ran, how much of it was active and the longest quiet gap.
+
+**What the night does, in order.**
+1. Fixes first: the Scout's files (SonarQube issues), one at a time, until `max_prs_per_night` or the budget runs out. Unchanged pipeline.
+2. While the Gatekeeper waits for CI, and after the last fix, the Breaker runs the **mutation survey**: the target's riskiest files (cognitive complexity × uncovered share, from SonarQube's measures; files with no issue included), each mutated whole by Stryker, no model calls. Each file's mutation score and weakest spots (surviving mutants by function) go to `runs/<date>/survey.md` and `survey.json`, the test-strength map. Progress is journaled per file (`state/nights/<thread>/survey.jsonl`), so a restart skips finished files and redoes the one cut off.
+3. **Watch mode** runs alongside, every 15 minutes: each of the night's pull requests (checks on the head commit, SonarQube's gate, review comments) and each target's base branch upstream. A failed gate goes back to Writer B within the file's 2 hand-backs and the budget (decision 18: never a new file).
+4. **Report** only after the end time. If nothing is left (survey list done, no pull request needs anything), the log says so plainly once, and watch mode keeps checking every 15 minutes until the end.
+
+Long steps log progress at least every 10 minutes (Stryker's tested/total mutants, "still working" lines for Writer runs and gate waits). Nothing waits for a person: possibly-harmless mutants go to the approval inbox for the morning.
+
+**Kinds of run.** A real night is the above. `--only <file>` is a short test run: it ends when its files are done (no survey, no 6-hour wait) and its log says so; on a survey-only target it surveys that one file. Practice mode and `--dry-run` also end when done; a dry run writes the survey plan without running Stryker.
+
+**New parts.**
+- `src/state/budget.ts`: one `createSpendBudgetLedger` per night with a `priceTable` for each Claude model; Tirion's reported cost and every earlier agent charge carried in as `initialSpend`, each agent charge recorded in events.jsonl. When the budget is spent: no Writer run, no hand-back, no agent call; the survey and watch carry on.
+- `src/state/approvals.ts` + `npm run approve`: a gated `accept_mutant({ mutantKey })` call per surviving mutant task A could not kill, queued in Omega's `FilePermissionStore` (`state/approvals.json`); the start-fix gate counts a granted key as approved; the command lists and approves (`--dry-run` shows only).
+- `src/guards/pause.ts`: a `STOP` file in the repo root, or the label `graveyard:pause` on the pinned "Night switch" issue of this repo (decision 19), checked before every step; paused means no new step until it is lifted or the night ends.
+- `src/roles/prover-agent.ts`: the Prover as an Omega agent (models.prover) whose tools are the deterministic checks; it writes the hand-back reasons and reviews task A's new tests (meaningful, readable, not duplicates). The code's checks still decide pass or fail; without the model the code's own reasons are used.
+- `src/workflow/survey.ts`, `src/workflow/watch.ts`, `src/workflow/heartbeat.ts`, `src/report/night-time.ts`, `src/tracing.ts` (Future AGI traces when `FI_API_KEY` and `FI_SECRET_KEY` are set, project `graveyard-shift`).
+- Targets: `survey_only: true` limits a target to the survey (no pull requests); `targets/actual.yml` uses it until the fork has its CI. Stryker is installed in `<work folder>/.graveyard-stryker`, so yarn workspaces (Actual) are never touched by npm.
+- The workflow graph becomes preflight → scout → files → survey_watch → report.

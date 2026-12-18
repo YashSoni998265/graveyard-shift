@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit",
     "night": "node --disable-warning=ExperimentalWarning src/cli.ts night",
     "shift": "node --disable-warning=ExperimentalWarning src/shift.ts",
+    "approve": "node --disable-warning=ExperimentalWarning src/approve.ts",
     "target-ci": "node --disable-warning=ExperimentalWarning scripts/target-ci.ts"
   },
   "dependencies": {

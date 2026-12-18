@@ -2,7 +2,7 @@
 // quality gate. Each call that changes something appends one line to an effects file (see night-fakes.ts), so a test
 // can count what really happened, even across a crash.
 import type { GitHubPort, SonarPort } from '../../src/roles/gatekeeper.ts';
-import type { CommitCheck, PullRequestRef } from '../../src/tools/github.ts';
+import type { CommitCheck, PullRequestRef, PullRequestState } from '../../src/tools/github.ts';
 import type { SonarIssue } from '../../src/tools/issues.ts';
 import type { QualityGate } from '../../src/tools/sonarqube.ts';
 import { record } from './night-fakes.ts';
@@ -91,6 +91,30 @@ export class FakeGitHub implements GitHubPort {
     this.prLabels.set(number, [...(this.prLabels.get(number) ?? []), name]);
     this.note(`gh:label-add:${String(number)}:${name}`);
     return Promise.resolve();
+  }
+
+  /** Pushed heads by branch, set by tests (the real head comes from git); else the last commit asked about. */
+  readonly heads = new Map<string, string>();
+  /** Comments by people on each pull request. */
+  readonly comments = new Map<number, number>();
+  /** The base branch's head on GitHub; `base` until a test moves it. */
+  upstreamSha = 'base';
+
+  pullRequestState(number: number): Promise<PullRequestState> {
+    const pr = this.prs.find((item) => item.number === number);
+    if (pr === undefined) return Promise.reject(new Error(`no pull request #${String(number)}`));
+    this.note(`gh:pr-view:${String(number)}`);
+    return Promise.resolve({
+      state: 'OPEN',
+      headSha: this.heads.get(pr.head) ?? this.commits.at(-1) ?? pr.headSha,
+      labels: this.prLabels.get(number) ?? [],
+      reviewComments: this.comments.get(number) ?? 0,
+      changesRequested: false,
+    });
+  }
+
+  branchHeadSha(): Promise<string> {
+    return Promise.resolve(this.upstreamSha);
   }
 }
 

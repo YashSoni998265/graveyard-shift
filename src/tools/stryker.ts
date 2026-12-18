@@ -4,7 +4,9 @@
 // gets a key that survives code moving around (decision 7).
 //
 // Stryker is installed in the target (practice/, or the target's work folder), never in the crew: it has to load
-// the target's own test runner. `ensureStryker` installs it there when it is missing.
+// the target's own test runner. `ensureStryker` installs it, when it is missing, into `.graveyard-stryker/` at the
+// work folder's root: its own npm folder, so npm never touches the target's packages (a yarn workspace like Actual's
+// would break), while Node still finds the target's test runner in the folders above it.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -200,7 +202,8 @@ export function strykerConfig(testRunner: TestRunner, reportPath: string): Recor
   return {
     testRunner,
     coverageAnalysis: 'perTest',
-    reporters: ['json'],
+    // progress-append-only prints `12/30 tested (3 survived, 0 timed out)` every 10 s: the survey's progress lines.
+    reporters: ['json', 'progress-append-only'],
     jsonReporter: { fileName: reportPath },
     incremental: false,
     cleanTempDir: 'always',
@@ -236,12 +239,19 @@ export function runnerPackage(testRunner: TestRunner): string {
   return `@stryker-mutator/${testRunner}-runner`;
 }
 
-/** The folder of an installed package, looked up from `cwd` upwards as Node does; undefined when missing. */
+/** The crew's own npm folder for Stryker, at the root of a work folder (git-excluded). */
+export const STRYKER_HOME = '.graveyard-stryker';
+
+/**
+ * The folder of an installed package, looked up from `cwd` upwards as Node does, also in each folder's
+ * `.graveyard-stryker/`; undefined when missing.
+ */
 function findPackage(cwd: string, name: string): string | undefined {
   let dir = resolve(cwd);
   for (;;) {
-    const candidate = join(dir, 'node_modules', name);
-    if (existsSync(join(candidate, 'package.json'))) return candidate;
+    for (const candidate of [join(dir, 'node_modules', name), join(dir, STRYKER_HOME, 'node_modules', name)]) {
+      if (existsSync(join(candidate, 'package.json'))) return candidate;
+    }
     const parent = dirname(dir);
     if (parent === dir) return undefined;
     dir = parent;
@@ -263,6 +273,8 @@ export function resolveStryker(cwd: string, testRunner: TestRunner): string {
 
 export interface EnsureStrykerOptions {
   readonly cwd: string;
+  /** Where `.graveyard-stryker/` goes when Stryker is missing: the work folder's root; `cwd` by default. */
+  readonly installRoot?: string;
   readonly testRunner: TestRunner;
   /** Runs the install command; tests pass a fake. */
   readonly run?: typeof runProcess;
@@ -270,9 +282,9 @@ export interface EnsureStrykerOptions {
 }
 
 /**
- * Makes sure Stryker and the runner plugin are installed in the target's package folder. When missing, installs
- * them there with `npm install --no-save --no-package-lock`, so the target's package.json and lockfile stay
- * untouched (the diff guard would refuse any change to them).
+ * Makes sure Stryker and the runner plugin can be found from the target's package folder. When missing, installs
+ * them into `<installRoot>/.graveyard-stryker/` with npm, so the target's package.json, lockfile and node_modules stay
+ * untouched (the diff guard would refuse any change to them, and npm would break a yarn workspace).
  */
 export async function ensureStryker(options: EnsureStrykerOptions): Promise<'present' | 'installed'> {
   try {
@@ -282,21 +294,23 @@ export async function ensureStryker(options: EnsureStrykerOptions): Promise<'pre
     if (!(error instanceof StrykerNotInstalledError)) throw error;
   }
   const run = options.run ?? runProcess;
+  const home = join(resolve(options.installRoot ?? options.cwd), STRYKER_HOME);
+  mkdirSync(home, { recursive: true });
+  writeFileSync(join(home, 'package.json'), `${JSON.stringify({ name: 'graveyard-stryker', private: true }, null, 2)}\n`);
   const result = await run(
     [
       'npm',
       'install',
-      '--no-save',
       '--no-package-lock',
       '--no-audit',
       '--no-fund',
       `@stryker-mutator/core@${STRYKER_VERSION}`,
       `${runnerPackage(options.testRunner)}@${STRYKER_VERSION}`,
     ],
-    { cwd: options.cwd, timeoutMs: options.timeoutMs ?? 10 * 60_000, env: minimalEnv() },
+    { cwd: home, timeoutMs: options.timeoutMs ?? 10 * 60_000, env: minimalEnv() },
   );
   if (result.exitCode !== 0 || result.timedOut) {
-    throw new StrykerRunError(`installing Stryker in ${options.cwd} failed`, result);
+    throw new StrykerRunError(`installing Stryker in ${home} failed`, result);
   }
   resolveStryker(options.cwd, options.testRunner);
   return 'installed';
@@ -315,6 +329,32 @@ export interface RunStrykerOptions {
   readonly timeoutMs?: number;
   /** The target's environment settings (`env` in graveyard.yml), added to the minimal environment. */
   readonly env?: Readonly<Record<string, string>>;
+  /** Gets Stryker's progress as it prints it (about every 10 s once mutants are being tested). */
+  readonly onProgress?: (progress: StrykerProgress) => void;
+}
+
+/** One progress line: `12/30 tested (3 survived, 0 timed out)`. */
+export interface StrykerProgress {
+  readonly tested: number;
+  readonly total: number;
+  readonly survived: number;
+  readonly timedOut: number;
+}
+
+const PROGRESS = /(\d+)\/(\d+) tested \((\d+) survived, (\d+) timed out\)/g;
+
+/** The last progress line in `text`, or undefined. */
+export function parseProgress(text: string): StrykerProgress | undefined {
+  let last: StrykerProgress | undefined;
+  for (const match of text.matchAll(PROGRESS)) {
+    last = { tested: Number(match[1]), total: Number(match[2]), survived: Number(match[3]), timedOut: Number(match[4]) };
+  }
+  return last;
+}
+
+/** `40/120 mutants tested (5 survived)` for night.log. */
+export function describeProgress(progress: StrykerProgress): string {
+  return `${String(progress.tested)}/${String(progress.total)} mutants tested (${String(progress.survived)} survived)`;
 }
 
 export interface StrykerRun extends MutantGroups {
@@ -335,10 +375,24 @@ export async function runStryker(options: RunStrykerOptions): Promise<StrykerRun
   const configPath = join(outDir, `${options.label}.stryker.json`);
   writeFileSync(configPath, `${JSON.stringify(strykerConfig(options.testRunner, reportPath), null, 2)}\n`);
 
+  const onProgress = options.onProgress;
+  let pending = '';
   const result = await runProcess([process.execPath, bin, 'run', configPath, '--mutate', mutate], {
     cwd: options.cwd,
     timeoutMs: options.timeoutMs ?? 30 * 60_000,
     env: minimalEnv(process.env, options.env),
+    ...(onProgress === undefined
+      ? {}
+      : {
+          onOutput: (chunk: string) => {
+            pending += chunk;
+            const cut = pending.lastIndexOf('\n');
+            if (cut < 0) return;
+            const progress = parseProgress(pending.slice(0, cut));
+            pending = pending.slice(cut + 1);
+            if (progress !== undefined) onProgress(progress);
+          },
+        }),
   });
   if (result.timedOut) throw new StrykerRunError(`Stryker timed out on ${mutate}`, result);
   if (result.exitCode !== 0) throw new StrykerRunError(`Stryker failed on ${mutate} (exit ${String(result.exitCode)})`, result);

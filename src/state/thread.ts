@@ -18,6 +18,21 @@ export interface CurrentNight {
   /** When the first run of the night started, ISO-8601: the start of the night's window after every restart. */
   readonly startedAt: string;
   readonly mode: NightMode;
+  /** The `stop_at` the first run used (settings or --stop-at): a restart keeps it, so the end never moves. */
+  readonly stopAt?: string;
+  readonly minHours?: number;
+  /** When the night ends, ISO-8601, as the first run worked it out. */
+  readonly endsAt?: string;
+  /** A short `--only` run: it ends when its files are done (no survey, no 6-hour wait). */
+  readonly testRun?: boolean;
+}
+
+/** What the first run of a night saves about its end. */
+export interface NightPlan {
+  readonly stopAt: string;
+  readonly minHours: number;
+  readonly endsAt: string;
+  readonly testRun: boolean;
 }
 
 const THREAD_ID = /^night-\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/;
@@ -31,7 +46,11 @@ function isCurrentNight(value: unknown): value is CurrentNight {
     typeof night.startedAt === 'string' &&
     !Number.isNaN(Date.parse(night.startedAt)) &&
     typeof night.mode === 'string' &&
-    NIGHT_MODES.includes(night.mode)
+    NIGHT_MODES.includes(night.mode) &&
+    (night.stopAt === undefined || typeof night.stopAt === 'string') &&
+    (night.minHours === undefined || typeof night.minHours === 'number') &&
+    (night.endsAt === undefined || (typeof night.endsAt === 'string' && !Number.isNaN(Date.parse(night.endsAt)))) &&
+    (night.testRun === undefined || typeof night.testRun === 'boolean')
   );
 }
 
@@ -72,6 +91,8 @@ export interface OpenNightOptions {
   readonly mode: NightMode;
   readonly now: Date;
   readonly random?: () => string;
+  /** Saved with a new night; a restart keeps the saved one. */
+  readonly plan?: (start: Date) => NightPlan;
 }
 
 export interface OpenedNight {
@@ -93,6 +114,7 @@ export function openNight(path: string, options: OpenNightOptions): OpenedNight 
     threadId: newThreadId(options.now, options.mode, options.random),
     startedAt: options.now.toISOString(),
     mode: options.mode,
+    ...options.plan?.(options.now),
   };
   writeAtomically(path, `${JSON.stringify(night, null, 2)}\n`);
   return { night, existing: false };
