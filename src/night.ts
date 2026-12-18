@@ -175,6 +175,7 @@ export function repoSettings(config: GraveyardConfig): FileJobSettings {
     writerModel: config.models.writer,
     sonarProject: config.sonarqube_project,
     strykerTimeoutMs: STRYKER_TIMEOUT_MS,
+    env: config.env,
   };
 }
 

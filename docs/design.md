@@ -43,7 +43,9 @@ package_path: packages/loot-core     # '.' for a single-package repo
 install_command: yarn install
 test_command: yarn vitest --run
 test_runner: vitest                  # vitest | jest (decides the Stryker runner)
+env: {}                              # set for the tests and Stryker, locally and in the target's CI, e.g. { TZ: UTC }
 sonarqube_project: OWNER_NAME
+sonarqube_organization: owner        # SonarQube Cloud organization key; the target's CI scan needs it
 base_branch: master                  # the target's main branch; PRs go here (Free plan only checks PRs into it)
 allowed_paths: [src/]
 issue_types: [MAINTAINABILITY, RELIABILITY]   # never SECURITY: those go to a person
@@ -224,7 +226,7 @@ These answer the 24 open points in `docs/plan.md` §6 (same numbers). They overr
 9. **Hand-backs:** one budget of 2 hand-backs per file, shared by the Prover and the Gatekeeper. Fixes after the PR is open are new commits ("commit 3: address SonarQube findings"). Never force-push.
 10. **SECURITY:** drop any issue with any SECURITY impact. Never touch security hotspots.
 11. **The Stryker-to-SonarQube converter:**
-    - it is our own, `templates/stryker-to-sonar.ts`, because there is no official one;
+    - it is our own, `src/tools/stryker-to-sonar.ts`, because there is no official one; the target's CI (`templates/target-ci.yml`, written into the target with `npm run target-ci`) runs a copy of it;
     - it writes SonarQube's generic external issues format;
     - it includes only surviving mutants on lines the PR changed, each with a RELIABILITY impact;
     - in the fork's CI, Stryker runs only on the changed files and ranges, for at most 10 minutes;

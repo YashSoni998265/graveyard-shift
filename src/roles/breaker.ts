@@ -30,6 +30,8 @@ export interface BreakFileOptions {
   readonly label: string;
   readonly log?: NightLog;
   readonly timeoutMs?: number;
+  /** The target's environment settings (`env` in graveyard.yml), for Stryker's test runs. */
+  readonly env?: Readonly<Record<string, string>>;
   /** Runs Stryker; tests pass a fake. */
   readonly stryker?: (options: RunStrykerOptions) => Promise<StrykerRun>;
 }
@@ -60,6 +62,7 @@ export async function breakFile(options: BreakFileOptions): Promise<BreakResult>
     outDir: options.outDir,
     label: options.label,
     ...(options.timeoutMs === undefined ? {} : { timeoutMs: options.timeoutMs }),
+    ...(options.env === undefined ? {} : { env: options.env }),
   });
   const groups = groupMutants(run.mutants);
   mkdirSync(options.outDir, { recursive: true });

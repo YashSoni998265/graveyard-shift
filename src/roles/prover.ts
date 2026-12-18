@@ -96,6 +96,8 @@ export interface ProverInput {
   readonly log?: NightLog;
   readonly testTimeoutMs?: number;
   readonly strykerTimeoutMs?: number;
+  /** The target's environment settings (`env` in graveyard.yml), for its tests and Stryker. */
+  readonly env?: Readonly<Record<string, string>>;
   readonly deps?: Partial<ProverDeps>;
 }
 
@@ -229,13 +231,18 @@ function diffCheck(list: CheckList, changes: readonly FileChange[], rules: DiffR
 }
 
 async function suiteCheck(list: CheckList, deps: ProverDeps, input: ProverInput, packageDir: string): Promise<boolean> {
-  const run = await deps.runSuite({ cwd: packageDir, command: input.testCommand, ...timeout(input.testTimeoutMs) });
+  const run = await deps.runSuite({ cwd: packageDir, command: input.testCommand, ...timeout(input.testTimeoutMs), ...testEnv(input) });
   const detail = run.passed ? 'the whole suite passed' : `the whole suite failed${run.timedOut ? ' (timed out)' : ''}:\n${outputTail(run.output)}`;
   return list.add('full_suite', run.passed ? 'passed' : 'failed', detail);
 }
 
 function timeout(ms: number | undefined): { timeoutMs?: number } {
   return ms === undefined ? {} : { timeoutMs: ms };
+}
+
+/** The test runs' whole environment when the target has settings of its own; absent means the minimal one. */
+function testEnv(input: ProverInput): { env?: NodeJS.ProcessEnv } {
+  return input.env === undefined ? {} : { env: minimalEnv(process.env, input.env) };
 }
 
 async function repeatCheck(list: CheckList, deps: ProverDeps, input: ProverInput, packageDir: string, files: readonly string[]): Promise<boolean> {
@@ -245,6 +252,7 @@ async function repeatCheck(list: CheckList, deps: ProverDeps, input: ProverInput
     selection: { files },
     times: RUNS_IN_A_ROW,
     ...timeout(input.testTimeoutMs),
+    ...testEnv(input),
   });
   if (runs.passed) return list.add('new_tests_repeat', 'passed', `${files.join(', ')}: ${String(RUNS_IN_A_ROW)} runs in a row passed`);
   const failing = runs.runs[(runs.firstFailure ?? 1) - 1];
@@ -266,6 +274,7 @@ async function rebreak(input: ProverInput, deps: ProverDeps, packageDir: string,
       label: input.breakLabel,
       ...(input.log === undefined ? {} : { log: input.log }),
       ...timeout(input.strykerTimeoutMs),
+      ...(input.env === undefined ? {} : { env: input.env }),
     });
   } catch (error) {
     return `Stryker failed: ${error instanceof Error ? error.message.split('\n')[0] ?? error.message : String(error)}`;

@@ -77,6 +77,13 @@ describe('loadConfig', () => {
     expect(config.dry_run).toBe(false);
   });
 
+  it('loads the cron-parser target with its TZ setting', () => {
+    const config = loadConfig('targets/cron-parser.yml');
+    expect(config.env).toEqual({ TZ: 'UTC' });
+    expect(config.test_command).toBe('npx jest');
+    expect(config.sonarqube_organization).toBe('yashsoni998265');
+  });
+
   it('loads a file from a given path', () => {
     const path = join(dir, 'custom.yml');
     writeFileSync(path, stringify({ ...validSettings(), budget_usd: 2.5 }));
@@ -254,8 +261,8 @@ describe('parseConfig', () => {
 });
 
 describe('validateConfig', () => {
-  it('returns the settings unchanged when they are valid', () => {
-    expect(validateConfig(validSettings())).toEqual(validSettings());
+  it('returns the settings unchanged when they are valid, with env defaulting to none', () => {
+    expect(validateConfig(validSettings())).toEqual({ ...validSettings(), env: {} });
   });
 
   it('rejects null at the top level', () => {
@@ -364,6 +371,26 @@ describe('validateConfig', () => {
     expect(problemsFor({ report: { discord_webhook_env: 'https://discord.com/x' } })).toEqual([
       'report.discord_webhook_env: must be an environment variable name, like DISCORD_WEBHOOK_URL',
     ]);
+  });
+
+  it('defaults env to none and sonarqube_organization to unset', () => {
+    const config = validateConfig(validSettings());
+    expect(config.env).toEqual({});
+    expect(config.sonarqube_organization).toBeUndefined();
+  });
+
+  it('accepts env settings for the target\u2019s tests and Stryker, and the SonarQube organization', () => {
+    const config = validateConfig({ ...validSettings(), env: { TZ: 'UTC', NODE_OPTIONS: '--max-old-space-size=4096' }, sonarqube_organization: 'octo' });
+    expect(config.env).toEqual({ TZ: 'UTC', NODE_OPTIONS: '--max-old-space-size=4096' });
+    expect(config.sonarqube_organization).toBe('octo');
+  });
+
+  it('refuses env names that are not variable names or that the crew sets, and values on several lines', () => {
+    expect(problemsFor({ env: { 'not-a-name': 'x' } })).toEqual(['env.not-a-name: must be an environment variable name, like TZ']);
+    expect(problemsFor({ env: { PATH: '/tmp' } })).toEqual(['env.PATH: is set by the crew and cannot be changed here']);
+    expect(problemsFor({ env: { TZ: 'UTC\nX=1' } })).toEqual(['env.TZ: must be one line']);
+    expect(problemsFor({ env: { TZ: 0 } })).toEqual(['env.TZ: must be a string, got a number']);
+    expect(problemsFor({ sonarqube_organization: ' ' })).toEqual(['sonarqube_organization: must not be empty']);
   });
 
   it('lists every problem at once', () => {

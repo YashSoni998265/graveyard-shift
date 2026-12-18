@@ -3,9 +3,11 @@
 repo: github.com/YashSoni998265/cron-parser
 package_path: .
 install_command: npm ci
-test_command: npx cross-env TZ=UTC jest   # the repo's own `test:unit`; its tests assume UTC
+test_command: npx jest               # the repo's own `test:unit` is `cross-env TZ=UTC jest`
 test_runner: jest
+env: { TZ: UTC }                     # its tests assume UTC (tests and Stryker, locally and in CI)
 sonarqube_project: YashSoni998265_cron-parser
+sonarqube_organization: yashsoni998265
 base_branch: master
 allowed_paths: [src/]
 issue_types: [MAINTAINABILITY, RELIABILITY]

@@ -57,6 +57,18 @@ describe('breakFile', () => {
     expect(result.notCaught).toHaveLength(1);
     expect(result.invalid).toHaveLength(1);
     expect(result.summaryPath).toBe(join(outDir, 'mutants-1.json'));
+
+    await breakFile({
+      packageDir: '/work/pkg',
+      file: 'src/a.ts',
+      ranges: [{ startLine: 3, endLine: 3 }],
+      testRunner: 'jest',
+      outDir,
+      label: 'mutants-2',
+      env: { TZ: 'UTC' },
+      stryker: fakeStryker(calls),
+    });
+    expect(calls[1]?.env).toEqual({ TZ: 'UTC' });
     const summary = JSON.parse(readFileSync(result.summaryPath, 'utf8')) as { counts: unknown; mutants: unknown[] };
     expect(summary.counts).toEqual({ total: 3, caught: 1, notCaught: 1, invalid: 1 });
     expect(summary.mutants).toHaveLength(3);

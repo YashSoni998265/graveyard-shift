@@ -313,6 +313,8 @@ export interface RunStrykerOptions {
   /** Names the files: `<label>.stryker.json`, `<label>.report.json`. */
   readonly label: string;
   readonly timeoutMs?: number;
+  /** The target's environment settings (`env` in graveyard.yml), added to the minimal environment. */
+  readonly env?: Readonly<Record<string, string>>;
 }
 
 export interface StrykerRun extends MutantGroups {
@@ -336,7 +338,7 @@ export async function runStryker(options: RunStrykerOptions): Promise<StrykerRun
   const result = await runProcess([process.execPath, bin, 'run', configPath, '--mutate', mutate], {
     cwd: options.cwd,
     timeoutMs: options.timeoutMs ?? 30 * 60_000,
-    env: minimalEnv(),
+    env: minimalEnv(process.env, options.env),
   });
   if (result.timedOut) throw new StrykerRunError(`Stryker timed out on ${mutate}`, result);
   if (result.exitCode !== 0) throw new StrykerRunError(`Stryker failed on ${mutate} (exit ${String(result.exitCode)})`, result);

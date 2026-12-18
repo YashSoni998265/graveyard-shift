@@ -1,0 +1,80 @@
+# Graveyard Shift's CI for %%REPO%%, rendered from templates/target-ci.yml in graveyard-shift (src/tools/target-ci.ts).
+# Design decisions 8 and 11:
+#   - pull requests to %%BASE_BRANCH%% and pushes to it: install, the tests with coverage (lcov), and the SonarQube Cloud
+#     scan with sonar.qualitygate.wait=true, so this check is green on a commit only if its quality gate passed;
+#   - pull requests only: Stryker on the changed source lines (at most 10 minutes), and the mutants the tests do not
+#     catch go to SonarQube as external issues with a RELIABILITY impact, so new untested logic fails the gate.
+# The target's environment settings (`env` in its graveyard-shift settings) apply to every step: tests and Stryker.
+name: Graveyard Shift
+on:
+  pull_request:
+    branches: [%%BASE_BRANCH%%]
+  push:
+    branches: [%%BASE_BRANCH%%]
+permissions:
+  contents: read
+env: %%ENV%%
+jobs:
+  test-and-scan:
+    name: Tests, mutants and SonarQube Cloud
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.18
+      - name: Install
+        working-directory: %%PACKAGE_PATH%%
+        run: %%INSTALL_COMMAND%%
+      - name: Tests with coverage (lcov)
+        working-directory: %%PACKAGE_PATH%%
+        run: %%COVERAGE_COMMAND%%
+      # On a pull request the checkout is GitHub's merge commit; its first parent is the base branch.
+      - name: Lines this pull request changed
+        id: changes
+        if: github.event_name == 'pull_request'
+        run: |
+          git diff --no-color --no-ext-diff --unified=0 HEAD^1 HEAD > "$RUNNER_TEMP/changes.diff"
+          mutate="$(node --disable-warning=ExperimentalWarning %%CONVERTER%% ranges --diff "$RUNNER_TEMP/changes.diff" --package-path %%PACKAGE_PATH%% %%INCLUDE_ARGS%%)"
+          echo "Stryker will mutate: ${mutate:-nothing}"
+          echo "mutate=$mutate" >> "$GITHUB_OUTPUT"
+      - name: Install Stryker
+        if: steps.changes.outputs.mutate != ''
+        working-directory: %%PACKAGE_PATH%%
+        run: npm install --no-save --no-package-lock --no-audit --no-fund @stryker-mutator/core@%%STRYKER_VERSION%% @stryker-mutator/%%TEST_RUNNER%%-runner@%%STRYKER_VERSION%%
+      - name: Stryker on the changed lines (at most 10 minutes)
+        id: stryker
+        if: steps.changes.outputs.mutate != ''
+        working-directory: %%PACKAGE_PATH%%
+        timeout-minutes: 10
+        continue-on-error: true
+        env:
+          MUTATE: ${{ steps.changes.outputs.mutate }}
+        run: npx stryker run --testRunner %%TEST_RUNNER%% --coverageAnalysis perTest --reporters json,clear-text --mutate "$MUTATE"
+      - name: Mutants not caught → SonarQube external issues
+        id: convert
+        if: steps.stryker.outcome == 'success'
+        run: node --disable-warning=ExperimentalWarning %%CONVERTER%% convert --diff "$RUNNER_TEMP/changes.diff" --report %%PACKAGE_PATH%%/reports/mutation/mutation.json --out "$RUNNER_TEMP/stryker-sonar.json" --package-path %%PACKAGE_PATH%%
+      - name: SonarQube Cloud scan
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=%%SONAR_ORGANIZATION%%
+            -Dsonar.projectKey=%%SONAR_PROJECT%%
+            -Dsonar.sources=%%SONAR_SOURCES%%
+            -Dsonar.exclusions=%%SONAR_EXCLUSIONS%%
+            -Dsonar.javascript.lcov.reportPaths=%%LCOV_PATH%%
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=600
+            ${{ steps.convert.outcome == 'success' && format('-Dsonar.externalIssuesReportPaths={0}/stryker-sonar.json', runner.temp) || '' }}
+      # A pull request whose mutants could not be checked is not green, even when its gate passed.
+      - name: Fail when Stryker did not finish
+        if: steps.stryker.outcome == 'failure' || steps.stryker.outcome == 'cancelled'
+        run: |
+          echo "::error::Stryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step."
+          exit 1
