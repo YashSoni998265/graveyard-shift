@@ -32,6 +32,7 @@ function validSettings(): Record<string, unknown> {
     min_hours: 6,
     report: { discord_webhook_env: 'DISCORD_WEBHOOK_URL' },
     dry_run: false,
+    survey_only: false,
     models: {
       writer: 'claude-sonnet-5-5',
       scout: 'claude-haiku-5-5',

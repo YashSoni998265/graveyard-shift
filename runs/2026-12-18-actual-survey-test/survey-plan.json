@@ -1,0 +1,15 @@
+{
+  "files": [
+    {
+      "fileId": "actual-survey-src-server-transactions-transaction-rules",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/server/transactions/transaction-rules.ts",
+      "projectPath": "packages/loot-core/src/server/transactions/transaction-rules.ts",
+      "coverage": null,
+      "cognitiveComplexity": 289,
+      "risk": 289,
+      "issues": 0,
+      "rank": 1
+    }
+  ]
+}

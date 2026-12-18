@@ -1,6 +1,8 @@
 .env
 /state/
 runs/practice/
+# The survey's raw Stryker reports (megabytes per file); survey.md and survey.json keep the map.
+runs/*/survey/
 node_modules/
 coverage/
 # Settings files the tests write inside the repo (loadConfig only reads files inside it).

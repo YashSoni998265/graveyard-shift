@@ -19,6 +19,9 @@ export function fileBranch(fileId: string): string {
 
 export const BASE_BRANCH = 'graveyard-base';
 
+/** What git ignores in a work folder: installs, Stryker's own folders and test reports, never the Writer's work. */
+export const WORK_EXCLUDES = 'node_modules\nreports/\n.stryker-tmp/\n.graveyard-stryker/\ntest-results/\n';
+
 /** The real path of `path`, or of its nearest existing ancestor with the rest appended. */
 function realish(path: string): string {
   const missing: string[] = [];
@@ -86,7 +89,7 @@ export async function cloneWorkFolder(options: CloneOptions): Promise<string> {
   rmSync(workDir, { recursive: true, force: true });
   mkdirSync(dirname(workDir), { recursive: true });
   await cloneRepo(options.url, workDir, options.branch, dirname(workDir));
-  writeFileSync(join(workDir, '.git', 'info', 'exclude'), 'node_modules\nreports/\n.stryker-tmp/\n');
+  writeFileSync(join(workDir, '.git', 'info', 'exclude'), WORK_EXCLUDES);
   await git(workDir, ['branch', '-f', BASE_BRANCH, 'HEAD']);
   return headSha(workDir);
 }
@@ -103,7 +106,7 @@ export async function prepareWorkFolder(options: PrepareOptions): Promise<string
   const modules = join(options.sourceDir, 'node_modules');
   if (existsSync(modules)) symlinkSync(resolve(modules), join(workDir, 'node_modules'), 'dir');
   await git(workDir, ['init', '-q', '-b', BASE_BRANCH]);
-  writeFileSync(join(workDir, '.git', 'info', 'exclude'), 'node_modules\nreports/\n.stryker-tmp/\n');
+  writeFileSync(join(workDir, '.git', 'info', 'exclude'), WORK_EXCLUDES);
   const sha = await commitAll(workDir, 'Graveyard Shift: base');
   if (sha === undefined) throw new Error(`${options.sourceDir} has no files to copy`);
   return sha;

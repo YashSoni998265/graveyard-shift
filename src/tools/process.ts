@@ -37,6 +37,8 @@ export interface RunProcessOptions {
   /** The whole environment of the process; `minimalEnv()` when absent. */
   readonly env?: NodeJS.ProcessEnv;
   readonly maxOutputChars?: number;
+  /** Gets the output as it arrives (Stryker's progress lines). */
+  readonly onOutput?: (chunk: string) => void;
 }
 
 /** Thrown when a program cannot be started at all (not found, not executable, missing folder). */
@@ -156,12 +158,15 @@ export function runProcess(command: readonly string[], options: RunProcessOption
 
     child.stdout.setEncoding('utf8');
     child.stderr.setEncoding('utf8');
+    const onOutput = options.onOutput;
     child.stdout.on('data', (chunk: string) => {
       output.append(chunk);
       stdout.append(chunk);
+      onOutput?.(chunk);
     });
     child.stderr.on('data', (chunk: string) => {
       output.append(chunk);
+      onOutput?.(chunk);
     });
 
     child.on('error', (error) => {

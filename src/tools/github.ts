@@ -115,6 +115,29 @@ const requiredChecksSchema = z.object({
   checks: z.array(z.object({ context: z.string() })).optional(),
 });
 const labelsSchema = z.object({ labels: z.array(z.object({ name: z.string() })) });
+const authorSchema = z.object({ login: z.string() }).nullable().optional();
+const prViewSchema = z.object({
+  state: z.string(),
+  headRefOid: z.string(),
+  labels: z.array(z.object({ name: z.string() })),
+  comments: z.array(z.object({ author: authorSchema })),
+  reviews: z.array(z.object({ author: authorSchema, state: z.string() })),
+});
+const branchSchema = z.object({ commit: z.object({ sha: z.string() }) });
+
+/** Accounts whose comments are machines' (SonarQube Cloud's summary, Actions), not a person's review. */
+const BOT_LOGIN = /\[bot\]$|^sonarqubecloud$|^sonarcloud$|^github-actions$/i;
+
+/** What watch mode reads about one pull request. */
+export interface PullRequestState {
+  /** OPEN, MERGED or CLOSED. */
+  readonly state: string;
+  readonly headSha: string;
+  readonly labels: readonly string[];
+  /** Comments and reviews by people (bots left out). */
+  readonly reviewComments: number;
+  readonly changesRequested: boolean;
+}
 
 /** Thrown when gh fails; `notFound` when GitHub said HTTP 404. */
 export class GhError extends Error {
@@ -285,6 +308,29 @@ export class GitHubRepo {
   async pullRequestLabels(number: number): Promise<string[]> {
     const data = await this.ghJson(['pr', 'view', String(number), '--repo', this.slug, '--json', 'labels'], `gh pr view ${String(number)}`, labelsSchema);
     return data.labels.map((label) => label.name);
+  }
+
+  /** A pull request's state, head commit, labels and what people said on it. */
+  async pullRequestState(number: number): Promise<PullRequestState> {
+    const data = await this.ghJson(
+      ['pr', 'view', String(number), '--repo', this.slug, '--json', 'state,headRefOid,labels,comments,reviews'],
+      `gh pr view ${String(number)}`,
+      prViewSchema,
+    );
+    const byPerson = (author: { login: string } | null | undefined): boolean => author !== null && author !== undefined && !BOT_LOGIN.test(author.login);
+    return {
+      state: data.state,
+      headSha: data.headRefOid,
+      labels: data.labels.map((label) => label.name),
+      reviewComments: data.comments.filter((comment) => byPerson(comment.author)).length + data.reviews.filter((review) => byPerson(review.author)).length,
+      changesRequested: data.reviews.some((review) => byPerson(review.author) && review.state === 'CHANGES_REQUESTED'),
+    };
+  }
+
+  /** The commit a branch is at on GitHub. */
+  async branchHeadSha(branch: string): Promise<string> {
+    const data = await this.ghJson(['api', `repos/${this.slug}/branches/${encodeURIComponent(branch)}`], `gh api branch ${branch}`, branchSchema);
+    return data.commit.sha;
   }
 
   async addLabel(number: number, name: string): Promise<void> {

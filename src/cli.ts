@@ -1,22 +1,25 @@
 // The command line: `node src/cli.ts night [--practice | --dry-run] [--drill] [--config <file>]… [--only <path>]`
 // (`npm run night -- …`). Without --practice or --dry-run it is a real night: pull requests on the targets.
 // `--config` can be repeated: one settings file per target repo, all in one night (decision 21). `--only` limits the
-// night to one file (its path in the package folder or the repo).
+// run to one file (its path in the package folder or the repo) and makes it a short test run, not a night.
+// `--stop-at HH:MM` replaces stop_at for this run (a run by day); the 6-hour minimum still holds.
 // Board, report and onboard come in later steps of docs/plan.md §5.
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { EXIT, type NightOptions, type NightOutcome, runNight } from './night.ts';
 
-export const USAGE = 'usage: npm run night -- [--practice | --dry-run] [--drill] [--config <graveyard.yml>]... [--only <path>]';
+export const USAGE = 'usage: npm run night -- [--practice | --dry-run] [--drill] [--config <graveyard.yml>]... [--only <path>] [--stop-at HH:MM]';
+
+const STOP_AT = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export type ParsedCommand =
-  | { readonly ok: true; readonly options: Pick<NightOptions, 'practice' | 'dryRun' | 'drill' | 'configPaths' | 'only'> }
+  | { readonly ok: true; readonly options: Pick<NightOptions, 'practice' | 'dryRun' | 'drill' | 'configPaths' | 'only' | 'stopAt'> }
   | { readonly ok: false; readonly message: string };
 
 /** Reads `night`'s arguments (everything after the command name). */
 export function parseNightArgs(args: readonly string[]): ParsedCommand {
-  let values: { practice?: boolean; drill?: boolean; config?: string[]; 'dry-run'?: boolean; only?: string };
+  let values: { practice?: boolean; drill?: boolean; config?: string[]; 'dry-run'?: boolean; only?: string; 'stop-at'?: string };
   try {
     ({ values } = parseArgs({
       args: [...args],
@@ -26,6 +29,7 @@ export function parseNightArgs(args: readonly string[]): ParsedCommand {
         config: { type: 'string', multiple: true },
         'dry-run': { type: 'boolean' },
         only: { type: 'string' },
+        'stop-at': { type: 'string' },
       },
       strict: true,
       allowPositionals: false,
@@ -39,6 +43,10 @@ export function parseNightArgs(args: readonly string[]): ParsedCommand {
   if (values.only?.trim() === '') {
     return { ok: false, message: `--only needs a file path\n${USAGE}` };
   }
+  const stopAt = values['stop-at']?.trim();
+  if (stopAt !== undefined && !STOP_AT.test(stopAt)) {
+    return { ok: false, message: `--stop-at needs a 24-hour time like 13:05, got "${stopAt}"\n${USAGE}` };
+  }
   return {
     ok: true,
     options: {
@@ -47,6 +55,7 @@ export function parseNightArgs(args: readonly string[]): ParsedCommand {
       drill: values.drill === true,
       ...(values.config === undefined ? {} : { configPaths: values.config }),
       ...(values.only === undefined ? {} : { only: values.only.trim() }),
+      ...(stopAt === undefined ? {} : { stopAt }),
     },
   };
 }

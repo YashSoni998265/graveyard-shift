@@ -13,6 +13,7 @@ import type { ProcessResult } from '../../src/tools/process.ts';
 import { type LineRange, enclosingFunction } from '../../src/tools/source.ts';
 import { type Mutant, type RunStrykerOptions, type StrykerRun, groupMutants, mutantKey, verdictOf } from '../../src/tools/stryker.ts';
 import type { RunTirionOptions, TirionRunResult } from '../../src/tools/tirion.ts';
+import { NO_TRACING } from '../../src/tracing.ts';
 import { FakeGitHub, type Round, fakeSonar } from './fake-github.ts';
 
 export interface Effect {
@@ -130,7 +131,7 @@ function processResult(command: readonly string[], exitCode: number, stdout: str
 }
 
 /** The night's dependencies with Tirion, Stryker and the Prover faked. */
-export function fakeNightDeps(effectsPath: string, behaviour: FakeBehaviour = {}): Omit<NightDeps, 'cloneRepo' | 'scoutSources'> {
+export function fakeNightDeps(effectsPath: string, behaviour: FakeBehaviour = {}): Omit<NightDeps, 'cloneRepo' | 'scoutSources' | 'approvals'> {
   const calls = { A: 0, B: 0 };
   const github = behaviour.github ?? new FakeGitHub({ effects: effectsPath, rounds: behaviour.gate ?? ['success'], readBody: (path) => readFileSync(path, 'utf8') });
   return {
@@ -147,6 +148,9 @@ export function fakeNightDeps(effectsPath: string, behaviour: FakeBehaviour = {}
     },
     reap: () => Promise.resolve([]),
     sleep: () => Promise.resolve(),
+    readNightSwitch: () => Promise.resolve(undefined),
+    tracing: NO_TRACING,
+    crewCommit: () => Promise.resolve({ sha: 'abc1234', dirty: false }),
     runCommand: (command) => {
       const words = command.join(' ');
       record(effectsPath, `preflight:${words.includes('mcp test') ? 'mcp' : 'permission'}`);

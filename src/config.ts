@@ -86,6 +86,8 @@ export const configSchema = z.strictObject({
       .regex(ENV_NAME, 'must be an environment variable name, like DISCORD_WEBHOOK_URL'),
   }),
   dry_run: z.boolean().default(false),
+  /** Only the mutation survey for this target: no file jobs and no pull requests (for a fork without its CI yet). */
+  survey_only: z.boolean().default(false),
   models: z.strictObject({
     writer: model,
     scout: model,

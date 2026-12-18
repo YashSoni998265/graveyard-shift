@@ -97,6 +97,16 @@ export function describeNightEnd(window: NightWindow): string {
   return `the night ends at ${hhmm(window.end)} (stop_at ${hhmm(window.stopAt)}; ${minimum})`;
 }
 
+/** A duration as people say it: `7 h 10 min`, `14 min`, `6 h` (rounded down to whole minutes). */
+export function durationText(ms: number): string {
+  assertAmount(ms, 'the duration', { positive: false });
+  const minutes = Math.floor(ms / MINUTE_MS);
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${String(rest)} min`;
+  return rest === 0 ? `${String(hours)} h` : `${String(hours)} h ${String(rest)} min`;
+}
+
 /** Milliseconds until the night ends; 0 once it has. */
 export function timeLeftMs(window: NightWindow, now: Date): number {
   assertValidDate(now, 'now');

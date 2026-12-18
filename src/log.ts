@@ -84,6 +84,8 @@ export class NightLog {
   readonly eventsPath: string;
   private readonly now: () => Date;
   private readonly echo: ((line: string) => void) | undefined;
+  /** When this process last wrote a night.log line; the heartbeat reads it. */
+  lastLineAt: Date | undefined;
 
   constructor(options: NightLogOptions) {
     this.dir = options.dir;
@@ -104,6 +106,7 @@ export class NightLog {
     const event = this.append(at, role, details.type ?? LINE_EVENT_TYPE, text, details.data);
     const line = formatLine(at, role, text);
     appendFileSync(this.logPath, `${line}\n`);
+    this.lastLineAt = at;
     this.echo?.(line);
     return event;
   }

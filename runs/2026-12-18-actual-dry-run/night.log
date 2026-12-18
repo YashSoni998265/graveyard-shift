@@ -1,0 +1,15 @@
+16:52  night       starting thread night-2026-12-18-dry-run-ba96cec0 again: it has no run to resume
+16:52  night       traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env
+16:52  night       preflight: ok — SONARQUBE_TOKEN in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+16:52  night       preflight: ok — ANTHROPIC_API_KEY in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+16:55  night       work folder /Users/yashsoni/.graveyard/work/actual: a fresh clone of github.com/YashSoni998265/actual master, base 189c74f
+16:55  night       dry run: no Writer runs tonight, so Tirion's preflight checks are skipped
+16:55  scout       github.com/YashSoni998265/actual: survey only (survey_only: true): no file jobs and no pull requests; 283 files for the mutation survey
+16:55  scout       github.com/YashSoni998265/actual: 401 open issues in SonarQube (YashSoni998265_actual), measures for 2671 files (SonarQube has no coverage for this project, so files rank by complexity alone), 0 open pull requests by people; 0 files kept (max_prs_per_night 8), 291 issues left out
+16:55  scout       plan: 0 files from 1 repo, 0 issues left out (plan.md)
+16:55  scout       survey: 283 files ranked by cognitive complexity and coverage for the mutation survey (survey-plan.json); first packages/loot-core/src/platform/client/browser-server/coordinator.ts
+16:55  scout       dry run: no file jobs tonight; the plan is in /Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-18-dry-run/plan.md
+16:55  watch       dry run: no pull requests to watch; the survey plan ranks 283 files, and a dry run runs no Stryker
+16:55  reporter    dry run: 0 files planned (plan.md); no file jobs ran and no pull requests were opened
+16:55  reporter    ran 4 min unattended (16:51 to 16:55); active 3 min; longest quiet gap 3 min (from 16:52)
+16:55  night       night finished: run workflow_run_b3be49d7-fb70-44de-a507-d1dbb4bfb68f succeeded

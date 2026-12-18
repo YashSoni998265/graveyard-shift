@@ -249,7 +249,10 @@ These answer the 24 open points in `docs/plan.md` §6 (same numbers). They overr
 **Time, control and scope**
 
 17. **When the night ends:** at the later of `stop_at` and start + `min_hours`. `npm run shift` prints the real end time when it starts. We start by 00:30.
-18. **Watch mode** never starts new files. It re-checks open PRs and pending gates, and logs each check.
+    - The first start saves the end in `state/current-night.json`; a restart keeps it. `--stop-at HH:MM` replaces `stop_at` for one run (a run by day); the minimum still holds.
+    - Until the end the crew works: the fix files first, then (and during gate waits) the mutation survey, with watch mode alongside. Never padding: when nothing is left it says so and only watches. The report comes after the end.
+    - `--only` is a short test run, not a night: it ends when its files are done. (docs/plan.md §7.)
+18. **Watch mode** never starts new files. It re-checks open PRs and pending gates every 15 minutes, and logs each check. A failed gate goes back to Writer B within the file's hand-backs and the budget; a PR that turned green gets `graveyard:ready`.
 19. **Pause:** add the label `graveyard:pause` to the pinned "Night switch" issue in this repo, or create a `STOP` file in the repo root.
 20. **The work folder on resume:** reset it to the last journaled commit, never to the base. An interrupted Writer run is redone and logged as redone.
 21. **Several repos in one night:**

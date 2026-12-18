@@ -39,7 +39,17 @@ const MAX_REASONS = 30;
 
 export type GitHubPort = Pick<
   GitHubRepo,
-  'slug' | 'findOpenPullRequest' | 'createPullRequest' | 'requiredChecks' | 'commitChecks' | 'labelExists' | 'createLabel' | 'pullRequestLabels' | 'addLabel'
+  | 'slug'
+  | 'findOpenPullRequest'
+  | 'createPullRequest'
+  | 'requiredChecks'
+  | 'commitChecks'
+  | 'labelExists'
+  | 'createLabel'
+  | 'pullRequestLabels'
+  | 'addLabel'
+  | 'pullRequestState'
+  | 'branchHeadSha'
 >;
 export type SonarPort = Pick<SonarQubeClient, 'qualityGate' | 'openIssues'>;
 
@@ -441,6 +451,11 @@ export interface GatekeeperInput {
   readonly pollMs?: number;
   readonly sleep?: (ms: number) => Promise<void>;
   readonly now?: () => number;
+  /**
+   * Called instead of a plain wait between polls of the checks, with the milliseconds left in this wait: the night
+   * runs survey work there. True when it did some work (the checks are read again at once).
+   */
+  readonly idle?: (leftMs: number) => Promise<boolean>;
 }
 
 export type GatekeeperStatus = 'pr_ready' | 'gate_pending' | 'gate_failed';
@@ -522,30 +537,8 @@ class Gatekeeper {
     }
   }
 
-  /** Pushes the branch at `sha`, once; refuses when GitHub's branch went somewhere our history does not include. */
   private async push(sha: string): Promise<void> {
-    const { workDir, branch, fileId, gitEnv } = this.input;
-    const options = gitEnv === undefined ? {} : { env: gitEnv };
-    await this.input.journal.perform<{ sha: string }>({
-      taskId: fileId,
-      key: `${fileId}:push:${sha}`,
-      what: `push ${branch} at ${sha.slice(0, 7)}`,
-      check: async () => {
-        const remote = await remoteBranchSha(workDir, branch, options);
-        if (remote === sha) return { sha };
-        if (remote !== undefined) {
-          await fetchBranch(workDir, branch, options);
-          if (!(await isAncestor(workDir, remote, sha))) {
-            throw new Error(`${branch} on GitHub is at ${remote.slice(0, 7)}, which our branch does not include; the crew never force-pushes`);
-          }
-        }
-        return undefined;
-      },
-      act: async () => {
-        await pushBranch(workDir, branch, options);
-        return { sha };
-      },
-    });
+    await pushOnce(this.input, sha);
   }
 
   private async commits(): Promise<string[]> {
@@ -578,12 +571,8 @@ class Gatekeeper {
     return pr;
   }
 
-  private async readChecks(sha: string, required: readonly string[] | undefined): Promise<CheckVerdict> {
-    return judgeChecks(await this.input.github.commitChecks(sha), required);
-  }
-
   private async waitForGate(pr: PullRequestRef, sha: string, round: number): Promise<GateReading> {
-    const { github, sonar, sonarProject, baseBranch } = this.input;
+    const { github, baseBranch } = this.input;
     const required = await github.requiredChecks(baseBranch);
     const waitMs = this.input.waitMs ?? GATE_WAIT_MS;
     const deadline = this.now() + waitMs;
@@ -593,38 +582,21 @@ class Gatekeeper {
       sha,
       required: required === undefined ? null : [...required],
     });
-    let checks = await this.readChecks(sha, required);
+    let checks = judgeChecks(await github.commitChecks(sha), required);
     while (checks.state === 'pending' && this.now() < deadline) {
-      await this.sleep(Math.min(this.input.pollMs ?? GATE_POLL_MS, Math.max(deadline - this.now(), 0)));
-      checks = await this.readChecks(sha, required);
+      const left = Math.max(deadline - this.now(), 0);
+      const worked = this.input.idle === undefined ? false : await this.input.idle(left);
+      if (!worked) await this.sleep(Math.min(this.input.pollMs ?? GATE_POLL_MS, Math.max(deadline - this.now(), 0)));
+      checks = judgeChecks(await github.commitChecks(sha), required);
     }
-    let reading: GateReading = { round, sha, state: checks.state, checks, issues: [] };
-    if (checks.state !== 'pending') {
-      try {
-        const scope = { pullRequest: String(pr.number) };
-        const gate = await sonar.qualityGate(sonarProject, scope);
-        const issues = await sonar.openIssues(sonarProject, scope);
-        const state = checks.state === 'passed' && gate.status !== 'ERROR' ? 'passed' : 'failed';
-        reading = { ...reading, state, gate, issues };
-      } catch (error) {
-        // The check on the head commit already carries the gate (sonar.qualitygate.wait=true); the details are extra.
-        reading = { ...reading, sonarError: errorText(error) };
-      }
-    }
+    const reading = await readGateDetails(this.input, pr.number, { round, sha, state: checks.state, checks, issues: [] });
     writeFileSync(join(this.input.outDir, `gate-${String(round)}.json`), `${JSON.stringify(reading, null, 2)}\n`);
     this.logReading(pr, reading);
     return reading;
   }
 
   private logReading(pr: PullRequestRef, reading: GateReading): void {
-    const parts = [
-      `${String(reading.checks.passed.length)} of ${String(reading.checks.waitedFor.length)} checks passed`,
-      ...reading.checks.failed.map((check) => `"${check.name}" ${check.conclusion ?? 'failed'}`),
-      ...(reading.checks.pending.length === 0 ? [] : [`still running: ${reading.checks.pending.join(', ')}`]),
-      ...(reading.gate === undefined ? [] : [`SonarQube gate ${reading.gate.status}`, plural(reading.issues.length, 'open issue')]),
-      ...(reading.sonarError === undefined ? [] : [`SonarQube not read: ${reading.sonarError}`]),
-    ];
-    this.say(`pull request #${String(pr.number)} at ${reading.sha.slice(0, 7)}: ${reading.state.toUpperCase()} (${parts.join('; ')})`, 'gatekeeper.gate', {
+    this.say(`pull request #${String(pr.number)} at ${reading.sha.slice(0, 7)}: ${reading.state.toUpperCase()} (${describeReading(reading)})`, 'gatekeeper.gate', {
       prNumber: pr.number,
       sha: reading.sha,
       round: reading.round,
@@ -636,29 +608,97 @@ class Gatekeeper {
   }
 
   private async label(pr: PullRequestRef): Promise<void> {
-    const { github, journal, fileId } = this.input;
-    await journal.perform<{ created: boolean }>({
-      taskId: github.slug,
-      key: `${github.slug}:label:${READY_LABEL}`,
-      what: `create the label ${READY_LABEL} in ${github.slug}`,
-      check: async () => ((await github.labelExists(READY_LABEL)) ? { created: false } : undefined),
-      act: async () => {
-        await github.createLabel(READY_LABEL, READY_LABEL_COLOR, READY_LABEL_DESCRIPTION);
-        return { created: true };
-      },
-    });
-    await journal.perform<{ prNumber: number }>({
-      taskId: fileId,
-      key: `${fileId}:label:${READY_LABEL}`,
-      what: `label pull request #${String(pr.number)} ${READY_LABEL}`,
-      check: async () => ((await github.pullRequestLabels(pr.number)).includes(READY_LABEL) ? { prNumber: pr.number } : undefined),
-      act: async () => {
-        await github.addLabel(pr.number, READY_LABEL);
-        return { prNumber: pr.number };
-      },
-    });
+    await labelReady(this.input, pr);
     this.say(`pull request #${String(pr.number)} is green and labelled ${READY_LABEL}: ready for a person to review and merge`, 'gatekeeper.ready', { prNumber: pr.number, url: pr.url });
   }
+}
+
+/** The parts of a gate reading for one log line. */
+export function describeReading(reading: GateReading): string {
+  const parts = [
+    `${String(reading.checks.passed.length)} of ${String(reading.checks.waitedFor.length)} checks passed`,
+    ...reading.checks.failed.map((check) => `"${check.name}" ${check.conclusion ?? 'failed'}`),
+    ...(reading.checks.pending.length === 0 ? [] : [`still running: ${reading.checks.pending.join(', ')}`]),
+    ...(reading.gate === undefined ? [] : [`SonarQube gate ${reading.gate.status}`, plural(reading.issues.length, 'open issue')]),
+    ...(reading.sonarError === undefined ? [] : [`SonarQube not read: ${reading.sonarError}`]),
+  ];
+  return parts.join('; ');
+}
+
+/** Once the checks finished: the pull request's gate and open issues from SonarQube (the details; the check carries the verdict). */
+export async function readGateDetails(
+  input: { readonly sonar: SonarPort; readonly sonarProject: string },
+  prNumber: number,
+  reading: GateReading,
+): Promise<GateReading> {
+  if (reading.checks.state === 'pending') return reading;
+  try {
+    const scope = { pullRequest: String(prNumber) };
+    const gate = await input.sonar.qualityGate(input.sonarProject, scope);
+    const issues = await input.sonar.openIssues(input.sonarProject, scope);
+    const state = reading.checks.state === 'passed' && gate.status !== 'ERROR' ? 'passed' : 'failed';
+    return { ...reading, state, gate, issues };
+  } catch (error) {
+    // The check on the head commit already carries the gate (sonar.qualitygate.wait=true); the details are extra.
+    return { ...reading, sonarError: errorText(error) };
+  }
+}
+
+/** Pushes the file's branch at `sha`, once; refuses when GitHub's branch went somewhere our history does not include. */
+export async function pushOnce(
+  input: { readonly workDir: string; readonly branch: string; readonly fileId: string; readonly gitEnv?: Readonly<Record<string, string>>; readonly journal: IntentJournal },
+  sha: string,
+): Promise<void> {
+  const { workDir, branch, fileId, gitEnv } = input;
+  const options = gitEnv === undefined ? {} : { env: gitEnv };
+  await input.journal.perform<{ sha: string }>({
+    taskId: fileId,
+    key: `${fileId}:push:${sha}`,
+    what: `push ${branch} at ${sha.slice(0, 7)}`,
+    check: async () => {
+      const remote = await remoteBranchSha(workDir, branch, options);
+      if (remote === sha) return { sha };
+      if (remote !== undefined) {
+        await fetchBranch(workDir, branch, options);
+        if (!(await isAncestor(workDir, remote, sha))) {
+          throw new Error(`${branch} on GitHub is at ${remote.slice(0, 7)}, which our branch does not include; the crew never force-pushes`);
+        }
+      }
+      return undefined;
+    },
+    act: async () => {
+      await pushBranch(workDir, branch, options);
+      return { sha };
+    },
+  });
+}
+
+/** Labels a green pull request graveyard:ready, creating the label when the repo lacks it; each once (the journal). */
+export async function labelReady(
+  input: { readonly github: Pick<GitHubPort, 'slug' | 'labelExists' | 'createLabel' | 'pullRequestLabels' | 'addLabel'>; readonly journal: IntentJournal; readonly fileId: string },
+  pr: { readonly number: number },
+): Promise<void> {
+  const { github, journal, fileId } = input;
+  await journal.perform<{ created: boolean }>({
+    taskId: github.slug,
+    key: `${github.slug}:label:${READY_LABEL}`,
+    what: `create the label ${READY_LABEL} in ${github.slug}`,
+    check: async () => ((await github.labelExists(READY_LABEL)) ? { created: false } : undefined),
+    act: async () => {
+      await github.createLabel(READY_LABEL, READY_LABEL_COLOR, READY_LABEL_DESCRIPTION);
+      return { created: true };
+    },
+  });
+  await journal.perform<{ prNumber: number }>({
+    taskId: fileId,
+    key: `${fileId}:label:${READY_LABEL}`,
+    what: `label pull request #${String(pr.number)} ${READY_LABEL}`,
+    check: async () => ((await github.pullRequestLabels(pr.number)).includes(READY_LABEL) ? { prNumber: pr.number } : undefined),
+    act: async () => {
+      await github.addLabel(pr.number, READY_LABEL);
+      return { prNumber: pr.number };
+    },
+  });
 }
 
 /** Takes one proven file to a green pull request, or says why not. Throws only when an outside action failed. */

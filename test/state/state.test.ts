@@ -91,6 +91,17 @@ describe('the thread id in current-night.json', () => {
     clearCurrentNight(path);
   });
 
+  it('saves the end the first start worked out, and a restart keeps it whatever it is asked for now', () => {
+    const path = join(fresh(), 'current-night.json');
+    const plan = { stopAt: '13:05', minHours: 6, endsAt: new Date('2026-12-18T13:05:00').toISOString(), testRun: false };
+    const first = openNight(path, { mode: 'real', now: start, random: () => 'abcd1234', plan: () => plan });
+    expect(first.night).toMatchObject(plan);
+    const again = openNight(path, { mode: 'real', now: new Date('2026-12-18T09:00:00'), plan: () => ({ ...plan, stopAt: '05:00', endsAt: start.toISOString() }) });
+    expect(again.night).toEqual(first.night);
+    writeFileSync(path, JSON.stringify({ ...first.night, endsAt: 'soon' }));
+    expect(() => readCurrentNight(path)).toThrow(/does not describe a night/);
+  });
+
   it('names a broken file instead of starting over silently', () => {
     const path = join(fresh(), 'current-night.json');
     writeFileSync(path, '{');

@@ -1,0 +1,27 @@
+16:56  night       night started (real night: one pull request per proven file, never merged; github.com/YashSoni998265/actual; only src/server/transactions/transaction-rules.ts); thread night-2026-12-18-real-87d83f4e; a short test run (--only), not a night: it ends when its files are done, with no survey and no 6-hour wait; runs from graveyard-shift a7149b7 (with uncommitted changes)
+16:56  night       traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env
+16:56  night       preflight: ok — SONARQUBE_TOKEN in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+16:56  night       preflight: ok — ANTHROPIC_API_KEY in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+16:56  night       preflight: ok — gh auth status for YashSoni998265/actual (signed in (gh's own login))
+17:00  night       work folder /Users/yashsoni/.graveyard/work/actual: a fresh clone of github.com/YashSoni998265/actual master, base 189c74f
+17:00  night       preflight: ok — install github.com/YashSoni998265/actual (corepack yarn install) (corepack yarn install done; Stryker installed)
+17:00  night       every target is survey only: no Writer runs tonight, so Tirion's preflight checks are skipped
+17:00  scout       github.com/YashSoni998265/actual: survey only (survey_only: true): no file jobs and no pull requests; 283 files for the mutation survey
+17:00  scout       github.com/YashSoni998265/actual: 401 open issues in SonarQube (YashSoni998265_actual), measures for 2671 files (SonarQube has no coverage for this project, so files rank by complexity alone), 0 open pull requests by people; 0 files kept (max_prs_per_night 8), 0 issues left out
+17:00  scout       plan: 0 files from 1 repo, 0 issues left out (plan.md)
+17:00  scout       survey: 1 file ranked by cognitive complexity and coverage for the mutation survey (survey-plan.json); first packages/loot-core/src/server/transactions/transaction-rules.ts
+17:00  breaker     survey #1 of 1: packages/loot-core/src/server/transactions/transaction-rules.ts (YashSoni998265/actual), cognitive complexity 289, coverage unknown, 0 open issue(s); every mutant in the file, at most 1 h 30 min
+17:05  breaker     still working: survey of src/server/transactions/transaction-rules.ts (263/1215 mutants tested (5 survived)) (5 min so far)
+17:06  breaker     survey: src/server/transactions/transaction-rules.ts: 269/1215 mutants tested (6 survived), 5 min so far
+17:11  breaker     survey: src/server/transactions/transaction-rules.ts: 452/1215 mutants tested (51 survived), 10 min so far
+17:16  breaker     survey: src/server/transactions/transaction-rules.ts: 809/1215 mutants tested (125 survived), 15 min so far
+17:21  breaker     survey: src/server/transactions/transaction-rules.ts: 1147/1215 mutants tested (229 survived), 20 min so far
+17:26  breaker     survey: src/server/transactions/transaction-rules.ts: 1214/1215 mutants tested (254 survived), 25 min so far
+17:26  breaker     survey: src/server/transactions/transaction-rules.ts lines 1-1423: 1215 mutants, 730 caught, 484 not caught, 1 invalid
+17:26  breaker     invalid mutant (RuntimeError), counted neither way: src/server/transactions/transaction-rules.ts:79:38 invert.<anonymous> BlockStatement: { return [entry[1], entry[0]]; } → {}
+17:26  breaker     survey: src/server/transactions/transaction-rules.ts: 1215 mutants, 730 caught, 484 not caught, 1 invalid: mutation score 60.1% in 25 min; weakest: conditionsToAQL.mapConditionToActualQL (110 not caught, e.g. src/server/transactions/transaction-rules.ts:562:33 conditionsToAQL.mapConditionToActualQL ConditionalExpression: op === 'is' → true)
+17:26  watch       test run (--only): not a night, so it ends now that its files are done: no survey of other files, no watch mode until an end time and no 6-hour wait
+17:26  reporter    0 files: 0 pull requests ready, 0 gate pending, 0 refused, 0 gave up, 0 stopped; no pull requests (the morning report comes in docs/plan.md §5 step 11)
+17:26  reporter    survey: 1 of 1 ranked files surveyed in 25 min (0 cut off or failed), 1214 valid mutants, 730 caught: mutation score 60.1%; the test-strength map is in survey.md
+17:26  reporter    ran 29 min unattended (16:56 to 17:26); active 29 min; longest quiet gap 5 min (from 17:11)
+17:26  night       night finished: run workflow_run_2a7d90cf-c5f0-42d8-9df6-4b81c022ba52 succeeded

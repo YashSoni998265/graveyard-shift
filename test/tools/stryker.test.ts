@@ -1,18 +1,21 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { ProcessResult } from '../../src/tools/process.ts';
 import {
+  STRYKER_HOME,
   STRYKER_VERSION,
   StrykerNotInstalledError,
   StrykerRunError,
   describeMutant,
+  describeProgress,
   describeRanges,
   ensureStryker,
   groupMutants,
   mutantKey,
   mutateArg,
+  parseProgress,
   parseReport,
   resolveStryker,
   runStryker,
@@ -224,7 +227,7 @@ describe('mutateArg, strykerConfig and descriptions', () => {
     expect(strykerConfig('jest', '/out/r.json')).toMatchObject({
       testRunner: 'jest',
       coverageAnalysis: 'perTest',
-      reporters: ['json'],
+      reporters: ['json', 'progress-append-only'],
       jsonReporter: { fileName: '/out/r.json' },
       incremental: false,
     });
@@ -267,23 +270,42 @@ describe('resolveStryker and ensureStryker', () => {
     expect(() => resolveStryker(dir, 'vitest')).toThrow(/no stryker command/);
   });
 
-  it('installs Stryker in the target without touching its package.json or lockfile', async () => {
+  it('installs Stryker in its own .graveyard-stryker folder at the work folder root, never in the target\'s packages', async () => {
     const dir = freshDir('install');
-    const commands: string[][] = [];
+    const packageDir = join(dir, 'packages', 'core');
+    mkdirSync(packageDir, { recursive: true });
+    const commands: { command: string[]; cwd: string }[] = [];
     const result = await ensureStryker({
-      cwd: dir,
+      cwd: packageDir,
+      installRoot: dir,
       testRunner: 'jest',
-      run: (command): Promise<ProcessResult> => {
-        commands.push([...command]);
-        fakePackage(dir, '@stryker-mutator/core', { bin: { stryker: 'bin/stryker.js' } });
-        fakePackage(dir, '@stryker-mutator/jest-runner');
+      run: (command, options): Promise<ProcessResult> => {
+        commands.push({ command: [...command], cwd: options.cwd });
+        fakePackage(join(dir, STRYKER_HOME), '@stryker-mutator/core', { bin: { stryker: 'bin/stryker.js' } });
+        fakePackage(join(dir, STRYKER_HOME), '@stryker-mutator/jest-runner');
         return Promise.resolve({ command, exitCode: 0, signal: null, timedOut: false, durationMs: 1, output: '', stdout: '' });
       },
     });
     expect(result).toBe('installed');
     expect(commands).toEqual([
-      ['npm', 'install', '--no-save', '--no-package-lock', '--no-audit', '--no-fund', `@stryker-mutator/core@${STRYKER_VERSION}`, `@stryker-mutator/jest-runner@${STRYKER_VERSION}`],
+      {
+        command: ['npm', 'install', '--no-package-lock', '--no-audit', '--no-fund', `@stryker-mutator/core@${STRYKER_VERSION}`, `@stryker-mutator/jest-runner@${STRYKER_VERSION}`],
+        cwd: join(dir, STRYKER_HOME),
+      },
     ]);
+    expect(existsSync(join(packageDir, 'node_modules'))).toBe(false);
+    expect(resolveStryker(packageDir, 'jest')).toBe(join(dir, STRYKER_HOME, 'node_modules', '@stryker-mutator', 'core', 'bin', 'stryker.js'));
+    expect(await ensureStryker({ cwd: packageDir, testRunner: 'jest', run: () => Promise.reject(new Error('not again')) })).toBe('present');
+  });
+
+  it('reads Stryker\'s progress lines', () => {
+    const text = 'Mutation testing 10% (elapsed: <1m, remaining: ~2m) 3/30 tested (1 survived, 0 timed out)\nMutation testing 40% (elapsed: ~1m, remaining: ~1m) 12/30 tested (3 survived, 1 timed out)\n';
+    const progress = parseProgress(text);
+    expect(progress).toEqual({ tested: 12, total: 30, survived: 3, timedOut: 1 });
+    expect(describeProgress(progress ?? { tested: 0, total: 0, survived: 0, timedOut: 0 })).toBe('12/30 mutants tested (3 survived)');
+    expect(parseProgress('Starting initial test run')).toBeUndefined();
+    expect(parseProgress('x tested (1 survived, 0 timed out)\n3/4 tested (oops)')).toBeUndefined();
+    expect(parseProgress(`${'9'.repeat(100_000)}/ tested (`)).toBeUndefined();
   });
 
   it('reports a failed install with its output', async () => {
