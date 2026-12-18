@@ -3,3 +3,5 @@
 runs/practice/
 node_modules/
 coverage/
+# Settings files the tests write inside the repo (loadConfig only reads files inside it).
+/.test-tmp/

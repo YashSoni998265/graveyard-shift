@@ -5,7 +5,7 @@
 import { spawn } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_CONFIG_PATH, loadConfig } from './config.ts';
+import { ConfigError, DEFAULT_CONFIG_PATH, loadConfig } from './config.ts';
 import { NightLog, nightRunDir } from './log.ts';
 import { EXIT, FINAL_EXIT_CODES, REPO_ROOT } from './night.ts';
 import { CURRENT_NIGHT_FILE, readCurrentNight } from './state/thread.ts';
@@ -138,7 +138,8 @@ export function shiftStart(args: readonly string[], now: Date): { runDir: string
   try {
     return { runDir, endLine: describeNightEnd(nightWindow(start, loadConfig(configPath))) };
   } catch (error) {
-    return { runDir, endLine: `the settings could not be read, so the night will say what is wrong (${error instanceof Error ? error.message.split('\n')[0] ?? '' : String(error)})` };
+    const reason = error instanceof ConfigError ? `${error.source}: ${error.problems.join('; ')}` : String(error);
+    return { runDir, endLine: `the settings could not be read, so the night will say what is wrong (${reason})` };
   }
 }
 
