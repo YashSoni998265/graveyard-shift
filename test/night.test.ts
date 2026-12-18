@@ -11,6 +11,7 @@ import { loadConfig } from '../src/config.ts';
 import { LOCK_FILE } from '../src/state/lock.ts';
 import { CURRENT_NIGHT_FILE } from '../src/state/thread.ts';
 import { type FakeBehaviour, effectCounts, fakeNightDeps } from './helpers/night-fakes.ts';
+import { repoTempDir } from './helpers/repo-tmp.ts';
 
 let root: string;
 let counter = 0;
@@ -229,11 +230,27 @@ describe('the night stops on purpose', () => {
 
   it('refuses settings that do not validate', async () => {
     const s = setup();
-    const configPath = join(s.dir, 'bad.yml');
+    const dir = repoTempDir('night-');
+    try {
+      const configPath = join(dir, 'bad.yml');
+      writeFileSync(configPath, 'repo: nowhere\n');
+      const outcome = await runNight({ ...s.options, configPath });
+      expect(outcome.exitCode).toBe(EXIT.usage);
+      expect(outcome.message).toContain('bad.yml is invalid');
+      expect(outcome.message).toContain('repo: must look like github.com/OWNER/NAME');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses a settings file outside the repository', async () => {
+    const s = setup();
+    const configPath = join(s.dir, 'elsewhere.yml');
     writeFileSync(configPath, 'repo: nowhere\n');
     const outcome = await runNight({ ...s.options, configPath });
     expect(outcome.exitCode).toBe(EXIT.usage);
-    expect(outcome.message).toContain('bad.yml is invalid');
+    expect(outcome.message).toContain('elsewhere.yml is invalid');
+    expect(outcome.message).toContain('is outside the repository');
   });
 
   it('stops each file once the night is over', async () => {

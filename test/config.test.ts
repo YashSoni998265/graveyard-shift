@@ -1,15 +1,17 @@
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { stringify } from 'yaml';
 import {
+  CONFIG_ROOT,
   ConfigError,
   DEFAULT_CONFIG_PATH,
   loadConfig,
   parseConfig,
   validateConfig,
 } from '../src/config.ts';
+import { repoTempDir } from './helpers/repo-tmp.ts';
 
 function validSettings(): Record<string, unknown> {
   return {
@@ -58,7 +60,7 @@ describe('loadConfig', () => {
   let dir: string;
 
   beforeAll(() => {
-    dir = mkdtempSync(join(tmpdir(), 'graveyard-config-'));
+    dir = repoTempDir('config-');
   });
 
   afterAll(() => {
@@ -79,6 +81,13 @@ describe('loadConfig', () => {
     const path = join(dir, 'custom.yml');
     writeFileSync(path, stringify({ ...validSettings(), budget_usd: 2.5 }));
     expect(loadConfig(path).budget_usd).toBe(2.5);
+  });
+
+  it('accepts a .yaml file and a relative path, ".." included, that stays in the repo', () => {
+    const path = join(dir, 'custom.yaml');
+    writeFileSync(path, stringify({ ...validSettings(), budget_usd: 3 }));
+    expect(loadConfig(relative(process.cwd(), path)).budget_usd).toBe(3);
+    expect(loadConfig('src/../graveyard.yml').test_runner).toBe('vitest');
   });
 
   it('reports a missing file with a hint', () => {
@@ -102,7 +111,16 @@ describe('loadConfig', () => {
   });
 
   it('reports a directory given as the settings file', () => {
-    expect(problemsOf(() => loadConfig(dir))).toEqual(['is a directory, not a file']);
+    const folder = join(dir, 'folder.yml');
+    mkdirSync(folder);
+    expect(problemsOf(() => loadConfig(folder))).toEqual(['is a directory, not a file']);
+  });
+
+  it('reports a path through a file and a symbolic link loop', () => {
+    expect(problemsOf(() => loadConfig('graveyard.yml/x.yml'))).toEqual(['a folder in the path is a file']);
+    const loop = join(dir, 'loop.yml');
+    symlinkSync(loop, loop);
+    expect(problemsOf(() => loadConfig(loop))).toEqual(['too many symbolic links (a link loop?)']);
   });
 
   it.skipIf(process.getuid?.() === 0)('reports a file it may not read', () => {
@@ -120,6 +138,71 @@ describe('loadConfig', () => {
     const path = join(dir, 'bad.yml');
     writeFileSync(path, stringify({ ...validSettings(), test_runner: 'mocha' }));
     expect(() => loadConfig(path)).toThrow(`${path} is invalid:\n  - test_runner: must be vitest or jest`);
+  });
+});
+
+describe('loadConfig refuses settings files outside the repository', () => {
+  let inside: string;
+  let outside: string;
+  const outsideMessage = `is outside the repository (${CONFIG_ROOT}); only files inside it are accepted`;
+
+  beforeAll(() => {
+    inside = repoTempDir('config-refuse-');
+    outside = mkdtempSync(join(tmpdir(), 'graveyard-config-'));
+    writeFileSync(join(outside, 'elsewhere.yml'), stringify(validSettings()));
+  });
+
+  afterAll(() => {
+    rmSync(inside, { recursive: true, force: true });
+    rmSync(outside, { recursive: true, force: true });
+  });
+
+  it('refuses an absolute path outside the repo, even to a valid file', () => {
+    const path = join(outside, 'elsewhere.yml');
+    const error = (() => {
+      try {
+        loadConfig(path);
+      } catch (caught) {
+        return caught as ConfigError;
+      }
+      throw new Error('expected a ConfigError');
+    })();
+    expect(error).toBeInstanceOf(ConfigError);
+    expect(error.message).toBe(`${path} is invalid:\n  - ${outsideMessage}`);
+  });
+
+  it('refuses ".." out of the repo without saying whether the file exists', () => {
+    expect(problemsOf(() => loadConfig('../graveyard.yml'))).toEqual([outsideMessage]);
+    expect(problemsOf(() => loadConfig('../no-such-file.yml'))).toEqual([outsideMessage]);
+    expect(problemsOf(() => loadConfig('/etc/hosts.yml'))).toEqual([outsideMessage]);
+  });
+
+  it('refuses a symbolic link in the repo that points outside it', () => {
+    const link = join(inside, 'link.yml');
+    symlinkSync(join(outside, 'elsewhere.yml'), link);
+    const target = realpathSync(join(outside, 'elsewhere.yml'));
+    expect(problemsOf(() => loadConfig(link))).toEqual([
+      `resolves to ${target}, which is outside the repository (${CONFIG_ROOT}); only files inside it are accepted`,
+    ]);
+  });
+
+  it('accepts only .yml and .yaml files', () => {
+    for (const path of ['package.json', '.env', '/etc/passwd', 'graveyard.yml.bak', 'graveyard.YML', 'graveyard']) {
+      expect(problemsOf(() => loadConfig(path)), path).toEqual(['must be a .yml or .yaml file']);
+    }
+  });
+
+  it('refuses a .yml link to a file of another kind', () => {
+    const link = join(inside, 'package.yml');
+    symlinkSync(join(CONFIG_ROOT, 'package.json'), link);
+    expect(problemsOf(() => loadConfig(link))).toEqual([
+      `resolves to ${realpathSync(join(CONFIG_ROOT, 'package.json'))}, which is not a .yml or .yaml file`,
+    ]);
+  });
+
+  it('refuses an empty path and a NUL character', () => {
+    expect(problemsOf(() => loadConfig(''))).toEqual(['the path is empty']);
+    expect(problemsOf(() => loadConfig('graveyard.yml\0.yml'))).toEqual(['the path contains a NUL character']);
   });
 });
 

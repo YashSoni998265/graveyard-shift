@@ -133,10 +133,22 @@ describe('the shift supervisor', () => {
     const real = shiftStart(['--config', 'no-such.yml'], start);
     expect(real.runDir).toMatch(/runs[/\\]2026-12-18$/);
     expect(real.endLine).toMatch(/^the settings could not be read/);
+    expect(real.endLine).toContain('no-such.yml: file not found');
+    const outside = shiftStart(['--config', '/etc/passwd'], start);
+    expect(outside.endLine).toContain('/etc/passwd: must be a .yml or .yaml file');
+    const traversal = shiftStart(['--config', '../graveyard.yml'], start);
+    expect(traversal.endLine).toContain('../graveyard.yml: is outside the repository');
   });
 });
 
 describe('the command line', () => {
+  it('refuses a --config outside the repository with the reason', async () => {
+    const err: string[] = [];
+    const code = await main(['night', '--practice', '--config', '../../etc/x.yml'], { out: () => undefined, err: (line) => err.push(line) });
+    expect(code).toBe(EXIT.usage);
+    expect(err.join('\n')).toContain('../../etc/x.yml is invalid:\n  - is outside the repository');
+  });
+
   it('reads the night flags', () => {
     expect(parseNightArgs(['--practice', '--drill'])).toEqual({ ok: true, options: { practice: true, drill: true } });
     expect(parseNightArgs(['--config', 'x.yml'])).toEqual({ ok: true, options: { practice: false, drill: false, configPath: 'x.yml' } });

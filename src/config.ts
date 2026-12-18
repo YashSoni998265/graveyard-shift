@@ -1,9 +1,17 @@
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { parseDocument } from 'yaml';
 import { z } from 'zod';
+import { PathRefusedError, realPathInside } from './tools/safe-path.ts';
 
 /** The settings file read when no `--config` is given. */
 export const DEFAULT_CONFIG_PATH = 'graveyard.yml';
+
+/** Settings files must be inside this folder: the repository the crew runs from. */
+export const CONFIG_ROOT = resolve(import.meta.dirname, '..');
+
+/** The extensions a settings file may have. */
+export const CONFIG_EXTENSIONS: readonly string[] = ['.yml', '.yaml'];
 
 /** Thrown for any problem with a settings file; `problems` lists one line per problem. */
 export class ConfigError extends Error {
@@ -141,6 +149,7 @@ export function parseConfig(text: string, source = DEFAULT_CONFIG_PATH): Graveya
 }
 
 function readFailureReason(error: unknown): string {
+  if (error instanceof PathRefusedError) return error.message;
   const code = (error as NodeJS.ErrnoException | undefined)?.code;
   switch (code) {
     case 'ENOENT':
@@ -149,16 +158,24 @@ function readFailureReason(error: unknown): string {
       return 'is a directory, not a file';
     case 'EACCES':
       return 'permission denied';
+    case 'ENOTDIR':
+      return 'a folder in the path is a file';
+    case 'ELOOP':
+      return 'too many symbolic links (a link loop?)';
     default:
       return `cannot be read (${code ?? String(error)})`;
   }
 }
 
-/** Reads, parses and validates a settings file (default `graveyard.yml`). */
+/**
+ * Reads, parses and validates a settings file (default `graveyard.yml`). The file must be a .yml or .yaml file
+ * whose real path is inside the repository (CONFIG_ROOT); anything else is refused before it is read.
+ */
 export function loadConfig(path = DEFAULT_CONFIG_PATH): GraveyardConfig {
   let text: string;
   try {
-    text = readFileSync(path, 'utf8');
+    const realPath = realPathInside(path, { root: CONFIG_ROOT, rootName: 'the repository', extensions: CONFIG_EXTENSIONS });
+    text = readFileSync(realPath, 'utf8');
   } catch (error) {
     throw new ConfigError(path, [readFailureReason(error)]);
   }

@@ -4,14 +4,16 @@
 //
 //   node scripts/practice-task-a.ts [src/pricing.ts]
 //
+// The file must be a .ts file inside practice/src/ (its real path is checked; anything else is refused).
+//
 // It copies practice/ to a fresh work folder outside the repo and $TMPDIR (~/.graveyard/work/practice), makes it a git
 // repo, and logs to runs/practice/ (night.log, events.jsonl, files/<fileId>/). Practice mode skips GitHub and
 // SonarQube projects (decision 12): the issues come from practice/issues.json. Tirion needs the network and its own
 // credential stores, so run it outside any sandbox.
 import { execFileSync } from 'node:child_process';
-import { cpSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { loadConfig } from '../src/config.ts';
 import { checkStartFix } from '../src/guards/start-fix.ts';
 import { NightLog } from '../src/log.ts';
@@ -19,18 +21,32 @@ import { breakFile } from '../src/roles/breaker.ts';
 import { type ProverVerdict, proveTaskA } from '../src/roles/prover.ts';
 import { MAX_HANDBACKS, type WriterRun, handbackPrompt, runWriter, taskAPrompt } from '../src/roles/writer.ts';
 import { issuesByFile, rangesForIssues, readIssuesFile } from '../src/tools/issues.ts';
+import { PathRefusedError, realPathInside } from '../src/tools/safe-path.ts';
 import type { LineRange } from '../src/tools/source.ts';
 import { formatUsd } from '../src/tools/tirion.ts';
 
 const REPO = resolve(import.meta.dirname, '..');
 const PRACTICE = join(REPO, 'practice');
-const FILE = process.argv[2] ?? 'src/pricing.ts';
+const FILE = practiceFile(process.argv[2] ?? 'src/pricing.ts');
 const WORK = join(homedir(), '.graveyard', 'work', 'practice');
 const RUN_DIR = join(REPO, 'runs', 'practice');
 const FILE_ID = `practice-${FILE.replaceAll('/', '-').replace(/\.ts$/, '')}`;
 const OUT_DIR = join(RUN_DIR, 'files', FILE_ID);
 const TEST_COMMAND = 'npx vitest run';
 const STRYKER_TIMEOUT_MS = 10 * 60_000;
+
+/** The file to work on, relative to practice/ with forward slashes; exits with a message when it is refused. */
+function practiceFile(given: string): string {
+  try {
+    const real = realPathInside(given, { root: join(PRACTICE, 'src'), rootName: 'practice/src', extensions: ['.ts'], base: PRACTICE });
+    return relative(realpathSync(PRACTICE), real).split(sep).join('/');
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    const reason = error instanceof PathRefusedError ? error.message : code === 'ENOENT' ? 'file not found' : String(error);
+    console.error(`${given}: ${reason}\nusage: node scripts/practice-task-a.ts [src/<file>.ts]  (a file inside practice/src/)`);
+    process.exit(2);
+  }
+}
 
 function git(...args: string[]): string {
   return execFileSync('git', ['-C', WORK, '-c', 'user.name=Graveyard Shift', '-c', 'user.email=crew@graveyard.invalid', ...args], {
