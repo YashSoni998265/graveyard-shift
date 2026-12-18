@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_ISSUE_RESULTS, SonarQubeClient, SonarQubeError } from '../../src/tools/sonarqube.ts';
+import { MAX_ISSUE_RESULTS, SonarQubeClient, SonarQubeError, withoutTrailingSlashes } from '../../src/tools/sonarqube.ts';
 
 const TOKEN = 'sqa_fake_token_for_tests';
 
@@ -106,6 +106,15 @@ describe('SonarQubeClient.openIssues', () => {
       expect((error as Error).message).not.toContain(TOKEN);
     }
     expect(() => new SonarQubeClient({ token: '  ' })).toThrow('the SonarQube token is empty');
+  });
+});
+
+describe('withoutTrailingSlashes', () => {
+  it('drops every trailing slash and nothing else', () => {
+    expect(withoutTrailingSlashes('https://sonarcloud.io')).toBe('https://sonarcloud.io');
+    expect(withoutTrailingSlashes('https://sonar.example///')).toBe('https://sonar.example');
+    expect(withoutTrailingSlashes('///')).toBe('');
+    expect(withoutTrailingSlashes(`${'/'.repeat(100_000)}x`)).toHaveLength(100_001);
   });
 });
 

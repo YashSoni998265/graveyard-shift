@@ -115,6 +115,13 @@ function componentPath(component: { key: string; path?: string | undefined }): s
   return colon < 0 ? component.key : component.key.slice(colon + 1);
 }
 
+/** `url` without its trailing slashes; a loop rather than a regex, so it stays linear (SonarQube S8786). */
+export function withoutTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === '/') end -= 1;
+  return url.slice(0, end);
+}
+
 /** A read-only client for one SonarQube Cloud organization's projects. */
 export class SonarQubeClient {
   readonly #token: string;
@@ -127,7 +134,7 @@ export class SonarQubeClient {
     if (options.token.trim() === '') throw new TypeError('the SonarQube token is empty');
     this.#token = options.token.trim();
     this.#fetch = options.fetch ?? fetch;
-    this.baseUrl = (options.baseUrl ?? SONARCLOUD_URL).replace(/\/+$/, '');
+    this.baseUrl = withoutTrailingSlashes(options.baseUrl ?? SONARCLOUD_URL);
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.pageSize = options.pageSize ?? PAGE_SIZE;
   }
