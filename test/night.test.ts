@@ -1,7 +1,7 @@
 // The night as an Omega workflow, in practice mode, with Tirion, Stryker and the Prover faked
 // (test/helpers/night-fakes.ts). Each test gets its own state, runs and work folders.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -10,6 +10,8 @@ import {
   EXIT,
   FINAL_EXIT_CODES,
   type NightOptions,
+  ghEnv,
+  installTarget,
   nightRequest,
   practiceSettings,
   repoSettings,
@@ -23,9 +25,10 @@ import { ConfigError, loadConfig } from '../src/config.ts';
 import { Secrets } from '../src/env.ts';
 import type { ScoutSources } from '../src/roles/scout.ts';
 import { type CloneOptions, cloneWorkFolder } from '../src/state/workdir.ts';
-import type { SonarIssue } from '../src/tools/issues.ts';
+import { type SonarIssue, readIssuesFile } from '../src/tools/issues.ts';
 import { LOCK_FILE } from '../src/state/lock.ts';
 import { CURRENT_NIGHT_FILE } from '../src/state/thread.ts';
+import { FakeGitHub } from './helpers/fake-github.ts';
 import { type FakeBehaviour, effectCounts, fakeNightDeps } from './helpers/night-fakes.ts';
 import { repoTempDir } from './helpers/repo-tmp.ts';
 
@@ -134,8 +137,9 @@ describe('a practice night', () => {
     const counts = effectCounts(s.effects);
     expect(counts['writer:a-2:src/pricing.ts']).toBe(1);
     expect(counts['prove:A:mutants-3:src/pricing.ts']).toBe(1);
-    expect(counts['writer:b-3:src/pricing.ts']).toBe(1);
-    expect(counts['writer:b-4:src/pricing.ts']).toBeUndefined();
+    // One budget of 2 hand-backs per file (decision 9): task A used one, so task B gets the other.
+    expect(counts['writer:b-2:src/pricing.ts']).toBe(1);
+    expect(counts['writer:b-3:src/pricing.ts']).toBeUndefined();
     const log = readFileSync(s.logPath, 'utf8');
     expect(log).toContain('hand-back, resuming sess_fake');
     expect(log).toMatch(/src\/pricing\.ts: gave_up: task B not proven: fake prover: task B not proven/);
@@ -237,11 +241,18 @@ describe('the night stops on purpose', () => {
     expect(readFileSync(s.logPath, 'utf8')).toContain('killed 1 leftover processes: 4242 (tirion)');
   });
 
-  it('refuses a real night until the Gatekeeper exists, and mixed or doubled modes', async () => {
+  it('refuses mixed or doubled modes', async () => {
     const s = setup();
-    const real = await runNight({ ...s.options, practice: false });
-    expect(real.exitCode).toBe(EXIT.usage);
-    expect(real.message).toContain('add --dry-run to plan only, or --practice');
+    const dir = repoTempDir('mixed-');
+    try {
+      const dry = join(dir, 'dry.yml');
+      writeFileSync(dry, readFileSync('targets/cron-parser.yml', 'utf8').replace('dry_run: false', 'dry_run: true').replace('YashSoni998265/cron-parser', 'o/other'));
+      const mixed = nightRequest({ practice: false, configPaths: ['targets/cron-parser.yml', dry] });
+      expect(mixed).toMatchObject({ exitCode: EXIT.usage, message: expect.stringContaining('say dry_run: true and the others do not') as string });
+      expect(nightRequest({ practice: false, configPaths: ['targets/cron-parser.yml'] })).toMatchObject({ mode: 'real' });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
     const both = await runNight({ ...s.options, dryRun: true });
     expect(both).toMatchObject({ exitCode: EXIT.usage, message: expect.stringContaining('do not go together') as string });
     const two = await runNight({ ...s.options, configPaths: ['graveyard.yml', 'targets/cron-parser.yml'] });
@@ -365,6 +376,119 @@ describe('repoSettings and scoutTargets', () => {
     expect(runDirFor('/r', 'practice', start)).toBe(join('/r', 'practice'));
     expect(runDirFor('/r', 'dry-run', start)).toBe(join('/r', '2026-12-18-dry-run'));
     expect(runDirFor('/r', 'real', start)).toBe(join('/r', '2026-12-18'));
+  });
+});
+
+describe('a real night', () => {
+  const SECRETS = new Secrets({ SONARQUBE_TOKEN: 'sqa_fake', ANTHROPIC_API_KEY: 'sk-ant-fake' });
+  const ISSUES = readIssuesFile(join('practice', 'issues.json'));
+
+  /** practice/'s code as a local git repo with a master branch, standing in for the fork on GitHub. */
+  function upstream(dir: string): string {
+    const repo = join(dir, 'upstream');
+    cpSync(join('practice', 'src'), join(repo, 'src'), { recursive: true });
+    const git = (args: string[]): void => {
+      execFileSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args]);
+    };
+    git(['init', '-q', '-b', 'master']);
+    git(['add', '-A']);
+    git(['commit', '-q', '-m', 'upstream']);
+    return repo;
+  }
+
+  function sources(): ScoutSources {
+    return {
+      openIssues: () => Promise.resolve(ISSUES.filter((item) => !item.impacts.some((impact) => impact.softwareQuality === 'SECURITY'))),
+      fileMeasures: () => Promise.resolve(new Map()),
+      openPullRequests: () => Promise.resolve([]),
+      writeReasons: () => Promise.resolve('{"reasons": {}}'),
+    };
+  }
+
+  it('runs one file (--only) through the Gatekeeper to a green, labelled pull request, and opens it only once', async () => {
+    let s = setup();
+    const github = new FakeGitHub({ slug: 'YashSoni998265/cron-parser', effects: s.effects, readBody: (path) => readFileSync(path, 'utf8') });
+    s = { ...s, options: { ...s.options, deps: fakeNightDeps(s.effects, { github }) } };
+    const source = upstream(s.dir);
+    const deps = {
+      ...s.options.deps,
+      cloneRepo: (options: CloneOptions) => cloneWorkFolder({ ...options, url: source }),
+      scoutSources: sources(),
+    };
+    const options: NightOptions = { ...s.options, practice: false, configPaths: ['targets/cron-parser.yml'], only: 'src/pricing.ts', secrets: SECRETS, deps };
+    const outcome = await runNight(options);
+
+    expect(outcome.exitCode).toBe(EXIT.ok);
+    const runs = join(s.dir, 'runs');
+    const [runName] = readdirSync(runs);
+    expect(runName).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const log = readFileSync(join(runs, runName ?? '', 'night.log'), 'utf8');
+    expect(log).toContain('night started (real night: one pull request per proven file, never merged; github.com/YashSoni998265/cron-parser; only src/pricing.ts)');
+    expect(log).toContain("preflight: ok — gh auth status for YashSoni998265/cron-parser (signed in (gh's own login))");
+    expect(log).toContain('preflight: ok — install github.com/YashSoni998265/cron-parser (npm ci) (npm ci done; Stryker already there)');
+    expect(log).toContain('preflight: ok — tirion mcp test sonarqube');
+    expect(log).toContain('github.com/YashSoni998265/cron-parser: --only src/pricing.ts: kept its 3 issues, left out 1 other file');
+    expect(log).toContain('pull request #7 for src/pricing.ts: https://github.com/YashSoni998265/cron-parser/pull/7');
+    expect(log).toContain('pull request #7 is green and labelled graveyard:ready');
+    expect(log).toContain('src/pricing.ts: pr_ready');
+    expect(log).toContain('1 file: 1 pull request ready, 0 gate pending, 0 refused, 0 gave up, 0 stopped; pull requests #7 (cron-parser-src-pricing, pr_ready)');
+    expect(log).toContain('real night: gate-pending pull requests are not re-checked yet');
+    expect(log).toMatch(/night finished: run \S+ succeeded/);
+    expect(gitLog(source, 'graveyard/cron-parser-src-pricing')).toEqual([
+      'fix(src/pricing.ts): SonarQube issues PRACTICE-0001, PRACTICE-0002, PRACTICE-0003',
+      'test(src/pricing.ts): catch 2 surviving mutants',
+      'upstream',
+    ]);
+    expect(github.prs.map((pr) => `${pr.head} → ${pr.base}`)).toEqual(['graveyard/cron-parser-src-pricing → master']);
+    expect(github.prLabels.get(7)).toEqual(['graveyard:ready']);
+    expect(effectCounts(s.effects)).toMatchObject({ 'install:npm ci': 1, 'gatekeep:src/pricing.ts': 1, 'gh:pr-create:graveyard/cron-parser-src-pricing': 1 });
+    expect(effectCounts(s.effects)['break:mutants-1:src/text.ts']).toBeUndefined();
+    const threads = readdirSync(join(s.dir, 'state', 'nights'));
+    expect(existsSync(join(s.dir, 'state', 'nights', threads[0] ?? '', 'intents.sqlite'))).toBe(true);
+    expect(existsSync(join(s.dir, 'state', CURRENT_NIGHT_FILE))).toBe(false);
+
+    // The same night again (a new thread): the open pull request is found, not opened twice.
+    const again = await runNight(options);
+    expect(again.exitCode).toBe(EXIT.ok);
+    expect(effectCounts(s.effects)['gh:pr-create:graveyard/cron-parser-src-pricing']).toBe(1);
+  });
+
+  it('stops before cloning when gh is signed out', async () => {
+    const s = setup();
+    let clones = 0;
+    const signedOut = new FakeGitHub();
+    signedOut.authStatus = () => Promise.resolve({ ok: false, detail: 'gh auth status failed (exit 1: not logged in)' });
+    const deps = { ...s.options.deps, github: () => signedOut, cloneRepo: () => Promise.resolve(String(++clones)), scoutSources: sources() };
+    const outcome = await runNight({ ...s.options, practice: false, configPaths: ['targets/cron-parser.yml'], secrets: SECRETS, deps });
+    expect(outcome.exitCode).toBe(EXIT.preflight);
+    expect(outcome.message).toBe("preflight failed: gh auth status for YashSoni998265/cron-parser: gh auth status failed (exit 1: not logged in) (gh's own login)");
+    expect(clones).toBe(0);
+  });
+
+  it('stops before any model call when the install fails', async () => {
+    const s = setup();
+    const source = upstream(s.dir);
+    const deps = {
+      ...s.options.deps,
+      installTarget: () => Promise.reject(new Error('npm ci failed (exit 1): npm ERR! lockfile out of date')),
+      cloneRepo: (options: CloneOptions) => cloneWorkFolder({ ...options, url: source }),
+      scoutSources: sources(),
+    };
+    const outcome = await runNight({ ...s.options, practice: false, configPaths: ['targets/cron-parser.yml'], secrets: SECRETS, deps });
+    expect(outcome.exitCode).toBe(EXIT.preflight);
+    expect(outcome.message).toContain('install github.com/YashSoni998265/cron-parser (npm ci): npm ci failed (exit 1): npm ERR! lockfile out of date');
+    expect(effectCounts(s.effects)['preflight:mcp']).toBeUndefined();
+  });
+
+  it("installs a target's dependencies with its own command, then makes sure Stryker is there", async () => {
+    const practice = join(import.meta.dirname, '..', 'practice');
+    expect(await installTarget({ packageDir: practice, command: 'node --version', testRunner: 'vitest' })).toBe('node --version done; Stryker already there');
+    await expect(installTarget({ packageDir: practice, command: 'node --no-such-flag', testRunner: 'vitest' })).rejects.toThrow(/^node --no-such-flag failed \(exit 9\): /);
+  });
+
+  it('passes GITHUB_TOKEN to gh as GH_TOKEN only when .env has it', () => {
+    expect(ghEnv(new Secrets({}))).toEqual({});
+    expect(ghEnv(new Secrets({ GITHUB_TOKEN: 'ghp_x' }))).toEqual({ GH_TOKEN: 'ghp_x' });
   });
 });
 

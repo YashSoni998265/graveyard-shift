@@ -69,6 +69,7 @@ So design rule 3 is right: step outputs hold only ids, paths and counts. The det
 - Re-running the same `taskId` and `epochId` replays the activities that succeeded instead of running them again.
 - A step that **threw** is journaled `failed`, and re-running the same epoch then throws `Omega durable-task journal transition conflict … cannot replace failed with started`. A retry needs a new epoch id. The default idempotency key includes the epoch id, so give each outside action a fixed `idempotencyKey` (e.g. `file-a:push`): then the actions that already succeeded replay in the new epoch.
 - A step cut off by a **crash** stays `started`. A new run of the epoch is refused until the claim lease ends (`claimLeaseMs`, 600000 ms by default), unless it passes `takeOverStepIds`. That is where the Gatekeeper checks GitHub's real state first (recipe 42 uses `planOmegaDurableTaskRecovery` for this).
+- **Only a succeeded key replays across epochs.** A fixed key whose record `failed`, or is still `started` after a crash, cannot be used by another epoch: Omega throws `durable-task journal identity conflict` (the identity includes the epoch id). So `src/state/journal.ts` runs the first attempt under the fixed key, takes a cut-off attempt over in its own epoch (`takeOverStepIds`), and retries a failed one under `<key>#<attempt>` in a new epoch. Checked in `test/state/journal.test.ts`.
 
 ### CommandSubagentRunner and SubagentSupervisor (recipe 52)
 

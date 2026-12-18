@@ -16,6 +16,7 @@ import {
   contentText,
   fallbackReason,
   filterIssues,
+  keepOnly,
   omegaReasonWriter,
   parseReasons,
   rankFiles,
@@ -118,6 +119,24 @@ describe('filterIssues', () => {
       { repo: BASE.repo, key: '4', file: 'pkg/src/c.ts', why: 'has a SECURITY impact: a person handles it' },
     ]);
     expect(filterIssues([issue('x', 'a', 'MAINTAINABILITY', { component: 'proj' })], settings).skipped[0]?.file).toBe('proj');
+  });
+});
+
+describe('keepOnly', () => {
+  it('keeps the --only file by its path in the package or the repo, and logs what it left out', () => {
+    const dir = fresh();
+    const log = new NightLog({ dir });
+    const byFile = new Map([
+      ['src/a.ts', [issue('A1', 'pkg/src/a.ts'), issue('A2', 'pkg/src/a.ts')]],
+      ['src/b.ts', [issue('B1', 'pkg/src/b.ts')]],
+    ]);
+    const target = { repo: 'github.com/o/n', package_path: 'pkg' };
+    expect([...keepOnly(byFile, './src/a.ts', target, log).keys()]).toEqual(['src/a.ts']);
+    expect([...keepOnly(byFile, 'pkg/src/b.ts', target, log).keys()]).toEqual(['src/b.ts']);
+    expect(keepOnly(byFile, 'src/c.ts', target, log).size).toBe(0);
+    const text = readFileSync(log.logPath, 'utf8');
+    expect(text).toContain('github.com/o/n: --only src/a.ts: kept its 2 issues, left out 1 other file');
+    expect(text).toContain('github.com/o/n: --only src/c.ts: it has no open issue the crew may fix, left out 2 other files');
   });
 });
 

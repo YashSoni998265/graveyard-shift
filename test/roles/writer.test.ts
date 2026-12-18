@@ -89,7 +89,10 @@ describe('taskBPrompt', () => {
       testCommand: 'yarn vitest --run',
       maxLines: 120,
     });
-    expect(prompt).toContain('`search_sonar_issues_in_projects` with `projectKeys: ["OWNER_NAME"]`, `files: ["graveyard-practice:src/pricing.ts"]`');
+    // A project key and a file key together are refused by SonarQube ("All components must have the same qualifier").
+    expect(prompt).toContain('`search_sonar_issues_in_projects` with `files: ["graveyard-practice:src/pricing.ts"]` and `issueStatuses: ["OPEN"]`');
+    expect(prompt).not.toContain('projectKeys: [');
+    expect(prompt).toContain('in\n   project `OWNER_NAME`');
     expect(prompt).toContain('`show_rule` with `key` set to each rule (`typescript:S3257`, `typescript:S6660`, `typescript:S3358`)');
     expect(prompt.indexOf('search_sonar_issues_in_projects')).toBeLessThan(prompt.indexOf('## Step 2'));
     expect(prompt).toContain('- `PRACTICE-0003` typescript:S3358, line 33: Extract this nested ternary operation into an independent statement.');

@@ -1,0 +1,40 @@
+15:25  night       night started (real night: one pull request per proven file, never merged; github.com/YashSoni998265/cron-parser; only src/CronFieldCollection.ts); thread night-2026-12-18-real-7d2867cd; the night ends at 06:55 (stop_at 06:55; start 15:25 + 6 h = 21:25)
+15:25  night       preflight: ok — SONARQUBE_TOKEN in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+15:25  night       preflight: ok — ANTHROPIC_API_KEY in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+15:25  night       preflight: ok — gh auth status for YashSoni998265/cron-parser (signed in (gh's own login))
+15:25  night       work folder /Users/yashsoni/.graveyard/work/cron-parser: a fresh clone of github.com/YashSoni998265/cron-parser master, base 0559ae5
+15:26  night       preflight: ok — install github.com/YashSoni998265/cron-parser (npm ci) (npm ci done; Stryker installed)
+15:26  night       preflight: ok — tirion mcp test sonarqube (the sonarqube server answered)
+15:26  night       preflight: ok — tirion permissions check mcp --target mcp__sonarqube__show_rule (Allow)
+15:26  scout       github.com/YashSoni998265/cron-parser: --only src/CronFieldCollection.ts: kept its 1 issue, left out 4 other files
+15:26  scout       github.com/YashSoni998265/cron-parser: 17 open issues in SonarQube (YashSoni998265_cron-parser), measures for 16 files, 0 open pull requests by people; 1 file kept (max_prs_per_night 8), 0 issues left out
+15:26  scout       github.com/YashSoni998265/cron-parser: claude-haiku-5-5 wrote 1 of 1 reason lines
+15:26  scout       plan: 1 file from 1 repo, 0 issues left out (plan.md)
+15:26  scout       #1 src/CronFieldCollection.ts (YashSoni998265/cron-parser): 1 issue, 100% covered, cognitive complexity 70, risk 0 — Switching line 168's parseInt call to Number.parseInt is a small reliability gain, and this file's cognitive complexity of 70 is offset by 100% test coverage.
+15:26  night       src/CronFieldCollection.ts: started (1 issues)
+15:26  breaker     mutants-1: src/CronFieldCollection.ts line 168: 7 mutants, 7 caught, 0 not caught, 0 invalid
+15:26  night       task B may start on src/CronFieldCollection.ts: all 7 mutants on line 168 caught
+15:26  writer      task B run b-1: Tirion on src/CronFieldCollection.ts (claude-sonnet-5-5, new session)
+15:26  writer      b-1: SonarQube search_sonar_issues_in_projects projectKeys=["YashSoni998265_cron-parser"] files=["YashSoni998265_cron-parser:src/CronFieldCollection.ts"] issueStatuses=["OPEN"] → error (Error)
+15:26  writer      b-1: SonarQube show_rule key="typescript:S7773" → Success
+15:26  writer      b-1: SonarQube search_sonar_issues_in_projects projects=["YashSoni998265_cron-parser"] files=["src/CronFieldCollection.ts"] issueStatuses=["OPEN"] → error (Error)
+15:26  writer      task B run b-1: Tirion finished (exit 0), session sess_35bf2db1f4cb4ecb, cost $0.0762, saved $0.2126, 3 SonarQube calls
+15:26  breaker     mutants-b-1: src/CronFieldCollection.ts line 168: 7 mutants, 7 caught, 0 not caught, 0 invalid
+15:26  prover      task B: passed — only allowed files changed (1 file(s), 2 lines changed)
+15:26  prover      task B: passed — full suite passes (the whole suite passed)
+15:26  prover      task B: passed — every mutant on the changed lines is caught (all 7 mutants on the changed lines caught)
+15:26  prover      task B: skipped — the SonarQube issues are gone (SonarQube Cloud checks this on the pull request (there is no local analyzer))
+15:26  prover      task B on src/CronFieldCollection.ts: PASSED (3 passed, 0 failed, 1 skipped)
+15:27  night       src/CronFieldCollection.ts: task B proven and committed as ee3f233
+15:27  gatekeeper  push graveyard/cron-parser-src-cronfieldcollection at ee3f233: done (journal cron-parser-src-cronfieldcollection:push:ee3f233ef0fe0d57533847af73cdb1da4d9cc826)
+15:27  gatekeeper  open a pull request from graveyard/cron-parser-src-cronfieldcollection into master: done (journal cron-parser-src-cronfieldcollection:open-pr)
+15:27  gatekeeper  pull request #3 for src/CronFieldCollection.ts: https://github.com/YashSoni998265/cron-parser/pull/3
+15:27  gatekeeper  pull request #3: waiting for "Tests, mutants and SonarQube Cloud" and "SonarCloud Code Analysis" on ee3f233 (at most 20 minutes)
+15:29  gatekeeper  pull request #3 at ee3f233: PASSED (2 of 2 checks passed; SonarQube gate OK; 0 open issues)
+15:29  gatekeeper  create the label graveyard:ready in YashSoni998265/cron-parser: done (journal YashSoni998265/cron-parser:label:graveyard:ready)
+15:29  gatekeeper  label pull request #3 graveyard:ready: done (journal cron-parser-src-cronfieldcollection:label:graveyard:ready)
+15:29  gatekeeper  pull request #3 is green and labelled graveyard:ready: ready for a person to review and merge
+15:29  night       src/CronFieldCollection.ts: pr_ready
+15:29  watch       real night: gate-pending pull requests are not re-checked yet (watch mode comes in docs/plan.md §5 step 10)
+15:29  reporter    1 files: 1 pull requests ready, 0 gate pending, 0 refused, 0 gave up, 0 stopped; pull requests #3 (cron-parser-src-cronfieldcollection, pr_ready) (the morning report comes in docs/plan.md §5 step 11)
+15:29  night       night finished: run workflow_run_8a7bc6d7-83f9-4cb2-9de4-11db8f4b2521 succeeded

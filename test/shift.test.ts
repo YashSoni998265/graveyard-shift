@@ -159,6 +159,11 @@ describe('the command line', () => {
       options: { practice: false, dryRun: true, drill: false, configPaths: ['a.yml', 'b.yml'] },
     });
     expect(parseNightArgs(['--dry-run', '--practice'])).toEqual({ ok: false, message: `--practice and --dry-run do not go together\n${USAGE}` });
+    expect(parseNightArgs(['--config', 'c.yml', '--only', ' src/CronFieldCollection.ts '])).toEqual({
+      ok: true,
+      options: { practice: false, dryRun: false, drill: false, configPaths: ['c.yml'], only: 'src/CronFieldCollection.ts' },
+    });
+    expect(parseNightArgs(['--only', ' '])).toEqual({ ok: false, message: `--only needs a file path\n${USAGE}` });
     const bad = parseNightArgs(['--nope']);
     expect(bad.ok).toBe(false);
     expect(bad.ok ? '' : bad.message).toContain(USAGE);

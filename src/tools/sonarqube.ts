@@ -1,6 +1,7 @@
 // SonarQube Cloud's Web API, read-only, with the SONARQUBE_TOKEN from .env (docs/design.md, "How it must use Tirion
 // and SonarQube"): a project's open issues with their text ranges and impacts (api/issues/search), and coverage and
-// cognitive complexity per file (api/measures/component_tree). The PR quality gate comes with the Gatekeeper (step 9).
+// cognitive complexity per file (api/measures/component_tree), and a pull request's quality gate with its conditions
+// (api/qualitygates/project_status), which the Gatekeeper reads once the checks on the PR's head commit finished.
 // The token is sent as a Bearer header and never appears in an error, a log line or a thrown message.
 import { z } from 'zod';
 import { type SonarIssue, sonarIssueSchema } from './issues.ts';
@@ -74,6 +75,48 @@ const treePageSchema = z.object({
 });
 
 const errorBodySchema = z.object({ errors: z.array(z.object({ msg: z.string() })).min(1) });
+
+const gateSchema = z.object({
+  projectStatus: z.object({
+    status: z.string(),
+    conditions: z
+      .array(
+        z.object({
+          status: z.string(),
+          metricKey: z.string(),
+          comparator: z.string().optional(),
+          errorThreshold: z.string().optional(),
+          actualValue: z.string().optional(),
+        }),
+      )
+      .default([]),
+  }),
+});
+
+/** One condition of a quality gate, like `new_coverage` below 80. */
+export interface GateCondition {
+  /** `OK` or `ERROR`. */
+  readonly status: string;
+  readonly metricKey: string;
+  readonly comparator?: string;
+  readonly errorThreshold?: string;
+  readonly actualValue?: string;
+}
+
+export interface QualityGate {
+  /** `OK`, `ERROR`, or `NONE` when the analysis has no gate yet. */
+  readonly status: string;
+  readonly conditions: readonly GateCondition[];
+}
+
+const COMPARATOR_WORDS: Readonly<Record<string, string>> = { LT: 'below', GT: 'above', EQ: 'equal to', NE: 'not equal to' };
+
+/** `new_coverage is 61.5 (fails when below 80)` */
+export function describeCondition(condition: GateCondition): string {
+  const comparator = condition.comparator === undefined ? 'at' : (COMPARATOR_WORDS[condition.comparator] ?? condition.comparator);
+  const rule = condition.errorThreshold === undefined ? '' : ` (fails when ${comparator} ${condition.errorThreshold})`;
+  return `${condition.metricKey} is ${condition.actualValue ?? 'unknown'}${rule}`;
+}
 
 function scopeParams(scope: AnalysisScope): Record<string, string> {
   if (scope.branch !== undefined && scope.pullRequest !== undefined) {
@@ -184,6 +227,22 @@ export class SonarQubeClient {
       if (parsed.data.issues.length === 0 || issues.length >= Math.min(total, MAX_ISSUE_RESULTS)) break;
     }
     return issues;
+  }
+
+  /** The quality gate of the project's main branch, a branch or a pull request, with each condition. */
+  async qualityGate(projectKey: string, scope: AnalysisScope = {}): Promise<QualityGate> {
+    const endpoint = 'api/qualitygates/project_status';
+    const data = await this.getJson(endpoint, { projectKey, ...scopeParams(scope) });
+    const parsed = gateSchema.safeParse(data);
+    if (!parsed.success) throw new SonarQubeError(endpoint, `unexpected answer: ${schemaProblems(parsed.error)}`);
+    const conditions = parsed.data.projectStatus.conditions.map((condition) => ({
+      status: condition.status,
+      metricKey: condition.metricKey,
+      ...(condition.comparator === undefined ? {} : { comparator: condition.comparator }),
+      ...(condition.errorThreshold === undefined ? {} : { errorThreshold: condition.errorThreshold }),
+      ...(condition.actualValue === undefined ? {} : { actualValue: condition.actualValue }),
+    }));
+    return { status: parsed.data.projectStatus.status, conditions };
   }
 
   /** Coverage and cognitive complexity of every file in the project, by path. */

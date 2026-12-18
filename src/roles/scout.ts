@@ -364,7 +364,27 @@ interface RepoResult {
   readonly skipped: SkippedIssue[];
 }
 
-async function scoutRepo(target: ScoutTarget, sources: ScoutSources, log: NightLog): Promise<RepoResult> {
+/** `src/x.ts` for `./src/x.ts`. */
+function normalPath(path: string): string {
+  return posix.normalize(path.replaceAll('\\', '/')).replace(/^\.\//, '');
+}
+
+/** `--only`: keeps the one file, by its path in the package folder or in the repo; logs what it left out. */
+export function keepOnly(byFile: Map<string, SonarIssue[]>, only: string, config: Pick<GraveyardConfig, 'repo' | 'package_path'>, log: NightLog): Map<string, SonarIssue[]> {
+  const wanted = normalPath(only);
+  const prefix = folderPrefix(config.package_path);
+  const kept = new Map([...byFile].filter(([file]) => file === wanted || `${prefix}${file}` === wanted));
+  const keptIssues = [...kept.values()].reduce((sum, issues) => sum + issues.length, 0);
+  log.say(
+    'scout',
+    `${config.repo}: --only ${wanted}: ${kept.size === 0 ? 'it has no open issue the crew may fix' : `kept its ${plural(keptIssues, 'issue')}`}, ` +
+      `left out ${plural(byFile.size - kept.size, 'other file')}`,
+    { type: 'scout.only', data: { repo: config.repo, only: wanted, kept: kept.size, leftOut: byFile.size - kept.size } },
+  );
+  return kept;
+}
+
+async function scoutRepo(target: ScoutTarget, sources: ScoutSources, log: NightLog, only?: string): Promise<RepoResult> {
   const { config } = target;
   const base = { repo: config.repo, project: config.sonarqube_project, configPath: target.configPath };
   try {
@@ -374,7 +394,8 @@ async function scoutRepo(target: ScoutTarget, sources: ScoutSources, log: NightL
     const byPeople = prs.filter((pr) => !isCrewPullRequest(pr)).length;
     const filtered = filterIssues(issues, config, touched);
     const measures = await sources.fileMeasures(config.sonarqube_project);
-    const capped = capFiles(rankFiles(target, filtered.byFile, measures), config.max_prs_per_night);
+    const byFile = only === undefined ? filtered.byFile : keepOnly(filtered.byFile, only, config, log);
+    const capped = capFiles(rankFiles(target, byFile, measures), config.max_prs_per_night);
     const skipped = [...filtered.skipped, ...capped.skipped];
     const coverageMeasured = [...measures.values()].some((measure) => measure.coverage !== undefined);
     const summary: RepoSummary = {
@@ -458,13 +479,15 @@ export interface ScoutOptions {
   readonly runDir: string;
   readonly log: NightLog;
   readonly dryRun: boolean;
+  /** `--only`: plan this one file (path in the package folder or the repo), if it has issues to fix. */
+  readonly only?: string;
 }
 
 /** Plans the night: writes plan.json and plan.md and returns the plan. */
 export async function scout(options: ScoutOptions): Promise<{ planPath: string; plan: ScoutPlan }> {
   const { log } = options;
   const results: RepoResult[] = [];
-  for (const target of options.targets) results.push(await scoutRepo(target, options.sources, log));
+  for (const target of options.targets) results.push(await scoutRepo(target, options.sources, log, options.only));
 
   const reasons = new Map<string, string>();
   for (const result of results) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type OpenPullRequest, filesTouchedByPeople, isCrewPullRequest, openPullRequests, repoSlug } from '../../src/tools/github.ts';
+import { GhError, GitHubRepo, type OpenPullRequest, filesTouchedByPeople, isCrewPullRequest, openPullRequests, repoSlug } from '../../src/tools/github.ts';
 import type { ProcessResult, RunProcessOptions } from '../../src/tools/process.ts';
 
 function result(exitCode: number, stdout: string, timedOut = false): ProcessResult {
@@ -44,6 +44,107 @@ describe('openPullRequests', () => {
     await expect(openPullRequests('github.com/o/n', () => Promise.resolve(result(0, '', true)))).rejects.toThrow('failed (timed out)');
     await expect(openPullRequests('github.com/o/n', () => Promise.resolve(result(0, 'nope')))).rejects.toThrow('did not print JSON');
     await expect(openPullRequests('github.com/o/n', () => Promise.resolve(result(0, '[{"number":"x"}]')))).rejects.toThrow('printed an unexpected list');
+  });
+});
+
+describe('GitHubRepo', () => {
+  /** A gh that answers by the command's words, and records every call. */
+  function gh(answers: Record<string, ProcessResult>): { run: (command: readonly string[], options: RunProcessOptions) => Promise<ProcessResult>; seen: { command: string; env: NodeJS.ProcessEnv }[] } {
+    const seen: { command: string; env: NodeJS.ProcessEnv }[] = [];
+    return {
+      seen,
+      run: (command, options) => {
+        const words = command.join(' ');
+        seen.push({ command: words, env: options.env ?? {} });
+        const key = Object.keys(answers).find((prefix) => words.startsWith(prefix));
+        return Promise.resolve(key === undefined ? result(1, 'gh: unexpected call') : (answers[key] ?? result(1, '')));
+      },
+    };
+  }
+
+  it('finds and opens a pull request, signing in with GH_TOKEN only when given one', async () => {
+    const fake = gh({
+      'gh pr list --repo o/n --head graveyard/x --base master --state open': result(0, JSON.stringify([{ number: 7, url: 'https://github.com/o/n/pull/7', headRefOid: 'abc' }])),
+      'gh pr create': result(0, 'https://github.com/o/n/pull/7\n'),
+    });
+    const repo = new GitHubRepo('github.com/o/n', { run: fake.run, env: { GH_TOKEN: 'ghp_fake' }, cwd: '/w' });
+    const opened = await repo.createPullRequest({ head: 'graveyard/x', base: 'master', title: 'T', bodyFile: '/w/body.md' });
+    expect(opened).toEqual({ number: 7, url: 'https://github.com/o/n/pull/7', headSha: 'abc' });
+    expect(fake.seen[0]?.command).toBe('gh pr create --repo o/n --head graveyard/x --base master --title T --body-file /w/body.md');
+    expect(fake.seen[0]?.env).toMatchObject({ GH_TOKEN: 'ghp_fake', GH_PROMPT_DISABLED: '1' });
+    expect(Object.keys(fake.seen[0]?.env ?? {}).filter((name) => /SONAR|ANTHROPIC|GITHUB_TOKEN/.test(name))).toEqual([]);
+
+    const none = new GitHubRepo('github.com/o/n', { run: gh({ 'gh pr list': result(0, '[]') }).run });
+    expect(await none.findOpenPullRequest('graveyard/x', 'master')).toBeUndefined();
+  });
+
+  it('reads the checks on a commit, the newest run of each name, and commit statuses alike', async () => {
+    const fake = gh({
+      'gh api repos/o/n/commits/abc/check-runs': result(
+        0,
+        JSON.stringify({
+          check_runs: [
+            { id: 1, name: 'Tests, mutants and SonarQube Cloud', status: 'completed', conclusion: 'failure', html_url: 'u1', output: { title: null, summary: 'old run' } },
+            { id: 2, name: 'Tests, mutants and SonarQube Cloud', status: 'completed', conclusion: 'success', html_url: 'u2', output: null },
+            { id: 3, name: 'SonarCloud Code Analysis', status: 'in_progress', conclusion: null, output: { title: 'Quality Gate   passed', summary: 'x' } },
+          ],
+        }),
+      ),
+      'gh api repos/o/n/commits/abc/status': result(0, JSON.stringify({ statuses: [{ id: 9, context: 'ci/legacy', state: 'error', description: 'boom', target_url: null }, { id: 8, context: 'ci/other', state: 'pending' }] })),
+    });
+    const checks = await new GitHubRepo('github.com/o/n', { run: fake.run }).commitChecks('abc');
+    // Newest first.
+    expect(checks).toEqual([
+      { name: 'SonarCloud Code Analysis', status: 'in_progress', conclusion: null, summary: 'Quality Gate passed' },
+      { name: 'Tests, mutants and SonarQube Cloud', status: 'completed', conclusion: 'success', url: 'u2' },
+      { name: 'ci/legacy', status: 'completed', conclusion: 'failure', summary: 'boom' },
+      { name: 'ci/other', status: 'pending', conclusion: null },
+    ]);
+  });
+
+  it("reads the base branch's required checks, and none when GitHub has no protection or refuses", async () => {
+    const path = 'gh api repos/o/n/branches/master/protection/required_status_checks';
+    const required = gh({ [path]: result(0, JSON.stringify({ contexts: ['A', 'B'], checks: [{ context: 'B' }, { context: 'C' }] })) });
+    expect(await new GitHubRepo('github.com/o/n', { run: required.run }).requiredChecks('master')).toEqual(['A', 'B', 'C']);
+    const missing = gh({ [path]: result(1, 'gh: Branch not protected (HTTP 404)') });
+    expect(await new GitHubRepo('github.com/o/n', { run: missing.run }).requiredChecks('master')).toBeUndefined();
+    const forbidden = gh({ [path]: result(1, 'gh: Resource not accessible (HTTP 403)') });
+    expect(await new GitHubRepo('github.com/o/n', { run: forbidden.run }).requiredChecks('master')).toBeUndefined();
+    const broken = gh({ [path]: result(1, 'gh: Server Error (HTTP 500)') });
+    await expect(new GitHubRepo('github.com/o/n', { run: broken.run }).requiredChecks('master')).rejects.toThrow('(exit 1: gh: Server Error (HTTP 500))');
+  });
+
+  it('checks, creates and adds labels', async () => {
+    const fake = gh({
+      'gh api repos/o/n/labels/graveyard%3Aready': result(1, 'gh: Not Found (HTTP 404)'),
+      'gh label create graveyard:ready --repo o/n --color 2ea043': result(0, ''),
+      'gh pr view 7 --repo o/n --json labels': result(0, JSON.stringify({ labels: [{ name: 'bug' }] })),
+      'gh pr edit 7 --repo o/n --add-label graveyard:ready': result(0, ''),
+    });
+    const repo = new GitHubRepo('github.com/o/n', { run: fake.run });
+    expect(await repo.labelExists('graveyard:ready')).toBe(false);
+    await repo.createLabel('graveyard:ready', '2ea043', 'ready');
+    expect(await repo.pullRequestLabels(7)).toEqual(['bug']);
+    await repo.addLabel(7, 'graveyard:ready');
+    expect(fake.seen.map((call) => call.command.split(' ').slice(0, 3).join(' '))).toEqual(['gh api repos/o/n/labels/graveyard%3Aready', 'gh label create', 'gh pr view', 'gh pr edit']);
+    const there = gh({ 'gh api repos/o/n/labels/': result(0, '{}') });
+    expect(await new GitHubRepo('github.com/o/n', { run: there.run }).labelExists('graveyard:ready')).toBe(true);
+  });
+
+  it('says when gh is signed out, timed out or printed something else', async () => {
+    const out = gh({ 'gh auth status': result(1, 'You are not logged into any GitHub hosts. To log in, run: gh auth login') });
+    expect(await new GitHubRepo('github.com/o/n', { run: out.run }).authStatus()).toEqual({
+      ok: false,
+      detail: 'gh auth status failed (exit 1: You are not logged into any GitHub hosts. To log in, run: gh auth login)',
+    });
+    expect(await new GitHubRepo('github.com/o/n', { run: gh({ 'gh auth status': result(0, '') }).run }).authStatus()).toEqual({ ok: true, detail: 'signed in' });
+    const slow = new GitHubRepo('github.com/o/n', { run: gh({ 'gh pr view': result(0, '', true) }).run });
+    await expect(slow.pullRequestLabels(7)).rejects.toThrow(GhError);
+    await expect(new GitHubRepo('github.com/o/n', { run: gh({ 'gh pr view': result(0, 'nope') }).run }).pullRequestLabels(7)).rejects.toThrow('it did not print JSON');
+    await expect(new GitHubRepo('github.com/o/n', { run: gh({ 'gh pr view': result(0, '{}') }).run }).pullRequestLabels(7)).rejects.toThrow('unexpected answer');
+    await expect(new GitHubRepo('github.com/o/n', { run: gh({ 'gh pr list': result(0, '[]') }).run }).createPullRequest({ head: 'h', base: 'b', title: 't', bodyFile: 'f' })).rejects.toThrow(
+      'gh pr create --head h failed (exit 1: gh: unexpected call)',
+    );
   });
 });
 

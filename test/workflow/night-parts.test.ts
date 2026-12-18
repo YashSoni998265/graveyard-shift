@@ -12,10 +12,13 @@ import { commitAll, diffAgainstHead, discardChanges, git, headSha, resetBranch }
 import { readIssuesFile } from '../../src/tools/issues.ts';
 import type { ProcessResult } from '../../src/tools/process.ts';
 import { countdownMarks, drillPause } from '../../src/workflow/drill.ts';
-import { type FileJobInput, fileJob } from '../../src/workflow/file-job.ts';
+import { InMemoryOmegaDurableTaskJournalStore } from '@future-agi/omega-core';
+import { IntentJournal } from '../../src/state/journal.ts';
+import { type FileJobInput, type GateContext, fileJob } from '../../src/workflow/file-job.ts';
 import { fileIdFor, planFiles, readPlan, scoutPractice } from '../../src/workflow/practice-scout.ts';
 import { PreflightError, permissionDecision, tirionChecks, tirionErrorText } from '../../src/workflow/preflight.ts';
-import { effectCounts, fakeNightDeps } from '../helpers/night-fakes.ts';
+import { FakeGitHub, fakeSonar } from '../helpers/fake-github.ts';
+import { type FakeBehaviour, effectCounts, fakeNightDeps } from '../helpers/night-fakes.ts';
 
 const PRACTICE = join(import.meta.dirname, '..', '..', 'practice');
 const ISSUES = readIssuesFile(join(PRACTICE, 'issues.json'));
@@ -137,6 +140,14 @@ describe('the practice Scout', () => {
       { key: 'PRACTICE-0004', file: 'src/text.ts', why: 'over max_prs_per_night' },
       { key: 'PRACTICE-0005', file: 'src/text.ts', why: 'over max_prs_per_night' },
     ]);
+  });
+
+  it('plans only the --only file, even past the cap', () => {
+    const dir = fresh();
+    const log = new NightLog({ dir });
+    const { plan } = scoutPractice({ workDir: PRACTICE, runDir: dir, allowedPaths: ['src/'], maxFiles: 1, log, only: './src/text.ts' });
+    expect(plan.files.map((item) => item.file)).toEqual(['src/text.ts']);
+    expect(readFileSync(log.logPath, 'utf8')).toMatch(/--only src\/text\.ts: kept \d of 5 issues/);
   });
 
   it('saves plan.json and logs a line per file and per issue left out', () => {
@@ -319,11 +330,72 @@ describe('fileJob', () => {
     expect(outcome.reason?.endsWith('…')).toBe(true);
   });
 
-  it('refuses to run the Gatekeeper outside practice mode until step 9', async () => {
+  /** A file job outside practice mode, with a bare repo as the work folder's origin and the fake GitHub. */
+  async function realJob(behaviour: FakeBehaviour): Promise<{ input: FileJobInput; effects: string; log: NightLog; origin: string; github: FakeGitHub }> {
+    const { input, effects, log } = await jobInput({ practice: false });
+    const origin = join(fresh(), 'origin.git');
+    execFileSync('git', ['init', '-q', '--bare', origin]);
+    await git(input.workDir, ['remote', 'add', 'origin', origin]);
+    const github = new FakeGitHub({ effects, rounds: behaviour.gate ?? ['success'], readBody: (path) => readFileSync(path, 'utf8') });
+    const gate: GateContext = {
+      baseBranch: 'master',
+      sonarProject: 'p',
+      github,
+      sonar: fakeSonar(github),
+      journal: new IntentJournal(new InMemoryOmegaDurableTaskJournalStore()),
+      waitMs: 0,
+      pollMs: 0,
+    };
+    return { input: { ...input, gate, deps: fakeNightDeps(effects, { ...behaviour, github }) }, effects, log, origin, github };
+  }
+
+  it('takes a proven file to a green pull request, handing a failing gate back to the same Writer B session', async () => {
+    const { input, effects, log, origin, github } = await realJob({ gate: ['failure', 'success'] });
+    const outcome = await fileJob(input);
+    expect(outcome).toEqual({ fileId: 'practice-src-pricing', status: 'pr_ready', prNumber: 7 });
+    const subjects = execFileSync('git', ['-C', origin, 'log', '--format=%s', 'graveyard/practice-src-pricing'], { encoding: 'utf8' }).trim().split('\n');
+    expect(subjects).toEqual([
+      'fix(src/pricing.ts): address SonarQube findings on pull request #7',
+      'fix(src/pricing.ts): SonarQube issues PRACTICE-0001, PRACTICE-0002, PRACTICE-0003',
+      'test(src/pricing.ts): catch 2 surviving mutants',
+      'Graveyard Shift: base',
+    ]);
+    expect(effectCounts(effects)).toMatchObject({ 'gatekeep:src/pricing.ts': 1, 'writer:g-1:src/pricing.ts': 1, 'prove:B:mutants-g-1:src/pricing.ts': 1, 'gh:pr-create:graveyard/practice-src-pricing': 1, 'gh:label-add:7:graveyard:ready': 1 });
+    expect(github.prs[0]?.body).toContain('| Before (the tests as they were) |');
+    expect(github.prs[0]?.body).toContain('### Check it yourself in 30 seconds');
+    const text = readFileSync(log.logPath, 'utf8');
+    expect(text).toContain('hand-back, resuming sess_fake');
+    expect(text).toContain('pull request #7: the gate failed; handing 3 findings back to the Writer (hand-back 1)');
+    const prompt = readFileSync(join(input.runDir, 'files', 'practice-src-pricing', 'writer-g-1', 'handback.md'), 'utf8');
+    expect(prompt).toContain('# Hand-back 1 of 2: task B on `src/pricing.ts` is not done yet');
+    expect(prompt).toContain('Call `get_project_quality_gate_status` with `projectKey: "p"` and `pullRequest: "7"`');
+    expect(prompt).toContain('SonarQube issue AX1 (graveyard-shift:surviving-mutant) on line 3 of src/pricing.ts');
+
+    // Run again: the file's journal returns the result, and nothing outside happens twice.
+    expect(await fileJob(input)).toEqual(outcome);
+    expect(effectCounts(effects)['gh:pr-create:graveyard/practice-src-pricing']).toBe(1);
+  });
+
+  it('shares one budget of 2 hand-backs between the Prover and the Gatekeeper', async () => {
+    // Tasks A and B use one hand-back each, so the failing gate has none left.
+    const { input, effects } = await realJob({ proveA: [false, true], proveB: [false, true], gate: ['failure'] });
+    const outcome = await fileJob(input);
+    expect(outcome.status).toBe('gave_up');
+    expect(outcome.prNumber).toBe(7);
+    expect(outcome.reason).toMatch(/^pull request #7: the gate still fails and the file has no hand-backs left: the check "SonarCloud Code Analysis" ended failure/);
+    expect(effectCounts(effects)['writer:g-1:src/pricing.ts']).toBeUndefined();
+    expect(effectCounts(effects)['gh:label-add:7:graveyard:ready']).toBeUndefined();
+  });
+
+  it('keeps a gate-pending pull request as gate_pending', async () => {
+    const { input } = await realJob({ gate: ['pending'] });
+    expect(await fileJob(input)).toMatchObject({ status: 'gate_pending', prNumber: 7, reason: expect.stringMatching(/^gate pending: the checks on [0-9a-f]{7} did not finish within 0 minutes/) as string });
+  });
+
+  it('needs the Gatekeeper\u2019s context outside practice mode, and keeps the proven work committed', async () => {
     const { input } = await jobInput({ practice: false });
     const outcome = await fileJob(input);
-    expect(outcome).toMatchObject({ status: 'gave_up', reason: 'unexpected error: the Gatekeeper is not built yet (docs/plan.md §5 step 9)' });
-    // The proven work stays committed on the file's branch.
+    expect(outcome).toMatchObject({ status: 'gave_up', reason: 'unexpected error: outside practice mode the file job needs the Gatekeeper\u2019s GitHub and SonarQube context' });
     const subjects = execFileSync('git', ['-C', input.workDir, 'log', '--format=%s'], { encoding: 'utf8' });
     expect(subjects).toContain('fix(src/pricing.ts)');
   });

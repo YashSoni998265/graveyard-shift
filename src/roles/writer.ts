@@ -112,8 +112,9 @@ function sonarStep(issues: readonly SonarIssue[], sonarProject: string | undefin
   }
   const components = [...new Set(issues.map((issue) => issue.component))].map((key) => `"${key}"`).join(', ');
   return [
-    `1. Call \`search_sonar_issues_in_projects\` with \`projectKeys: ["${sonarProject}"]\`, \`files: [${components}]\` and`,
-    '   `issueStatuses: ["OPEN"]`, and read this file\u2019s open issues (each one\u2019s rule, message and lines).',
+    `1. Call \`search_sonar_issues_in_projects\` with \`files: [${components}]\` and \`issueStatuses: ["OPEN"]\` (the file\u2019s`,
+    `   component key alone: SonarQube refuses \`projectKeys\` and \`files\` together), and read this file\u2019s open issues in`,
+    `   project \`${sonarProject}\` (each one\u2019s rule, message and lines).`,
     `2. Then ${showRule}`,
   ].join('\n');
 }
