@@ -8,13 +8,15 @@
 // skips the steps and files that finished, and the file journal skips the stages inside the file in flight.
 // After a resume night.log says `picked up again: …` and, at the end, `finished steps redone: N`.
 //
-// Step outputs hold only paths, ids and counts (design rule 3); the details live on disk. Two kinds of night run until
-// the Gatekeeper, watch mode and Reporter exist (docs/plan.md §5 steps 9-11):
+// Step outputs hold only paths, ids and counts (design rule 3); the details live on disk. Three kinds of night:
 //   - `--practice`: the Scout reads practice/issues.json, there is no pull request, and watch and report write one
 //     line each;
 //   - `--dry-run`: preflight clones each target (one per --config, decision 21) into the work folder, the real Scout
-//     reads SonarQube and gh and writes the plan, and no file job runs.
-// A real night (pull requests) is refused until the Gatekeeper exists.
+//     reads SonarQube and gh and writes the plan, and no file job runs;
+//   - a real night: preflight also checks gh's login, installs each target's dependencies and Stryker, and runs
+//     Tirion's checks; each file runs Break #1 → task A → start-fix → task B → Prover → Gatekeeper, whose outside
+//     actions go through the night's intent journal (state/nights/<threadId>/intents.sqlite).
+// `--only <path>` limits any night to one file. Watch mode and the Reporter come in docs/plan.md §5 steps 10-11.
 import { join, resolve } from 'node:path';
 import {
   SqliteWorkflowRunStore,
@@ -32,17 +34,21 @@ import type { OmegaWorkflow, JsonObject as StepOutput } from '@future-agi/omega-
 import { ConfigError, DEFAULT_CONFIG_PATH, type GraveyardConfig, loadConfig } from './config.ts';
 import { Secrets } from './env.ts';
 import { type JsonObject, NightLog, nightRunDir, readEvents } from './log.ts';
-import { type ScoutSources, type ScoutTarget, omegaReasonWriter, scout } from './roles/scout.ts';
+import type { GitHubPort, SonarPort } from './roles/gatekeeper.ts';
+import { type ScoutPlanFile, type ScoutSources, type ScoutTarget, omegaReasonWriter, scout } from './roles/scout.ts';
+import { INTENT_JOURNAL_FILE, IntentJournal } from './state/journal.ts';
 import { type StageJournal, RedoCounter, journalDir, openStepJournal } from './state/file-journal.ts';
 import { LOCK_FILE, LockBusyError, acquireLock } from './state/lock.ts';
 import { type Reaped, reapLeftovers } from './state/reaper.ts';
 import { CURRENT_NIGHT_FILE, type CurrentNight, type NightMode, clearCurrentNight, openNight } from './state/thread.ts';
 import { type CloneOptions, cloneUrl, cloneWorkFolder, defaultWorkRoot, prepareWorkFolder } from './state/workdir.ts';
-import { openPullRequests, repoSlug } from './tools/github.ts';
+import { GitHubRepo, openPullRequests, repoSlug } from './tools/github.ts';
+import { minimalEnv, runProcess, splitCommand } from './tools/process.ts';
 import { SonarQubeClient } from './tools/sonarqube.ts';
+import { type TestRunner, ensureStryker } from './tools/stryker.ts';
 import { type NightWindow, type StageCheck, checkStage, describeNightEnd, nightWindow } from './workflow/clock.ts';
 import { NO_PAUSE, type Pause, drillPause } from './workflow/drill.ts';
-import { type FileJobDeps, type FileJobResult, type FileJobSettings, fileJob } from './workflow/file-job.ts';
+import { FILE_STATUSES, type FileJobDeps, type FileJobResult, type FileJobSettings, type FileJobStatus, type GateContext, fileJob } from './workflow/file-job.ts';
 import { PLAN_FILE, readPlan, scoutPractice } from './workflow/practice-scout.ts';
 import { type CommandRunner, type PreflightCheck, PreflightError, tirionChecks } from './workflow/preflight.ts';
 
@@ -80,15 +86,57 @@ export interface NightDeps extends FileJobDeps {
   readonly cloneRepo: (options: CloneOptions) => Promise<string>;
   /** What the real Scout reads (SonarQube, gh, the model). */
   readonly scoutSources: ScoutSources;
+  /** A target on GitHub, through gh, for preflight and the Gatekeeper. */
+  readonly github: (repo: string, cwd: string) => GitHubPort & Pick<GitHubRepo, 'authStatus'>;
+  /** SonarQube for the Gatekeeper: a pull request's gate and issues. */
+  readonly gateSonar: SonarPort;
+  /** Installs a target's dependencies and Stryker in its package folder. */
+  readonly installTarget: (options: InstallOptions) => Promise<string>;
+  /** The Gatekeeper's wait for the checks; tests shorten it. */
+  readonly gateWait: { readonly waitMs: number; readonly pollMs: number };
 }
 
-/** The secrets a dry run needs: SonarQube's Web API and the Scout's model. */
+/** The secrets a dry run needs: SonarQube's Web API and the Scout's model. A real night needs the same; GITHUB_TOKEN
+ * is optional (gh's own login is enough). */
 export const DRY_RUN_SECRETS = ['SONARQUBE_TOKEN', 'ANTHROPIC_API_KEY'] as const;
+
+export interface InstallOptions {
+  readonly packageDir: string;
+  /** install_command from the settings. */
+  readonly command: string;
+  readonly testRunner: TestRunner;
+  readonly env?: Readonly<Record<string, string>>;
+}
+
+const INSTALL_TIMEOUT_MS = 20 * 60_000;
+
+/** Runs install_command in the package folder (no shell, no secrets), then makes sure Stryker is there. */
+export async function installTarget(options: InstallOptions): Promise<string> {
+  const result = await runProcess(splitCommand(options.command), {
+    cwd: options.packageDir,
+    timeoutMs: INSTALL_TIMEOUT_MS,
+    env: minimalEnv(process.env, options.env ?? {}),
+  });
+  if (result.exitCode !== 0 || result.timedOut) {
+    const why = result.timedOut ? 'timed out' : `exit ${String(result.exitCode)}`;
+    throw new Error(`${options.command} failed (${why}): ${result.output.trim().split('\n').at(-1) ?? ''}`);
+  }
+  const stryker = await ensureStryker({ cwd: options.packageDir, testRunner: options.testRunner });
+  return `${options.command} done; Stryker ${stryker === 'present' ? 'already there' : 'installed'}`;
+}
+
+/** gh's environment: GH_TOKEN when GITHUB_TOKEN is set in .env, else nothing (gh uses its own login). */
+export function ghEnv(secrets: Secrets): Readonly<Record<string, string>> {
+  const token = secrets.get('GITHUB_TOKEN');
+  return token === undefined ? {} : { GH_TOKEN: token };
+}
 
 export interface NightOptions {
   readonly practice: boolean;
   /** Plan and report only: no file jobs and no pull requests. */
   readonly dryRun?: boolean;
+  /** Only this file tonight: its path in the package folder (or in the repo). */
+  readonly only?: string;
   readonly drill?: boolean;
   readonly drillSeconds?: number;
   /** One settings file per target repo (`--config`, repeatable); graveyard.yml when none. The first one's
@@ -127,6 +175,10 @@ interface NightContext {
   readonly targets: readonly ScoutTarget[];
   readonly mode: NightMode;
   readonly practice: boolean;
+  readonly only?: string;
+  /** The night's intent journal; real nights only. */
+  readonly intents?: IntentJournal;
+  /** Practice mode's settings, or the first target's. */
   readonly settings: FileJobSettings;
   readonly secrets: Secrets;
   readonly workRoot: string;
@@ -274,8 +326,65 @@ async function practicePreflight(ctx: NightContext): Promise<WorkRepo[]> {
   return [{ repo: 'practice', workDir, baseSha }];
 }
 
+/** A target on GitHub, signed in with gh's own login or GH_TOKEN. */
+function githubFor(ctx: NightContext, repo: string, cwd: string): GitHubPort & Pick<GitHubRepo, 'authStatus'> {
+  return ctx.deps.github?.(repo, cwd) ?? new GitHubRepo(repo, { cwd, env: ghEnv(ctx.secrets) });
+}
+
+async function ghChecks(ctx: NightContext): Promise<PreflightCheck[]> {
+  const how = ctx.secrets.has('GITHUB_TOKEN') ? `GITHUB_TOKEN from ${ctx.secrets.source}` : "gh's own login";
+  const checks: PreflightCheck[] = [];
+  for (const target of ctx.targets) {
+    const status = await githubFor(ctx, target.config.repo, REPO_ROOT).authStatus();
+    checks.push({ name: `gh auth status for ${repoSlug(target.config.repo)}`, ok: status.ok, detail: `${status.detail} (${how})` });
+  }
+  return checks;
+}
+
+/** Installs each target's dependencies and Stryker; one check per target. */
+async function installChecks(ctx: NightContext, repos: readonly WorkRepo[]): Promise<PreflightCheck[]> {
+  const install = ctx.deps.installTarget ?? installTarget;
+  const checks: PreflightCheck[] = [];
+  for (const target of ctx.targets) {
+    const repo = repos.find((item) => item.repo === target.config.repo);
+    if (repo === undefined) continue;
+    const packageDir = join(repo.workDir, target.config.package_path);
+    const name = `install ${target.config.repo} (${target.config.install_command})`;
+    try {
+      const detail = await install({ packageDir, command: target.config.install_command, testRunner: target.config.test_runner, env: target.config.env });
+      checks.push({ name, ok: true, detail });
+    } catch (error) {
+      checks.push({ name, ok: false, detail: errorText(error) });
+    }
+  }
+  return checks;
+}
+
+async function realPreflight(ctx: NightContext): Promise<WorkRepo[]> {
+  settleChecks(ctx, [...secretChecks(ctx.secrets, DRY_RUN_SECRETS), ...(await ghChecks(ctx))]);
+  const repos = await cloneTargets(ctx);
+  settleChecks(ctx, await installChecks(ctx, repos));
+  const [first] = repos as [WorkRepo];
+  settleChecks(
+    ctx,
+    await tirionChecks({
+      cwd: first.workDir,
+      ...(ctx.tirionCommand === undefined ? {} : { command: ctx.tirionCommand }),
+      ...(ctx.deps.runCommand === undefined ? {} : { run: ctx.deps.runCommand }),
+    }),
+  );
+  return repos;
+}
+
 async function dryRunPreflight(ctx: NightContext): Promise<WorkRepo[]> {
   settleChecks(ctx, secretChecks(ctx.secrets, DRY_RUN_SECRETS));
+  const repos = await cloneTargets(ctx);
+  ctx.log.say('night', "dry run: no Writer runs tonight, so Tirion's preflight checks are skipped", { type: 'preflight.tirion_skipped' });
+  return repos;
+}
+
+/** A fresh clone of each target's main branch in its work folder. */
+async function cloneTargets(ctx: NightContext): Promise<WorkRepo[]> {
   const clone = ctx.deps.cloneRepo ?? cloneWorkFolder;
   const repos: WorkRepo[] = [];
   for (const target of ctx.targets) {
@@ -288,13 +397,15 @@ async function dryRunPreflight(ctx: NightContext): Promise<WorkRepo[]> {
     });
     repos.push({ repo: target.config.repo, workDir, baseSha });
   }
-  ctx.log.say('night', "dry run: no Writer runs tonight, so Tirion's preflight checks are skipped", { type: 'preflight.tirion_skipped' });
   return repos;
 }
 
 async function preflightStep(ctx: NightContext): Promise<StepOutput> {
   ctx.steps.begin('preflight');
-  const repos = ctx.practice ? await practicePreflight(ctx) : await dryRunPreflight(ctx);
+  let repos: WorkRepo[];
+  if (ctx.practice) repos = await practicePreflight(ctx);
+  else if (ctx.mode === 'dry-run') repos = await dryRunPreflight(ctx);
+  else repos = await realPreflight(ctx);
   ctx.steps.finish('preflight', { repos: repos.map((repo) => ({ ...repo })) });
   ctx.lastSaved = 'preflight';
   return { runDir: ctx.runDir, repos: repos.map((repo) => ({ ...repo })) };
@@ -326,17 +437,27 @@ async function scoutStep(ctx: NightContext, args: Readonly<Record<string, unknow
   ctx.steps.begin('scout');
   const repos = workReposArg(args);
   if (!ctx.practice) {
+    const dryRun = ctx.mode === 'dry-run';
     const { planPath, plan } = await scout({
       targets: ctx.targets,
       sources: ctx.deps.scoutSources ?? realScoutSources(ctx.secrets),
       runDir: ctx.runDir,
       log: ctx.log,
-      dryRun: true,
+      dryRun,
+      ...(ctx.only === undefined ? {} : { only: ctx.only }),
     });
-    ctx.log.say('scout', `dry run: no file jobs tonight; the plan is in ${join(ctx.runDir, 'plan.md')}`, { type: 'scout.dry_run' });
     ctx.steps.finish('scout', { planPath, files: plan.files.length });
     ctx.lastSaved = 'scout';
-    return { planPath, files: [] };
+    if (dryRun) {
+      ctx.log.say('scout', `dry run: no file jobs tonight; the plan is in ${join(ctx.runDir, 'plan.md')}`, { type: 'scout.dry_run' });
+      return { planPath, files: [] };
+    }
+    const files = plan.files.map((item) => {
+      const repo = repos.find((candidate) => candidate.repo === item.repo);
+      if (repo === undefined) throw new Error(`${item.repo} has no work folder`);
+      return { fileId: item.fileId, planPath, workDir: repo.workDir, baseSha: repo.baseSha };
+    });
+    return { planPath, files };
   }
   const [{ workDir, baseSha }] = repos as [WorkRepo];
   const { planPath, plan } = scoutPractice({
@@ -345,6 +466,7 @@ async function scoutStep(ctx: NightContext, args: Readonly<Record<string, unknow
     allowedPaths: ctx.settings.allowedPaths,
     maxFiles: ctx.config.max_prs_per_night,
     log: ctx.log,
+    ...(ctx.only === undefined ? {} : { only: ctx.only }),
   });
   ctx.steps.finish('scout', { planPath, files: plan.files.length });
   ctx.lastSaved = 'scout';
@@ -368,15 +490,18 @@ async function fileStep(ctx: NightContext, args: Readonly<Record<string, unknown
     const plan = readPlan(stringArg(args, 'planPath'));
     const item = plan.files.find((candidate) => candidate.fileId === fileId);
     if (item === undefined) throw new Error(`${fileId} is not in the plan`);
+    const workDir = stringArg(args, 'workDir');
+    const target = ctx.practice ? undefined : targetOf(ctx, item);
     const outcome = await fileJob({
       item,
-      workDir: stringArg(args, 'workDir'),
+      workDir,
       baseSha: stringArg(args, 'baseSha'),
       runDir: ctx.runDir,
       journalDir: ctx.journalDir,
-      settings: ctx.settings,
+      settings: target === undefined ? ctx.settings : repoSettings(target.config),
       log: ctx.log,
       practice: ctx.practice,
+      ...(target === undefined ? {} : { gate: gateContext(ctx, target, workDir) }),
       redo: ctx.redo,
       pause: ctx.pause,
       checkStage: () => stageCheck(ctx),
@@ -392,10 +517,41 @@ async function fileStep(ctx: NightContext, args: Readonly<Record<string, unknown
   }
 }
 
+/** The target a real night's plan item belongs to. */
+function targetOf(ctx: NightContext, item: object): ScoutTarget {
+  const repo = (item as Partial<ScoutPlanFile>).repo;
+  const target = ctx.targets.find((candidate) => candidate.config.repo === repo);
+  if (target === undefined) throw new Error(`the plan names no known repo for this file (${String(repo)})`);
+  return target;
+}
+
+function gateContext(ctx: NightContext, target: ScoutTarget, workDir: string): GateContext {
+  if (ctx.intents === undefined) throw new Error('a real night needs its intent journal');
+  const { config } = target;
+  const wait = ctx.deps.gateWait;
+  const gitEnv = ghEnv(ctx.secrets);
+  return {
+    baseBranch: config.base_branch,
+    sonarProject: config.sonarqube_project,
+    github: githubFor(ctx, config.repo, workDir),
+    sonar: ctx.deps.gateSonar ?? new SonarQubeClient({ token: ctx.secrets.require('SONARQUBE_TOKEN') }),
+    journal: ctx.intents,
+    ...(Object.keys(gitEnv).length === 0 ? {} : { gitEnv }),
+    ...(wait === undefined ? {} : { waitMs: wait.waitMs, pollMs: wait.pollMs }),
+    ...(ctx.deps.sleep === undefined ? {} : { sleep: ctx.deps.sleep }),
+  };
+}
+
+function modeWords(ctx: NightContext): string {
+  if (ctx.practice) return 'practice mode';
+  return ctx.mode === 'dry-run' ? 'dry run' : 'real night';
+}
+
 async function watchStep(ctx: NightContext): Promise<StepOutput> {
   await pauseForLastSaved(ctx);
   ctx.steps.begin('watch');
-  ctx.log.say('watch', `${ctx.practice ? 'practice mode' : 'dry run'}: no pull requests to watch (watch mode comes in docs/plan.md §5 step 10)`, {
+  const what = ctx.mode === 'real' ? 'gate-pending pull requests are not re-checked yet' : 'no pull requests to watch';
+  ctx.log.say('watch', `${modeWords(ctx)}: ${what} (watch mode comes in docs/plan.md §5 step 10)`, {
     type: 'watch.skipped',
   });
   ctx.steps.finish('watch', { checks: 0 });
@@ -403,10 +559,20 @@ async function watchStep(ctx: NightContext): Promise<StepOutput> {
   return { checks: 0 };
 }
 
-function countStatuses(files: readonly FileJobResult[]): Record<FileJobResult['status'], number> {
-  const counts = { fixed: 0, refused: 0, gave_up: 0, stopped: 0 };
+function countStatuses(files: readonly FileJobResult[]): Record<FileJobStatus, number> {
+  const counts = Object.fromEntries(FILE_STATUSES.map((status) => [status, 0])) as Record<FileJobStatus, number>;
   for (const file of files) counts[file.status] += 1;
   return counts;
+}
+
+function count(value: number, word: string): string {
+  return `${String(value)} ${word}${value === 1 ? '' : 's'}`;
+}
+
+/** `#3 (cron-parser-src-a, pr_ready)` for each file with a pull request. */
+function pullRequestsText(files: readonly FileJobResult[]): string {
+  const prs = files.filter((file) => file.prNumber !== undefined).map((file) => `#${String(file.prNumber)} (${file.fileId}, ${file.status})`);
+  return prs.length === 0 ? 'no pull requests' : `pull requests ${prs.join(', ')}`;
 }
 
 async function reportStep(ctx: NightContext, args: Readonly<Record<string, unknown>>): Promise<StepOutput> {
@@ -414,6 +580,21 @@ async function reportStep(ctx: NightContext, args: Readonly<Record<string, unkno
   ctx.steps.begin('report');
   const files = Array.isArray(args.files) ? (args.files as FileJobResult[]) : [];
   const counts = countStatuses(files);
+  if (ctx.mode === 'real') {
+    ctx.log.say(
+      'reporter',
+      `${count(files.length, 'file')}: ${count(counts.pr_ready, 'pull request')} ready, ${String(counts.gate_pending)} gate pending, ` +
+        `${String(counts.refused)} refused, ${String(counts.gave_up)} gave up, ${String(counts.stopped)} stopped; ${pullRequestsText(files)} ` +
+        '(the morning report comes in docs/plan.md §5 step 11)',
+      {
+        type: 'report.summary',
+        data: { files: files.length, ...counts, prs: files.flatMap((file) => (file.prNumber === undefined ? [] : [{ fileId: file.fileId, prNumber: file.prNumber, status: file.status }])) },
+      },
+    );
+    const output = { files: files.length, ...counts };
+    ctx.steps.finish('report', output);
+    return output;
+  }
   if (!ctx.practice) {
     const planned = readPlan(join(ctx.runDir, PLAN_FILE)).files.length;
     ctx.log.say('reporter', `dry run: ${String(planned)} files planned (plan.md); no file jobs ran and no pull requests were opened`, {
@@ -563,10 +744,11 @@ export function nightRequest(options: NightOptions): NightRequest | NightOutcome
     return { mode: 'practice', targets };
   }
   if (options.dryRun === true || targets.every((target) => target.config.dry_run)) return { mode: 'dry-run', targets };
-  return usage(
-    'a real night opens pull requests, and the Gatekeeper that does that comes in docs/plan.md §5 step 9: ' +
-      'add --dry-run to plan only, or --practice',
-  );
+  const dry = targets.filter((target) => target.config.dry_run);
+  if (dry.length > 0) {
+    return usage(`${dry.map((target) => target.configPath).join(', ')} say dry_run: true and the others do not: add --dry-run, or run them on separate nights`);
+  }
+  return { mode: 'real', targets };
 }
 
 /** Runs (or resumes) tonight's shift. Never throws for an expected stop: the outcome's exit code says. */
@@ -589,8 +771,11 @@ export async function runNight(options: NightOptions): Promise<NightOutcome> {
 }
 
 function startLine(ctx: NightContext): string {
-  if (ctx.practice) return 'practice mode: GitHub and SonarQube projects skipped';
-  return `dry run: plans only, no pull requests; ${ctx.targets.map((target) => target.config.repo).join(', ')}`;
+  const only = ctx.only === undefined ? '' : `; only ${ctx.only}`;
+  if (ctx.practice) return `practice mode: GitHub and SonarQube projects skipped${only}`;
+  const repos = ctx.targets.map((target) => target.config.repo).join(', ');
+  if (ctx.mode === 'dry-run') return `dry run: plans only, no pull requests; ${repos}${only}`;
+  return `real night: one pull request per proven file, never merged; ${repos}${only}`;
 }
 
 async function runLocked(options: NightOptions, request: NightRequest, stateDir: string, staleLockPid: number | undefined): Promise<NightOutcome> {
@@ -620,11 +805,14 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
   const dir = journalDir(stateDir, night.threadId);
   const echo = options.echo;
   const workRoot = options.workRoot ?? defaultWorkRoot();
+  const intents = mode === 'real' ? await IntentJournal.open(join(dir, INTENT_JOURNAL_FILE), { log }) : undefined;
   const ctx: NightContext = {
     config,
     targets,
     mode,
     practice: mode === 'practice',
+    ...(options.only === undefined ? {} : { only: options.only }),
+    ...(intents === undefined ? {} : { intents }),
     settings: mode === 'practice' ? practiceSettings(config) : repoSettings(config),
     secrets: options.secrets ?? (mode === 'practice' ? new Secrets({}) : Secrets.load()),
     workRoot,
@@ -705,5 +893,6 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
     throw error;
   } finally {
     store.close();
+    intents?.close();
   }
 }

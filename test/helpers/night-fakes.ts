@@ -6,12 +6,14 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { join } from 'node:path';
 import type { NightDeps } from '../../src/night.ts';
 import { type BreakFileOptions, breakFile } from '../../src/roles/breaker.ts';
+import { type GatekeeperInput, gatekeep } from '../../src/roles/gatekeeper.ts';
 import type { ProveTaskAInput, ProveTaskBInput, ProverVerdict } from '../../src/roles/prover.ts';
 import { type WriterRunOptions, runWriter } from '../../src/roles/writer.ts';
 import type { ProcessResult } from '../../src/tools/process.ts';
 import { type LineRange, enclosingFunction } from '../../src/tools/source.ts';
 import { type Mutant, type RunStrykerOptions, type StrykerRun, groupMutants, mutantKey, verdictOf } from '../../src/tools/stryker.ts';
 import type { RunTirionOptions, TirionRunResult } from '../../src/tools/tirion.ts';
+import { FakeGitHub, type Round, fakeSonar } from './fake-github.ts';
 
 export interface Effect {
   readonly what: string;
@@ -74,10 +76,10 @@ function fakeStryker(options: RunStrykerOptions): Promise<StrykerRun> {
   return Promise.resolve({ mutants, ...groupMutants(mutants), reportPath: join(options.outDir, `${options.label}.report.json`), durationMs: 1, mutate: options.file });
 }
 
-/** Tirion: task A adds a test file, task B adds a line to the file it fixes. */
+/** Tirion: task A adds a test file, task B (and a gate hand-back, `g`) adds a line to the file it fixes. */
 function fakeTirion(file: string): (options: RunTirionOptions) => Promise<TirionRunResult> {
   return (options) => {
-    const run = /writer-([ab])-(\d+)/.exec(options.promptFile);
+    const run = /writer-([abg])-(\d+)/.exec(options.promptFile);
     const task = run?.[1] ?? 'a';
     const label = `${task}-${run?.[2] ?? '1'}`;
     if (task === 'a') {
@@ -112,6 +114,10 @@ export interface FakeBehaviour {
   readonly mcpExit?: number;
   /** Stryker throws for this file. */
   readonly breakThrowsOn?: string;
+  /** What the checks say on each commit the Gatekeeper pushes; the last repeats. Default: success. */
+  readonly gate?: readonly Round[];
+  /** The fake GitHub to use; a new one by default. */
+  readonly github?: FakeGitHub;
 }
 
 function answer(answers: readonly boolean[] | undefined, call: number): boolean {
@@ -126,7 +132,19 @@ function processResult(command: readonly string[], exitCode: number, stdout: str
 /** The night's dependencies with Tirion, Stryker and the Prover faked. */
 export function fakeNightDeps(effectsPath: string, behaviour: FakeBehaviour = {}): Omit<NightDeps, 'cloneRepo' | 'scoutSources'> {
   const calls = { A: 0, B: 0 };
+  const github = behaviour.github ?? new FakeGitHub({ effects: effectsPath, rounds: behaviour.gate ?? ['success'], readBody: (path) => readFileSync(path, 'utf8') });
   return {
+    github: () => github,
+    gateSonar: fakeSonar(github),
+    gateWait: { waitMs: 0, pollMs: 0 },
+    installTarget: (options) => {
+      record(effectsPath, `install:${options.command}`);
+      return Promise.resolve(`${options.command} done; Stryker already there`);
+    },
+    gatekeep: (input: GatekeeperInput) => {
+      record(effectsPath, `gatekeep:${input.file}`);
+      return gatekeep(input);
+    },
     reap: () => Promise.resolve([]),
     sleep: () => Promise.resolve(),
     runCommand: (command) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_ISSUE_RESULTS, SonarQubeClient, SonarQubeError, withoutTrailingSlashes } from '../../src/tools/sonarqube.ts';
+import { MAX_ISSUE_RESULTS, SonarQubeClient, SonarQubeError, describeCondition, withoutTrailingSlashes } from '../../src/tools/sonarqube.ts';
 
 const TOKEN = 'sqa_fake_token_for_tests';
 
@@ -106,6 +106,35 @@ describe('SonarQubeClient.openIssues', () => {
       expect((error as Error).message).not.toContain(TOKEN);
     }
     expect(() => new SonarQubeClient({ token: '  ' })).toThrow('the SonarQube token is empty');
+  });
+});
+
+describe('SonarQubeClient.qualityGate', () => {
+  it("reads a pull request's gate with each condition from api/qualitygates/project_status", async () => {
+    const { fetch, calls } = fakeFetch([
+      json({
+        projectStatus: {
+          status: 'ERROR',
+          conditions: [
+            { status: 'ERROR', metricKey: 'new_coverage', comparator: 'LT', errorThreshold: '80', actualValue: '61.5' },
+            { status: 'OK', metricKey: 'new_violations', comparator: 'GT', errorThreshold: '0', actualValue: '0' },
+          ],
+        },
+      }),
+    ]);
+    const client = new SonarQubeClient({ token: TOKEN, baseUrl: 'https://sonar.example', fetch });
+    const gate = await client.qualityGate('o_n', { pullRequest: '7' });
+    expect(gate.status).toBe('ERROR');
+    expect(gate.conditions.map(describeCondition)).toEqual(['new_coverage is 61.5 (fails when below 80)', 'new_violations is 0 (fails when above 0)']);
+    expect(calls[0]?.url.href).toBe('https://sonar.example/api/qualitygates/project_status?projectKey=o_n&pullRequest=7');
+  });
+
+  it('reads a gate with no conditions, and refuses an unexpected answer', async () => {
+    const ok = new SonarQubeClient({ token: TOKEN, fetch: fakeFetch([json({ projectStatus: { status: 'NONE' } })]).fetch });
+    expect(await ok.qualityGate('o_n')).toEqual({ status: 'NONE', conditions: [] });
+    const odd = new SonarQubeClient({ token: TOKEN, fetch: fakeFetch([json({ status: 'OK' })]).fetch });
+    await expect(odd.qualityGate('o_n')).rejects.toThrow('SonarQube api/qualitygates/project_status: unexpected answer: projectStatus');
+    expect(describeCondition({ status: 'ERROR', metricKey: 'm' })).toBe('m is unknown');
   });
 });
 

@@ -1,6 +1,8 @@
-// GitHub lookups through `gh`, run without a shell and with the minimal environment: gh signs in with its own stored
-// login (under HOME), so no token from .env reaches it. For now only what the Scout needs: the files that open pull
-// requests by people touch. Pushes, PRs, labels and CI status come with the Gatekeeper (docs/plan.md §5 step 9).
+// GitHub through `gh`, run without a shell and with the minimal environment: gh signs in with its own stored login
+// (under HOME). GITHUB_TOKEN in .env is optional: when it is set, only the Gatekeeper's gh calls get it, as GH_TOKEN
+// (decision 13); it never reaches Tirion, the tests or Stryker.
+//   - the Scout: the files that open pull requests by people touch;
+//   - the Gatekeeper (`GitHubRepo`): pull requests, the checks on a commit, the base branch's required checks, labels.
 import { z } from 'zod';
 import { type ProcessResult, type RunProcessOptions, minimalEnv, runProcess } from './process.ts';
 
@@ -63,6 +65,231 @@ export async function openPullRequests(repo: string, run: GhRunner = runProcess)
     branch: pr.headRefName,
     files: (pr.files ?? []).map((file) => file.path),
   }));
+}
+
+/** A pull request the Gatekeeper opened or found. */
+export interface PullRequestRef {
+  readonly number: number;
+  readonly url: string;
+  readonly headSha: string;
+}
+
+/** A check on a commit: a check run (GitHub Actions, SonarCloud) or a commit status, in one shape. */
+export interface CommitCheck {
+  readonly name: string;
+  /** `completed`, or still running (`queued`, `in_progress`, `pending`, ...). */
+  readonly status: string;
+  /** For completed checks: `success`, `failure`, `neutral`, `skipped`, `cancelled`, `timed_out`, ... */
+  readonly conclusion: string | null;
+  readonly url?: string;
+  /** The check's own one-line summary, when it gives one. */
+  readonly summary?: string;
+}
+
+export interface GitHubRepoOptions {
+  readonly run?: GhRunner;
+  /** Added to gh's minimal environment: `{ GH_TOKEN }` when GITHUB_TOKEN is set. */
+  readonly env?: Readonly<Record<string, string>>;
+  /** Where gh runs; the current folder by default. */
+  readonly cwd?: string;
+}
+
+const prRefListSchema = z.array(z.object({ number: z.number().int(), url: z.string(), headRefOid: z.string() }));
+const checkRunsSchema = z.object({
+  check_runs: z.array(
+    z.object({
+      id: z.number(),
+      name: z.string(),
+      status: z.string(),
+      conclusion: z.string().nullable(),
+      html_url: z.string().nullable().optional(),
+      output: z.object({ title: z.string().nullable().optional(), summary: z.string().nullable().optional() }).nullable().optional(),
+    }),
+  ),
+});
+const statusesSchema = z.object({
+  statuses: z.array(z.object({ id: z.number(), context: z.string(), state: z.string(), description: z.string().nullable().optional(), target_url: z.string().nullable().optional() })),
+});
+const requiredChecksSchema = z.object({
+  contexts: z.array(z.string()).optional(),
+  checks: z.array(z.object({ context: z.string() })).optional(),
+});
+const labelsSchema = z.object({ labels: z.array(z.object({ name: z.string() })) });
+
+/** Thrown when gh fails; `notFound` when GitHub said HTTP 404. */
+export class GhError extends Error {
+  readonly notFound: boolean;
+
+  constructor(what: string, why: string, notFound: boolean) {
+    super(`${what} failed (${why})`);
+    this.name = 'GhError';
+    this.notFound = notFound;
+  }
+}
+
+function lastLine(text: string): string {
+  return text.trim().split('\n').at(-1)?.trim() ?? '';
+}
+
+function oneLine(text: string | null | undefined, max = 200): string | undefined {
+  if (text === null || text === undefined) return undefined;
+  const line = text.replaceAll(/\s+/g, ' ').trim();
+  if (line === '') return undefined;
+  return line.length > max ? `${line.slice(0, max - 1)}…` : line;
+}
+
+/** Newest first by id, then one per name: a re-run replaces the run before it. */
+function newestByName<T extends { readonly id: number; readonly name: string }>(items: readonly T[]): T[] {
+  const byName = new Map<string, T>();
+  for (const item of [...items].sort((a, b) => b.id - a.id)) {
+    if (!byName.has(item.name)) byName.set(item.name, item);
+  }
+  return [...byName.values()];
+}
+
+/** A commit status's state as a check's status and conclusion. */
+function statusAsCheck(state: string): { status: string; conclusion: string | null } {
+  if (state === 'pending') return { status: 'pending', conclusion: null };
+  return { status: 'completed', conclusion: state === 'error' ? 'failure' : state };
+}
+
+/** One repo on GitHub, through gh. */
+export class GitHubRepo {
+  readonly slug: string;
+  readonly #run: GhRunner;
+  readonly #env: Readonly<Record<string, string>>;
+  readonly #cwd: string;
+
+  constructor(repo: string, options: GitHubRepoOptions = {}) {
+    this.slug = repoSlug(repo);
+    this.#run = options.run ?? runProcess;
+    this.#env = options.env ?? {};
+    this.#cwd = options.cwd ?? process.cwd();
+  }
+
+  private async gh(args: readonly string[], what: string): Promise<string> {
+    const result = await this.#run(['gh', ...args], {
+      cwd: this.#cwd,
+      timeoutMs: 120_000,
+      env: minimalEnv(process.env, { GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1', ...this.#env }),
+      maxOutputChars: 5_000_000,
+    });
+    if (result.exitCode !== 0 || result.timedOut) {
+      const why = result.timedOut ? 'timed out' : `exit ${String(result.exitCode)}: ${lastLine(result.output)}`;
+      throw new GhError(what, why, /HTTP 404/.test(result.output));
+    }
+    return result.stdout;
+  }
+
+  private async ghJson<T>(args: readonly string[], what: string, schema: z.ZodType<T>): Promise<T> {
+    const out = await this.gh(args, what);
+    let data: unknown;
+    try {
+      data = JSON.parse(out);
+    } catch {
+      throw new GhError(what, 'it did not print JSON', false);
+    }
+    const parsed = schema.safeParse(data);
+    if (!parsed.success) throw new GhError(what, `unexpected answer: ${parsed.error.issues[0]?.message ?? ''}`, false);
+    return parsed.data;
+  }
+
+  /** `gh auth status`: whether gh can sign in to github.com, with gh's last line. Never throws. */
+  async authStatus(): Promise<{ ok: boolean; detail: string }> {
+    try {
+      await this.gh(['auth', 'status', '--hostname', 'github.com'], 'gh auth status');
+      return { ok: true, detail: 'signed in' };
+    } catch (error) {
+      return { ok: false, detail: error instanceof Error ? error.message : String(error) };
+    }
+  }
+
+  /** The open pull request from `head` into `base`, if there is one. */
+  async findOpenPullRequest(head: string, base: string): Promise<PullRequestRef | undefined> {
+    const list = await this.ghJson(
+      ['pr', 'list', '--repo', this.slug, '--head', head, '--base', base, '--state', 'open', '--json', 'number,url,headRefOid'],
+      `gh pr list --head ${head}`,
+      prRefListSchema,
+    );
+    const [first] = list;
+    return first === undefined ? undefined : { number: first.number, url: first.url, headSha: first.headRefOid };
+  }
+
+  /** Opens a pull request from `head` into `base`; never a draft, never auto-merged. */
+  async createPullRequest(options: { head: string; base: string; title: string; bodyFile: string }): Promise<PullRequestRef> {
+    await this.gh(
+      ['pr', 'create', '--repo', this.slug, '--head', options.head, '--base', options.base, '--title', options.title, '--body-file', options.bodyFile],
+      `gh pr create --head ${options.head}`,
+    );
+    const opened = await this.findOpenPullRequest(options.head, options.base);
+    if (opened === undefined) throw new GhError(`gh pr create --head ${options.head}`, 'the new pull request is not listed', false);
+    return opened;
+  }
+
+  /** The checks the branch's protection requires, or undefined when it has none or gh may not read them. */
+  async requiredChecks(branch: string): Promise<string[] | undefined> {
+    try {
+      const data = await this.ghJson(
+        ['api', `repos/${this.slug}/branches/${encodeURIComponent(branch)}/protection/required_status_checks`],
+        `gh api required_status_checks of ${branch}`,
+        requiredChecksSchema,
+      );
+      const names = new Set([...(data.contexts ?? []), ...(data.checks ?? []).map((check) => check.context)]);
+      return names.size === 0 ? undefined : [...names];
+    } catch (error) {
+      if (error instanceof GhError && (error.notFound || /HTTP 403/.test(error.message))) return undefined;
+      throw error;
+    }
+  }
+
+  /** Every check on `sha`: its check runs and commit statuses, the newest of each name. */
+  async commitChecks(sha: string): Promise<CommitCheck[]> {
+    const runs = await this.ghJson(['api', `repos/${this.slug}/commits/${sha}/check-runs?per_page=100`], `gh api check-runs of ${sha.slice(0, 7)}`, checkRunsSchema);
+    const statuses = await this.ghJson(['api', `repos/${this.slug}/commits/${sha}/status`], `gh api status of ${sha.slice(0, 7)}`, statusesSchema);
+    const fromRuns = newestByName(runs.check_runs).map((run): CommitCheck => {
+      const summary = oneLine(run.output?.title) ?? oneLine(run.output?.summary);
+      return {
+        name: run.name,
+        status: run.status,
+        conclusion: run.conclusion,
+        ...(run.html_url === null || run.html_url === undefined ? {} : { url: run.html_url }),
+        ...(summary === undefined ? {} : { summary }),
+      };
+    });
+    const fromStatuses = newestByName(statuses.statuses.map((item) => ({ ...item, name: item.context }))).map((item): CommitCheck => {
+      const summary = oneLine(item.description);
+      return {
+        name: item.name,
+        ...statusAsCheck(item.state),
+        ...(item.target_url === null || item.target_url === undefined ? {} : { url: item.target_url }),
+        ...(summary === undefined ? {} : { summary }),
+      };
+    });
+    return [...fromRuns, ...fromStatuses];
+  }
+
+  async labelExists(name: string): Promise<boolean> {
+    try {
+      await this.gh(['api', `repos/${this.slug}/labels/${encodeURIComponent(name)}`], `gh api label ${name}`);
+      return true;
+    } catch (error) {
+      if (error instanceof GhError && error.notFound) return false;
+      throw error;
+    }
+  }
+
+  async createLabel(name: string, color: string, description: string): Promise<void> {
+    await this.gh(['label', 'create', name, '--repo', this.slug, '--color', color, '--description', description], `gh label create ${name}`);
+  }
+
+  async pullRequestLabels(number: number): Promise<string[]> {
+    const data = await this.ghJson(['pr', 'view', String(number), '--repo', this.slug, '--json', 'labels'], `gh pr view ${String(number)}`, labelsSchema);
+    return data.labels.map((label) => label.name);
+  }
+
+  async addLabel(number: number, name: string): Promise<void> {
+    await this.gh(['pr', 'edit', String(number), '--repo', this.slug, '--add-label', name], `gh pr edit ${String(number)} --add-label ${name}`);
+  }
 }
 
 /** Each file that open pull requests by people touch, with those pull requests. */

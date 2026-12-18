@@ -1,0 +1,59 @@
+{
+  "source": "sonarqube",
+  "dryRun": false,
+  "repos": [
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "project": "YashSoni998265_cron-parser",
+      "configPath": "targets/cron-parser.yml",
+      "openIssues": 17,
+      "files": 1,
+      "skipped": 0,
+      "openPrsByPeople": 0,
+      "coverageMeasured": true
+    }
+  ],
+  "files": [
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "fileId": "cron-parser-src-cronfieldcollection",
+      "file": "src/CronFieldCollection.ts",
+      "projectPath": "src/CronFieldCollection.ts",
+      "issues": [
+        {
+          "key": "AaKAKGGxi1fEi6AzsH94",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronFieldCollection.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 168,
+          "textRange": {
+            "startLine": 168,
+            "endLine": 168,
+            "startOffset": 12,
+            "endOffset": 20
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 100,
+      "cognitiveComplexity": 70,
+      "risk": 0,
+      "rank": 1,
+      "reason": "Switching line 168's parseInt call to Number.parseInt is a small reliability gain, and this file's cognitive complexity of 70 is offset by 100% test coverage.",
+      "reasonBy": "model"
+    }
+  ],
+  "skipped": []
+}

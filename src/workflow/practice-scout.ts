@@ -75,13 +75,24 @@ export interface PracticeScoutOptions {
   readonly allowedPaths: readonly string[];
   readonly maxFiles: number;
   readonly log: NightLog;
+  /** `--only`: plan this one file. */
+  readonly only?: string;
 }
 
 /** Writes plan.json from the work folder's issues.json and returns its path and the file ids. */
 export function scoutPractice(options: PracticeScoutOptions): { planPath: string; plan: NightPlan } {
   const source = join(options.workDir, 'issues.json');
+  const only = options.only?.replace(/^\.\//, '');
+  const all = readIssuesFile(source);
+  const issues = only === undefined ? all : all.filter((issue) => issueFile(issue) === only);
+  if (only !== undefined) {
+    options.log.say('scout', `--only ${only}: kept ${String(issues.length)} of ${String(all.length)} issues`, {
+      type: 'scout.only',
+      data: { only, kept: issues.length, leftOut: all.length - issues.length },
+    });
+  }
   const plan = planFiles({
-    issues: readIssuesFile(source),
+    issues,
     allowedPaths: options.allowedPaths,
     maxFiles: options.maxFiles,
     idPrefix: 'practice',

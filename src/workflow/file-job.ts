@@ -5,17 +5,32 @@
 //   1. Break #1 on the issues' ranges, and the start-fix decision (widening empty ranges, decision 1).
 //   2. Task A when mutants survive: Writer A → Prover A, at most 2 hand-backs; a proven run is committed.
 //   3. The start-fix gate again on the re-broken ranges (code, not a prompt).
-//   4. Task B: Writer B → Prover B, at most 2 hand-backs; a proven fix is committed.
-//   5. The Gatekeeper (step 9). Practice mode has no pull request, no push and no gate, and says so.
+//   4. Task B: Writer B → Prover B; a proven fix is committed.
+//   5. The Gatekeeper: push, one pull request, the checks and SonarQube's gate on its head commit, hand-backs of a
+//      failing gate to Writer B (each a journaled stage with its own commit), and the label graveyard:ready.
+//      Practice mode has no pull request, no push and no gate, and says so.
+//
+// A file has one budget of 2 hand-backs (MAX_HANDBACKS, decision 9), shared by the Prover's tasks A and B and the
+// Gatekeeper.
 //
 // Each stage is journaled (decision 3) and saves its details under runs/<date>/files/<fileId>/; the item's return
 // value holds only the status. A resume resets the file's branch to its last journaled commit (decision 20) and
 // skips the stages that finished.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { type StartFixDecision, checkStartFix } from '../guards/start-fix.ts';
 import type { JsonObject, NightLog } from '../log.ts';
 import { type BreakFileOptions, type BreakResult, breakFile } from '../roles/breaker.ts';
+import {
+  type GateHandback,
+  type GatekeeperInput,
+  type GatekeeperResult,
+  type GitHubPort,
+  type HandbackResult,
+  type SonarPort,
+  gatekeep,
+  readProof,
+} from '../roles/gatekeeper.ts';
 import { type ProveTaskAInput, type ProveTaskBInput, type ProverInput, type ProverVerdict, proveTaskA, proveTaskB } from '../roles/prover.ts';
 import {
   MAX_HANDBACKS,
@@ -28,6 +43,7 @@ import {
   taskBPrompt,
 } from '../roles/writer.ts';
 import { type RedoCounter, type StageJournal, openFileJournal } from '../state/file-journal.ts';
+import type { IntentJournal } from '../state/journal.ts';
 import { fileBranch } from '../state/workdir.ts';
 import { commitAll, diffAgainstHead, discardChanges, resetBranch } from '../tools/git.ts';
 import { type SonarIssue, rangesForIssues } from '../tools/issues.ts';
@@ -37,15 +53,21 @@ import { commandWithEnv } from '../tools/tests.ts';
 import { type Pause, NO_PAUSE } from './drill.ts';
 import type { StageCheck } from './clock.ts';
 
-/** fixed: proven and committed (a pull request outside practice mode, step 9); refused: nothing to prove;
- * gave_up: the tests or the fix could not be proven, or something broke; stopped: the clock or the budget ran out. */
-export type FileJobStatus = 'fixed' | 'refused' | 'gave_up' | 'stopped';
+/** fixed: proven and committed (practice mode: no pull request); pr_ready: its pull request is green and labelled;
+ * gate_pending: its pull request's checks had not finished after 20 minutes; refused: nothing to prove;
+ * gave_up: the tests, the fix or the gate could not be proven, or something broke; stopped: the clock or the budget
+ * ran out. */
+export type FileJobStatus = 'fixed' | 'pr_ready' | 'gate_pending' | 'refused' | 'gave_up' | 'stopped';
+
+export const FILE_STATUSES: readonly FileJobStatus[] = ['fixed', 'pr_ready', 'gate_pending', 'refused', 'gave_up', 'stopped'];
 
 /** What a file item returns: small, because every checkpoint copies it (design rule 3). */
 export type FileJobResult = {
   readonly fileId: string;
   readonly status: FileJobStatus;
   readonly reason?: string;
+  /** The file's pull request, once there is one. */
+  readonly prNumber?: number;
 };
 
 /** One file of tonight's plan, as the Scout saved it in plan.json. */
@@ -78,6 +100,21 @@ export interface FileJobDeps {
   readonly runWriter: (options: WriterRunOptions) => Promise<WriterRun>;
   readonly proveTaskA: (input: ProveTaskAInput) => Promise<ProverVerdict>;
   readonly proveTaskB: (input: ProveTaskBInput) => Promise<ProverVerdict>;
+  readonly gatekeep: (input: GatekeeperInput) => Promise<GatekeeperResult>;
+}
+
+/** What the Gatekeeper needs outside practice mode: the target on GitHub and SonarQube, and the intent journal. */
+export interface GateContext {
+  readonly baseBranch: string;
+  readonly sonarProject: string;
+  readonly github: GitHubPort;
+  readonly sonar: SonarPort;
+  readonly journal: IntentJournal;
+  /** For git's pushes: `{ GH_TOKEN }` when GITHUB_TOKEN is set. */
+  readonly gitEnv?: Readonly<Record<string, string>>;
+  readonly waitMs?: number;
+  readonly pollMs?: number;
+  readonly sleep?: (ms: number) => Promise<void>;
 }
 
 export interface FileJobInput {
@@ -93,6 +130,8 @@ export interface FileJobInput {
   readonly settings: FileJobSettings;
   readonly log: NightLog;
   readonly practice: boolean;
+  /** Required outside practice mode. */
+  readonly gate?: GateContext;
   readonly redo?: RedoCounter;
   /** The drill's pause after each saved stage. */
   readonly pause?: Pause;
@@ -121,8 +160,13 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function result(fileId: string, status: FileJobStatus, reason?: string): FileJobResult {
-  return reason === undefined ? { fileId, status } : { fileId, status, reason: shortReason(reason) };
+function result(fileId: string, status: FileJobStatus, reason?: string, prNumber?: number): FileJobResult {
+  return {
+    fileId,
+    status,
+    ...(reason === undefined ? {} : { reason: shortReason(reason) }),
+    ...(prNumber === undefined ? {} : { prNumber }),
+  };
 }
 
 function writeJson(path: string, value: unknown): void {
@@ -162,7 +206,7 @@ class FileRun {
 
   constructor(input: FileJobInput) {
     this.input = input;
-    this.deps = { breakFile, runWriter, proveTaskA, proveTaskB, ...input.deps };
+    this.deps = { breakFile, runWriter, proveTaskA, proveTaskB, gatekeep, ...input.deps };
     this.journal = openFileJournal(input.journalDir, input.item.fileId, {
       ...(input.redo === undefined ? {} : { redo: input.redo }),
       ...(input.now === undefined ? {} : { now: input.now }),
@@ -247,11 +291,13 @@ class FileRun {
     }
 
     let gate: StartFixDecision = decision;
+    let proven: { taskA: JsonObject; checked: JsonObject } | undefined;
     if (!decision.allowed) {
       const taskA = await this.stage('task-a', () => this.taskA(decision));
       if (taskA.passed !== true) return result(this.fileId, 'gave_up', text(taskA, 'reason') ?? 'task A failed');
       const checked = await this.stage('start-fix', () => this.startFix(decision, recordedPath(taskA, 'mutantsPath')));
       gate = readDecision(recordedPath(checked, 'decisionPath'));
+      proven = { taskA, checked };
     }
     if (!gate.allowed) return result(this.fileId, 'gave_up', gate.message);
 
@@ -267,7 +313,115 @@ class FileRun {
       );
       return result(this.fileId, 'fixed');
     }
-    throw new Error('the Gatekeeper is not built yet (docs/plan.md §5 step 9)');
+    const context = this.input.gate;
+    if (context === undefined) throw new Error('outside practice mode the file job needs the Gatekeeper\u2019s GitHub and SonarQube context');
+    const pr = await this.stage('gatekeeper', () => this.gatekeeper(context, first, proven, taskB));
+    const prNumber = typeof pr.prNumber === 'number' ? pr.prNumber : undefined;
+    const status = text(pr, 'status');
+    if (status === 'pr_ready' || status === 'gate_pending') return result(this.fileId, status, text(pr, 'reason'), prNumber);
+    return result(this.fileId, 'gave_up', text(pr, 'reason') ?? 'the gate failed', prNumber);
+  }
+
+  /** Hand-backs the file used so far, by every task and the Gatekeeper (decision 9: one budget of MAX_HANDBACKS). */
+  private handbacksUsed(): number {
+    let used = 0;
+    for (const stage of this.journal.finishedStages()) {
+      const count = this.journal.finished(stage)?.handbacks;
+      if (typeof count === 'number') used += count;
+    }
+    return used;
+  }
+
+  /** The newest Tirion session of task B: its own, or the last gate hand-back's. */
+  private lastSessionId(): string | undefined {
+    let session: string | undefined;
+    for (const stage of this.journal.finishedStages()) {
+      if (stage !== 'task-b' && !stage.startsWith('gate-handback-')) continue;
+      session = text(this.journal.finished(stage) ?? {}, 'sessionId') ?? session;
+    }
+    return session;
+  }
+
+  private async gatekeeper(context: GateContext, first: JsonObject, proven: { taskA: JsonObject; checked: JsonObject } | undefined, taskB: JsonObject): Promise<JsonObject> {
+    const { settings, item } = this.input;
+    const afterFixPath = text(taskB, 'breakPath');
+    const testsDiffPath = join(this.outDir, 'task-a.diff');
+    const proof = readProof(
+      {
+        issues: item.issues,
+        beforePath: recordedPath(first, 'decisionPath'),
+        ...(proven === undefined ? {} : { afterTestsPath: recordedPath(proven.checked, 'decisionPath') }),
+        ...(proven === undefined || !existsSync(testsDiffPath) ? {} : { testsDiffPath }),
+        ...(afterFixPath === undefined ? {} : { afterFixPath }),
+        testCommand: settings.testCommand,
+        ...(settings.env === undefined ? {} : { env: settings.env }),
+      },
+      { file: this.file, source: readFileSync(join(this.packageDir, this.file), 'utf8'), packagePath: settings.packagePath },
+    );
+    const gateDone = this.journal.finishedStages().filter((stage) => stage.startsWith('gate-handback-')).length;
+    const outcome = await this.deps.gatekeep({
+      fileId: this.fileId,
+      file: this.file,
+      packagePath: settings.packagePath,
+      baseBranch: context.baseBranch,
+      baseSha: this.input.baseSha,
+      sonarProject: context.sonarProject,
+      workDir: this.input.workDir,
+      outDir: this.outDir,
+      branch: fileBranch(this.fileId),
+      proof,
+      issues: item.issues,
+      github: context.github,
+      sonar: context.sonar,
+      journal: context.journal,
+      log: this.input.log,
+      handbacksLeft: Math.max(MAX_HANDBACKS - this.handbacksUsed(), 0),
+      handBack: (request) => this.gateHandback(context, request, gateDone + request.attempt),
+      ...(context.gitEnv === undefined ? {} : { gitEnv: context.gitEnv }),
+      ...(context.waitMs === undefined ? {} : { waitMs: context.waitMs }),
+      ...(context.pollMs === undefined ? {} : { pollMs: context.pollMs }),
+      ...(context.sleep === undefined ? {} : { sleep: context.sleep }),
+    });
+    return {
+      status: outcome.status,
+      prNumber: outcome.prNumber,
+      url: outcome.url,
+      headSha: outcome.headSha,
+      gateHandbacks: outcome.handbacks,
+      ...(outcome.reason === undefined ? {} : { reason: outcome.reason }),
+    };
+  }
+
+  /** One gate hand-back to Writer B, proven by Prover B and committed on top: a journaled stage of its own. */
+  private async gateHandback(context: GateContext, request: GateHandback, number: number): Promise<HandbackResult> {
+    const data = await this.stage(`gate-handback-${String(number)}`, async () => {
+      const sessionId = this.lastSessionId();
+      const prompt = handbackPrompt({
+        task: 'B',
+        file: this.file,
+        attempt: Math.min(this.handbacksUsed() + 1, MAX_HANDBACKS),
+        reasons: request.reasons,
+        gate: { sonarProject: context.sonarProject, pullRequest: String(request.prNumber) },
+      });
+      const run = await this.deps.runWriter({
+        task: 'B',
+        file: this.file,
+        workDir: this.input.workDir,
+        outDir: this.outDir,
+        model: this.input.settings.writerModel,
+        log: this.input.log,
+        prompt,
+        label: `g-${String(number)}`,
+        ...(sessionId === undefined ? {} : { resumeSessionId: sessionId }),
+      });
+      const verdict = await this.deps.proveTaskB(this.proverInput(`mutants-g-${String(number)}`));
+      const extra: JsonObject = { handbacks: 1, ...(run.sessionId === undefined ? {} : { sessionId: run.sessionId }) };
+      const message = `fix(${this.file}): address SonarQube findings on pull request #${String(request.prNumber)}`;
+      return this.settle('B', verdict, message, extra, `gate-handback-${String(number)}.diff`);
+    });
+    const commit = text(data, 'commit');
+    if (data.passed === true && commit !== undefined) return { passed: true, commit };
+    return { passed: false, reasons: [text(data, 'reason') ?? 'the hand-back was not proven'] };
   }
 
   private breakOptions(): Omit<BreakFileOptions, 'ranges' | 'label'> {
@@ -331,17 +485,25 @@ class FileRun {
     };
   }
 
-  /** Writer → Prover with at most MAX_HANDBACKS hand-backs on the same Tirion session. */
-  private async writerLoop(task: WriterTask, prompt: string, prove: (attempt: number) => Promise<ProverVerdict>): Promise<ProverVerdict> {
+  /** Writer → Prover, with as many hand-backs on the same Tirion session as the file has left. */
+  private async writerLoop(
+    task: WriterTask,
+    prompt: string,
+    prove: (attempt: number) => Promise<ProverVerdict>,
+  ): Promise<{ verdict: ProverVerdict; handbacks: number; sessionId?: string }> {
     const prefix = task.toLowerCase();
+    const usedBefore = this.handbacksUsed();
+    const budget = Math.max(MAX_HANDBACKS - usedBefore, 0);
     const writer = { task, file: this.file, workDir: this.input.workDir, outDir: this.outDir, model: this.input.settings.writerModel, log: this.input.log };
     let run = await this.deps.runWriter({ ...writer, prompt, label: `${prefix}-1` });
     for (let handback = 0; ; handback += 1) {
       const verdict = await prove(handback + 1);
-      if (verdict.passed || handback === MAX_HANDBACKS || run.sessionId === undefined) return verdict;
+      if (verdict.passed || handback >= budget || run.sessionId === undefined) {
+        return { verdict, handbacks: handback, ...(run.sessionId === undefined ? {} : { sessionId: run.sessionId }) };
+      }
       run = await this.deps.runWriter({
         ...writer,
-        prompt: handbackPrompt({ task, file: this.file, attempt: handback + 1, reasons: verdict.reasons }),
+        prompt: handbackPrompt({ task, file: this.file, attempt: usedBefore + handback + 1, reasons: verdict.reasons }),
         label: `${prefix}-${String(handback + 2)}`,
         resumeSessionId: run.sessionId,
       });
@@ -349,14 +511,14 @@ class FileRun {
   }
 
   /** Commits a proven task, or throws its changes away; returns the stage's journal data. */
-  private async settle(task: WriterTask, verdict: ProverVerdict, message: string, extra: JsonObject = {}): Promise<JsonObject> {
+  private async settle(task: WriterTask, verdict: ProverVerdict, message: string, extra: JsonObject = {}, diffName = `task-${task.toLowerCase()}.diff`): Promise<JsonObject> {
     if (!verdict.passed) {
       await discardChanges(this.input.workDir);
-      return { passed: false, reason: `task ${task} not proven: ${verdict.reasons.join('; ') || 'no reason given'}` };
+      return { ...extra, passed: false, reason: `task ${task} not proven: ${verdict.reasons.join('; ') || 'no reason given'}` };
     }
-    writeFileSync(join(this.outDir, `task-${task.toLowerCase()}.diff`), await diffAgainstHead(this.input.workDir));
+    writeFileSync(join(this.outDir, diffName), await diffAgainstHead(this.input.workDir));
     const commit = await commitAll(this.input.workDir, message);
-    if (commit === undefined) return { passed: false, reason: `task ${task} changed nothing` };
+    if (commit === undefined) return { ...extra, passed: false, reason: `task ${task} changed nothing` };
     this.say(`${this.file}: task ${task} proven and committed as ${commit.slice(0, 7)}`, 'file.committed', { task, commit });
     return { passed: true, commit, ...extra };
   }
@@ -372,15 +534,15 @@ class FileRun {
       testCommand: commandWithEnv(settings.testCommand, settings.env),
       maxTestLines: settings.maxTestLinesPerFile,
     });
-    const verdict = await this.writerLoop('A', prompt, (attempt) =>
+    const { verdict, handbacks } = await this.writerLoop('A', prompt, (attempt) =>
       this.deps.proveTaskA({ ...this.proverInput(`mutants-${String(attempt + 1)}`), ranges: decision.ranges, survivors: decision.notCaught }),
     );
     const mutantsPath = verdict.breakResult?.summaryPath;
     if (verdict.passed && mutantsPath === undefined) {
-      return { passed: false, reason: 'task A passed without a Stryker run to check the gate against' };
+      return { handbacks, passed: false, reason: 'task A passed without a Stryker run to check the gate against' };
     }
     const count = String(decision.notCaught.length);
-    return this.settle('A', verdict, `test(${this.file}): catch ${count} surviving mutants`, mutantsPath === undefined ? {} : { mutantsPath });
+    return this.settle('A', verdict, `test(${this.file}): catch ${count} surviving mutants`, { handbacks, ...(mutantsPath === undefined ? {} : { mutantsPath }) });
   }
 
   private async taskB(): Promise<JsonObject> {
@@ -393,9 +555,14 @@ class FileRun {
       testCommand: commandWithEnv(settings.testCommand, settings.env),
       maxLines: settings.maxLinesChangedPerFix,
     });
-    const verdict = await this.writerLoop('B', prompt, (attempt) => this.deps.proveTaskB(this.proverInput(`mutants-b-${String(attempt)}`)));
+    const { verdict, handbacks, sessionId } = await this.writerLoop('B', prompt, (attempt) => this.deps.proveTaskB(this.proverInput(`mutants-b-${String(attempt)}`)));
     const keys = item.issues.map((issue) => issue.key).join(', ');
-    return this.settle('B', verdict, `fix(${this.file}): SonarQube issues ${keys}`);
+    const breakPath = verdict.breakResult?.summaryPath;
+    return this.settle('B', verdict, `fix(${this.file}): SonarQube issues ${keys}`, {
+      handbacks,
+      ...(sessionId === undefined ? {} : { sessionId }),
+      ...(breakPath === undefined ? {} : { breakPath }),
+    });
   }
 }
 
