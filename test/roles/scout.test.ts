@@ -310,39 +310,41 @@ describe('scout', () => {
     const { sources, requests } = fakeSources();
     const { planPath, plan } = await scout({ targets: targets(), sources, runDir, log, dryRun: true });
 
+    // src/small.ts already has the crew's own open pull request #6 from an earlier run: it waits for review, not replanned.
     expect(plan.files.map((item) => [item.rank, item.fileId, item.risk, item.reasonBy])).toEqual([
       [1, 'a-src-big', 30, 'model'],
       [2, 'b-lib-mid', 12, 'model'],
-      [3, 'a-src-small', 0, 'code'],
     ]);
     expect(plan.files[0]?.issues.map((one) => one.key)).toEqual(['A1', 'A2']);
     expect(plan.files[0]?.reason).toBe('Why src/big.ts matters.');
-    expect(plan.files[2]?.reason).toBe('1 maintainability issue in code with cognitive complexity 3, 100% covered.');
     expect(plan.skipped.map((skip) => [skip.key, skip.why])).toEqual([
+      ['A3', "waiting for review in #6 (the crew's own pull request from an earlier run)"],
       ['A4', 'open pull request #5 by alice touches it'],
       ['A5', 'has a SECURITY impact: a person handles it'],
       ['A6', 'outside allowed_paths'],
     ]);
+    expect(plan.waiting).toEqual([{ repo: 'github.com/o/a', prNumber: 6, branch: 'graveyard/a-src-small', fileId: 'a-src-small', file: 'src/small.ts' }]);
     expect(plan.repos).toEqual([
-      { repo: 'github.com/o/a', project: 'proj-a', configPath: 'a.yml', openIssues: 6, files: 2, skipped: 3, openPrsByPeople: 1, coverageMeasured: true },
+      { repo: 'github.com/o/a', project: 'proj-a', configPath: 'a.yml', openIssues: 6, files: 1, skipped: 4, openPrsByPeople: 1, coverageMeasured: true },
       { repo: 'github.com/o/b', project: 'proj-b', configPath: 'b.yml', openIssues: 1, files: 1, skipped: 0, openPrsByPeople: 0, coverageMeasured: true },
     ]);
     expect(requests.map((request) => [request.model, request.files.map((item) => item.fileId)])).toEqual([
-      ['claude-haiku-5-5', ['a-src-big', 'a-src-small']],
+      ['claude-haiku-5-5', ['a-src-big']],
       ['claude-other', ['b-lib-mid']],
     ]);
 
-    expect(readPlan(planPath).files.map((item) => item.fileId)).toEqual(['a-src-big', 'b-lib-mid', 'a-src-small']);
+    expect(readPlan(planPath).files.map((item) => item.fileId)).toEqual(['a-src-big', 'b-lib-mid']);
     const markdown = readFileSync(join(runDir, 'plan.md'), 'utf8');
     expect(markdown).toContain("# Tonight's plan (dry run: no pull requests)");
     expect(markdown).toContain('| 1 | o/a: src/big.ts | 2 (typescript:S3776 ×2) | 40% | 50 | 30 | Why src/big.ts matters. |');
-    expect(markdown).toContain('**github.com/o/a** (SonarQube `proj-a`, a.yml): 6 open issues, 2 files tonight, 3 issues left out\n');
-    expect(markdown).toContain('*(written by the code)*');
-    expect(markdown).toContain('## Left out (3 issues)');
+    expect(markdown).toContain('**github.com/o/a** (SonarQube `proj-a`, a.yml): 6 open issues, 1 file tonight, 4 issues left out\n');
+    expect(markdown).toContain('## Waiting for review (1 pull request from earlier runs; watch mode checks them every 15 min)\n\n- #6 o/a: src/small.ts (graveyard/a-src-small)');
+    expect(markdown).toContain('## Left out (4 issues)');
     const text = readFileSync(log.logPath, 'utf8');
-    expect(text).toContain('github.com/o/a: 6 open issues in SonarQube (proj-a), measures for 2 files, 1 open pull request by people; 2 files kept');
-    expect(text).toContain('github.com/o/a: claude-haiku-5-5 wrote 1 of 2 reason lines; the code wrote the rest (a-src-small)');
-    expect(text).toContain('plan: 3 files from 2 repos, 3 issues left out (plan.md)');
+    expect(text).toContain("src/small.ts (github.com/o/a): waiting for review in #6 (graveyard/a-src-small, the crew's own pull request from an earlier run): not planned again; watch mode checks it every 15 min");
+    expect(text).toContain('github.com/o/a: 6 open issues in SonarQube (proj-a), measures for 2 files, 1 open pull request by people; 1 file kept');
+    expect(text).toContain('github.com/o/a: claude-haiku-5-5 wrote 1 of 1 reason lines');
+    expect(text).toContain('plan: 2 files from 2 repos, 4 issues left out (plan.md)');
     expect(text).toContain('#1 src/big.ts (o/a): 2 issues, 40% covered, cognitive complexity 50, risk 30 — Why src/big.ts matters.');
     expect(text).toContain('left out A5 in src/big.ts: has a SECURITY impact: a person handles it');
   });

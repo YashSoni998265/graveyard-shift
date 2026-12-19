@@ -6,8 +6,9 @@
 // as proven. Decision 2: invalid mutants (CompileError, RuntimeError) count neither way, so a range with only
 // invalid mutants is empty too.
 //
-// fileJob calls this right after Break #1 as well: a refusal names the effective ranges and the mutants task A
-// must catch, so task A works on the widened ranges too.
+// fileJob calls this right after Break #1 as well: an answer of `not_caught` is not a refusal there but task A's work
+// ("the tests miss a planted bug": the Writer writes tests first), and names the effective ranges and the mutants task
+// A must catch, so task A works on the widened ranges too. Only `nothing_to_prove` is a refusal.
 import { type LineRange, enclosingFunction, formatRange, mergeRanges, rangeContains } from '../tools/source.ts';
 import { type Mutant, describeMutant } from '../tools/stryker.ts';
 
@@ -153,8 +154,8 @@ export async function checkStartFix(input: StartFixInput): Promise<StartFixDecis
       reason: 'not_caught',
       notCaught,
       message:
-        `refused ${input.file}: ${String(notCaught.length)} of ${String(inScope.length)} mutants on line ` +
-        `${rangesText(effective)} not caught: ${notCaught.map(describeMutant).join('; ')}`,
+        `the tests miss ${String(notCaught.length)} of ${String(inScope.length)} planted bugs (mutants) on line ${rangesText(effective)} of ${input.file}: ` +
+        notCaught.map(describeMutant).join('; '),
     };
   }
 

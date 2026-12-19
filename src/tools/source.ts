@@ -190,6 +190,79 @@ export function functionNamer(source: string, fileName: string): (position: Posi
   };
 }
 
+/** The statements, members, properties or clauses directly inside a node: where a long node may be cut. */
+function childUnits(node: ts.Node): readonly ts.Node[] {
+  if (ts.isSourceFile(node) || ts.isBlock(node) || ts.isModuleBlock(node) || ts.isCaseClause(node) || ts.isDefaultClause(node)) return node.statements;
+  if (ts.isClassLike(node)) return node.members;
+  if (ts.isObjectLiteralExpression(node)) return node.properties;
+  if (ts.isCaseBlock(node)) return node.clauses;
+  if (ts.isArrayLiteralExpression(node)) return node.elements;
+  return [];
+}
+
+/**
+ * Splits lines `range` of a file into parts of about `maxLines` lines each, for a survey that keeps every finished
+ * part. Parts end between top-level statements where they can, and between the statements of a function, class or
+ * object that is longer than a part itself, so few mutants span two parts (Stryker plants only mutants wholly inside
+ * the lines it is given: a block cut in two loses its own "remove the whole block" mutant). A part with no place to cut
+ * within twice `maxLines` is cut at `maxLines`.
+ */
+export function splitIntoParts(source: string, fileName: string, range: LineRange, maxLines: number): LineRange[] {
+  assertRange(range);
+  const size = Math.max(1, Math.floor(maxLines));
+  const sourceFile = parse(source, fileName);
+  const cuts = new Set<number>();
+  const visit = (node: ts.Node): void => {
+    const start = lineOf(sourceFile, node.getStart(sourceFile));
+    const end = lineOf(sourceFile, node.getEnd());
+    if (end < range.startLine || start > range.endLine || end - start + 1 <= size) return;
+    const units = childUnits(node);
+    if (units.length === 0) {
+      ts.forEachChild(node, visit);
+      return;
+    }
+    for (const unit of units) {
+      cuts.add(lineOf(sourceFile, unit.getStart(sourceFile)));
+      visit(unit);
+    }
+  };
+  for (const statement of sourceFile.statements) {
+    cuts.add(lineOf(sourceFile, statement.getStart(sourceFile)));
+    visit(statement);
+  }
+  // A cut at line c starts a part at c; only cuts strictly inside the range count.
+  const sorted = [...cuts].filter((line) => line > range.startLine && line <= range.endLine).sort((a, b) => a - b);
+  const parts: LineRange[] = [];
+  let start = range.startLine;
+  while (range.endLine - start + 1 > size) {
+    const fitting = sorted.filter((line) => line > start && line - start <= size);
+    const next = sorted.find((line) => line > start && line - start > size);
+    let cut: number;
+    if (fitting.length > 0) cut = fitting.at(-1) as number;
+    else if (next !== undefined && next - start <= 2 * size) cut = next;
+    else cut = start + size;
+    parts.push({ startLine: start, endLine: cut - 1 });
+    start = cut;
+  }
+  parts.push({ startLine: start, endLine: range.endLine });
+  return parts;
+}
+
+/** The parts of `range` no range in `done` covers, merged. */
+export function uncoveredRanges(range: LineRange, done: readonly LineRange[]): LineRange[] {
+  const left: LineRange[] = [];
+  let start = range.startLine;
+  for (const covered of mergeRanges(done)) {
+    if (covered.endLine < start) continue;
+    if (covered.startLine > range.endLine) break;
+    if (covered.startLine > start) left.push({ startLine: start, endLine: Math.min(covered.startLine - 1, range.endLine) });
+    start = Math.max(start, covered.endLine + 1);
+    if (start > range.endLine) break;
+  }
+  if (start <= range.endLine) left.push({ startLine: start, endLine: range.endLine });
+  return left;
+}
+
 /** The text between two positions (end column exclusive), as Stryker's report locates a mutant. */
 export function textBetween(source: string, start: Position, end: Position): string {
   const lines = source.split('\n');

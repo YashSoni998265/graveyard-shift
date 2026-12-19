@@ -9,7 +9,9 @@ import { type BreakFileOptions, breakFile } from '../../src/roles/breaker.ts';
 import { describeNightTimes, nightTimes } from '../../src/report/night-time.ts';
 import { type Mutant, StrykerRunError, groupMutants, mutantKey, verdictOf } from '../../src/tools/stryker.ts';
 import { startHeartbeat } from '../../src/workflow/heartbeat.ts';
-import { Survey, mutationScore, rankSurvey, renderSurvey, surveyCandidates, weakSpots, writeSurveyPlan } from '../../src/workflow/survey.ts';
+import { SurveyHistory, importRunSurvey } from '../../src/state/survey-history.ts';
+import { splitIntoParts } from '../../src/tools/source.ts';
+import { Survey, isTestSupportFile, mutationScore, rankSurvey, renderSurvey, surveyCandidates, weakSpots, writeSurveyPlan } from '../../src/workflow/survey.ts';
 import { watchCheck } from '../../src/workflow/watch.ts';
 import { FakeGitHub, fakeSonar } from '../helpers/fake-github.ts';
 
@@ -76,21 +78,46 @@ describe('the survey plan', () => {
     expect(mutationScore(0, 0)).toBeNull();
     expect(renderSurvey([], 4)).toContain('0 files surveyed, 0 valid mutants, 0 caught: overall mutation score no valid mutant. 4 ranked files not surveyed yet.');
   });
+
+  it("leaves test-support code out: it is not product code (14 of Actual's 299 ranked files)", () => {
+    const measures = new Map(
+      ['src/mocks/budget.ts', 'src/platform/server/fetch/__mocks__/index.ts', 'src/shared/test-helpers.ts', 'src/server/aql/schema-helpers.ts', 'src/server/budget/base.ts'].map((path) => [
+        `packages/core/${path}`,
+        { path: `packages/core/${path}`, cognitiveComplexity: 9 },
+      ]),
+    );
+    expect(surveyCandidates({ ...TARGET, config: { ...TARGET.config, allowed_paths: ['src/'] } }, measures).map((item) => item.file).sort()).toEqual([
+      'src/server/aql/schema-helpers.ts',
+      'src/server/budget/base.ts',
+    ]);
+    expect([isTestSupportFile('src/mocks/util.ts'), isTestSupportFile('src/platform/server/sqlite/storage/test-helpers.ts'), isTestSupportFile('src/server/rules/handlebars-helpers.ts')]).toEqual([true, true, false]);
+  });
 });
 
 describe('the survey', () => {
   function repo(name: string): string {
     const workDir = join(dir, name);
     mkdirSync(join(workDir, 'src'), { recursive: true });
-    for (const file of ['a', 'b']) writeFileSync(join(workDir, 'src', `${file}.ts`), 'export function f(a: number) {\n  return a >= 1;\n}\n');
+    const source = [1, 2, 3].map((n) => `export function f${String(n)}(a: number) {\n  return a >= ${String(n)};\n}\n`).join('\n');
+    for (const file of ['a', 'b']) writeFileSync(join(workDir, 'src', `${file}.ts`), source);
     execFileSync('git', ['-C', workDir, 'init', '-q', '-b', 'graveyard-base']);
     execFileSync('git', ['-C', workDir, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', 'commit', '-q', '--allow-empty', '-m', 'base']);
     return workDir;
   }
 
-  function setup(name: string, fake: (options: BreakFileOptions) => Promise<Awaited<ReturnType<typeof breakFile>>>, t: { value: number }): { survey: () => Survey; runDir: string; log: NightLog } {
+  type Fake = (options: BreakFileOptions) => Promise<Awaited<ReturnType<typeof breakFile>>>;
+
+  /** A survey of `src/a.ts` and `src/b.ts` (three functions each, 12 lines) in parts of 5 lines; `run` names the run's folder. */
+  function setup(
+    name: string,
+    fake: Fake,
+    t: { value: number },
+    run = '2026-12-19',
+    commit = 'c0ffee1',
+    partLines: number | null = 5,
+  ): { survey: () => Survey; runDir: string; log: NightLog; historyPath: string; workDir: string } {
     const workDir = repo(name);
-    const runDir = join(dir, `${name}-run`);
+    const runDir = join(dir, name, run);
     mkdirSync(runDir, { recursive: true });
     const now = (): Date => new Date(t.value);
     const log = new NightLog({ dir: runDir, now });
@@ -99,62 +126,197 @@ describe('the survey', () => {
       ['src/b.ts', { path: 'src/b.ts', coverage: 0, cognitiveComplexity: 3 }],
     ]);
     const planPath = writeSurveyPlan(runDir, rankSurvey(surveyCandidates({ config: { repo: 'github.com/o/n', package_path: '.', allowed_paths: ['src/'] }, idPrefix: 'n' }, measures)));
+    const historyPath = join(dir, name, 'state', 'survey-history.jsonl');
     const survey = (): Survey =>
-      new Survey({ planPath, targets: [{ repo: 'github.com/o/n', workDir, packagePath: '.', testRunner: 'vitest' }], runDir, journalDir: join(runDir, 'journal'), log, now, breakFile: fake });
-    return { survey, runDir, log };
+      new Survey({
+        planPath,
+        targets: [{ repo: 'github.com/o/n', workDir, packagePath: '.', testRunner: 'vitest', testCommand: 'npx vitest run', baseSha: commit }],
+        runDir,
+        historyPath,
+        log,
+        now,
+        breakFile: fake,
+        commitOf: () => Promise.resolve(commit),
+        ...(partLines === null ? {} : { partLines }),
+      });
+    return { survey, runDir, log, historyPath, workDir };
   }
 
-  it('surveys whole files down the list, logs Stryker\u2019s progress every 5 minutes, and a new process skips what finished', async () => {
-    const t = { value: Date.parse('2026-12-19T02:00:00Z') };
-    const calls: BreakFileOptions[] = [];
-    const fake = async (options: BreakFileOptions): Promise<Awaited<ReturnType<typeof breakFile>>> => {
+  /** A fake Breaker: each part takes `minutes`, with one caught and one surviving mutant per function in it. */
+  function parts(t: { value: number }, calls: BreakFileOptions[], minutes = 2): Fake {
+    return async (options) => {
       calls.push(options);
-      for (let step = 1; step <= 4; step += 1) {
-        t.value += 3 * MINUTE;
-        options.onProgress?.({ tested: step * 5, total: 20, survived: 1, timedOut: 0 });
-      }
-      const mutants = [mutant(options.file, 'f', 2, 'Killed', 1), mutant(options.file, 'f', 2, 'Survived', 2)];
+      const range = options.ranges[0] ?? { startLine: 1, endLine: 1 };
+      t.value += minutes * MINUTE;
+      options.onProgress?.({ tested: 2, total: 2, survived: 1, timedOut: 0 });
+      const fn = `f${String(Math.ceil(range.startLine / 4))}`;
+      const mutants = [mutant(options.file, fn, range.startLine + 1, 'Killed', range.startLine), mutant(options.file, fn, range.startLine + 1, 'Survived', range.startLine + 100)];
       return breakFile({ ...options, stryker: () => Promise.resolve({ mutants, ...groupMutants(mutants), reportPath: 'r', durationMs: 1, mutate: options.file }) });
     };
-    const { survey, runDir, log } = setup('resume', fake, t);
-    const first = survey();
-    const result = await first.runNext({ limitMs: 60 * MINUTE });
-    expect(result).toMatchObject({ file: 'src/a.ts', status: 'done', caught: 1, notCaught: 1, score: 50, durationMs: 12 * MINUTE });
-    expect(calls[0]?.ranges).toEqual([{ startLine: 1, endLine: 4 }]);
-    expect(calls[0]?.timeoutMs).toBe(60 * MINUTE);
-    const progress = readEvents(log.eventsPath).filter((event) => event.type === 'survey.progress').map((event) => event.message);
-    expect(progress).toEqual(['survey: src/a.ts: 10/20 mutants tested (1 survived), 6 min so far', 'survey: src/a.ts: 20/20 mutants tested (1 survived), 12 min so far']);
-    expect(readFileSync(join(runDir, 'survey.md'), 'utf8')).toContain('| 1 | o/n: src/a.ts | 2 | 1 | 1 | 50% | f (1, lines 2) | 12 min |');
+  }
 
-    const second = survey();
-    expect(second.remaining().map((item) => item.file)).toEqual(['src/b.ts']);
-    expect(second.results().map((item) => item.file)).toEqual(['src/a.ts']);
-    await second.runNext({ limitMs: 60 * MINUTE });
-    expect(await second.runNext({ limitMs: 60 * MINUTE })).toBe('none');
-    expect(calls.map((call) => call.file)).toEqual(['src/a.ts', 'src/b.ts']);
-    expect(JSON.parse(readFileSync(join(runDir, 'survey.json'), 'utf8'))).toMatchObject({ notSurveyed: 0 });
+  function timedOut(output = ''): StrykerRunError {
+    return new StrykerRunError('Stryker timed out', { command: [], exitCode: null, signal: 'SIGTERM', timedOut: true, durationMs: 1, output, stdout: '' });
+  }
+
+  function messages(log: NightLog, type: string): (string | undefined)[] {
+    return readEvents(log.eventsPath).filter((event) => event.type === type).map((event) => event.message);
+  }
+
+  it('surveys each file in line-range parts, keeps every finished part, and a later run carries on at the same commit', async () => {
+    const t = { value: Date.parse('2026-12-19T02:00:00Z') };
+    const calls: BreakFileOptions[] = [];
+    const first = setup('parts', parts(t, calls), t);
+    const s = first.survey();
+    expect(await s.runNext({ limitMs: 60 * MINUTE })).toMatchObject({ file: 'src/a.ts', part: { startLine: 1, endLine: 4 }, status: 'done', caught: 1, notCaught: 1, fileDone: false });
+    expect(await s.runNext({ limitMs: 60 * MINUTE })).toMatchObject({ part: { startLine: 5, endLine: 8 }, fileDone: false });
+    expect(await s.runNext({ limitMs: 60 * MINUTE })).toMatchObject({ part: { startLine: 9, endLine: 12 }, fileDone: true });
+    expect(calls.map((call) => call.ranges)).toEqual([[{ startLine: 1, endLine: 4 }], [{ startLine: 5, endLine: 8 }], [{ startLine: 9, endLine: 12 }]]);
+    expect(messages(first.log, 'survey.file')).toEqual([
+      'survey: src/a.ts: 6 mutants, 3 caught, 3 not caught, 0 invalid: mutation score 50% in 6 min (run 2026-12-19); weakest: f1 (1 not caught, e.g. src/a.ts:2:1 f1 EqualityOperator: a >= 101 → x)',
+    ]);
+    expect(s.remaining().map((item) => item.file)).toEqual(['src/b.ts']);
+
+    // Another run at the same commit, in its own folder: src/a.ts is not measured again, and the map says which run did it.
+    const second = setup('parts', parts(t, calls), t, '2026-12-19-2300');
+    const s2 = second.survey();
+    expect(s2.remaining().map((item) => item.file)).toEqual(['src/b.ts']);
+    await s2.runNext({ limitMs: 60 * MINUTE });
+    expect(calls.at(-1)).toMatchObject({ file: 'src/b.ts', ranges: [{ startLine: 1, endLine: 4 }] });
+    const map = readFileSync(join(second.runDir, 'survey.md'), 'utf8');
+    expect(map).toContain('| 1 | o/n: src/a.ts | 12 of 12 | 6 | 3 | 3 | 50% | f1 (1, lines 2); f2 (1, lines 6); f3 (1, lines 10) | 2026-12-19 at c0ffee1 | 6 min |');
+    expect(map).toContain('| 2 | o/n: src/b.ts | 4 of 12 | 2 | 1 | 1 | — | f1 (1, lines 2) (so far) | 2026-12-19-2300 at c0ffee1 | 2 min |');
+    // A new commit is measured again.
+    const moved = setup('parts', parts(t, calls), t, '2026-12-20', 'd00d002');
+    expect(moved.survey().remaining().map((item) => item.file)).toEqual(['src/a.ts', 'src/b.ts']);
   });
 
-  it('gives a file back when a gate wait ends it, and keeps it for after the fixes; never starts with too little time', async () => {
+  it('loses only the part in progress to a gate, the end of a run or a crash, and says why it measures it again', async () => {
     const t = { value: Date.parse('2026-12-19T02:00:00Z') };
-    const fake = (options: BreakFileOptions): Promise<Awaited<ReturnType<typeof breakFile>>> => {
-      t.value += options.timeoutMs ?? 0;
-      return Promise.reject(new StrykerRunError('Stryker timed out', { command: [], exitCode: null, signal: 'SIGTERM', timedOut: true, durationMs: 1, output: '', stdout: '' }));
+    const calls: BreakFileOptions[] = [];
+    const ok = parts(t, calls);
+    let stop: 'none' | 'timeout' | 'crash' = 'none';
+    const fake: Fake = (options) => {
+      if (stop === 'timeout') {
+        t.value += options.timeoutMs ?? 0;
+        return Promise.reject(timedOut());
+      }
+      if (stop === 'crash') return new Promise(() => undefined);
+      return ok(options);
     };
-    const { survey, log } = setup('gate', fake, t);
+    const { survey, log } = setup('redo', fake, t);
     const s = survey();
     expect(await s.runNext({ limitMs: 2 * MINUTE })).toBe('none');
-    const cut = await s.runNext({ limitMs: 10 * MINUTE, inGateWait: true });
-    expect(cut).toMatchObject({ file: 'src/a.ts', status: 'cut_off', reason: 'stopped to read the gate' });
-    expect(s.remaining().map((item) => item.file)).toEqual(['src/a.ts', 'src/b.ts']);
-    expect(s.remaining(true).map((item) => item.file)).toEqual(['src/b.ts']);
-    expect(readEvents(log.eventsPath).find((event) => event.type === 'survey.paused_for_gate')?.message).toBe(
-      'survey: src/a.ts stopped after 10 min to read the gate (no mutant tested yet); it runs again after the fixes, with more time',
-    );
-    const ended = await s.runNext({ limitMs: 20 * MINUTE, onBase: true });
-    expect(ended).toMatchObject({ file: 'src/a.ts', status: 'cut_off', reason: 'its time limit ran out (20 min: what was left of the night)' });
-    const failing = setup('fail', () => Promise.reject(new Error('Stryker could not compile src/a.ts\nmore')), t).survey();
-    expect(await failing.runNext({ limitMs: 20 * MINUTE })).toMatchObject({ status: 'failed', reason: 'Stryker could not compile src/a.ts' });
+    await s.runNext({ limitMs: 60 * MINUTE });
+    stop = 'timeout';
+    expect(await s.runNext({ limitMs: 4 * MINUTE, inGateWait: true })).toMatchObject({ part: { startLine: 5, endLine: 8 }, status: 'interrupted', reason: 'paused to read the gate' });
+    expect(messages(log, 'survey.paused_for_gate')).toEqual([
+      'survey: src/a.ts lines 5-8 stopped after 4 min: paused to read the gate (no mutant tested yet); only this part is measured again later, the parts before it are kept',
+    ]);
+    stop = 'none';
+    expect(await s.runNext({ limitMs: 60 * MINUTE })).toMatchObject({ part: { startLine: 5, endLine: 8 }, status: 'done' });
+    stop = 'timeout';
+    expect(await s.runNext({ limitMs: 5 * MINUTE })).toMatchObject({ part: { startLine: 9, endLine: 12 }, status: 'interrupted', reason: "the run's time ran out (5 min left)" });
+    // The next run: lines 9-12 again, "cut off at the end"; then a crash in the middle of them.
+    stop = 'crash';
+    const next = setup('redo', fake, t, '2026-12-19-2300');
+    void next.survey().runNext({ limitMs: 60 * MINUTE });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    stop = 'none';
+    const third = setup('redo', fake, t, '2026-12-20');
+    await third.survey().runNext({ limitMs: 60 * MINUTE });
+    expect([...messages(log, 'survey.redone'), ...messages(next.log, 'survey.redone'), ...messages(third.log, 'survey.redone')]).toEqual([
+      'survey: measuring lines 5-8 of src/a.ts again: it was paused for a gate earlier in this run',
+      'survey: measuring lines 9-12 of src/a.ts again: the end of the run cut it off in run 2026-12-19',
+      'survey: measuring lines 9-12 of src/a.ts again: a crash cut it off in run 2026-12-19-2300',
+    ]);
+    expect(calls.filter((call) => call.file === 'src/a.ts').map((call) => call.ranges[0]?.startLine)).toEqual([1, 5, 9]);
+  });
+
+  it("says plainly when no test reaches a file with the target's test command, and does not try it again at that commit", async () => {
+    const t = { value: Date.parse('2026-12-19T02:00:00Z') };
+    const output = 'WARN VitestTestRunner Vitest failed to find test files related to mutated files.\nERROR Stryker No tests were executed. Stryker will exit prematurely.';
+    let tries = 0;
+    const fake: Fake = () => {
+      tries += 1;
+      return Promise.reject(new StrykerRunError('Stryker failed on src/a.ts:1-4 (exit 1)', { command: [], exitCode: 1, signal: null, timedOut: false, durationMs: 1, output, stdout: '' }));
+    };
+    const { survey, runDir, log } = setup('no-tests', fake, t);
+    expect(await survey().runNext({ limitMs: 60 * MINUTE })).toMatchObject({ file: 'src/a.ts', status: 'no_tests', fileDone: true });
+    expect(messages(log, 'survey.no_tests')).toEqual([
+      "survey: src/a.ts: no tests reach it with this target's test command (npx vitest run): Stryker's test run found no test that imports it; it is not tried again at c0ffee1",
+    ]);
+    const again = survey();
+    expect(again.remaining().map((item) => item.file)).toEqual(['src/b.ts']);
+    expect(await again.runNext({ limitMs: 60 * MINUTE })).toMatchObject({ file: 'src/b.ts', status: 'no_tests' });
+    expect(await again.runNext({ limitMs: 60 * MINUTE })).toBe('none');
+    expect(tries).toBe(2);
+    expect(readFileSync(join(runDir, 'survey.md'), 'utf8')).toContain("| 1 | o/n: src/a.ts | 0 of 12 | 0 | 0 | 0 | — | no tests reach it with this target's test command (npx vitest run)");
+  });
+
+  it("keeps the last lines of Stryker's output when it fails for another reason", async () => {
+    const t = { value: Date.parse('2026-12-19T02:00:00Z') };
+    const output = Array.from({ length: 20 }, (_, index) => `line ${String(index + 1)}`).join('\n');
+    const fake: Fake = () => Promise.reject(new StrykerRunError('Stryker failed on src/a.ts:1-4 (exit 1)', { command: [], exitCode: 1, signal: null, timedOut: false, durationMs: 1, output, stdout: '' }));
+    const { survey, runDir, log } = setup('fail', fake, t);
+    const s = survey();
+    expect(await s.runNext({ limitMs: 20 * MINUTE })).toMatchObject({ status: 'failed', reason: 'Stryker failed on src/a.ts:1-4 (exit 1)' });
+    expect(s.remaining().map((item) => item.file)).toEqual(['src/b.ts']);
+    expect(messages(log, 'survey.failed')[0]).toContain("Stryker's last lines: line 6 / line 7 /");
+    const json = JSON.parse(readFileSync(join(runDir, 'survey.json'), 'utf8')) as { files: { file: string; status: string; outputTail?: string }[] };
+    expect(json.files[0]).toMatchObject({ file: 'src/a.ts', status: 'failed' });
+    expect(json.files[0]?.outputTail?.split('\n')).toHaveLength(15);
+  });
+
+  it('sizes parts from earlier timings: about four minutes each', async () => {
+    const t = { value: Date.parse('2026-12-19T02:00:00Z') };
+    const calls: BreakFileOptions[] = [];
+    const { historyPath, survey, workDir } = setup('sizes', parts(t, calls), t, '2026-12-19', 'c0ffee1', null);
+    survey();
+    // 100 lines took 10 minutes: 6 s a line, so a 4-minute part is 40 lines.
+    writeFileSync(historyPath, `${JSON.stringify({ event: 'done', repo: 'github.com/o/n', file: 'src/z.ts', startLine: 1, endLine: 100, commit: 'old', run: 'r', fileLines: 100, at: '2026-12-18T00:00:00Z', total: 9, caught: 9, notCaught: 0, invalid: 0, durationMs: 10 * MINUTE, functions: [] })}\n`);
+    const history = new SurveyHistory(historyPath);
+    expect(history.msPerLine('github.com/o/n')).toBe(6_000);
+    writeFileSync(join(workDir, 'src', 'a.ts'), Array.from({ length: 100 }, (_, index) => `export const v${String(index)} = ${String(index)};`).join('\n'));
+    await survey().runNext({ limitMs: 60 * MINUTE });
+    expect(calls[0]?.ranges).toEqual([{ startLine: 1, endLine: 40 }]);
+    // That part took 2 minutes: 140 lines in 12 minutes now. With 4 minutes left, a part fits in four fifths of them:
+    // 192 s at 5.14 s a line is 37 lines.
+    await survey().runNext({ limitMs: 4 * MINUTE });
+    expect(calls[1]?.ranges).toEqual([{ startLine: 41, endLine: 77 }]);
+    expect(splitIntoParts('const a = 1;\nconst b = 2;\n', 'x.ts', { startLine: 1, endLine: 3 }, 40)).toEqual([{ startLine: 1, endLine: 3 }]);
+  });
+
+  it("takes in Run 1's whole files, so tonight does not measure them again at the same commit", async () => {
+    const t = { value: Date.parse('2026-12-19T23:00:00Z') };
+    const calls: BreakFileOptions[] = [];
+    const { survey, historyPath } = setup('import', parts(t, calls), t, '2026-12-19-2300');
+    survey();
+    const run1 = {
+      files: [
+        { repo: 'github.com/o/n', file: 'src/a.ts', status: 'done', commit: 'c0ffee1', total: 10, caught: 7, notCaught: 3, invalid: 0, durationMs: 60_000, weakest: [{ functionName: 'f2', notCaught: 3, lines: [6], example: 'x' }] },
+        { repo: 'github.com/o/n', file: 'src/b.ts', status: 'cut_off', commit: 'c0ffee1', total: 0 },
+      ],
+    };
+    const history = new SurveyHistory(historyPath);
+    expect(importRunSurvey(history, run1, '2026-12-19', () => 12)).toBe(1);
+    expect(importRunSurvey(history, run1, '2026-12-19', () => 12)).toBe(0);
+    const tonight = survey();
+    expect(tonight.remaining().map((item) => item.file)).toEqual(['src/b.ts']);
+    await tonight.runNext({ limitMs: 60 * MINUTE });
+    expect(calls.map((call) => call.file)).toEqual(['src/b.ts']);
+    expect(tonight.results()[0]).toMatchObject({ file: 'src/a.ts', status: 'done', score: 70, runs: ['2026-12-19'] });
+  });
+
+  it('splits a long function between its statements, not in the middle of one', () => {
+    const body = Array.from({ length: 12 }, (_, index) => `  const v${String(index)} = ${String(index)};`).join('\n');
+    const source = `export function long() {\n${body}\n}\nexport const z = 1;\n`;
+    expect(splitIntoParts(source, 'x.ts', { startLine: 1, endLine: 16 }, 5)).toEqual([
+      { startLine: 1, endLine: 5 },
+      { startLine: 6, endLine: 10 },
+      { startLine: 11, endLine: 14 },
+      { startLine: 15, endLine: 16 },
+    ]);
   });
 });
 
@@ -177,6 +339,16 @@ describe('watch mode', () => {
       '#7 (src/a.ts) at abcdef1: FAILED (1 of 2 checks passed; "SonarCloud Code Analysis" failure; SonarQube gate ERROR; 1 open issue); 2 comments by people',
       'github.com/o/n master upstream: unchanged at base since the night began',
     ]);
+  });
+
+  it("also reads the crew's open pull requests from earlier runs, every check", async () => {
+    const log = new NightLog({ dir: mkdtempSync(join(dir, 'watch-earlier-')) });
+    const github = new FakeGitHub();
+    github.pullRequestState = () => Promise.resolve({ state: 'OPEN', headSha: '7654321bb', labels: [], reviewComments: 0, changesRequested: false });
+    const target = { repo: 'github.com/o/n', baseBranch: 'master', baseSha: 'b', sonarProject: 'o_n', github, sonar: fakeSonar(github) };
+    const findings = await watchCheck({ prs: [{ fileId: 'n-src-old', file: 'src/old.ts', repo: 'github.com/o/n', prNumber: 4, status: 'waiting' }], targets: [target], log, number: 1 });
+    expect(findings[0]).toMatchObject({ state: 'passed', labelled: false, pr: { status: 'waiting' } });
+    expect(readEvents(log.eventsPath)[0]?.message).toBe('watch check 1: 0 pull requests from tonight, 1 pull request from earlier runs and 1 base branch upstream (every 15 min, no model calls)');
   });
 
   it('says when a pull request was merged, or cannot be read', async () => {

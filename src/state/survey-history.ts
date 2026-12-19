@@ -1,0 +1,233 @@
+// The survey history (state/survey-history.jsonl): every part of the mutation survey any run measured, so the survey
+// carries on across runs instead of starting again at the top of the ranked list. A part is a line range of one file,
+// measured at one commit of the target; a part already measured at the same commit is never measured again, and
+// survey.md shows the whole test-strength map so far, with the run that measured each file.
+//
+// One JSON entry per line, appended synchronously, each keyed by repo, file, line range and commit:
+//   - `started` before Stryker runs on a part; a `started` with nothing after it is a part a crash cut off;
+//   - `done` with the part's counts and its functions with surviving mutants;
+//   - `interrupted` when the run stopped the part on purpose (`gate`: paused to read a pull request's gate; `end`: the
+//     run's time ran out), so the run that redoes it can say why;
+//   - `no_tests` for a whole file no test reaches with the target's test command (never tried again at that commit);
+//   - `failed` for any other Stryker failure, with the last lines of its output (tried again by a later run).
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { type LineRange, mergeRanges } from '../tools/source.ts';
+
+export const SURVEY_HISTORY_FILE = 'survey-history.jsonl';
+
+/** A function with surviving mutants in one part (or merged over a file's parts). */
+export interface FunctionSurvivors {
+  readonly functionName: string;
+  readonly notCaught: number;
+  readonly lines: readonly number[];
+  /** One surviving mutant, as a one-line edit. */
+  readonly example: string;
+}
+
+export type InterruptReason = 'gate' | 'end';
+
+interface EntryKey {
+  readonly repo: string;
+  /** Relative to the package folder. */
+  readonly file: string;
+  readonly startLine: number;
+  readonly endLine: number;
+  readonly commit: string;
+}
+
+interface EntryBase extends EntryKey {
+  /** ISO-8601. */
+  readonly at: string;
+  /** The run folder's name under runs/, like `2026-12-19-2300`. */
+  readonly run: string;
+  /** How many lines the file had at `commit`. */
+  readonly fileLines: number;
+}
+
+export type SurveyEntry =
+  | (EntryBase & { readonly event: 'started' })
+  | (EntryBase & {
+      readonly event: 'done';
+      readonly total: number;
+      readonly caught: number;
+      readonly notCaught: number;
+      readonly invalid: number;
+      readonly durationMs: number;
+      readonly functions: readonly FunctionSurvivors[];
+    })
+  | (EntryBase & { readonly event: 'interrupted'; readonly why: InterruptReason; readonly tested?: string })
+  | (EntryBase & { readonly event: 'no_tests'; readonly detail: string })
+  | (EntryBase & { readonly event: 'failed'; readonly reason: string; readonly outputTail: string });
+
+export type DonePart = Extract<SurveyEntry, { event: 'done' }>;
+
+/** Why a part that is measured again did not finish before. */
+export type RedoReason = 'crash' | InterruptReason;
+
+function overlaps(a: LineRange, b: LineRange): boolean {
+  return a.startLine <= b.endLine && b.startLine <= a.endLine;
+}
+
+function sameFile(entry: EntryKey, repo: string, file: string): boolean {
+  return entry.repo === repo && entry.file === file;
+}
+
+function sameRange(a: EntryKey, b: EntryKey): boolean {
+  return a.startLine === b.startLine && a.endLine === b.endLine && a.commit === b.commit;
+}
+
+export class SurveyHistory {
+  readonly path: string;
+  private entries: SurveyEntry[];
+
+  constructor(path: string) {
+    this.path = path;
+    mkdirSync(dirname(path), { recursive: true });
+    this.entries = SurveyHistory.read(path);
+  }
+
+  private static read(path: string): SurveyEntry[] {
+    if (!existsSync(path)) return [];
+    const entries: SurveyEntry[] = [];
+    for (const line of readFileSync(path, 'utf8').split('\n')) {
+      if (line.trim() === '') continue;
+      try {
+        entries.push(JSON.parse(line) as SurveyEntry);
+      } catch {
+        // A line cut off by a crash: that part did not finish.
+      }
+    }
+    return entries;
+  }
+
+  all(): readonly SurveyEntry[] {
+    return this.entries;
+  }
+
+  add(entry: SurveyEntry): void {
+    appendFileSync(this.path, `${JSON.stringify(entry)}\n`);
+    this.entries.push(entry);
+  }
+
+  /** The parts of a file measured at `commit`, oldest first. */
+  doneParts(repo: string, file: string, commit: string): DonePart[] {
+    return this.entries.filter((entry): entry is DonePart => entry.event === 'done' && sameFile(entry, repo, file) && entry.commit === commit);
+  }
+
+  /** The lines of a file measured at `commit`, merged. */
+  doneRanges(repo: string, file: string, commit: string): LineRange[] {
+    const parts = this.doneParts(repo, file, commit);
+    return parts.length === 0 ? [] : mergeRanges(parts.map((part) => ({ startLine: part.startLine, endLine: part.endLine })));
+  }
+
+  /** The `no_tests` entry of a file at `commit`, if any run found that no test reaches it. */
+  noTests(repo: string, file: string, commit: string): Extract<SurveyEntry, { event: 'no_tests' }> | undefined {
+    return this.entries.findLast(
+      (entry): entry is Extract<SurveyEntry, { event: 'no_tests' }> => entry.event === 'no_tests' && sameFile(entry, repo, file) && entry.commit === commit,
+    );
+  }
+
+  /**
+   * Why lines `range` of a file are measured again at `commit`: the last unfinished attempt on lines that overlap them
+   * (a crash, a pause for a gate, or the end of a run), with the run it happened in; undefined when none was cut off.
+   */
+  redoReason(repo: string, file: string, commit: string, range: LineRange): { why: RedoReason; run: string } | undefined {
+    const attempts = this.entries.filter((entry) => sameFile(entry, repo, file) && entry.commit === commit && overlaps(entry, range));
+    const startIndex = attempts.findLastIndex((entry) => entry.event === 'started');
+    const lastStart = attempts[startIndex];
+    if (lastStart === undefined) return undefined;
+    // What followed that start, in the order it was written (two entries can share a timestamp).
+    const ended = attempts.slice(startIndex + 1).findLast((entry) => sameRange(entry, lastStart));
+    if (ended === undefined) return { why: 'crash', run: lastStart.run };
+    if (ended.event === 'interrupted') return { why: ended.why, run: ended.run };
+    return undefined;
+  }
+
+  /**
+   * How long a line of this repo's code took to survey, from the parts measured so far (milliseconds per line, the
+   * Stryker set-up included); undefined before any part of the repo finished.
+   */
+  msPerLine(repo: string): number | undefined {
+    let lines = 0;
+    let ms = 0;
+    for (const entry of this.entries) {
+      if (entry.event !== 'done' || entry.repo !== repo || entry.durationMs <= 0) continue;
+      lines += entry.endLine - entry.startLine + 1;
+      ms += entry.durationMs;
+    }
+    return lines === 0 ? undefined : ms / lines;
+  }
+}
+
+/** A file of a run's survey.json from before the survey history: one whole file per entry. */
+interface OldSurveyFile {
+  readonly repo?: unknown;
+  readonly file?: unknown;
+  readonly status?: unknown;
+  readonly commit?: unknown;
+  readonly total?: unknown;
+  readonly caught?: unknown;
+  readonly notCaught?: unknown;
+  readonly invalid?: unknown;
+  readonly durationMs?: unknown;
+  readonly weakest?: unknown;
+}
+
+function count(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+}
+
+/**
+ * Adds the files an earlier run surveyed whole (its survey.json, before the history existed) as one part each, so the
+ * next run does not measure them again at the same commit. Files it cut off or that failed are not added: they are
+ * measured again. `fileLines` gives a file's line count at a commit. Returns how many files it added.
+ */
+export function importRunSurvey(history: SurveyHistory, surveyJson: unknown, run: string, fileLines: (repo: string, file: string, commit: string) => number): number {
+  const files = (surveyJson as { files?: unknown } | null)?.files;
+  if (!Array.isArray(files)) throw new TypeError('not a survey.json: it has no files list');
+  let added = 0;
+  for (const raw of files as OldSurveyFile[]) {
+    if (raw.status !== 'done' || typeof raw.repo !== 'string' || typeof raw.file !== 'string' || typeof raw.commit !== 'string') continue;
+    const { repo, file, commit } = raw;
+    const lines = fileLines(repo, file, commit);
+    if (history.doneRanges(repo, file, commit).some((range) => range.startLine <= 1 && range.endLine >= lines)) continue;
+    history.add({
+      event: 'done',
+      repo,
+      file,
+      startLine: 1,
+      endLine: lines,
+      commit,
+      run,
+      fileLines: lines,
+      at: new Date().toISOString(),
+      total: count(raw.total),
+      caught: count(raw.caught),
+      notCaught: count(raw.notCaught),
+      invalid: count(raw.invalid),
+      durationMs: count(raw.durationMs),
+      functions: Array.isArray(raw.weakest) ? (raw.weakest as FunctionSurvivors[]) : [],
+    });
+    added += 1;
+  }
+  return added;
+}
+
+/** Merges the functions of several parts: counts added, lines joined, the first example kept. */
+export function mergeFunctions(parts: readonly { readonly functions: readonly FunctionSurvivors[] }[]): FunctionSurvivors[] {
+  const byName = new Map<string, { notCaught: number; lines: Set<number>; example: string }>();
+  for (const part of parts) {
+    for (const fn of part.functions) {
+      const known = byName.get(fn.functionName);
+      if (known === undefined) byName.set(fn.functionName, { notCaught: fn.notCaught, lines: new Set(fn.lines), example: fn.example });
+      else {
+        known.notCaught += fn.notCaught;
+        for (const line of fn.lines) known.lines.add(line);
+      }
+    }
+  }
+  return [...byName]
+    .map(([functionName, value]) => ({ functionName, notCaught: value.notCaught, lines: [...value.lines].sort((a, b) => a - b), example: value.example }))
+    .sort((a, b) => b.notCaught - a.notCaught || a.functionName.localeCompare(b.functionName));
+}

@@ -11,8 +11,11 @@ Stryker planted small bugs (mutants) in `{{file}}` on line {{ranges}}, and the t
 
 1. Read `{{file}}` and the tests that cover it.
 2. Write tests that fail when any one of the mutants above is put in the code, and pass on the code as it is now.
-   Test the exact boundary or value each mutant changes.
-3. Run the tests with `{{test_command}}` and make sure they all pass.
+   Test the exact boundary or value each mutant changes, through the code's inputs and outputs: what it returns,
+   throws or changes.
+3. If no input can tell a mutant from the code (it changes how the code is written, not what it does), leave it: say
+   so in your summary. It is possibly harmless, and a person decides.
+4. Run the tests with `{{test_command}}` and make sure they all pass.
 
 ## Rules
 
@@ -21,7 +24,10 @@ Code checks these after you finish; breaking one fails the task.
 - Change test files only (`*.test.*`, `*.spec.*`, or files under `test/`, `tests/` or `__tests__/`). Never change
   `{{file}}`, another source file, a config file, `package.json` or a lockfile.
 - At most {{max_test_lines}} test lines changed in total (added plus deleted).
-- Each mutant above must be caught by one of the tests you add or change.
+- Each mutant above must be caught by one of the tests you add or change, unless no input can tell it apart.
+- Test behaviour, not how the code is written: never spy on, stub or replace a global or a built-in (`isNaN`,
+  `Math`, `Date`, `JSON`, `RegExp.prototype`, `String.prototype`, `globalThis`, ...) to catch a mutant. Such a test
+  locks in the call it watches and fails when the code is rightly rewritten; the Prover rejects it.
 - Your tests must pass 5 runs in a row: no timing, randomness, network or shared state.
 - The whole suite must still pass.
 - No `Stryker disable` comments, no skipped tests, no `.only`.

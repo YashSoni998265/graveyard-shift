@@ -80,14 +80,23 @@ function fakeStryker(options: RunStrykerOptions): Promise<StrykerRun> {
 /** Tirion: task A adds a test file, task B (and a gate hand-back, `g`) adds a line to the file it fixes. */
 function fakeTirion(file: string): (options: RunTirionOptions) => Promise<TirionRunResult> {
   return (options) => {
-    const run = /writer-([abg])-(\d+)/.exec(options.promptFile);
+    const run = /writer-([abgr])(\d?)-(\d+)/.exec(options.promptFile);
     const task = run?.[1] ?? 'a';
-    const label = `${task}-${run?.[2] ?? '1'}`;
-    if (task === 'a') {
+    const label = `${task}${run?.[2] ?? ''}-${run?.[3] ?? '1'}`;
+    if (task === 'a' || task === 'r') {
       mkdirSync(join(options.workDir, 'test'), { recursive: true });
       writeFileSync(join(options.workDir, 'test', `graveyard-${label}.test.ts`), `// task A run ${label}\n`);
     } else {
-      appendFileSync(join(options.workDir, file), `// task B run ${label}\n`);
+      // Like a real fix: it edits the lines the prompt's issues point at (`…, line 33: …`); a hand-back adds a line.
+      const prompt = existsSync(options.promptFile) ? readFileSync(options.promptFile, 'utf8') : '';
+      const issueLines = [...prompt.matchAll(/, line (\d+)(?:-\d+)?: /g)].map((match) => Number(match[1]));
+      const path = join(options.workDir, file);
+      if (issueLines.length === 0) appendFileSync(path, `// task B run ${label}\n`);
+      else {
+        const lines = readFileSync(path, 'utf8').split('\n');
+        for (const line of issueLines) if (lines[line - 1] !== undefined) lines[line - 1] = `${lines[line - 1] ?? ''} // task B run ${label}`;
+        writeFileSync(path, lines.join('\n'));
+      }
     }
     return Promise.resolve({
       status: 'succeeded',
@@ -131,7 +140,7 @@ function processResult(command: readonly string[], exitCode: number, stdout: str
 }
 
 /** The night's dependencies with Tirion, Stryker and the Prover faked. */
-export function fakeNightDeps(effectsPath: string, behaviour: FakeBehaviour = {}): Omit<NightDeps, 'cloneRepo' | 'scoutSources' | 'approvals'> {
+export function fakeNightDeps(effectsPath: string, behaviour: FakeBehaviour = {}): Omit<NightDeps, 'cloneRepo' | 'scoutSources' | 'approvals' | 'surveyCommitOf'> {
   const calls = { A: 0, B: 0 };
   const github = behaviour.github ?? new FakeGitHub({ effects: effectsPath, rounds: behaviour.gate ?? ['success'], readBody: (path) => readFileSync(path, 'utf8') });
   return {

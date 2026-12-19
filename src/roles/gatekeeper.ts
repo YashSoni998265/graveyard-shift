@@ -16,6 +16,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import type { JsonObject, NightLog } from '../log.ts';
+import type { NotFixed } from '../guards/claims.ts';
 import type { IntentJournal } from '../state/journal.ts';
 import { fetchBranch, git, headSha, isAncestor, pushBranch, remoteBranchSha } from '../tools/git.ts';
 import type { CommitCheck, GitHubRepo, PullRequestRef } from '../tools/github.ts';
@@ -333,7 +334,10 @@ function tallyText(value: Tally | undefined): string {
 
 export interface PrBodyInput {
   readonly repoPath: string;
+  /** The issues the fix changed. */
   readonly issues: readonly SonarIssue[];
+  /** Planned issues the fix did not change. */
+  readonly notFixed?: readonly NotFixed[];
   readonly proof: Proof;
   /** `abc1234 test(...): ...`, oldest first. */
   readonly commits: readonly string[];
@@ -357,6 +361,19 @@ export function renderPrBody(input: PrBodyInput): string {
       return `- ${code(issue.key)} ${issue.rule}${range === undefined ? '' : `, line ${formatRange(range)}`}: ${issue.message}`;
     }),
     '',
+    ...((input.notFixed ?? []).length === 0
+      ? []
+      : [
+          '### Not fixed',
+          '',
+          'Planned tonight, but the fix did not change their lines, so this pull request does not claim them:',
+          '',
+          ...(input.notFixed ?? []).map(({ issue, reason }) => {
+            const range = issueRange(issue);
+            return `- ${code(issue.key)} ${issue.rule}${range === undefined ? '' : `, line ${formatRange(range)}`}: ${issue.message} (${reason})`;
+          }),
+          '',
+        ]),
     '### The proof: planted bugs caught',
     '',
     `Stryker planted small bugs on line ${mergeRanges(proof.ranges).map(formatRange).join(', ')} and ran the tests against each one.`,
@@ -437,7 +454,10 @@ export interface GatekeeperInput {
   /** The local branch to push, `graveyard/<fileId>`. */
   readonly branch: string;
   readonly proof: Proof;
+  /** The issues the fix changed: the pull request claims these. */
   readonly issues: readonly SonarIssue[];
+  /** Planned issues the fix did not change, with why: listed under "Not fixed", never counted. */
+  readonly notFixed?: readonly NotFixed[];
   readonly github: GitHubPort;
   readonly sonar: SonarPort;
   readonly journal: IntentJournal;
@@ -561,7 +581,10 @@ class Gatekeeper {
       },
       act: async () => {
         const bodyFile = join(outDir, 'pr-body.md');
-        writeFileSync(bodyFile, renderPrBody({ repoPath: this.repoPath, issues: this.input.issues, proof: this.input.proof, commits: await this.commits() }));
+        writeFileSync(
+          bodyFile,
+          renderPrBody({ repoPath: this.repoPath, issues: this.input.issues, ...(this.input.notFixed === undefined ? {} : { notFixed: this.input.notFixed }), proof: this.input.proof, commits: await this.commits() }),
+        );
         const opened = await github.createPullRequest({ head: branch, base: baseBranch, title: prTitle(this.repoPath, this.input.issues.length), bodyFile });
         return { ...opened };
       },

@@ -19,14 +19,49 @@ import { type NightLog, type Role, readEvents } from '../log.ts';
 import { type StageCheck, checkBudget } from '../workflow/clock.ts';
 
 /**
- * US dollars per million tokens for each model graveyard.yml may name (Anthropic's list prices for the three tiers).
- * Omega's built-in table knows no Claude model, and a hard budget refuses a model it cannot price.
+ * US dollars per million tokens for each model graveyard.yml may name: Anthropic's list prices for prompts up to 100K
+ * tokens (the crew's prompts are far shorter). Omega's built-in table knows no Claude model, and a hard budget refuses
+ * a model it cannot price.
  */
 export const PRICE_TABLE: Readonly<Record<string, OmegaModelPrice>> = {
-  'claude-opus-5-5': { inputPerMillionUsd: 5, outputPerMillionUsd: 25, cacheReadPerMillionUsd: 0.5 },
-  'claude-sonnet-5-5': { inputPerMillionUsd: 3, outputPerMillionUsd: 15, cacheReadPerMillionUsd: 0.3 },
-  'claude-haiku-5-5': { inputPerMillionUsd: 1, outputPerMillionUsd: 5, cacheReadPerMillionUsd: 0.1 },
+  'claude-opus-5-5': { inputPerMillionUsd: 4, outputPerMillionUsd: 20, cacheReadPerMillionUsd: 0.2 },
+  'claude-sonnet-5-5': { inputPerMillionUsd: 2, outputPerMillionUsd: 10, cacheReadPerMillionUsd: 0.1 },
+  'claude-haiku-5-5': { inputPerMillionUsd: 0.1, outputPerMillionUsd: 0.5, cacheReadPerMillionUsd: 0.01 },
 };
+
+/** The Omega agents that call a model of their own; each one's provider id is `<agent>-<model>`. */
+export const AGENTS = ['scout', 'prover'] as const;
+export type Agent = (typeof AGENTS)[number];
+
+/** The id of an agent's provider: Omega's ledger looks its price up by this id, not by the model id. */
+export function agentProviderId(agent: string, model: string): string {
+  return `${agent}-${model}`;
+}
+
+/**
+ * The price of a provider id: the model's own (`claude-haiku-5-5`) or an agent's provider (`scout-claude-haiku-5-5`).
+ * Undefined when no model in `table` matches.
+ */
+export function priceOf(providerId: string, table: Readonly<Record<string, OmegaModelPrice>> = PRICE_TABLE): OmegaModelPrice | undefined {
+  const own = table[providerId];
+  if (own !== undefined) return own;
+  const model = Object.keys(table).find((candidate) => providerId.endsWith(`-${candidate}`));
+  return model === undefined ? undefined : table[model];
+}
+
+/** The ledger's table: every model under its own id and under each agent's provider id, plus any `extra` provider ids. */
+export function ledgerPriceTable(table: Readonly<Record<string, OmegaModelPrice>> = PRICE_TABLE, extra: readonly string[] = []): Record<string, OmegaModelPrice> {
+  const prices: Record<string, OmegaModelPrice> = {};
+  for (const [model, price] of Object.entries(table)) {
+    prices[model] = price;
+    for (const agent of AGENTS) prices[agentProviderId(agent, model)] = price;
+  }
+  for (const id of extra) {
+    const price = priceOf(id, table);
+    if (price !== undefined) prices[id] = price;
+  }
+  return prices;
+}
 
 /** The event a settled agent call leaves in events.jsonl. */
 export const CHARGE_EVENT = 'budget.charge';
@@ -76,27 +111,28 @@ export class NightBudget {
   }
 
   /** A ledger holding everything spent so far, which writes each call it settles to events.jsonl as `role`'s. */
-  ledger(role: Role = 'night'): OmegaSpendBudgetLedger {
+  ledger(role: Role = 'night', providerIds: readonly string[] = []): OmegaSpendBudgetLedger {
     const usd = this.spentUsd();
     return createSpendBudgetLedger({
       id: this.options.id,
-      policy: { maxRunUsd: this.budgetUsd, priceTable: { ...(this.options.priceTable ?? PRICE_TABLE) } },
+      policy: { maxRunUsd: this.budgetUsd, priceTable: ledgerPriceTable(this.options.priceTable ?? PRICE_TABLE, providerIds) },
       initialSpend: { inputTokens: 0, outputTokens: 0, totalTokens: 0, usd },
       onSettle: (settlement) => {
         const spend = settlement.chargedSpend;
-        this.options.log?.record(role, CHARGE_EVENT, {
-          provider: settlement.reservation.providerId,
-          usdMicros: Math.round(spend.usd * 1_000_000),
-          inputTokens: spend.inputTokens,
-          outputTokens: spend.outputTokens,
-        });
+        const provider = settlement.reservation.providerId;
+        const usdMicros = Math.round(spend.usd * 1_000_000);
+        this.options.log?.say(
+          role,
+          `budget: charged $${(usdMicros / 1_000_000).toFixed(6)} for one ${provider} call (${String(spend.inputTokens)} input, ${String(spend.outputTokens)} output tokens)`,
+          { type: CHARGE_EVENT, data: { provider, usdMicros, inputTokens: spend.inputTokens, outputTokens: spend.outputTokens } },
+        );
       },
     });
   }
 
   /** `provider`, charged to the night's ledger. */
   budgeted(provider: ModelProvider, role: Role): ModelProvider {
-    return createSpendBudgetedModelProvider(provider, this.ledger(role));
+    return createSpendBudgetedModelProvider(provider, this.ledger(role, [provider.id]));
   }
 }
 
@@ -114,7 +150,7 @@ export interface AgentModelOptions {
 /** An agent's own model on Anthropic's API, keyed with ANTHROPIC_API_KEY from .env (never from process.env). */
 export function anthropicModel(options: AgentModelOptions): ModelProvider {
   return new AnthropicMessagesProvider({
-    id: `${options.agent}-${options.model}`,
+    id: agentProviderId(options.agent, options.model),
     model: options.model,
     authMode: 'apiKey',
     token: () => options.secrets.require('ANTHROPIC_API_KEY'),

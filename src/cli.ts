@@ -2,7 +2,8 @@
 // (`npm run night -- …`). Without --practice or --dry-run it is a real night: pull requests on the targets.
 // `--config` can be repeated: one settings file per target repo, all in one night (decision 21). `--only` limits the
 // run to one file (its path in the package folder or the repo) and makes it a short test run, not a night.
-// `--stop-at HH:MM` replaces stop_at for this run (a run by day); the 6-hour minimum still holds.
+// `--stop-at HH:MM` replaces stop_at for this run (a run by day); the 6-hour minimum still holds. `--run-dir <folder>`
+// is how `npm run shift` hands the night the run folder it claimed (src/state/run-folder.ts); people need not pass it.
 // Board, report and onboard come in later steps of docs/plan.md §5.
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,12 +15,12 @@ export const USAGE = 'usage: npm run night -- [--practice | --dry-run] [--drill]
 const STOP_AT = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export type ParsedCommand =
-  | { readonly ok: true; readonly options: Pick<NightOptions, 'practice' | 'dryRun' | 'drill' | 'configPaths' | 'only' | 'stopAt'> }
+  | { readonly ok: true; readonly options: Pick<NightOptions, 'practice' | 'dryRun' | 'drill' | 'configPaths' | 'only' | 'stopAt' | 'runDir'> }
   | { readonly ok: false; readonly message: string };
 
 /** Reads `night`'s arguments (everything after the command name). */
 export function parseNightArgs(args: readonly string[]): ParsedCommand {
-  let values: { practice?: boolean; drill?: boolean; config?: string[]; 'dry-run'?: boolean; only?: string; 'stop-at'?: string };
+  let values: { practice?: boolean; drill?: boolean; config?: string[]; 'dry-run'?: boolean; only?: string; 'stop-at'?: string; 'run-dir'?: string };
   try {
     ({ values } = parseArgs({
       args: [...args],
@@ -30,6 +31,7 @@ export function parseNightArgs(args: readonly string[]): ParsedCommand {
         'dry-run': { type: 'boolean' },
         only: { type: 'string' },
         'stop-at': { type: 'string' },
+        'run-dir': { type: 'string' },
       },
       strict: true,
       allowPositionals: false,
@@ -56,6 +58,7 @@ export function parseNightArgs(args: readonly string[]): ParsedCommand {
       ...(values.config === undefined ? {} : { configPaths: values.config }),
       ...(values.only === undefined ? {} : { only: values.only.trim() }),
       ...(stopAt === undefined ? {} : { stopAt }),
+      ...(values['run-dir'] === undefined || values['run-dir'].trim() === '' ? {} : { runDir: values['run-dir'].trim() }),
     },
   };
 }

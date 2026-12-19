@@ -17,7 +17,9 @@
 // value holds only the status. A resume resets the file's branch to its last journaled commit (decision 20) and
 // skips the stages that finished.
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
+import { type ImplementationTest, crewImplementationTests, titlePattern } from '../guards/behaviour-tests.ts';
+import { checkClaims } from '../guards/claims.ts';
 import { type StartFixDecision, checkStartFix } from '../guards/start-fix.ts';
 import type { JsonObject, NightLog } from '../log.ts';
 import { type BreakFileOptions, type BreakResult, breakFile } from '../roles/breaker.ts';
@@ -32,7 +34,7 @@ import {
   pushOnce,
   readProof,
 } from '../roles/gatekeeper.ts';
-import { type ProveTaskAInput, type ProveTaskBInput, type ProverInput, type ProverVerdict, proveTaskA, proveTaskB } from '../roles/prover.ts';
+import { type ProveTaskAInput, type ProveTaskBInput, type ProverInput, type ProverVerdict, gitDiffText, proveTaskA, proveTaskB } from '../roles/prover.ts';
 import {
   MAX_HANDBACKS,
   type WriterRun,
@@ -41,17 +43,19 @@ import {
   handbackPrompt,
   runWriter,
   taskAPrompt,
+  taskAReplacePrompt,
   taskBPrompt,
 } from '../roles/writer.ts';
 import { type RedoCounter, type StageJournal, openFileJournal } from '../state/file-journal.ts';
 import type { ApprovalInbox } from '../state/approvals.ts';
 import type { IntentJournal } from '../state/journal.ts';
 import { fileBranch } from '../state/workdir.ts';
-import { commitAll, diffAgainstHead, discardChanges, resetBranch } from '../tools/git.ts';
+import { commitAll, diffAgainstHead, discardChanges, fetchBranch, resetBranch } from '../tools/git.ts';
 import { type SonarIssue, rangesForIssues } from '../tools/issues.ts';
-import type { LineRange } from '../tools/source.ts';
+import { type LineRange, formatRange } from '../tools/source.ts';
 import { type Mutant, type TestRunner, describeMutant } from '../tools/stryker.ts';
-import { commandWithEnv } from '../tools/tests.ts';
+import { commandWithEnv, runTestsRepeatedly } from '../tools/tests.ts';
+import { minimalEnv } from '../tools/process.ts';
 import { type Pause, NO_PAUSE } from './drill.ts';
 import type { StageCheck } from './clock.ts';
 
@@ -103,6 +107,19 @@ export interface FileJobDeps {
   readonly proveTaskA: (input: ProveTaskAInput) => Promise<ProverVerdict>;
   readonly proveTaskB: (input: ProveTaskBInput) => Promise<ProverVerdict>;
   readonly gatekeep: (input: GatekeeperInput) => Promise<GatekeeperResult>;
+  /** The crew's earlier implementation tests a fix fails; git blame and the test runner by default. */
+  readonly brokenCrewTests?: (where: { workDir: string; packagePath: string }) => Promise<ImplementationTest[]>;
+}
+
+/** The crew's tests a failed task B recorded as broken by the fix. */
+function brokenTestsOf(taskB: JsonObject): ImplementationTest[] {
+  const value = taskB.brokenTests;
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) => {
+    const test = typeof entry === 'object' && entry !== null && !Array.isArray(entry) ? (entry as JsonObject) : {};
+    const { file, name, title, line, what } = test;
+    return typeof file === 'string' && typeof name === 'string' && typeof title === 'string' && typeof line === 'number' && typeof what === 'string' ? [{ file, name, title, line, what }] : [];
+  });
 }
 
 /** What the Gatekeeper needs outside practice mode: the target on GitHub and SonarQube, and the intent journal. */
@@ -313,7 +330,17 @@ class FileRun {
     }
     if (!gate.allowed) return result(this.fileId, 'gave_up', gate.message);
 
-    const taskB = await this.stage('task-b', () => this.taskB());
+    let taskB = await this.stage('task-b', () => this.taskB());
+    const broken = brokenTestsOf(taskB);
+    if (taskB.passed !== true && broken.length > 0) {
+      // The fix fails tests the crew added earlier that only observe how the code is written: Writer A replaces them.
+      const replaced = await this.stage('replace-tests', () => this.replaceTests(gate, broken));
+      if (replaced.passed !== true) return result(this.fileId, 'gave_up', text(replaced, 'reason') ?? 'the replacement of the tests was not proven');
+      const rechecked = await this.stage('start-fix-replaced', () => this.startFixAfterReplace(gate, recordedPath(replaced, 'mutantsPath')));
+      const after = readDecision(recordedPath(rechecked, 'decisionPath'));
+      if (!after.allowed) return result(this.fileId, 'gave_up', after.message);
+      taskB = await this.stage('task-b-2', () => this.taskB());
+    }
     if (taskB.passed !== true) return result(this.fileId, 'gave_up', text(taskB, 'reason') ?? 'task B failed');
 
     if (this.input.practice) {
@@ -348,7 +375,7 @@ class FileRun {
   private lastSessionId(): string | undefined {
     let session: string | undefined;
     for (const stage of this.journal.finishedStages()) {
-      if (stage !== 'task-b' && !stage.startsWith('gate-handback-')) continue;
+      if (stage !== 'task-b' && stage !== 'task-b-2' && !stage.startsWith('gate-handback-')) continue;
       session = text(this.journal.finished(stage) ?? {}, 'sessionId') ?? session;
     }
     return session;
@@ -358,9 +385,17 @@ class FileRun {
     const { settings, item } = this.input;
     const afterFixPath = text(taskB, 'breakPath');
     const testsDiffPath = join(this.outDir, 'task-a.diff');
+    // Task B recorded which planned issues its fix changed; a journal from before that check claims them all.
+    const fixedKeys = Array.isArray(taskB.fixed) ? new Set(taskB.fixed.filter((key): key is string => typeof key === 'string')) : undefined;
+    const fixed = fixedKeys === undefined ? item.issues : item.issues.filter((issue) => fixedKeys.has(issue.key));
+    const notFixed = (Array.isArray(taskB.notFixed) ? taskB.notFixed : []).flatMap((entry) => {
+      const record = typeof entry === 'object' && entry !== null && !Array.isArray(entry) ? (entry as JsonObject) : {};
+      const issue = item.issues.find((candidate) => candidate.key === record.key);
+      return issue === undefined || typeof record.reason !== 'string' ? [] : [{ issue, reason: record.reason }];
+    });
     const proof = readProof(
       {
-        issues: item.issues,
+        issues: fixed,
         beforePath: recordedPath(first, 'decisionPath'),
         ...(proven === undefined ? {} : { afterTestsPath: recordedPath(proven.checked, 'decisionPath') }),
         ...(proven === undefined || !existsSync(testsDiffPath) ? {} : { testsDiffPath }),
@@ -382,7 +417,8 @@ class FileRun {
       outDir: this.outDir,
       branch: fileBranch(this.fileId),
       proof,
-      issues: item.issues,
+      issues: fixed,
+      notFixed,
       github: context.github,
       sonar: context.sonar,
       journal: context.journal,
@@ -454,7 +490,7 @@ class FileRun {
     const inbox = this.input.approvals;
     const notCaught = mutants.filter((mutant) => mutant.verdict === 'not_caught').map((mutant) => mutant.key);
     const approvedKeys = inbox === undefined || notCaught.length === 0 ? new Set<string>() : await inbox.approvedKeys(notCaught);
-    const decision = await checkStartFix({
+    let checked = await checkStartFix({
       file: this.file,
       source: readFileSync(join(this.packageDir, this.file), 'utf8'),
       ranges,
@@ -462,6 +498,21 @@ class FileRun {
       approvedKeys,
       rebreak: async (wide) => (await this.deps.breakFile({ ...this.breakOptions(), ranges: wide, label: `${label}-widened` })).mutants,
     });
+    // Mutants the tests miss are no refusal at Break #1: they are task A's work. After task A they stop the file.
+    if (!checked.allowed && checked.reason === 'not_caught') {
+      const where = `on line ${checked.ranges.map(formatRange).join(', ')} of ${this.file}`;
+      const counts = `${String(checked.notCaught.length)} of ${String(checked.inScope.length)} planted bugs (mutants)`;
+      const list = checked.notCaught.map(describeMutant).join('; ');
+      let message = `the tests still miss ${counts} ${where} after task A: task B may not start: ${list}`;
+      if (label === 'mutants-1') message = `the tests miss ${counts} ${where}, so Writer A writes tests that catch them first: ${list}`;
+      if (label === 'after-replace') {
+        message =
+          `without the replaced tests, the tests miss ${counts} ${where}: possibly harmless, they wait in the morning approval inbox ` +
+          `(npm run approve), and task B may start once a person approves them: ${list}`;
+      }
+      checked = { ...checked, message };
+    }
+    const decision = checked;
     this.say(decision.message, 'startfix.decision', { allowed: decision.allowed });
     const decisionPath = join(this.outDir, `startfix-${label}.json`);
     writeJson(decisionPath, decision);
@@ -502,20 +553,25 @@ class FileRun {
     };
   }
 
-  /** Writer → Prover, with as many hand-backs on the same Tirion session as the file has left. */
+  /**
+   * Writer → Prover, with as many hand-backs on the same Tirion session as the file has left. `stop` ends the loop early
+   * on a verdict no hand-back can fix (a fix that fails the crew's own implementation tests).
+   */
   private async writerLoop(
     task: WriterTask,
     prompt: string,
     prove: (attempt: number) => Promise<ProverVerdict>,
+    stop?: (verdict: ProverVerdict) => Promise<boolean>,
+    labelPrefix: string = task.toLowerCase(),
   ): Promise<{ verdict: ProverVerdict; handbacks: number; sessionId?: string }> {
-    const prefix = task.toLowerCase();
+    const prefix = labelPrefix;
     const usedBefore = this.handbacksUsed();
     const budget = Math.max(MAX_HANDBACKS - usedBefore, 0);
     const writer = { task, file: this.file, workDir: this.input.workDir, outDir: this.outDir, model: this.input.settings.writerModel, log: this.input.log };
     let run = await this.deps.runWriter({ ...writer, prompt, label: `${prefix}-1` });
     for (let handback = 0; ; handback += 1) {
       const verdict = await prove(handback + 1);
-      if (verdict.passed || handback >= budget || run.sessionId === undefined) {
+      if (verdict.passed || handback >= budget || run.sessionId === undefined || (stop !== undefined && (await stop(verdict)))) {
         return { verdict, handbacks: handback, ...(run.sessionId === undefined ? {} : { sessionId: run.sessionId }) };
       }
       run = await this.deps.runWriter({
@@ -567,7 +623,7 @@ class FileRun {
    * Task A could not kill these mutants: they may be harmless (equivalent). Each one Stryker still shows alive goes to
    * the morning approval inbox, never applied by the crew itself.
    */
-  private async fileForTheMorning(survivors: readonly Mutant[], now: readonly Mutant[] | undefined): Promise<void> {
+  private async fileForTheMorning(survivors: readonly Mutant[], now: readonly Mutant[] | undefined, why = 'the new tests could not kill'): Promise<void> {
     const inbox = this.input.approvals;
     if (inbox === undefined || now === undefined) return;
     const alive = survivors.filter((survivor) => now.some((mutant) => mutant.key === survivor.key && mutant.verdict === 'not_caught'));
@@ -575,7 +631,7 @@ class FileRun {
     const answers = await inbox.ask(alive.map((mutant) => ({ key: mutant.key, description: describeMutant(mutant), repo: this.input.repo ?? 'practice' })));
     const queued = answers.filter((answer) => answer.status === 'queued');
     this.say(
-      `${this.file}: ${String(queued.length)} possibly harmless mutant(s) the new tests could not kill went to the morning approval inbox (npm run approve); the crew never accepts them itself`,
+      `${this.file}: ${String(queued.length)} possibly harmless mutant(s) ${why} went to the morning approval inbox (npm run approve); the crew never accepts them itself`,
       'approvals.queued',
       { keys: queued.map((answer) => answer.key), requests: queued.map((answer) => answer.requestId ?? '') },
     );
@@ -585,11 +641,13 @@ class FileRun {
    * Watch mode's hand-back of a failed gate on this file's open pull request: Writer B on the file's branch, proven by
    * Prover B, committed and pushed on top. Within the file's one budget of hand-backs; never a new file.
    */
-  async watchHandback(request: { prNumber: number; reasons: readonly string[] }): Promise<WatchHandbackResult> {
+  async watchHandback(request: WatchHandbackRequest): Promise<WatchHandbackResult> {
     const context = this.input.gate;
     if (context === undefined) throw new Error('a watch hand-back needs the Gatekeeper\u2019s GitHub and SonarQube context');
     if (this.handbacksUsed() >= MAX_HANDBACKS) return { status: 'no_handbacks', reason: `${this.file} used its ${String(MAX_HANDBACKS)} hand-backs` };
-    const commit = this.journal.lastCommit() ?? this.input.baseSha;
+    // A pull request from an earlier run: tonight's fresh clone has its commits only once the branch is fetched.
+    if (request.headSha !== undefined) await fetchBranch(this.input.workDir, fileBranch(this.fileId), context.gitEnv === undefined ? {} : { env: context.gitEnv });
+    const commit = request.headSha ?? this.journal.lastCommit() ?? this.input.baseSha;
     await resetBranch(this.input.workDir, fileBranch(this.fileId), commit);
     const number = this.journal.finishedStages().filter((stage) => stage.startsWith('gate-handback-')).length + 1;
     try {
@@ -607,6 +665,66 @@ class FileRun {
     }
   }
 
+  /** The crew's own earlier tests that observe how the code is written and fail with the change in the work folder. */
+  private async brokenCrewTests(): Promise<ImplementationTest[]> {
+    const { settings } = this.input;
+    if (this.deps.brokenCrewTests !== undefined) return this.deps.brokenCrewTests({ workDir: this.input.workDir, packagePath: settings.packagePath });
+    const candidates = await crewImplementationTests(this.input.workDir, settings.packagePath);
+    const broken: ImplementationTest[] = [];
+    for (const test of candidates) {
+      const runs = await runTestsRepeatedly({
+        cwd: this.packageDir,
+        command: settings.testCommand,
+        selection: { files: [test.file], namePattern: titlePattern(test.title) },
+        times: 1,
+        ...(settings.env === undefined ? {} : { env: minimalEnv(process.env, settings.env) }),
+      });
+      if (!runs.passed) broken.push(test);
+    }
+    return broken;
+  }
+
+  /**
+   * Writer A replaces (or removes) the crew's own tests the fix fails, because they observe how the code is written.
+   * Proven like task A (test files only, the tests pass, the whole suite passes, no new spy on a built-in), and those
+   * tests must no longer spy. The mutants only they caught are filed in the approval inbox as possibly harmless.
+   */
+  private async replaceTests(gate: StartFixDecision, broken: readonly ImplementationTest[]): Promise<JsonObject> {
+    const { settings } = this.input;
+    const prompt = taskAReplacePrompt({
+      file: this.file,
+      packagePath: settings.packagePath,
+      tests: broken,
+      testCommand: commandWithEnv(settings.testCommand, settings.env),
+      maxTestLines: settings.maxTestLinesPerFile,
+    });
+    const { verdict: proven, handbacks } = await this.writerLoop('A', prompt, async (attempt) => {
+      const verdict = await this.deps.proveTaskA({ ...this.proverInput(`mutants-r-${String(attempt)}`), ranges: gate.ranges, survivors: [] });
+      const still = (this.deps.brokenCrewTests === undefined ? await crewImplementationTests(this.input.workDir, settings.packagePath) : []).filter((test) =>
+        broken.some((old) => old.file === test.file && old.name === test.name),
+      );
+      if (still.length === 0) return verdict;
+      const reason = `the tests that observe how the code is written are still there: ${still.map((test) => `"${test.name}" (${test.file}) ${test.what}`).join('; ')}`;
+      return { ...verdict, passed: false, checks: [...verdict.checks, { id: 'tests_observe_behaviour', outcome: 'failed', detail: reason }], reasons: [...verdict.reasons, reason] };
+    }, undefined, 'r');
+    const mutantsPath = proven.breakResult?.summaryPath;
+    if (proven.passed && mutantsPath === undefined) return { handbacks, passed: false, reason: 'the replacement passed without a Stryker run to check the gate against' };
+    const names = broken.map((test) => `"${test.title}"`).join(', ');
+    const settled = await this.settle('A', proven, `test(${this.file}): replace ${String(broken.length)} test(s) that observed how the code is written (${names})`, { handbacks, ...(mutantsPath === undefined ? {} : { mutantsPath }) }, 'task-a-replace.diff');
+    if (settled.passed === true) {
+      // What only the replaced tests caught is possibly harmless: a person decides, never the crew.
+      const now = proven.breakResult?.mutants ?? [];
+      const uncaught = now.filter((mutant) => mutant.verdict === 'not_caught');
+      await this.fileForTheMorning(uncaught, now, 'that only the replaced tests caught (no input or output tells them apart)');
+    }
+    return settled;
+  }
+
+  private async startFixAfterReplace(before: StartFixDecision, mutantsPath: string): Promise<JsonObject> {
+    const { decisionPath, decision } = await this.decide('after-replace', before.ranges, readMutants(mutantsPath));
+    return { decisionPath, allowed: decision.allowed };
+  }
+
   private async taskB(): Promise<JsonObject> {
     const { settings, item } = this.input;
     const prompt = taskBPrompt({
@@ -617,14 +735,47 @@ class FileRun {
       testCommand: commandWithEnv(settings.testCommand, settings.env),
       maxLines: settings.maxLinesChangedPerFix,
     });
-    const { verdict, handbacks, sessionId } = await this.writerLoop('B', prompt, (attempt) => this.deps.proveTaskB(this.proverInput(`mutants-b-${String(attempt)}`)));
-    const keys = item.issues.map((issue) => issue.key).join(', ');
+    const done = this.journal.finishedStages().includes('task-b') ? 'b2' : 'b';
+    let broken: ImplementationTest[] = [];
+    const { verdict, handbacks, sessionId } = await this.writerLoop(
+      'B',
+      prompt,
+      (attempt) => this.deps.proveTaskB(this.proverInput(`mutants-${done}-${String(attempt)}`)),
+      async (failed) => {
+        // Only after the first fix: once the tests are replaced, a failing suite goes back to Writer B as usual.
+        if (done !== 'b' || !failed.checks.some((check) => check.id === 'full_suite' && check.outcome === 'failed')) return false;
+        broken = await this.brokenCrewTests();
+        return broken.length > 0;
+      },
+      done,
+    );
     const breakPath = verdict.breakResult?.summaryPath;
-    return this.settle('B', verdict, `fix(${this.file}): SonarQube issues ${keys}`, {
-      handbacks,
-      ...(sessionId === undefined ? {} : { sessionId }),
-      ...(breakPath === undefined ? {} : { breakPath }),
-    });
+    const extra: JsonObject = { handbacks, ...(sessionId === undefined ? {} : { sessionId }), ...(breakPath === undefined ? {} : { breakPath }) };
+    if (!verdict.passed && broken.length > 0) {
+      for (const test of broken) {
+        this.say(
+          `${this.file}: the fix fails "${test.name}" (${test.file}), a test the crew added earlier that ${test.what}: it observes how the code is written, not what it does; Writer A replaces it`,
+          'file.implementation_test',
+          { testFile: test.file, test: test.name, what: test.what },
+        );
+      }
+      const settled = await this.settle('B', verdict, '', extra);
+      return { ...settled, brokenTests: broken.map((test) => ({ ...test })) };
+    }
+    if (!verdict.passed) return this.settle('B', verdict, '', extra);
+    // The pull request claims only what the fix changed: each issue is checked against the diff before the commit.
+    const repoPath = posix.join(settings.packagePath, this.file);
+    const claims = checkClaims(item.issues, await gitDiffText(this.input.workDir, repoPath));
+    for (const { issue, reason } of claims.notFixed) {
+      this.say(`${this.file}: ${issue.key} (${issue.rule}) is not fixed: ${reason}; the pull request lists it under "Not fixed" and does not count it`, 'file.issue_not_fixed', { key: issue.key, rule: issue.rule, reason });
+    }
+    const notFixed = claims.notFixed.map(({ issue, reason }) => ({ key: issue.key, reason }));
+    if (claims.fixed.length === 0) {
+      await discardChanges(this.input.workDir);
+      return { ...extra, passed: false, notFixed, reason: `task B not proven: the fix changed none of the issues' lines (${claims.notFixed.map(({ issue, reason }) => `${issue.key}: ${reason}`).join('; ')})` };
+    }
+    const keys = claims.fixed.map((issue) => issue.key).join(', ');
+    return this.settle('B', verdict, `fix(${this.file}): SonarQube issues ${keys}`, { ...extra, fixed: claims.fixed.map((issue) => issue.key), notFixed });
   }
 }
 
@@ -634,8 +785,15 @@ export interface WatchHandbackResult {
   readonly reason?: string;
 }
 
+export interface WatchHandbackRequest {
+  readonly prNumber: number;
+  readonly reasons: readonly string[];
+  /** The pull request's head on GitHub, for one opened by an earlier run: fetched and built on. */
+  readonly headSha?: string;
+}
+
 /** Watch mode's hand-back of a failed gate (see FileRun.watchHandback). Never throws: an error is `not_proven`. */
-export async function watchHandback(input: FileJobInput, request: { prNumber: number; reasons: readonly string[] }): Promise<WatchHandbackResult> {
+export async function watchHandback(input: FileJobInput, request: WatchHandbackRequest): Promise<WatchHandbackResult> {
   try {
     return await new FileRun(input).watchHandback(request);
   } catch (error) {

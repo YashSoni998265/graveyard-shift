@@ -156,6 +156,7 @@ models:
 
 ## Outputs
 
+- Each run has its own folder: `runs/<date>`, or `runs/<date>-<HHMM>` when an earlier run on the same date owns that one (its `run.json` names the owner). The first start saves it in `state/current-night.json`, so a restart writes into the same folder; no run writes into a folder another run owns.
 - `runs/<date>/night.log`: plain lines, `HH:MM  role  message`, including `picked up again: …` and `finished steps redone: N` after a resume.
 - `runs/<date>/events.jsonl`: one event per line, for machines and the Night Board.
 - `runs/<date>/morning-report.md`, also posted to Discord. The order is:

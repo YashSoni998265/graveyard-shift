@@ -16,8 +16,8 @@ export interface WatchedPullRequest {
   readonly file: string;
   readonly repo: string;
   readonly prNumber: number;
-  /** What its file job ended with. */
-  readonly status: FileJobStatus;
+  /** What its file job ended with; `waiting` for the crew's pull request from an earlier run. */
+  readonly status: FileJobStatus | 'waiting';
 }
 
 /** One target, as watch mode reads it. */
@@ -88,9 +88,12 @@ function findingLine(finding: WatchFinding): string {
 /** One watch check: a line per pull request and per target's base branch. Never throws. */
 export async function watchCheck(input: WatchCheckInput): Promise<WatchFinding[]> {
   const { log } = input;
-  log.say('watch', `watch check ${String(input.number)}: ${plural(input.prs.length, 'pull request')} from tonight and ${plural(input.targets.length, 'base branch')} upstream (every 15 min, no model calls)`, {
+  const earlier = input.prs.filter((pr) => pr.status === 'waiting').length;
+  const tonight = input.prs.length - earlier;
+  const which = `${plural(tonight, 'pull request')} from tonight${earlier === 0 ? '' : `, ${plural(earlier, 'pull request')} from earlier runs`}`;
+  log.say('watch', `watch check ${String(input.number)}: ${which} and ${plural(input.targets.length, 'base branch')} upstream (every 15 min, no model calls)`, {
     type: 'watch.check',
-    data: { number: input.number, prs: input.prs.length },
+    data: { number: input.number, prs: input.prs.length, earlier },
   });
   const findings: WatchFinding[] = [];
   for (const pr of input.prs) {

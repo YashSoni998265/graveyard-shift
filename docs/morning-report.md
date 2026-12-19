@@ -80,7 +80,7 @@ Each line of `events.jsonl` has a `type` and its `data`. These are the events th
 | Commits and pull requests | `file.committed`, `gatekeeper.pr`, `gatekeeper.waiting`, `gatekeeper.gate` (state, SHA, gate, issues), `gatekeeper.ready` |
 | Each file's result | `file.started`, `file.finished` (status) |
 | Approvals | `approvals.queued` |
-| The survey | `survey.started`, `survey.file` (score, caught, not caught, time), `survey.paused_for_gate`, `survey.redone`, and `survey.json` for the weakest spots |
+| The survey | `survey.started` and `survey.part` (one line range each), `survey.file` (a file finished: score, caught, not caught, time, the runs that measured it), `survey.paused_for_gate`, `survey.cut_off`, `survey.redone` (why: a gate, the end of a run, a crash), `survey.no_tests`, `survey.failed`, and `survey.json` for the weakest spots of the whole map so far (state/survey-history.jsonl) |
 | Watch mode | `watch.check`, `watch.pr`, `watch.upstream`, `watch.handback`, `watch.labelled` |
 | Problems | `prover.agent_unavailable`, `scout.reasons_failed`, `survey.error`, `pause.unreadable` |
 | Cost | `writer.finished`, `budget.charge` |

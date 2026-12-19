@@ -28,7 +28,11 @@ export const PROVER_INSTRUCTIONS = [
   '(mutants) prove the tests would catch a mistake. Call run_checks first: it runs the deterministic checks and is',
   'the only judge of pass or fail. For task A also call read_new_tests and review the tests the Writer added:',
   'are they meaningful (each asserts a behaviour the code must keep, not just that it runs), readable (clear names,',
-  'no magic), and not duplicates of each other or of tests already in the file? Ask for a revision only for a real',
+  'no magic), and not duplicates of each other or of tests already in the file? Tests must check behaviour through the',
+  "code's inputs and outputs, not how it is written: ask for a revision of any test that spies on, stubs or replaces a",
+  'global or a built-in (isNaN, Math, Date, RegExp.prototype, String.prototype, globalThis, ...) or asserts which calls',
+  'the code makes, and say why: it locks in the very call a fix may rightly change. A mutant no test can catch through',
+  'inputs and outputs is possibly harmless and goes to a person, never to such a test. Ask for a revision only for a real',
   'problem, never for style preferences. When a check failed, write the hand-back reasons for the Writer: one short,',
   'actionable sentence per problem, naming the file, line or mutant the check names; never invent facts.',
   'Answer with JSON only, no code fence: {"reasons": ["..."], "review": {"verdict": "ok" | "revise", "notes": ["..."]}}.',
@@ -44,6 +48,8 @@ export interface ProverAgentOptions {
   readonly log?: NightLog;
   /** Tests pass a scripted model. */
   readonly provider?: ModelProvider;
+  /** The HTTP client of the real Anthropic provider; tests pass a fake answer. */
+  readonly fetch?: typeof fetch;
   /** The deterministic checks; tests pass fakes. */
   readonly checks?: { readonly proveTaskA?: typeof proveTaskA; readonly proveTaskB?: typeof proveTaskB };
 }
@@ -146,7 +152,8 @@ export function proverAgent(options: ProverAgentOptions): {
         : []),
     ];
     try {
-      const base = options.provider ?? anthropicModel({ secrets: options.secrets, model: options.model, agent: 'prover' });
+      const base =
+        options.provider ?? anthropicModel({ secrets: options.secrets, model: options.model, agent: 'prover', ...(options.fetch === undefined ? {} : { fetch: options.fetch }) });
       const provider = options.budget === undefined ? base : options.budget.budgeted(base, 'prover');
       const result = await runAgent(
         { id: 'prover', name: 'Prover', instructions: PROVER_INSTRUCTIONS, model: provider.id, tools },
