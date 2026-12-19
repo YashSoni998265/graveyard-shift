@@ -23,6 +23,12 @@ export interface StartFixInput {
   readonly mutants: readonly Mutant[];
   /** Keys of mutants a person approved as harmless. */
   readonly approvedKeys?: ReadonlySet<string>;
+  /**
+   * Looks up which of these not-caught mutants a person approved (the approval inbox). It is asked once, after widening,
+   * for every not-caught mutant in scope: also those only the widened break found, so an approved mutant never becomes
+   * task A's work.
+   */
+  readonly approvedKeysOf?: (keys: readonly string[]) => Promise<ReadonlySet<string>>;
   /** Breaks the given (widened) ranges and returns their mutants: the Breaker, in practice. */
   readonly rebreak: (ranges: LineRange[]) => Promise<readonly Mutant[]>;
 }
@@ -146,7 +152,13 @@ export async function checkStartFix(input: StartFixInput): Promise<StartFixDecis
     };
   }
 
-  const notCaught = inScope.filter((mutant) => mutant.verdict === 'not_caught' && !approvedKeys.has(mutant.key));
+  const missed = inScope.filter((mutant) => mutant.verdict === 'not_caught');
+  const unknown = missed.filter((mutant) => !approvedKeys.has(mutant.key)).map((mutant) => mutant.key);
+  const looked = input.approvedKeysOf === undefined || unknown.length === 0 ? new Set<string>() : await input.approvedKeysOf(unknown);
+  const isApproved = (mutant: Mutant): boolean => approvedKeys.has(mutant.key) || looked.has(mutant.key);
+  const notCaught = missed.filter((mutant) => !isApproved(mutant));
+  const approved = missed.filter(isApproved);
+  const approvedText = approved.length > 0 ? ` (${String(approved.length)} approved as harmless)` : '';
   if (notCaught.length > 0) {
     return {
       ...base,
@@ -154,13 +166,11 @@ export async function checkStartFix(input: StartFixInput): Promise<StartFixDecis
       reason: 'not_caught',
       notCaught,
       message:
-        `the tests miss ${String(notCaught.length)} of ${String(inScope.length)} planted bugs (mutants) on line ${rangesText(effective)} of ${input.file}: ` +
+        `the tests miss ${String(notCaught.length)} of ${String(inScope.length)} planted bugs (mutants) on line ${rangesText(effective)} of ${input.file}${approvedText}: ` +
         notCaught.map(describeMutant).join('; '),
     };
   }
 
-  const approved = inScope.filter((mutant) => mutant.verdict === 'not_caught');
-  const approvedText = approved.length > 0 ? ` (${String(approved.length)} approved as harmless)` : '';
   return {
     ...base,
     allowed: true,

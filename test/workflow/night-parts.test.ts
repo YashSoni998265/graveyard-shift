@@ -16,6 +16,7 @@ import { InMemoryOmegaDurableTaskJournalStore } from '@future-agi/omega-core';
 import { IntentJournal } from '../../src/state/journal.ts';
 import { ApprovalInbox } from '../../src/state/approvals.ts';
 import type { ProveTaskAInput } from '../../src/roles/prover.ts';
+import type { Mutant } from '../../src/tools/stryker.ts';
 import { type FileJobInput, type GateContext, fileJob } from '../../src/workflow/file-job.ts';
 import { fileIdFor, planFiles, readPlan, scoutPractice } from '../../src/workflow/practice-scout.ts';
 import { PreflightError, permissionDecision, tirionChecks, tirionErrorText } from '../../src/workflow/preflight.ts';
@@ -399,6 +400,50 @@ describe('fileJob', () => {
     expect(again.status).toBe('fixed');
     expect(effectCounts(next.effects)['writer:a-1:src/pricing.ts']).toBeUndefined();
     expect(readFileSync(next.log.logPath, 'utf8')).toMatch(/task B may start on src\/pricing\.ts: all \d+ mutants on line .* caught \(2 approved as harmless\)/);
+  });
+
+  it('counts a mutant a person approved even when only the widened break finds it: never in task A\'s prompt or survivors', async () => {
+    const { input, effects, log } = await jobInput();
+    const inbox = new ApprovalInbox(join(fresh(), 'approvals.json'));
+    await inbox.ask([{ key: 'approved-widened-only', description: 'src/pricing.ts discountRate StringLiteral: "approved" → ""', repo: 'github.com/o/n' }]);
+    for (const item of await inbox.pending()) await inbox.approve(item.id, 'yash', 'only reachable by replacing a global');
+    const deps = fakeNightDeps(effects);
+    const survivors: string[][] = [];
+    let missed: readonly Mutant[] = [];
+    const outcome = await fileJob({
+      ...input,
+      approvals: inbox,
+      repo: 'github.com/o/n',
+      deps: {
+        ...deps,
+        // Break #1 finds nothing on the issues' lines, so start-fix widens them; only the widened break has the approved mutant.
+        // The widened break has the mutants the tests miss on the issues' lines (task A's work) and the approved one.
+        breakFile: async (options) => {
+          const result = await deps.breakFile(options);
+          if (options.label === 'mutants-1') {
+            missed = result.notCaught;
+            return { ...result, mutants: [], caught: [], notCaught: [], invalid: [] };
+          }
+          if (options.label !== 'mutants-1-widened') return result;
+          const [first] = result.mutants;
+          if (first === undefined) throw new Error('the fake Breaker found no mutant');
+          const approved = { ...first, key: 'approved-widened-only', original: '"approved"', replacement: '""', mutator: 'StringLiteral', status: 'Survived', verdict: 'not_caught' as const };
+          return { ...result, mutants: [...result.mutants, ...missed, approved], notCaught: [...result.notCaught, ...missed, approved] };
+        },
+        proveTaskA: (prove) => {
+          survivors.push(prove.survivors.map((mutant) => mutant.key));
+          return deps.proveTaskA(prove);
+        },
+      },
+    });
+    expect(outcome.status).toBe('fixed');
+    const text = readFileSync(log.logPath, 'utf8');
+    expect(text).toMatch(/the tests miss \d+ of \d+ planted bugs \(mutants\) on line .* of src\/pricing\.ts \(1 approved as harmless\)/);
+    expect(survivors.length).toBeGreaterThan(0);
+    expect(survivors.flat()).not.toContain('approved-widened-only');
+    const taskA = readFileSync(join(input.runDir, 'files', 'practice-src-pricing', 'writer-a-1', 'task.md'), 'utf8');
+    expect(taskA).not.toContain('"approved"');
+    expect(await inbox.pending()).toEqual([]);
   });
 
   it('pauses before a stage, and stops the file when the night ended while paused', async () => {

@@ -493,19 +493,19 @@ class FileRun {
 
   private async decide(label: string, ranges: readonly LineRange[], mutants: readonly Mutant[]): Promise<{ decisionPath: string; decision: StartFixDecision }> {
     const inbox = this.input.approvals;
-    const notCaught = mutants.filter((mutant) => mutant.verdict === 'not_caught').map((mutant) => mutant.key);
-    const approvedKeys = inbox === undefined || notCaught.length === 0 ? new Set<string>() : await inbox.approvedKeys(notCaught);
     let checked = await checkStartFix({
       file: this.file,
       source: readFileSync(join(this.packageDir, this.file), 'utf8'),
       ranges,
       mutants,
-      approvedKeys,
+      // Asked after widening, so a mutant only the widened break finds counts as approved too.
+      ...(inbox === undefined ? {} : { approvedKeysOf: (keys: readonly string[]) => inbox.approvedKeys(keys) }),
       rebreak: async (wide) => (await this.deps.breakFile({ ...this.breakOptions(), ranges: wide, label: `${label}-widened` })).mutants,
     });
     // Mutants the tests miss are no refusal at Break #1: they are task A's work. After task A they stop the file.
     if (!checked.allowed && checked.reason === 'not_caught') {
-      const where = `on line ${checked.ranges.map(formatRange).join(', ')} of ${this.file}`;
+      const approved = checked.inScope.filter((mutant) => mutant.verdict === 'not_caught').length - checked.notCaught.length;
+      const where = `on line ${checked.ranges.map(formatRange).join(', ')} of ${this.file}${approved > 0 ? ` (${String(approved)} approved as harmless)` : ''}`;
       const counts = `${String(checked.notCaught.length)} of ${String(checked.inScope.length)} planted bugs (mutants)`;
       const list = checked.notCaught.map(describeMutant).join('; ');
       let message = `the tests still miss ${counts} ${where} after task A: task B may not start: ${list}`;
