@@ -22,6 +22,8 @@ export interface FileChange {
   readonly binary: boolean;
   readonly addedLines: readonly string[];
   readonly deletedLineCount: number;
+  /** The deleted lines themselves (a rewritten line is deleted and added), when the change came from a diff. */
+  readonly deletedLines?: readonly string[];
 }
 
 export interface DiffRules {
@@ -162,19 +164,22 @@ function headerPath(line: string): string {
 /** Reads `git diff --no-renames --unified=0` output into file changes. */
 export function parseUnifiedDiff(text: string): FileChange[] {
   const changes: FileChange[] = [];
-  let current: { path: string; status: FileChange['status']; binary: boolean; addedLines: string[]; deletedLineCount: number } | undefined;
+  let current: { path: string; status: FileChange['status']; binary: boolean; addedLines: string[]; deletedLineCount: number; deletedLines: string[] } | undefined;
   let inHunk = false;
   for (const line of text.split('\n')) {
     if (line.startsWith(DIFF_HEADER)) {
       if (current !== undefined) changes.push(current);
-      current = { path: headerPath(line), status: 'modified', binary: false, addedLines: [], deletedLineCount: 0 };
+      current = { path: headerPath(line), status: 'modified', binary: false, addedLines: [], deletedLineCount: 0, deletedLines: [] };
       inHunk = false;
       continue;
     }
     if (current === undefined) continue;
     if (inHunk) {
       if (line.startsWith('+')) current.addedLines.push(line.slice(1));
-      else if (line.startsWith('-')) current.deletedLineCount += 1;
+      else if (line.startsWith('-')) {
+        current.deletedLineCount += 1;
+        current.deletedLines.push(line.slice(1));
+      }
       else if (line.startsWith('@@')) inHunk = true;
       continue;
     }

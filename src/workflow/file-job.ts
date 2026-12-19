@@ -178,6 +178,11 @@ class StopFile extends Error {
   }
 }
 
+/** The Writer's own account of a run (Tirion's last message), for the Prover agent's review of test changes. */
+function writerSummary(run: { readonly finalText?: string }): { writerSummary?: string } {
+  return run.finalText === undefined ? {} : { writerSummary: run.finalText };
+}
+
 function shortReason(text: string): string {
   const line = text.replaceAll(/\s+/g, ' ').trim();
   return line.length > MAX_REASON_CHARS ? `${line.slice(0, MAX_REASON_CHARS - 1)}…` : line;
@@ -488,19 +493,19 @@ class FileRun {
 
   private async decide(label: string, ranges: readonly LineRange[], mutants: readonly Mutant[]): Promise<{ decisionPath: string; decision: StartFixDecision }> {
     const inbox = this.input.approvals;
-    const notCaught = mutants.filter((mutant) => mutant.verdict === 'not_caught').map((mutant) => mutant.key);
-    const approvedKeys = inbox === undefined || notCaught.length === 0 ? new Set<string>() : await inbox.approvedKeys(notCaught);
     let checked = await checkStartFix({
       file: this.file,
       source: readFileSync(join(this.packageDir, this.file), 'utf8'),
       ranges,
       mutants,
-      approvedKeys,
+      // Asked after widening, so a mutant only the widened break finds counts as approved too.
+      ...(inbox === undefined ? {} : { approvedKeysOf: (keys: readonly string[]) => inbox.approvedKeys(keys) }),
       rebreak: async (wide) => (await this.deps.breakFile({ ...this.breakOptions(), ranges: wide, label: `${label}-widened` })).mutants,
     });
     // Mutants the tests miss are no refusal at Break #1: they are task A's work. After task A they stop the file.
     if (!checked.allowed && checked.reason === 'not_caught') {
-      const where = `on line ${checked.ranges.map(formatRange).join(', ')} of ${this.file}`;
+      const approved = checked.inScope.filter((mutant) => mutant.verdict === 'not_caught').length - checked.notCaught.length;
+      const where = `on line ${checked.ranges.map(formatRange).join(', ')} of ${this.file}${approved > 0 ? ` (${String(approved)} approved as harmless)` : ''}`;
       const counts = `${String(checked.notCaught.length)} of ${String(checked.inScope.length)} planted bugs (mutants)`;
       const list = checked.notCaught.map(describeMutant).join('; ');
       let message = `the tests still miss ${counts} ${where} after task A: task B may not start: ${list}`;
@@ -560,7 +565,7 @@ class FileRun {
   private async writerLoop(
     task: WriterTask,
     prompt: string,
-    prove: (attempt: number) => Promise<ProverVerdict>,
+    prove: (attempt: number, run: Awaited<ReturnType<FileJobDeps['runWriter']>>) => Promise<ProverVerdict>,
     stop?: (verdict: ProverVerdict) => Promise<boolean>,
     labelPrefix: string = task.toLowerCase(),
   ): Promise<{ verdict: ProverVerdict; handbacks: number; sessionId?: string }> {
@@ -570,7 +575,7 @@ class FileRun {
     const writer = { task, file: this.file, workDir: this.input.workDir, outDir: this.outDir, model: this.input.settings.writerModel, log: this.input.log };
     let run = await this.deps.runWriter({ ...writer, prompt, label: `${prefix}-1` });
     for (let handback = 0; ; handback += 1) {
-      const verdict = await prove(handback + 1);
+      const verdict = await prove(handback + 1, run);
       if (verdict.passed || handback >= budget || run.sessionId === undefined || (stop !== undefined && (await stop(verdict)))) {
         return { verdict, handbacks: handback, ...(run.sessionId === undefined ? {} : { sessionId: run.sessionId }) };
       }
@@ -607,8 +612,8 @@ class FileRun {
       testCommand: commandWithEnv(settings.testCommand, settings.env),
       maxTestLines: settings.maxTestLinesPerFile,
     });
-    const { verdict, handbacks } = await this.writerLoop('A', prompt, (attempt) =>
-      this.deps.proveTaskA({ ...this.proverInput(`mutants-${String(attempt + 1)}`), ranges: decision.ranges, survivors: decision.notCaught }),
+    const { verdict, handbacks } = await this.writerLoop('A', prompt, (attempt, run) =>
+      this.deps.proveTaskA({ ...this.proverInput(`mutants-${String(attempt + 1)}`), ranges: decision.ranges, survivors: decision.notCaught, ...writerSummary(run) }),
     );
     if (!verdict.passed) await this.fileForTheMorning(decision.notCaught, verdict.breakResult?.mutants);
     const mutantsPath = verdict.breakResult?.summaryPath;
@@ -698,8 +703,8 @@ class FileRun {
       testCommand: commandWithEnv(settings.testCommand, settings.env),
       maxTestLines: settings.maxTestLinesPerFile,
     });
-    const { verdict: proven, handbacks } = await this.writerLoop('A', prompt, async (attempt) => {
-      const verdict = await this.deps.proveTaskA({ ...this.proverInput(`mutants-r-${String(attempt)}`), ranges: gate.ranges, survivors: [] });
+    const { verdict: proven, handbacks } = await this.writerLoop('A', prompt, async (attempt, run) => {
+      const verdict = await this.deps.proveTaskA({ ...this.proverInput(`mutants-r-${String(attempt)}`), ranges: gate.ranges, survivors: [], ...writerSummary(run) });
       const still = (this.deps.brokenCrewTests === undefined ? await crewImplementationTests(this.input.workDir, settings.packagePath) : []).filter((test) =>
         broken.some((old) => old.file === test.file && old.name === test.name),
       );

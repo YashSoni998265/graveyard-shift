@@ -7,6 +7,7 @@
 //
 // Every value goes into the workflow as a JSON string or after a strict check, and no value may hold a GitHub
 // expression (`${{`) or a line break, so a settings file cannot add steps or read the target's secrets.
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
 import type { GraveyardConfig } from '../config.ts';
@@ -22,7 +23,17 @@ export const CONVERTER_TARGET_PATH = '.github/graveyard-shift/stryker-to-sonar.m
 /** Test files SonarQube should not count as source when they sit next to it. */
 export const SONAR_TEST_EXCLUSIONS = ['**/*.test.*', '**/*.spec.*', '**/__tests__/**', '**/__mocks__/**'];
 
+/**
+ * The Node version the target's CI runs unless `ci.node_version` says otherwise (the cache key names it: node_modules
+ * built for one Node may not suit another).
+ */
+export const CI_NODE_VERSION = '22.18';
+
+/** actions/cache, pinned to a commit like the other actions. */
+export const CACHE_ACTION = 'actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3';
+
 const PATH_PART = /^[\w.-]+$/;
+const GLOB_PART = /^[\w.*-]+$/;
 const SONAR_KEY = /^[\w.:-]+$/;
 
 /** Thrown when a setting cannot go into the workflow safely. */
@@ -57,6 +68,68 @@ function safePath(name: string, value: string): string {
   return path;
 }
 
+/** A cache path: a plain relative path whose parts may hold `*`. */
+function cachePath(value: string): string {
+  const path = posix.normalize(value.endsWith('/') ? value.slice(0, -1) : value);
+  const parts = path.split('/');
+  if (!parts.every((part) => GLOB_PART.test(part)) || parts.includes('..') || path.startsWith('/')) {
+    throw new TargetCiError(`ci.cache.paths "${value}" must be a plain relative path (letters, digits, . _ - / *)`);
+  }
+  return path;
+}
+
+/** The CI's Node version: `ci.node_version`, or CI_NODE_VERSION. */
+export function nodeVersion(config: GraveyardConfig): string {
+  const version = config.ci?.node_version ?? CI_NODE_VERSION;
+  if (!/^\d+(\.\d+){0,2}$/.test(version)) throw new TargetCiError(`ci.node_version "${version}" is not a Node version`);
+  return version;
+}
+
+/**
+ * The step that keeps the dependencies between runs (`ci.cache`), keyed by the OS, the Node version, the install command
+ * and the hash of the key files (the lockfile): a change to any of them starts afresh. Empty without `ci.cache`.
+ */
+export function cacheStep(config: GraveyardConfig, installCommand: string): string {
+  const cache = config.ci?.cache;
+  if (cache === undefined) return '';
+  const paths = cache.paths.map(cachePath);
+  const keyFiles = cache.key_files.map((file) => `'${safePath('ci.cache.key_files', file)}'`).join(', ');
+  const install = createHash('sha256').update(installCommand).digest('hex').slice(0, 12);
+  return [
+    '      # The dependencies, kept between runs: with the same lockfile and install command the install finds them in place.',
+    '      - name: Cache the dependencies',
+    `        uses: ${CACHE_ACTION}`,
+    '        with:',
+    '          path: |',
+    ...paths.map((path) => `            ${path}`),
+    `          key: graveyard-deps-\${{ runner.os }}-node${nodeVersion(config)}-${install}-\${{ hashFiles(${keyFiles}) }}`,
+  ].join('\n');
+}
+
+/**
+ * Vitest's coverage needs @vitest/coverage-v8. A target without it (Actual's loot-core) gets the one matching its own
+ * Vitest, installed in `.graveyard-tools/` and linked into the repo's node_modules: its package.json and lockfile stay
+ * untouched. Empty for Jest, whose coverage is built in.
+ */
+export function coverageProviderStep(testRunner: TestRunner, packagePath: string): string {
+  if (testRunner !== 'vitest') return '';
+  return [
+    "      # Vitest's coverage provider, when the target has none: the version matching its Vitest, in a folder of its own.",
+    '      - name: Coverage provider (when the target has none)',
+    `        working-directory: ${packagePath}`,
+    '        run: |',
+    `          if node --input-type=module -e "import.meta.resolve('@vitest/coverage-v8')" 2>/dev/null; then`,
+    '            echo "the target has @vitest/coverage-v8"',
+    '          else',
+    `            version="$(node -p "require('vitest/package.json').version")"`,
+    '            npm install --prefix "$GITHUB_WORKSPACE/.graveyard-tools" --no-package-lock --no-audit --no-fund --legacy-peer-deps "@vitest/coverage-v8@$version"',
+    '            mkdir -p "$GITHUB_WORKSPACE/node_modules/@vitest"',
+    '            ln -sfn "$GITHUB_WORKSPACE/.graveyard-tools/node_modules/@vitest/coverage-v8" "$GITHUB_WORKSPACE/node_modules/@vitest/coverage-v8"',
+    '            echo "installed @vitest/coverage-v8@$version, for Vitest $version"',
+    '          fi',
+  ].join('\n');
+}
+
 function sonarKey(name: string, value: string): string {
   if (!SONAR_KEY.test(value)) throw new TargetCiError(`${name} "${value}" is not a SonarQube key`);
   return value;
@@ -69,12 +142,16 @@ export function templateValues(config: GraveyardConfig): Record<string, string> 
   const packagePath = safePath('package_path', config.package_path);
   const allowed = config.allowed_paths.map((path) => safePath('allowed_paths', path));
   for (const [name, value] of Object.entries(config.env)) checkText(`env.${name}`, value);
+  const installCommand = config.ci?.install_command === undefined ? checkText('install_command', config.install_command) : checkText('ci.install_command', config.ci.install_command);
   return {
     REPO: checkText('repo', config.repo),
     BASE_BRANCH: JSON.stringify(checkText('base_branch', config.base_branch)),
     ENV: JSON.stringify(config.env),
+    NODE_VERSION: nodeVersion(config),
     PACKAGE_PATH: packagePath,
-    INSTALL_COMMAND: JSON.stringify(checkText('install_command', config.install_command)),
+    CACHE_STEP: cacheStep(config, installCommand),
+    INSTALL_COMMAND: JSON.stringify(installCommand),
+    COVERAGE_PROVIDER_STEP: coverageProviderStep(config.test_runner, packagePath),
     COVERAGE_COMMAND: JSON.stringify(coverageCommand(checkText('test_command', config.test_command), config.test_runner)),
     CONVERTER: CONVERTER_TARGET_PATH,
     INCLUDE_ARGS: allowed.map((path) => `--include ${path}`).join(' '),
@@ -99,9 +176,14 @@ export function fillTemplate(template: string, values: Readonly<Record<string, s
   return filled;
 }
 
-/** The target's workflow, from the template and its settings. */
+/** The target's workflow, from the template and its settings; a step left out leaves no blank line. */
 export function renderTargetCi(config: GraveyardConfig, template: string = readFileSync(TEMPLATE_PATH, 'utf8')): string {
-  return fillTemplate(template, templateValues(config));
+  const values = templateValues(config);
+  const lines = template.split('\n').filter((line) => {
+    const whole = /^%%([A-Z_]+)%%$/.exec(line);
+    return whole === null || values[whole[1] ?? ''] !== '';
+  });
+  return fillTemplate(lines.join('\n'), values);
 }
 
 export interface TargetFile {

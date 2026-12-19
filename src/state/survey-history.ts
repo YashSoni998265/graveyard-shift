@@ -1,16 +1,21 @@
 // The survey history (state/survey-history.jsonl): every part of the mutation survey any run measured, so the survey
 // carries on across runs instead of starting again at the top of the ranked list. A part is a line range of one file,
-// measured at one commit of the target; a part already measured at the same commit is never measured again, and
-// survey.md shows the whole test-strength map so far, with the run that measured each file.
+// keyed by the file's own content: its git blob hash at the commit it was measured at (the commit is kept too). A
+// commit that does not change the file (a CI pull request, a morning merge of another file's fix) keeps its parts; a
+// change to the file measures it again. The tests may have changed since a part was measured, so survey.md shows the
+// whole test-strength map so far with the run (and commit) that measured each file.
 //
-// One JSON entry per line, appended synchronously, each keyed by repo, file, line range and commit:
+// One JSON entry per line, appended synchronously, each keyed by repo, file, line range and blob:
 //   - `started` before Stryker runs on a part; a `started` with nothing after it is a part a crash cut off;
 //   - `done` with the part's counts and its functions with surviving mutants;
 //   - `interrupted` when the run stopped the part on purpose (`gate`: paused to read a pull request's gate; `end`: the
 //     run's time ran out), so the run that redoes it can say why;
-//   - `no_tests` for a whole file no test reaches with the target's test command (never tried again at that commit);
+//   - `no_tests` for a whole file no test reaches with the target's test command (not tried again at that commit; it is
+//     keyed by the commit, not the blob, because a new test elsewhere can reach the file without changing it);
 //   - `failed` for any other Stryker failure, with the last lines of its output (tried again by a later run).
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+//
+// Entries written before parts were keyed by content have no `blob` and match nothing until `rekey` adds it.
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { type LineRange, mergeRanges } from '../tools/source.ts';
 
@@ -33,7 +38,13 @@ interface EntryKey {
   readonly file: string;
   readonly startLine: number;
   readonly endLine: number;
+  /** The commit of the target the part was measured at. */
   readonly commit: string;
+  /**
+   * The git blob hash of the file as measured (`git rev-parse <commit>:<path>` for a clean work folder): what a part is
+   * keyed by. Absent only on entries from before parts were keyed by content.
+   */
+  readonly blob?: string;
 }
 
 interface EntryBase extends EntryKey {
@@ -74,8 +85,9 @@ function sameFile(entry: EntryKey, repo: string, file: string): boolean {
 }
 
 function sameRange(a: EntryKey, b: EntryKey): boolean {
-  return a.startLine === b.startLine && a.endLine === b.endLine && a.commit === b.commit;
+  return a.startLine === b.startLine && a.endLine === b.endLine && a.blob !== undefined && a.blob === b.blob;
 }
+
 
 export class SurveyHistory {
   readonly path: string;
@@ -110,14 +122,14 @@ export class SurveyHistory {
     this.entries.push(entry);
   }
 
-  /** The parts of a file measured at `commit`, oldest first. */
-  doneParts(repo: string, file: string, commit: string): DonePart[] {
-    return this.entries.filter((entry): entry is DonePart => entry.event === 'done' && sameFile(entry, repo, file) && entry.commit === commit);
+  /** The parts of a file measured with its content at `blob` (at any commit), oldest first. */
+  doneParts(repo: string, file: string, blob: string): DonePart[] {
+    return this.entries.filter((entry): entry is DonePart => entry.event === 'done' && sameFile(entry, repo, file) && entry.blob === blob);
   }
 
-  /** The lines of a file measured at `commit`, merged. */
-  doneRanges(repo: string, file: string, commit: string): LineRange[] {
-    const parts = this.doneParts(repo, file, commit);
+  /** The lines of a file measured with its content at `blob`, merged. */
+  doneRanges(repo: string, file: string, blob: string): LineRange[] {
+    const parts = this.doneParts(repo, file, blob);
     return parts.length === 0 ? [] : mergeRanges(parts.map((part) => ({ startLine: part.startLine, endLine: part.endLine })));
   }
 
@@ -129,11 +141,12 @@ export class SurveyHistory {
   }
 
   /**
-   * Why lines `range` of a file are measured again at `commit`: the last unfinished attempt on lines that overlap them
-   * (a crash, a pause for a gate, or the end of a run), with the run it happened in; undefined when none was cut off.
+   * Why lines `range` of a file are measured again with its content at `blob`: the last unfinished attempt on lines that
+   * overlap them (a crash, a pause for a gate, or the end of a run), with the run it happened in; undefined when none was
+   * cut off.
    */
-  redoReason(repo: string, file: string, commit: string, range: LineRange): { why: RedoReason; run: string } | undefined {
-    const attempts = this.entries.filter((entry) => sameFile(entry, repo, file) && entry.commit === commit && overlaps(entry, range));
+  redoReason(repo: string, file: string, blob: string, range: LineRange): { why: RedoReason; run: string } | undefined {
+    const attempts = this.entries.filter((entry) => sameFile(entry, repo, file) && entry.blob === blob && overlaps(entry, range));
     const startIndex = attempts.findLastIndex((entry) => entry.event === 'started');
     const lastStart = attempts[startIndex];
     if (lastStart === undefined) return undefined;
@@ -158,6 +171,28 @@ export class SurveyHistory {
     }
     return lines === 0 ? undefined : ms / lines;
   }
+
+  /**
+   * Keys the entries that have no blob yet by their file's content: `blobOf` gives the file's blob hash at the entry's
+   * commit (undefined when it cannot be found: that entry is left as it was). Rewrites the file whole, through a
+   * temporary file, so a crash leaves the old history or the new one. Returns how many entries it keyed.
+   */
+  rekey(blobOf: (entry: { readonly repo: string; readonly file: string; readonly commit: string }) => string | undefined): number {
+    let keyed = 0;
+    const entries = this.entries.map((entry) => {
+      if (entry.blob !== undefined) return entry;
+      const blob = blobOf(entry);
+      if (blob === undefined) return entry;
+      keyed += 1;
+      return { ...entry, blob };
+    });
+    if (keyed === 0) return 0;
+    const temporary = `${this.path}.rekey`;
+    writeFileSync(temporary, entries.map((entry) => `${JSON.stringify(entry)}\n`).join(''));
+    renameSync(temporary, this.path);
+    this.entries = entries;
+    return keyed;
+  }
 }
 
 /** A file of a run's survey.json from before the survey history: one whole file per entry. */
@@ -178,20 +213,27 @@ function count(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : 0;
 }
 
+/** A file's line count and git blob hash at a commit. */
+export interface FileAtCommit {
+  readonly lines: number;
+  readonly blob: string;
+}
+
 /**
- * Adds the files an earlier run surveyed whole (its survey.json, before the history existed) as one part each, so the
- * next run does not measure them again at the same commit. Files it cut off or that failed are not added: they are
- * measured again. `fileLines` gives a file's line count at a commit. Returns how many files it added.
+ * Adds the files an earlier run surveyed whole (its survey.json, before the history existed) as one part each, keyed by
+ * the file's blob at the commit it was measured at, so no later run measures them again until they change. Files it cut
+ * off or that failed are not added: they are measured again. `fileAt` gives a file's line count and blob at a commit.
+ * Returns how many files it added.
  */
-export function importRunSurvey(history: SurveyHistory, surveyJson: unknown, run: string, fileLines: (repo: string, file: string, commit: string) => number): number {
+export function importRunSurvey(history: SurveyHistory, surveyJson: unknown, run: string, fileAt: (repo: string, file: string, commit: string) => FileAtCommit): number {
   const files = (surveyJson as { files?: unknown } | null)?.files;
   if (!Array.isArray(files)) throw new TypeError('not a survey.json: it has no files list');
   let added = 0;
   for (const raw of files as OldSurveyFile[]) {
     if (raw.status !== 'done' || typeof raw.repo !== 'string' || typeof raw.file !== 'string' || typeof raw.commit !== 'string') continue;
     const { repo, file, commit } = raw;
-    const lines = fileLines(repo, file, commit);
-    if (history.doneRanges(repo, file, commit).some((range) => range.startLine <= 1 && range.endLine >= lines)) continue;
+    const { lines, blob } = fileAt(repo, file, commit);
+    if (history.doneRanges(repo, file, blob).some((range) => range.startLine <= 1 && range.endLine >= lines)) continue;
     history.add({
       event: 'done',
       repo,
@@ -199,6 +241,7 @@ export function importRunSurvey(history: SurveyHistory, surveyJson: unknown, run
       startLine: 1,
       endLine: lines,
       commit,
+      blob,
       run,
       fileLines: lines,
       at: new Date().toISOString(),

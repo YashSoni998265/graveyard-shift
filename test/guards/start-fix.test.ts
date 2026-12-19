@@ -135,6 +135,43 @@ describe('checkStartFix', () => {
       expect(decision.inScope).toHaveLength(2);
     });
 
+    it('counts a mutant only the widened break finds as approved when a person approved it, so it is never task A\'s work', async () => {
+      // Like Actual's months.ts: the issue's line (3) has no mutant, the widened function has two the tests miss, and a
+      // person approved one of them in the inbox. The inbox is asked after widening, for every not-caught mutant in scope.
+      const approvedOne = mutant({ line: 5, status: 'Survived', original: 'y = 1', replacement: '' });
+      const other = mutant({ line: 7, status: 'Survived', original: 'y', replacement: '0' });
+      const asked: string[][] = [];
+      const approvedKeysOf = (keys: readonly string[]): Promise<ReadonlySet<string>> => {
+        asked.push([...keys]);
+        return Promise.resolve(new Set(keys.filter((key) => key === approvedOne.key)));
+      };
+      const decision = await checkStartFix({
+        file: 'src/a.ts',
+        source: SOURCE,
+        ranges: [{ startLine: 3, endLine: 3 }],
+        mutants: [],
+        approvedKeysOf,
+        rebreak: rebreakWith([mutant({ line: 4 }), approvedOne, other]),
+      });
+      expect(asked).toEqual([[approvedOne.key, other.key]]);
+      if (decision.allowed || decision.reason !== 'not_caught') throw new Error('expected a not_caught refusal');
+      expect(decision.notCaught).toEqual([other]);
+      expect(decision.message).toMatch(/^the tests miss 1 of 3 planted bugs \(mutants\) on line 2-8 of src\/a\.ts \(1 approved as harmless\): /);
+      expect(decision.message).not.toContain('y = 1');
+
+      // Once the other one is caught (after task A), task B may start: the approved one does not stop it.
+      const after = await checkStartFix({
+        file: 'src/a.ts',
+        source: SOURCE,
+        ranges: [{ startLine: 3, endLine: 3 }],
+        mutants: [],
+        approvedKeysOf,
+        rebreak: rebreakWith([mutant({ line: 4 }), approvedOne, { ...other, status: 'Killed', verdict: 'caught' }]),
+      });
+      expect(after).toMatchObject({ allowed: true, approved: [approvedOne] });
+      expect(asked.at(-1)).toEqual([approvedOne.key]);
+    });
+
     it('refuses "nothing to prove" when the function has no mutants either', async () => {
       const decision = await checkStartFix({
         file: 'src/a.ts',

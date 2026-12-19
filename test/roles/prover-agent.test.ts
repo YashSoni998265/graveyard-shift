@@ -82,7 +82,7 @@ describe('the Prover agent', () => {
       model: 'claude-sonnet-5-5',
       secrets: new Secrets({}),
       log: night,
-      provider: model(['run_checks', 'read_new_tests'], '{"review": {"verdict": "ok", "notes": ["one boundary test per survivor, clear names"]}}', seen),
+      provider: model(['run_checks', 'read_test_changes'], '{"review": {"verdict": "ok", "notes": ["one boundary test per survivor, clear names"]}}', seen),
       checks: {
         proveTaskA: () => {
           runs += 1;
@@ -103,13 +103,87 @@ describe('the Prover agent', () => {
     const agent = proverAgent({
       model: 'claude-sonnet-5-5',
       secrets: new Secrets({}),
-      provider: model(['run_checks', 'read_new_tests'], '{"review": {"verdict": "revise", "notes": ["the second test repeats the first with the same input"]}}', []),
+      provider: model(['run_checks', 'read_test_changes'], '{"review": {"verdict": "revise", "notes": ["the second test repeats the first with the same input"]}}', []),
       checks: { proveTaskA: () => Promise.resolve(PASSED_A) },
     });
     const verdict = await agent.proveTaskA(INPUT_A);
     expect(verdict.passed).toBe(false);
     expect(verdict.reasons).toEqual(['the new tests need a revision: the second test repeats the first with the same input']);
     expect(verdict.checks.at(-1)?.outcome).toBe('failed');
+  });
+
+  describe('tests the Writer removes or rewrites', () => {
+    // P10b's proof run: Writer A removed the crew's spy test and added nothing; the agent saw no added lines and said
+    // there was "nothing new to check". Now it is shown the removed lines and the Writer's reason, and judges the removal.
+    const SPY_TEST = [
+      "    test('every range bound and a plain number are checked with isNaN as written', () => {",
+      "      const spy = jest.spyOn(globalThis, 'isNaN');",
+      '      expect(spy).toHaveBeenCalledWith(58);',
+      '    });',
+    ];
+    const REMOVED_A: ProverVerdict = {
+      ...PASSED_A,
+      checks: [{ id: 'diff_guard', outcome: 'passed', detail: '1 file(s), 4 lines changed' }],
+      changes: [{ path: 'tests/CronExpressionParser.test.ts', status: 'modified', binary: false, addedLines: [], deletedLineCount: 4, deletedLines: SPY_TEST }],
+    };
+    const WHY = 'I removed the isNaN spy test: no input and output check can show what it watched; "a range bound that is not a plain number" still checks the error.';
+
+    function removalAgent(answer: string, seen: string[], night?: NightLog) {
+      return proverAgent({
+        model: 'claude-sonnet-5-5',
+        secrets: new Secrets({}),
+        ...(night === undefined ? {} : { log: night }),
+        provider: model(['run_checks', 'read_test_changes'], answer, seen),
+        checks: { proveTaskA: () => Promise.resolve(REMOVED_A) },
+      });
+    }
+
+    it("shows the agent the removed lines and the Writer's reason, and records a removal it finds right", async () => {
+      const seen: string[] = [];
+      const night = log();
+      const agent = removalAgent('{"review": {"verdict": "ok", "notes": []}, "removal": {"verdict": "right", "why": "it spied on isNaN; the range-bound error test still checks the behaviour"}}', seen, night);
+      const verdict = await agent.proveTaskA({ ...INPUT_A, packagePath: '.', file: 'src/CronExpressionParser.ts', writerSummary: WHY });
+      // The tool's result reaches the model as a JSON string.
+      const shown = JSON.parse(JSON.parse(seen[1] ?? '"\\"\\""') as string) as string;
+      expect(shown).toContain("The Writer's own account of this run (its last message): I removed the isNaN spy test");
+      expect(shown).toContain('The Writer removed or rewrote 4 test line(s): judge the removal');
+      expect(shown).toContain("lines removed or rewritten (as they were before):\n    test('every range bound and a plain number are checked with isNaN as written', () => {");
+      expect(shown).toContain("jest.spyOn(globalThis, 'isNaN')");
+      expect(verdict.passed).toBe(true);
+      expect(verdict.checks.at(-1)).toEqual({
+        id: 'tests_removal_review',
+        outcome: 'passed',
+        detail: '4 test line(s) removed or rewritten: right — it spied on isNaN; the range-bound error test still checks the behaviour',
+      });
+      expect(readFileSync(night.logPath, 'utf8')).toContain("task A: passed — the Prover agent's review of the test lines removed or rewritten in src/CronExpressionParser.ts");
+    });
+
+    it('hands back a removal the agent finds wrong, though every check passed', async () => {
+      const agent = removalAgent('{"review": {"verdict": "ok", "notes": []}, "removal": {"verdict": "wrong", "why": "no remaining test checks that 58 is accepted as a range bound"}}', []);
+      const verdict = await agent.proveTaskA({ ...INPUT_A, writerSummary: WHY });
+      expect(verdict.passed).toBe(false);
+      expect(verdict.reasons).toEqual(['a removed or rewritten test should stay: no remaining test checks that 58 is accepted as a range bound']);
+      expect(verdict.checks.at(-1)?.outcome).toBe('failed');
+    });
+
+    it('says so when the agent gives no judgment of a removal, or cannot be used; no removal means no removal check', async () => {
+      const silent = await removalAgent('{"review": {"verdict": "ok", "notes": []}}', []).proveTaskA({ ...INPUT_A });
+      expect(silent.passed).toBe(true);
+      expect(silent.checks.at(-1)).toEqual({ id: 'tests_removal_review', outcome: 'skipped', detail: '4 test line(s) removed or rewritten; the agent gave no judgment of the removal' });
+      const unused = proverAgent({ model: 'claude-sonnet-5-5', secrets: new Secrets({}), checks: { proveTaskA: () => Promise.resolve(REMOVED_A) } });
+      expect((await unused.proveTaskA(INPUT_A)).checks.map((check) => [check.id, check.outcome])).toEqual([
+        ['diff_guard', 'passed'],
+        ['tests_review', 'skipped'],
+        ['tests_removal_review', 'skipped'],
+      ]);
+      const added = proverAgent({
+        model: 'claude-sonnet-5-5',
+        secrets: new Secrets({}),
+        provider: model(['run_checks', 'read_test_changes'], '{"review": {"verdict": "ok", "notes": []}}', []),
+        checks: { proveTaskA: () => Promise.resolve(PASSED_A) },
+      });
+      expect((await added.proveTaskA(INPUT_A)).checks.map((check) => check.id)).not.toContain('tests_removal_review');
+    });
   });
 
   it("writes the hand-back reasons when a check failed; the code's verdict stands", async () => {
@@ -161,5 +235,7 @@ describe('the Prover agent', () => {
     expect(parseProverAnswer('no json')).toEqual({ reasons: [] });
     expect(parseProverAnswer('```json\n{"reasons": ["a", 3, ""], "review": {"verdict": "maybe"}}\n```')).toEqual({ reasons: ['a'] });
     expect(parseProverAnswer('{"review": {"verdict": "revise", "notes": ["dup"]}}')).toEqual({ reasons: [], review: { verdict: 'revise', notes: ['dup'] } });
+    expect(parseProverAnswer('{"removal": {"verdict": "wrong", "why": "still needed"}}')).toEqual({ reasons: [], removal: { verdict: 'wrong', why: 'still needed' } });
+    expect(parseProverAnswer('{"removal": {"verdict": "fine"}}')).toEqual({ reasons: [] });
   });
 });

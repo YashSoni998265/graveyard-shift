@@ -19,6 +19,9 @@ min_hours: 6                         # the night ends at the later of stop_at an
 report: { discord_webhook_env: DISCORD_WEBHOOK_URL }
 dry_run: false                       # true = only report what it would do
 survey_only: false                   # true = only the mutation survey: no pull requests (a fork without its CI yet)
+# ci:                                # optional, the target's CI only (npm run target-ci); it sets the night's pace
+#   install_command: yarn workspaces focus my-package   # default install_command: install no more than the tests need
+#   cache: { paths: [node_modules, .yarn/cache], key_files: [yarn.lock] }   # kept between runs (actions/cache)
 models:
   writer: claude-sonnet-5-5          # Tirion's model at night
   scout: claude-haiku-5-5

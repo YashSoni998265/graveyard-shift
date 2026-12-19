@@ -61,6 +61,27 @@ const targetEnv = z
   )
   .default({});
 
+// A path in the target repo that may hold `*`, like packages/*/node_modules.
+const cachePath = nonEmpty.refine(
+  (value) => !value.startsWith('/') && !value.split('/').includes('..') && /^[\w.*/-]+$/.test(value),
+  'must be a path inside the repo (relative, without ".."; letters, digits, . _ - / and *)',
+);
+
+/** Settings for the target's CI only (npm run target-ci); the night itself uses install_command. */
+const targetCi = z.strictObject({
+  /** The CI's install; install_command by default. Install no more than the tests need: CI sets the night's pace. */
+  install_command: nonEmpty.optional(),
+  /** The Node version the CI runs, like the target's own .nvmrc (`24.22.1`); 22.18 by default. */
+  node_version: z.string().regex(/^\d+(\.\d+){0,2}$/, 'must be a Node version, like 24.22.1').optional(),
+  /** What the CI keeps between runs (actions/cache), keyed by the hash of `key_files` (lockfiles). */
+  cache: z
+    .strictObject({
+      paths: z.array(cachePath).min(1, 'must list at least one path'),
+      key_files: z.array(relativePath).min(1, 'must list at least one file, like the lockfile'),
+    })
+    .optional(),
+});
+
 export const configSchema = z.strictObject({
   repo: z.string().regex(GITHUB_REPO, 'must look like github.com/OWNER/NAME'),
   package_path: relativePath,
@@ -88,6 +109,7 @@ export const configSchema = z.strictObject({
   dry_run: z.boolean().default(false),
   /** Only the mutation survey for this target: no file jobs and no pull requests (for a fork without its CI yet). */
   survey_only: z.boolean().default(false),
+  ci: targetCi.optional(),
   models: z.strictObject({
     writer: model,
     scout: model,

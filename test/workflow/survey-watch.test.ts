@@ -180,15 +180,63 @@ describe('the survey', () => {
     // Another run at the same commit, in its own folder: src/a.ts is not measured again, and the map says which run did it.
     const second = setup('parts', parts(t, calls), t, '2026-12-19-2300');
     const s2 = second.survey();
+    // Until the files' blobs are loaded, every file counts as left; ready() loads them (runNext does too).
+    expect(s2.remaining().map((item) => item.file)).toEqual(['src/a.ts', 'src/b.ts']);
+    await s2.ready();
     expect(s2.remaining().map((item) => item.file)).toEqual(['src/b.ts']);
     await s2.runNext({ limitMs: 60 * MINUTE });
     expect(calls.at(-1)).toMatchObject({ file: 'src/b.ts', ranges: [{ startLine: 1, endLine: 4 }] });
     const map = readFileSync(join(second.runDir, 'survey.md'), 'utf8');
     expect(map).toContain('| 1 | o/n: src/a.ts | 12 of 12 | 6 | 3 | 3 | 50% | f1 (1, lines 2); f2 (1, lines 6); f3 (1, lines 10) | 2026-12-19 at c0ffee1 | 6 min |');
     expect(map).toContain('| 2 | o/n: src/b.ts | 4 of 12 | 2 | 1 | 1 | — | f1 (1, lines 2) (so far) | 2026-12-19-2300 at c0ffee1 | 2 min |');
-    // A new commit is measured again.
-    const moved = setup('parts', parts(t, calls), t, '2026-12-20', 'd00d002');
-    expect(moved.survey().remaining().map((item) => item.file)).toEqual(['src/a.ts', 'src/b.ts']);
+  });
+
+  it("keys every part by the file's content: a commit that does not change a file keeps its parts, a change measures it again", async () => {
+    const t = { value: Date.parse('2026-12-19T02:00:00Z') };
+    const calls: BreakFileOptions[] = [];
+    const first = setup('blobs', parts(t, calls), t);
+    const s = first.survey();
+    for (let part = 0; part < 3; part += 1) await s.runNext({ limitMs: 60 * MINUTE });
+    const [entry] = new SurveyHistory(first.historyPath).all();
+    // The blob is git's own hash of the file, and the commit is kept beside it.
+    const blob = execFileSync('git', ['-C', first.workDir, 'hash-object', 'src/a.ts'], { encoding: 'utf8' }).trim();
+    expect(entry).toMatchObject({ event: 'started', file: 'src/a.ts', commit: 'c0ffee1', blob });
+    expect(blob).toMatch(/^[0-9a-f]{40}$/);
+
+    // The next night is at another commit (a CI pull request merged): src/a.ts did not change, so it keeps its parts.
+    const merged = setup('blobs', parts(t, calls), t, '2026-12-20-2300', 'd00d002');
+    const tonight = merged.survey();
+    await tonight.ready();
+    expect(tonight.remaining().map((item) => item.file)).toEqual(['src/b.ts']);
+    tonight.writeMap();
+    expect(readFileSync(join(merged.runDir, 'survey.md'), 'utf8')).toContain('| 1 | o/n: src/a.ts | 12 of 12 | 6 | 3 | 3 | 50% | f1 (1, lines 2); f2 (1, lines 6); f3 (1, lines 10) | 2026-12-19 at c0ffee1 | 6 min |');
+
+    // A fix changes src/a.ts: it is measured again from the top, and the map says which run measured it, at which commit.
+    const fixed = setup('blobs', parts(t, calls), t, '2026-12-21-2300', 'f1xed03');
+    writeFileSync(join(fixed.workDir, 'src', 'a.ts'), `${readFileSync(join(fixed.workDir, 'src', 'a.ts'), 'utf8')}// changed\n`);
+    const after = fixed.survey();
+    await after.ready();
+    expect(after.remaining().map((item) => item.file)).toEqual(['src/a.ts', 'src/b.ts']);
+    expect(await after.runNext({ limitMs: 60 * MINUTE })).toMatchObject({ file: 'src/a.ts', part: { startLine: 1, endLine: 4 }, commit: 'f1xed03' });
+    expect(after.results().find((row) => row.file === 'src/a.ts')).toMatchObject({ status: 'partial', measuredLines: 4, measuredBy: [{ run: '2026-12-21-2300', commit: 'f1xed03' }] });
+  });
+
+  it("re-keys entries from before blobs by their file's content at their commit, and leaves the ones it cannot find", () => {
+    const historyPath = join(dir, 'rekey', 'survey-history.jsonl');
+    mkdirSync(join(dir, 'rekey'), { recursive: true });
+    const old = { event: 'done', repo: 'github.com/o/n', startLine: 1, endLine: 12, run: '2026-12-19', fileLines: 12, at: '2026-12-19T12:00:00Z', total: 2, caught: 1, notCaught: 1, invalid: 0, durationMs: 60_000, functions: [] };
+    writeFileSync(historyPath, [{ ...old, file: 'src/a.ts', commit: 'c0ffee1' }, { ...old, file: 'src/gone.ts', commit: 'c0ffee1' }, { ...old, file: 'src/b.ts', commit: 'c0ffee1', blob: 'kept' }].map((entry) => JSON.stringify(entry)).join('\n'));
+    const history = new SurveyHistory(historyPath);
+    const asked: string[] = [];
+    expect(history.rekey((entry) => (asked.push(`${entry.file}@${entry.commit}`), entry.file === 'src/a.ts' ? 'abc123' : undefined))).toBe(1);
+    expect(asked).toEqual(['src/a.ts@c0ffee1', 'src/gone.ts@c0ffee1']);
+    expect(history.doneRanges('github.com/o/n', 'src/a.ts', 'abc123')).toEqual([{ startLine: 1, endLine: 12 }]);
+    // Written to disk: a new reader sees the keys, and a second re-key has nothing to do.
+    const again = new SurveyHistory(historyPath);
+    expect(again.all().map((entry) => entry.blob)).toEqual(['abc123', undefined, 'kept']);
+    expect(again.rekey(() => 'abc123')).toBe(1);
+    expect(again.rekey(() => 'abc123')).toBe(0);
+    expect(existsSync(`${historyPath}.rekey`)).toBe(false);
   });
 
   it('loses only the part in progress to a gate, the end of a run or a crash, and says why it measures it again', async () => {
@@ -221,7 +269,11 @@ describe('the survey', () => {
     stop = 'crash';
     const next = setup('redo', fake, t, '2026-12-19-2300');
     void next.survey().runNext({ limitMs: 60 * MINUTE });
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    // Wait until the part has started (git hashes the files first), then "crash".
+    const historyPath = join(dir, 'redo', 'state', 'survey-history.jsonl');
+    for (let waited = 0; waited < 5_000 && new SurveyHistory(historyPath).all().at(-1)?.run !== '2026-12-19-2300'; waited += 10) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
     stop = 'none';
     const third = setup('redo', fake, t, '2026-12-20');
     await third.survey().runNext({ limitMs: 60 * MINUTE });
@@ -247,6 +299,7 @@ describe('the survey', () => {
       "survey: src/a.ts: no tests reach it with this target's test command (npx vitest run): Stryker's test run found no test that imports it; it is not tried again at c0ffee1",
     ]);
     const again = survey();
+    await again.ready();
     expect(again.remaining().map((item) => item.file)).toEqual(['src/b.ts']);
     expect(await again.runNext({ limitMs: 60 * MINUTE })).toMatchObject({ file: 'src/b.ts', status: 'no_tests' });
     expect(await again.runNext({ limitMs: 60 * MINUTE })).toBe('none');
@@ -290,8 +343,10 @@ describe('the survey', () => {
   it("takes in Run 1's whole files, so tonight does not measure them again at the same commit", async () => {
     const t = { value: Date.parse('2026-12-19T23:00:00Z') };
     const calls: BreakFileOptions[] = [];
-    const { survey, historyPath } = setup('import', parts(t, calls), t, '2026-12-19-2300');
+    const { survey, historyPath, workDir } = setup('import', parts(t, calls), t, '2026-12-19-2300');
     survey();
+    const blob = execFileSync('git', ['-C', workDir, 'hash-object', 'src/a.ts'], { encoding: 'utf8' }).trim();
+    const fileAt = (): { lines: number; blob: string } => ({ lines: 12, blob });
     const run1 = {
       files: [
         { repo: 'github.com/o/n', file: 'src/a.ts', status: 'done', commit: 'c0ffee1', total: 10, caught: 7, notCaught: 3, invalid: 0, durationMs: 60_000, weakest: [{ functionName: 'f2', notCaught: 3, lines: [6], example: 'x' }] },
@@ -299,9 +354,11 @@ describe('the survey', () => {
       ],
     };
     const history = new SurveyHistory(historyPath);
-    expect(importRunSurvey(history, run1, '2026-12-19', () => 12)).toBe(1);
-    expect(importRunSurvey(history, run1, '2026-12-19', () => 12)).toBe(0);
+    expect(importRunSurvey(history, run1, '2026-12-19', fileAt)).toBe(1);
+    expect(importRunSurvey(history, run1, '2026-12-19', fileAt)).toBe(0);
+    expect(history.all()[0]).toMatchObject({ commit: 'c0ffee1', blob: fileAt().blob });
     const tonight = survey();
+    await tonight.ready();
     expect(tonight.remaining().map((item) => item.file)).toEqual(['src/b.ts']);
     await tonight.runNext({ limitMs: 60 * MINUTE });
     expect(calls.map((call) => call.file)).toEqual(['src/b.ts']);

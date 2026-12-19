@@ -65,6 +65,8 @@ export async function untilEnd(options: UntilEndOptions): Promise<UntilEndResult
     await watching;
   };
 
+  // Which ranked files a commit left unchanged is known once their blobs are loaded.
+  await options.survey?.ready();
   log.say('night', `the fixes are done: until ${hhmm(endAt)} the crew runs the mutation survey${options.survey === undefined ? ' (no files to survey)' : ` (${String(options.survey.remaining().length)} of ${String(options.survey.size)} ranked files left)`} and watch mode every ${durationText(every)}`, {
     type: 'night.until_end',
     data: { endAt: endAt.toISOString() },

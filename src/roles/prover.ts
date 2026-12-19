@@ -41,7 +41,8 @@ export type CheckId =
   | 'tests_observe_behaviour'
   | 'changed_lines_caught'
   | 'sonar_issues_gone'
-  | 'tests_review';
+  | 'tests_review'
+  | 'tests_removal_review';
 
 export const CHECK_TITLES: Readonly<Record<CheckId, string>> = {
   diff_guard: 'only allowed files changed',
@@ -52,6 +53,7 @@ export const CHECK_TITLES: Readonly<Record<CheckId, string>> = {
   changed_lines_caught: 'every mutant on the changed lines is caught',
   sonar_issues_gone: 'the SonarQube issues are gone',
   tests_review: 'the new tests are meaningful, readable and not duplicates (the Prover agent)',
+  tests_removal_review: 'the test lines the Writer removed or rewrote were rightly removed (the Prover agent)',
 };
 
 export type CheckOutcome = 'passed' | 'failed' | 'skipped';
@@ -114,6 +116,11 @@ export interface ProveTaskAInput extends ProverInput {
   readonly ranges: readonly LineRange[];
   /** The mutants not caught before task A. */
   readonly survivors: readonly Mutant[];
+  /**
+   * The Writer's own account of the run (Tirion's last message): which tests it changed, replaced or removed, and why.
+   * The Prover agent weighs it when it judges a removal; the code's checks never read it.
+   */
+  readonly writerSummary?: string;
 }
 
 export interface IssuesCheck {

@@ -106,6 +106,7 @@ function fakeTirion(file: string): (options: RunTirionOptions) => Promise<Tirion
       costUsdMicros: 10_000,
       savingsSource: 'not_reported',
       sonarCalls: [],
+      finalText: `fake Writer, run ${label}: what I changed and why`,
     });
   };
 }
