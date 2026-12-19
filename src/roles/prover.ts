@@ -5,7 +5,10 @@
 //   2. the new tests pass 5 runs in a row;
 //   3. the full suite passes;
 //   4. every mutant that survived before is now killed, and Stryker's `killedBy` names one of the new tests (a test
-//      in a test file task A changed; decision 5).
+//      in a test file task A changed; decision 5);
+//   5. the new tests check behaviour, not how the code is written: no new line spies on, stubs or replaces a global
+//      or a built-in (src/guards/behaviour-tests.ts). A mutant no test can catch through inputs and outputs is
+//      possibly harmless and goes to the approval inbox instead.
 // Task B ("fix the issues"):
 //   1. only the allowed file changed, within the line cap (the diff guard, task B rules);
 //   2. the full suite passes;
@@ -17,6 +20,7 @@
 // Checks stop early where the rest would mean nothing: after a diff guard failure nothing else runs, and Stryker
 // does not run while tests fail. Every failed check gives one reason line; the reasons go to the Writer's hand-back.
 import { join, posix } from 'node:path';
+import { implementationSpies } from '../guards/behaviour-tests.ts';
 import { type DiffRules, type FileChange, checkDiff, collectChanges, isTestFile } from '../guards/diff-guard.ts';
 import type { JsonObject, NightLog } from '../log.ts';
 import { minimalEnv, runProcess } from '../tools/process.ts';
@@ -34,6 +38,7 @@ export type CheckId =
   | 'new_tests_repeat'
   | 'full_suite'
   | 'survivors_killed_by_new_tests'
+  | 'tests_observe_behaviour'
   | 'changed_lines_caught'
   | 'sonar_issues_gone'
   | 'tests_review';
@@ -43,6 +48,7 @@ export const CHECK_TITLES: Readonly<Record<CheckId, string>> = {
   new_tests_repeat: `new tests pass ${String(RUNS_IN_A_ROW)} runs in a row`,
   full_suite: 'full suite passes',
   survivors_killed_by_new_tests: 'every surviving mutant is killed by a new test',
+  tests_observe_behaviour: 'the new tests check behaviour, not how the code is written',
   changed_lines_caught: 'every mutant on the changed lines is caught',
   sonar_issues_gone: 'the SonarQube issues are gone',
   tests_review: 'the new tests are meaningful, readable and not duplicates (the Prover agent)',
@@ -232,6 +238,22 @@ function diffCheck(list: CheckList, changes: readonly FileChange[], rules: DiffR
   return list.add('diff_guard', verdict.ok ? 'passed' : 'failed', detail);
 }
 
+/** Check 5 of task A: no added test line spies on, stubs or replaces a global or a built-in. */
+function behaviourCheck(list: CheckList, changes: readonly FileChange[], files: readonly string[], packagePath: string): boolean {
+  const prefix = packagePrefix(packagePath);
+  const problems: string[] = [];
+  for (const change of changes) {
+    if (!files.includes(change.path.slice(prefix.length))) continue;
+    for (const spy of implementationSpies(change.addedLines)) problems.push(`${change.path}: \`${spy.text}\` ${spy.what}`);
+  }
+  if (problems.length === 0) return list.add('tests_observe_behaviour', 'passed', 'no new test spies on, stubs or replaces a global or a built-in');
+  return list.add(
+    'tests_observe_behaviour',
+    'failed',
+    `${problems.join('; ')}. A test must catch a mutant through the code's inputs and outputs; a mutant no test can catch that way is possibly harmless: leave it, and it goes to a person`,
+  );
+}
+
 async function suiteCheck(list: CheckList, deps: ProverDeps, input: ProverInput, packageDir: string): Promise<boolean> {
   const run = await deps.runSuite({ cwd: packageDir, command: input.testCommand, ...timeout(input.testTimeoutMs), ...testEnv(input) });
   const detail = run.passed ? 'the whole suite passed' : `the whole suite failed${run.timedOut ? ' (timed out)' : ''}:\n${outputTail(run.output)}`;
@@ -331,10 +353,11 @@ export async function proveTaskA(input: ProveTaskAInput): Promise<ProverVerdict>
   const list = new CheckList();
   const changes = await deps.collectChanges(input.workDir);
   if (!diffCheck(list, changes, diffRules(input, 'A'))) {
-    list.skipRest(['new_tests_repeat', 'full_suite', 'survivors_killed_by_new_tests'], 'not run: the diff guard failed');
+    list.skipRest(['tests_observe_behaviour', 'new_tests_repeat', 'full_suite', 'survivors_killed_by_new_tests'], 'not run: the diff guard failed');
     return finish('A', input, list, changes);
   }
   const files = changedTestFiles(changes, input.packagePath);
+  behaviourCheck(list, changes, files, input.packagePath);
   const repeated = await repeatCheck(list, deps, input, packageDir, files);
   const suite = await suiteCheck(list, deps, input, packageDir);
   if (!repeated || !suite) {

@@ -24,7 +24,7 @@ export type WriterTask = 'A' | 'B';
 
 /** The prompt templates, in the repo's prompts/ folder. */
 export const PROMPTS_DIR = join(import.meta.dirname, '..', '..', 'prompts');
-export type PromptName = 'task-a-tests' | 'task-b-fix' | 'handback';
+export type PromptName = 'task-a-tests' | 'task-a-replace' | 'task-b-fix' | 'handback';
 
 /** One budget of hand-backs per file, shared by the Prover and the Gatekeeper (decision 9). */
 export const MAX_HANDBACKS = 2;
@@ -138,6 +138,27 @@ export function taskBPrompt(input: TaskBInput, dir = PROMPTS_DIR): string {
     sonar_step: sonarStep(input.issues, input.sonarProject),
     test_command: input.testCommand,
     max_lines: String(input.maxLines),
+  });
+}
+
+export interface TaskAReplaceInput {
+  readonly file: string;
+  readonly packagePath: string;
+  /** The crew's earlier tests the fix fails, each observing how the code is written. */
+  readonly tests: readonly { readonly file: string; readonly name: string; readonly what: string; readonly line: number }[];
+  readonly testCommand: string;
+  readonly maxTestLines: number;
+}
+
+/** Task A's other job: replace (or remove) the crew's own tests that observe how the code is written. */
+export function taskAReplacePrompt(input: TaskAReplaceInput, dir = PROMPTS_DIR): string {
+  if (input.tests.length === 0) throw new TypeError('the replacement needs at least one test');
+  return renderPrompt(loadPrompt('task-a-replace', dir), {
+    file: input.file,
+    package_path: input.packagePath,
+    tests: input.tests.map((test) => `- \`${test.file}\` line ${String(test.line)}, "${test.name}": ${test.what}`).join('\n'),
+    test_command: input.testCommand,
+    max_test_lines: String(input.maxTestLines),
   });
 }
 

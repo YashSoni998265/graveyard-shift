@@ -4,7 +4,9 @@
 //   1. reads the project's open issues from SonarQube (text ranges and impacts);
 //   2. leaves out issues not on a file, any issue with a SECURITY impact (decision 10), issues with none of the
 //      repo's issue_types, and issues outside package_path or allowed_paths;
-//   3. leaves out files that open pull requests by people touch (gh), so the crew never races a person;
+//   3. leaves out files that open pull requests by people touch (gh), so the crew never races a person, and files that
+//      already have one of the crew's own open pull requests from an earlier run (a graveyard/ branch): they are
+//      "waiting for review in #N", the crew never force-pushes, and watch mode looks after those pull requests;
 //   4. groups the rest by file and ranks the files by risk: cognitive complexity times the share of the file the tests
 //      do not cover, so complex, poorly tested code comes first;
 //   5. keeps the repo's first max_prs_per_night files.
@@ -19,7 +21,8 @@ import type { Secrets } from '../env.ts';
 import type { NightLog } from '../log.ts';
 import { type NightBudget, anthropicModel } from '../state/budget.ts';
 import { NO_TRACING, type Tracing } from '../tracing.ts';
-import { type OpenPullRequest, filesTouchedByPeople, isCrewPullRequest } from '../tools/github.ts';
+import { CREW_BRANCH_PREFIX, type OpenPullRequest, filesInCrewPullRequests, filesTouchedByPeople, isCrewPullRequest } from '../tools/github.ts';
+import { isTestFile } from '../guards/diff-guard.ts';
 import { type SonarIssue, issueFile, issueRange } from '../tools/issues.ts';
 import type { FileMeasures } from '../tools/sonarqube.ts';
 import type { PlanFile } from '../workflow/file-job.ts';
@@ -87,12 +90,25 @@ export interface RepoSummary {
   readonly error?: string;
 }
 
+/** One of the crew's own pull requests from an earlier run, still open: watch mode looks after it tonight. */
+export interface WaitingPullRequest {
+  readonly repo: string;
+  readonly prNumber: number;
+  readonly branch: string;
+  /** The branch's file id (`graveyard/<fileId>`). */
+  readonly fileId: string;
+  /** The file it fixes, relative to the package folder. */
+  readonly file: string;
+}
+
 export interface ScoutPlan {
   readonly source: 'sonarqube';
   readonly dryRun: boolean;
   readonly repos: readonly RepoSummary[];
   readonly files: readonly ScoutPlanFile[];
   readonly skipped: readonly SkippedIssue[];
+  /** The crew's open pull requests from earlier runs. */
+  readonly waiting?: readonly WaitingPullRequest[];
 }
 
 /** A file waiting for its rank and reason line. */
@@ -169,13 +185,14 @@ export function filterIssues(
   issues: readonly SonarIssue[],
   config: Pick<GraveyardConfig, 'repo' | 'issue_types' | 'package_path' | 'allowed_paths'>,
   touched: ReadonlyMap<string, readonly OpenPullRequest[]> = new Map(),
+  crew: ReadonlyMap<string, readonly OpenPullRequest[]> = new Map(),
 ): FilteredIssues {
   const prefix = folderPrefix(config.package_path);
   const byFile = new Map<string, SonarIssue[]>();
   const skipped: SkippedIssue[] = [];
   for (const issue of issues) {
     const projectPath = projectPathOf(issue) ?? issue.component;
-    const why = whyLeftOut(issue, config) ?? touchedWhy(touched.get(projectPath));
+    const why = whyLeftOut(issue, config) ?? touchedWhy(touched.get(projectPath)) ?? waitingWhy(crew.get(projectPath));
     if (why !== undefined) {
       skipped.push({ repo: config.repo, key: issue.key, file: projectPath, why });
       continue;
@@ -192,6 +209,21 @@ function touchedWhy(prs: readonly OpenPullRequest[] | undefined): string | undef
   if (prs === undefined || prs.length === 0) return undefined;
   const names = prs.map((pr) => `#${String(pr.number)} by ${pr.author}`).join(', ');
   return `open pull request ${names} touches it`;
+}
+
+function waitingWhy(prs: readonly OpenPullRequest[] | undefined): string | undefined {
+  if (prs === undefined || prs.length === 0) return undefined;
+  return `waiting for review in ${prs.map((pr) => `#${String(pr.number)}`).join(', ')} (the crew's own pull request from an earlier run)`;
+}
+
+/** The crew's open pull requests, each with the one source file it fixes (relative to the package folder). */
+export function waitingPullRequests(prs: readonly OpenPullRequest[], config: Pick<GraveyardConfig, 'repo' | 'package_path'>): WaitingPullRequest[] {
+  const prefix = folderPrefix(config.package_path);
+  return prs.filter(isCrewPullRequest).flatMap((pr) => {
+    const file = pr.files.find((path) => path.startsWith(prefix) && !isTestFile(path.slice(prefix.length)));
+    if (file === undefined) return [];
+    return [{ repo: config.repo, prNumber: pr.number, branch: pr.branch, fileId: pr.branch.slice(CREW_BRANCH_PREFIX.length), file: file.slice(prefix.length) }];
+  });
 }
 
 /** Cognitive complexity times the uncovered share (0-1); a file with no coverage measure counts as uncovered. */
@@ -364,6 +396,7 @@ interface RepoResult {
   readonly summary: RepoSummary;
   readonly files: RankedFile[];
   readonly skipped: SkippedIssue[];
+  readonly waiting: WaitingPullRequest[];
   /** The repo's files for the mutation survey (every measured source file), not ranked yet. */
   readonly survey: Omit<SurveyFile, 'rank'>[];
 }
@@ -396,7 +429,14 @@ async function scoutRepo(target: ScoutTarget, sources: ScoutSources, log: NightL
     const prs = await sources.openPullRequests(config.repo);
     const touched = filesTouchedByPeople(prs);
     const byPeople = prs.filter((pr) => !isCrewPullRequest(pr)).length;
-    const filtered = filterIssues(issues, config, touched);
+    const waiting = config.survey_only ? [] : waitingPullRequests(prs, config);
+    for (const pr of waiting) {
+      log.say('scout', `${pr.file} (${config.repo}): waiting for review in #${String(pr.prNumber)} (${pr.branch}, the crew's own pull request from an earlier run): not planned again; watch mode checks it every 15 min`, {
+        type: 'scout.waiting',
+        data: { ...pr },
+      });
+    }
+    const filtered = filterIssues(issues, config, touched, filesInCrewPullRequests(prs));
     const measures = await sources.fileMeasures(config.sonarqube_project);
     const issueCounts = new Map<string, number>();
     for (const issue of issues) {
@@ -432,11 +472,11 @@ async function scoutRepo(target: ScoutTarget, sources: ScoutSources, log: NightL
         `${plural(capped.kept.length, 'file')} kept (max_prs_per_night ${String(config.max_prs_per_night)}), ${plural(skipped.length, 'issue')} left out`,
       { type: 'scout.repo', data: { ...summary } },
     );
-    return { target, summary, files: capped.kept, skipped, survey };
+    return { target, summary, files: capped.kept, skipped, survey, waiting };
   } catch (error) {
     const why = errorText(error);
     log.say('scout', `${config.repo}: left out tonight: ${why}`, { type: 'scout.repo_failed', data: { ...base, error: why } });
-    return { target, summary: { ...base, openIssues: 0, files: 0, skipped: 0, openPrsByPeople: 0, coverageMeasured: false, error: why }, files: [], skipped: [], survey: [] };
+    return { target, summary: { ...base, openIssues: 0, files: 0, skipped: 0, openPrsByPeople: 0, coverageMeasured: false, error: why }, files: [], skipped: [], survey: [], waiting: [] };
   }
 }
 
@@ -487,6 +527,11 @@ export function renderPlan(plan: ScoutPlan, title: string): string {
     lines.push(`| ${String(item.rank)} | ${cell(`${item.repo.replace(/^github\.com\//, '')}: ${item.projectPath}`)} | ${String(item.issues.length)} (${cell(issues)}) | ${coverage} | ${complexity} | ${String(item.risk)} | ${cell(item.reason)}${item.reasonBy === 'code' ? ' *(written by the code)*' : ''} |`);
   }
   if (plan.files.length === 0) lines.push('| — | nothing to do tonight | | | | | |');
+  const waiting = plan.waiting ?? [];
+  if (waiting.length > 0) {
+    lines.push('', `## Waiting for review (${plural(waiting.length, 'pull request')} from earlier runs; watch mode checks them every 15 min)`, '');
+    for (const pr of waiting) lines.push(`- #${String(pr.prNumber)} ${pr.repo.replace(/^github\.com\//, '')}: ${pr.file} (${pr.branch})`);
+  }
   lines.push('', `## Left out (${String(plan.skipped.length)} issues)`, '');
   for (const skip of plan.skipped) lines.push(`- ${cell(skip.key)} in ${skip.repo.replace(/^github\.com\//, '')}: ${skip.file}: ${skip.why}`);
   return `${lines.join('\n')}\n`;
@@ -533,6 +578,7 @@ export async function scout(options: ScoutOptions): Promise<{ planPath: string; 
     repos: results.map((result) => result.summary),
     files,
     skipped: results.flatMap((result) => result.skipped),
+    waiting: results.flatMap((result) => result.waiting),
   };
   const planPath = join(options.runDir, PLAN_FILE);
   writeFileSync(planPath, `${JSON.stringify(plan, null, 2)}\n`);

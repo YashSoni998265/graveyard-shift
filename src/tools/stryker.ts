@@ -235,6 +235,14 @@ export class StrykerRunError extends Error {
   }
 }
 
+/**
+ * True when Stryker's output says no test reaches the mutated file with the target's test command: its first run of the
+ * tests ran none ("No tests were executed"), or Vitest found no test file related to it ("No affected test files found").
+ */
+export function reachesNoTests(output: string): boolean {
+  return /No tests were executed|failed to find test files related to mutated files|No affected test files found|No tests found/i.test(output);
+}
+
 export function runnerPackage(testRunner: TestRunner): string {
   return `@stryker-mutator/${testRunner}-runner`;
 }

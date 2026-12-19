@@ -26,7 +26,10 @@ Code checks these after you finish; breaking one fails the task.
 - At most {{max_lines}} lines changed (added plus deleted).
 - Add no untested logic: Stryker runs again on the lines you changed, and every mutant there must be caught by the
   existing tests.
-- The whole suite must still pass.
+- The whole suite must still pass. One exception: when the only tests your fix fails are tests that watch how the code
+  is written rather than what it does (they spy on, stub or replace a global or a built-in, like
+  `jest.spyOn(globalThis, 'isNaN')`), keep your fix in place: don't revert it and don't work around the test. Name
+  those tests in your summary; the crew has them replaced by tests of behaviour.
 - No `Stryker disable` or `NOSONAR` comments. Never mark an issue as accepted or a false positive.
 - Don't commit and don't push: leave your changes in the work folder.
 

@@ -22,7 +22,7 @@
 // current-night.json by its first start (decision 17): after the fix files, the survey_watch step runs the mutation
 // survey and watch mode until then (src/workflow/until-end.ts), and only then the report. The Reporter's morning
 // report comes in docs/plan.md §5 step 11.
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
   SqliteWorkflowRunStore,
@@ -44,14 +44,15 @@ import { type JsonObject, NightLog, nightRunDir, readEvents } from './log.ts';
 import { describeNightTimes, nightTimes } from './report/night-time.ts';
 import { type GitHubPort, type SonarPort, labelReady } from './roles/gatekeeper.ts';
 import { proverAgent } from './roles/prover-agent.ts';
-import { type ScoutPlanFile, type ScoutSources, type ScoutTarget, omegaReasonWriter, scout } from './roles/scout.ts';
+import { type ScoutPlan, type ScoutPlanFile, type ScoutSources, type ScoutTarget, omegaReasonWriter, scout } from './roles/scout.ts';
 import { APPROVALS_FILE, ApprovalInbox } from './state/approvals.ts';
 import { NightBudget, spentSince as spentSinceInBudget } from './state/budget.ts';
 import { INTENT_JOURNAL_FILE, IntentJournal } from './state/journal.ts';
-import { type StageJournal, RedoCounter, journalDir, openStepJournal } from './state/file-journal.ts';
+import { type StageJournal, RedoCounter, journalDir, openFileJournal, openStepJournal } from './state/file-journal.ts';
 import { LOCK_FILE, LockBusyError, acquireLock } from './state/lock.ts';
 import { type Reaped, reapLeftovers } from './state/reaper.ts';
 import { CURRENT_NIGHT_FILE, type CurrentNight, type NightMode, clearCurrentNight, openNight } from './state/thread.ts';
+import { claimRunDir, isFreeFor, pickRunDir } from './state/run-folder.ts';
 import { type CloneOptions, cloneUrl, cloneWorkFolder, defaultWorkRoot, prepareWorkFolder } from './state/workdir.ts';
 import { GitHubRepo, openPullRequests, repoSlug } from './tools/github.ts';
 import { minimalEnv, runProcess, splitCommand } from './tools/process.ts';
@@ -78,6 +79,7 @@ import { withHeartbeat } from './workflow/heartbeat.ts';
 import { PLAN_FILE, readPlan, scoutPractice } from './workflow/practice-scout.ts';
 import { type CommandRunner, type PreflightCheck, PreflightError, tirionChecks } from './workflow/preflight.ts';
 import { SURVEY_PLAN_FILE, Survey, mutationScore } from './workflow/survey.ts';
+import { SURVEY_HISTORY_FILE } from './state/survey-history.ts';
 import { untilEnd } from './workflow/until-end.ts';
 import { type WatchFinding, type WatchTarget, type WatchedPullRequest, watchCheck } from './workflow/watch.ts';
 
@@ -131,6 +133,8 @@ export interface NightDeps extends FileJobDeps {
   readonly tracing: Tracing;
   /** The graveyard-shift commit for night.log's first line. */
   readonly crewCommit: () => Promise<CrewCommit>;
+  /** The commit a survey work folder is at; git by default. */
+  readonly surveyCommitOf: (workDir: string) => Promise<string>;
 }
 
 /** The secrets a dry run needs: SonarQube's Web API and the Scout's model. A real night needs the same; GITHUB_TOKEN
@@ -186,6 +190,8 @@ export interface NightOptions {
   /** state/; practice mode uses state/practice inside it. */
   readonly stateRoot?: string;
   readonly runsRoot?: string;
+  /** `--run-dir`: the folder the shift claimed for this night; used at the first start when no other run owns it. */
+  readonly runDir?: string;
   /** ~/.graveyard/work by default; must be outside $TMPDIR. */
   readonly workRoot?: string;
   readonly practiceDir?: string;
@@ -227,6 +233,8 @@ interface NightContext {
   readonly workRoot: string;
   readonly log: NightLog;
   readonly runDir: string;
+  /** state/ (real nights), or state/<mode>: the survey history lives here. */
+  readonly stateDir: string;
   readonly journalDir: string;
   readonly steps: StageJournal;
   readonly redo: RedoCounter;
@@ -645,26 +653,35 @@ function surveyOf(ctx: NightContext): Survey | undefined {
   if (ctx.survey !== undefined) return ctx.survey;
   const planPath = join(ctx.runDir, SURVEY_PLAN_FILE);
   if (!existsSync(planPath)) return undefined;
+  const repos = workReposOf(ctx);
   ctx.survey = new Survey({
     planPath,
-    targets: ctx.targets.map((target) => ({
-      repo: target.config.repo,
-      workDir: join(ctx.workRoot, target.idPrefix),
-      packagePath: target.config.package_path,
-      testRunner: target.config.test_runner,
-      env: target.config.env,
-    })),
+    targets: ctx.targets.map((target) => {
+      const baseSha = repos.find((repo) => repo.repo === target.config.repo)?.baseSha;
+      return {
+        repo: target.config.repo,
+        workDir: join(ctx.workRoot, target.idPrefix),
+        packagePath: target.config.package_path,
+        testRunner: target.config.test_runner,
+        testCommand: target.config.test_command,
+        env: target.config.env,
+        ...(baseSha === undefined ? {} : { baseSha }),
+      };
+    }),
     runDir: ctx.runDir,
-    journalDir: ctx.journalDir,
+    historyPath: join(ctx.stateDir, SURVEY_HISTORY_FILE),
     log: ctx.log,
     now: ctx.now,
-    redo: ctx.redo,
     ...(ctx.deps.breakFile === undefined ? {} : { breakFile: ctx.deps.breakFile }),
+    ...(ctx.deps.surveyCommitOf === undefined ? {} : { commitOf: ctx.deps.surveyCommitOf }),
   });
   return ctx.survey;
 }
 
-/** The Gatekeeper's idle time: one survey file, cut off when the wait's time is up. True when it surveyed. */
+/**
+ * The Gatekeeper's idle time: one survey part of a few minutes, cut off (and redone later) only when the wait's time is
+ * up. The Gatekeeper reads the checks after each part. True when it surveyed.
+ */
 async function surveyWhileWaiting(ctx: NightContext, leftMs: number): Promise<boolean> {
   const survey = surveyOf(ctx);
   if (survey === undefined || ctx.surveyBusy === true || !checkTime(ctx.window, ctx.now()).ok) return false;
@@ -685,14 +702,34 @@ function modeWords(ctx: NightContext): string {
   return ctx.mode === 'dry-run' ? 'dry run' : 'real night';
 }
 
-/** Tonight's pull requests, from the file jobs' results. */
+/** Tonight's pull requests, from the file jobs' results, and the crew's open ones from earlier runs (the Scout's plan). */
 function watchedPullRequests(ctx: NightContext, files: readonly FileJobResult[], planPath: string | undefined): WatchedPullRequest[] {
-  const plan = planPath === undefined || !existsSync(planPath) ? undefined : readPlan(planPath);
-  return files.flatMap((result) => {
-    const item = plan?.files.find((candidate) => candidate.fileId === result.fileId) as Partial<ScoutPlanFile> | undefined;
+  const plan = planPath === undefined || !existsSync(planPath) ? undefined : (readPlan(planPath) as Partial<ScoutPlan>);
+  const tonight: WatchedPullRequest[] = files.flatMap((result) => {
+    const item = plan?.files?.find((candidate) => candidate.fileId === result.fileId) as Partial<ScoutPlanFile> | undefined;
     if (result.prNumber === undefined || item?.repo === undefined || item.file === undefined) return [];
     return [{ fileId: result.fileId, file: item.file, repo: item.repo, prNumber: result.prNumber, status: result.status }];
   });
+  const earlier: WatchedPullRequest[] = (plan?.waiting ?? [])
+    .filter((pr) => !tonight.some((own) => own.repo === pr.repo && own.prNumber === pr.prNumber))
+    .map((pr) => ({ fileId: pr.fileId, file: pr.file, repo: pr.repo, prNumber: pr.prNumber, status: 'waiting' as const }));
+  return [...tonight, ...earlier];
+}
+
+/**
+ * The journal folder of the earlier night whose Gatekeeper opened pull request `prNumber` for `fileId`: its stages hold
+ * the file's hand-backs so far, so watch mode keeps within the same budget. Undefined when this machine has none.
+ */
+function earlierJournalDir(ctx: NightContext, fileId: string, prNumber: number): string | undefined {
+  const nights = join(ctx.stateDir, 'nights');
+  if (!existsSync(nights)) return undefined;
+  // Newest first: thread ids start with the night's date.
+  for (const name of readdirSync(nights).sort((a, b) => b.localeCompare(a))) {
+    const dir = join(nights, name);
+    if (dir === ctx.journalDir || !existsSync(join(dir, 'files', `${fileId}.jsonl`))) continue;
+    if (openFileJournal(dir, fileId).finished('gatekeeper')?.prNumber === prNumber) return dir;
+  }
+  return undefined;
 }
 
 function watchTargets(ctx: NightContext, repos: readonly WorkRepo[]): WatchTarget[] {
@@ -737,11 +774,27 @@ async function handleFindings(ctx: NightContext, findings: readonly WatchFinding
       ctx.log.say('watch', `pull request #${String(pr.prNumber)}: the gate failed, but ${budget.message}: no more model work tonight; it waits for a person`, { type: 'watch.handback_skipped', data: { prNumber: pr.prNumber, why: 'budget' } });
       continue;
     }
-    const item = readPlan(planPath).files.find((candidate) => candidate.fileId === pr.fileId);
-    if (item === undefined) continue;
+    let input: FileJobInput;
+    if (pr.status === 'waiting') {
+      // The crew's pull request from an earlier run: its hand-backs so far are in that night's journal.
+      const earlierDir = earlierJournalDir(ctx, pr.fileId, pr.prNumber);
+      if (earlierDir === undefined) {
+        ctx.log.say('watch', `pull request #${String(pr.prNumber)}: the gate failed, but the journal of the run that opened it is not in state/nights, so its hand-backs so far are unknown; it waits for a person`, {
+          type: 'watch.handback_skipped',
+          data: { prNumber: pr.prNumber, why: 'no_journal' },
+        });
+        continue;
+      }
+      const item = { fileId: pr.fileId, file: pr.file, issues: [], repo: pr.repo };
+      input = { ...fileJobInput(ctx, item, repo.workDir, repo.baseSha), journalDir: earlierDir };
+    } else {
+      const item = readPlan(planPath).files.find((candidate) => candidate.fileId === pr.fileId);
+      if (item === undefined) continue;
+      input = fileJobInput(ctx, item, repo.workDir, repo.baseSha);
+    }
     const reasons = gateReasonsOf(finding);
     ctx.log.say('watch', `pull request #${String(pr.prNumber)}: the gate failed on ${finding.headSha.slice(0, 7)}; handing ${String(reasons.length)} finding(s) back to Writer B`, { type: 'watch.handback', data: { prNumber: pr.prNumber, reasons } });
-    const answer = await watchHandback(fileJobInput(ctx, item, repo.workDir, repo.baseSha), { prNumber: pr.prNumber, reasons });
+    const answer = await watchHandback(input, { prNumber: pr.prNumber, reasons, ...(pr.status === 'waiting' ? { headSha: finding.headSha } : {}) });
     if (answer.status !== 'pushed') {
       ctx.log.say('watch', `pull request #${String(pr.prNumber)}: no new commit (${answer.status === 'no_handbacks' ? 'no hand-backs left' : 'not proven'}: ${answer.reason ?? ''}); it waits for a person`, {
         type: 'watch.handback_failed',
@@ -887,12 +940,17 @@ function finishReport(ctx: NightContext, output: StepOutput): StepOutput {
     const caught = done.reduce((sum, result) => sum + result.caught, 0);
     const notCaught = done.reduce((sum, result) => sum + result.notCaught, 0);
     const score = mutationScore(caught, notCaught);
-    const time = results.reduce((sum, result) => sum + result.durationMs, 0);
+    const tonight = survey.tonight();
+    const partial = results.filter((result) => result.status === 'partial').length;
+    const noTests = results.filter((result) => result.status === 'no_tests').length;
+    const failed = results.filter((result) => result.status === 'failed').length;
     ctx.log.say(
       'reporter',
-      `survey: ${String(done.length)} of ${String(survey.size)} ranked files surveyed in ${durationText(time)} (${String(results.length - done.length)} cut off or failed), ` +
-        `${String(caught + notCaught)} valid mutants, ${String(caught)} caught: mutation score ${score === null ? 'n/a' : `${String(score)}%`}; the test-strength map is in survey.md`,
-      { type: 'report.survey', data: { surveyed: done.length, ranked: survey.size, caught, notCaught, durationMs: time } },
+      `survey: tonight ${count(tonight.parts, 'part')} in ${durationText(tonight.durationMs)}, ${count(tonight.filesFinished, 'file')} finished; ` +
+        `the map so far: ${String(done.length)} files measured (${String(partial)} partly, ${String(noTests)} that no test reaches, ${String(failed)} failed tonight), ` +
+        `${String(caught + notCaught)} valid mutants, ${String(caught)} caught: mutation score ${score === null ? 'n/a' : `${String(score)}%`}; ` +
+        `${String(survey.remaining().length)} of ${String(survey.size)} ranked files left; the test-strength map is in survey.md`,
+      { type: 'report.survey', data: { surveyed: done.length, partial, noTests, failed, ranked: survey.size, caught, notCaught, parts: tonight.parts, durationMs: tonight.durationMs } },
     );
   }
   const noWork = readEvents(ctx.log.eventsPath).find((event) => event.type === 'night.no_work' && event.at >= ctx.night.startedAt);
@@ -1010,6 +1068,16 @@ export function runDirFor(runsRoot: string, mode: NightMode, start: Date): strin
   return mode === 'dry-run' ? `${dir}-dry-run` : dir;
 }
 
+/**
+ * The folder a new night writes into: the one the shift handed it (`--run-dir`) when no other run owns it, else a free
+ * one (runs/<date>, or runs/<date>-<HHMM> when another run owns that). Practice mode always uses runs/practice.
+ */
+export function firstRunDir(runsRoot: string, mode: NightMode, start: Date, asked?: string): string {
+  if (mode === 'practice') return join(runsRoot, 'practice');
+  if (asked !== undefined && isFreeFor(resolve(asked), undefined, true)) return resolve(asked);
+  return pickRunDir(runsRoot, mode, start);
+}
+
 /** What the flags and settings ask for, once checked. */
 interface NightRequest {
   readonly mode: NightMode;
@@ -1086,14 +1154,25 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
   const config = first.config;
   const stopAt = options.stopAt ?? config.stop_at;
   const testRun = options.only !== undefined;
+  const runsRoot = options.runsRoot ?? join(REPO_ROOT, 'runs');
+  let refusedRunDir: string | undefined;
   const { night, existing } = openNight(join(stateDir, CURRENT_NIGHT_FILE), {
     mode,
     now: now(),
-    plan: (begin) => ({ stopAt, minHours: config.min_hours, endsAt: nightWindow(begin, { stop_at: stopAt, min_hours: config.min_hours }).end.toISOString(), testRun }),
+    plan: (begin) => {
+      const picked = firstRunDir(runsRoot, mode, begin, options.runDir);
+      if (options.runDir !== undefined && resolve(options.runDir) !== picked) refusedRunDir = options.runDir;
+      return { stopAt, minHours: config.min_hours, endsAt: nightWindow(begin, { stop_at: stopAt, min_hours: config.min_hours }).end.toISOString(), testRun, runDir: picked };
+    },
   });
   const start = new Date(night.startedAt);
-  const runDir = runDirFor(options.runsRoot ?? join(REPO_ROOT, 'runs'), mode, start);
+  // A night saved before run folders were recorded keeps the date folder it was writing into.
+  const runDir = night.runDir ?? runDirFor(runsRoot, mode, start);
+  if (mode !== 'practice') claimRunDir(runDir, { threadId: night.threadId }, now());
   const log = new NightLog({ dir: runDir, now, ...(options.echo === undefined ? {} : { echo: options.echo }) });
+  if (refusedRunDir !== undefined) {
+    log.say('night', `--run-dir ${refusedRunDir} is not used: another run owns it; this run writes into ${runDir}`, { type: 'night.run_dir_taken', data: { asked: refusedRunDir, runDir } });
+  }
 
   if (staleLockPid !== undefined) {
     log.say('night', `took over the lock of pid ${String(staleLockPid)}, which is gone`, { type: 'lock.taken_over', data: { pid: staleLockPid } });
@@ -1133,6 +1212,7 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
     workRoot,
     log,
     runDir,
+    stateDir,
     journalDir: dir,
     steps: openStepJournal(dir, { redo, now }),
     redo,

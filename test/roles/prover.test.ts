@@ -134,6 +134,7 @@ describe('proveTaskA', () => {
     expect(verdict.reasons).toEqual([]);
     expect(verdict.checks.map((check) => [check.id, check.outcome])).toEqual([
       ['diff_guard', 'passed'],
+      ['tests_observe_behaviour', 'passed'],
       ['new_tests_repeat', 'passed'],
       ['full_suite', 'passed'],
       ['survivors_killed_by_new_tests', 'passed'],
@@ -144,8 +145,8 @@ describe('proveTaskA', () => {
 
     const lines = readFileSync(log.logPath, 'utf8').trim().split('\n');
     expect(lines[0]).toBe('02:30  prover      task A: passed — only allowed files changed (1 file(s), 3 lines changed)');
-    expect(lines.at(-1)).toBe('02:30  prover      task A on src/pricing.ts: PASSED (4 passed, 0 failed, 0 skipped)');
-    expect(readEvents(log.eventsPath).map((event) => event.type)).toEqual(['prover.check', 'prover.check', 'prover.check', 'prover.check', 'prover.verdict']);
+    expect(lines.at(-1)).toBe('02:30  prover      task A on src/pricing.ts: PASSED (5 passed, 0 failed, 0 skipped)');
+    expect(readEvents(log.eventsPath).map((event) => event.type)).toEqual(['prover.check', 'prover.check', 'prover.check', 'prover.check', 'prover.check', 'prover.verdict']);
   });
 
   it('gives the target\u2019s env settings to every test run and to Stryker, on top of the minimal environment', async () => {
@@ -165,7 +166,7 @@ describe('proveTaskA', () => {
     const { deps, calls } = fakeDeps({ changes: [change('src/pricing.ts'), change(NEW_TEST, 'added')] });
     const verdict = await proveTaskA(inputA(deps));
     expect(verdict.passed).toBe(false);
-    expect(verdict.checks.map((check) => check.outcome)).toEqual(['failed', 'skipped', 'skipped', 'skipped']);
+    expect(verdict.checks.map((check) => check.outcome)).toEqual(['failed', 'skipped', 'skipped', 'skipped', 'skipped']);
     expect(verdict.reasons).toEqual(['only allowed files changed: task A may change test files only, not src/pricing.ts']);
     expect(calls.suite).toEqual([]);
   });
@@ -173,9 +174,26 @@ describe('proveTaskA', () => {
   it('runs the full suite but not Stryker when the new tests are flaky', async () => {
     const { deps, calls } = fakeDeps({ changes: [change(NEW_TEST)], repeatFailsAt: 3 });
     const verdict = await proveTaskA(inputA(deps));
-    expect(verdict.checks.map((check) => check.outcome)).toEqual(['passed', 'failed', 'passed', 'skipped']);
+    expect(verdict.checks.map((check) => check.outcome)).toEqual(['passed', 'passed', 'failed', 'passed', 'skipped']);
     expect(verdict.reasons[0]).toBe(`new tests pass 5 runs in a row: ${NEW_TEST}: run 3 of 5 failed:\nflaky!`);
     expect(calls.breaks).toEqual([]);
+  });
+
+  it("rejects new tests that spy on a global or a built-in, like Run 1's isNaN spy, and says why", async () => {
+    const spying: FileChange = {
+      path: NEW_TEST,
+      status: 'modified',
+      binary: false,
+      addedLines: ["  test('every range bound is checked with isNaN as written', () => {", "    const spy = jest.spyOn(globalThis, 'isNaN');", '    expect(spy).toHaveBeenCalledWith(7);'],
+      deletedLineCount: 0,
+    };
+    const { deps } = fakeDeps({ changes: [spying], mutants: [killedBy(SURVIVOR, NEW_TEST)] });
+    const verdict = await proveTaskA(inputA(deps));
+    expect(verdict.passed).toBe(false);
+    expect(verdict.checks.find((check) => check.id === 'tests_observe_behaviour')?.outcome).toBe('failed');
+    expect(verdict.reasons).toEqual([
+      `the new tests check behaviour, not how the code is written: ${NEW_TEST}: \`const spy = jest.spyOn(globalThis, 'isNaN');\` spies on the built-in isNaN. A test must catch a mutant through the code's inputs and outputs; a mutant no test can catch that way is possibly harmless: leave it, and it goes to a person`,
+    ]);
   });
 
   it('fails when the full suite fails', async () => {

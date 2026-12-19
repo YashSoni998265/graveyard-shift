@@ -293,7 +293,78 @@ describe('fileJob', () => {
       },
     });
     expect(outcome.status).toBe('gave_up');
-    expect(outcome.reason).toMatch(/^refused src\/pricing\.ts: 1 of \d+ mutants on line/);
+    expect(outcome.reason).toMatch(/^the tests still miss 1 of \d+ planted bugs \(mutants\) on line .* of src\/pricing\.ts after task A: task B may not start/);
+    // Break #1's survivors are task A's work, not a refusal.
+    const lines = readFileSync(input.log.logPath, 'utf8');
+    expect(lines).toMatch(/night +the tests miss \d+ of \d+ planted bugs \(mutants\) on line .* of src\/pricing\.ts, so Writer A writes tests that catch them first: /);
+    expect(lines).not.toMatch(/refused src\/pricing\.ts/);
+  });
+
+  it('commits the fix for the issues whose lines it changed only, and says which issue it did not fix and why', async () => {
+    const { input, effects, log } = await jobInput();
+    const deps = fakeNightDeps(effects);
+    let seen = 0;
+    // This Writer B fixes the first issue's line only (the fake edits the lines its prompt names).
+    const firstOnly = (prompt: string): string => prompt.replaceAll(/, line (\d+)(-\d+)?: /g, (match) => (seen++ === 0 ? match : ', on the same lines: '));
+    const outcome = await fileJob({ ...input, deps: { ...deps, runWriter: (options) => deps.runWriter(options.task === 'B' ? { ...options, prompt: firstOnly(options.prompt) } : options) } });
+    expect(outcome.status).toBe('fixed');
+    const [first, ...rest] = input.item.issues;
+    const subject = execFileSync('git', ['-C', input.workDir, 'log', '-1', '--format=%s'], { encoding: 'utf8' }).trim();
+    expect(subject).toBe(`fix(src/pricing.ts): SonarQube issues ${first?.key ?? ''}`);
+    const text = readFileSync(log.logPath, 'utf8');
+    for (const other of rest) expect(text).toMatch(new RegExp(`src/pricing\\.ts: ${other.key} \\(${other.rule}\\) is not fixed: the fix did not change line[s]? [\\d-]+; the pull request lists it under "Not fixed" and does not count it`));
+    expect(openFileJournal(input.journalDir, input.item.fileId).finished('task-b')).toMatchObject({ fixed: [first?.key], notFixed: rest.map((other) => ({ key: other.key })) });
+  });
+
+  it("has Writer A replace the crew's own spy test a fix fails, files what only it caught, and fixes once that is approved", async () => {
+    const SPY = { file: 'test/pricing.test.ts', name: 'discountRate > checks with isNaN as written', title: 'checks with isNaN as written', line: 12, what: 'spies on the built-in isNaN' };
+    const inbox = new ApprovalInbox(join(fresh(), 'approvals.json'));
+    const run = async (approved: boolean): Promise<{ outcome: Awaited<ReturnType<typeof fileJob>>; text: string; effects: string; journalDir: string }> => {
+      const { input, effects, log } = await jobInput();
+      const deps = fakeNightDeps(effects);
+      let fixes = 0;
+      const outcome = await fileJob({
+        ...input,
+        approvals: inbox,
+        repo: 'github.com/o/n',
+        deps: {
+          ...deps,
+          brokenCrewTests: () => Promise.resolve(fixes === 1 ? [SPY] : []),
+          // The first fix fails the whole suite (the spy test); after the replacement it passes.
+          proveTaskB: async (prove) => {
+            fixes += 1;
+            const verdict = await deps.proveTaskB(prove);
+            return fixes === 1 ? { ...verdict, passed: false, checks: [{ id: 'full_suite', outcome: 'failed', detail: 'FAIL test/pricing.test.ts > checks with isNaN as written' }], reasons: ['full suite passes: failed'] } : verdict;
+          },
+          // Without the spy test, the boundary mutants are not caught any more (unless a person approved them).
+          proveTaskA: async (prove) => {
+            const verdict = await deps.proveTaskA(prove);
+            if (!prove.breakLabel.startsWith('mutants-r-') || verdict.breakResult === undefined) return verdict;
+            const mutants = verdict.breakResult.mutants.map((mutant) => (mutant.original.includes('>=') ? { ...mutant, status: 'Survived', verdict: 'not_caught' as const } : mutant));
+            const summaryPath = verdict.breakResult.summaryPath;
+            writeFileSync(summaryPath, JSON.stringify({ mutants }));
+            return { ...verdict, breakResult: { ...verdict.breakResult, mutants } };
+          },
+        },
+      });
+      if (approved) expect(fixes).toBe(2);
+      return { outcome, text: readFileSync(log.logPath, 'utf8'), effects, journalDir: input.journalDir };
+    };
+
+    const first = await run(false);
+    expect(first.outcome.status).toBe('gave_up');
+    expect(first.outcome.reason).toMatch(/^without the replaced tests, the tests miss 2 of \d+ planted bugs \(mutants\) on line .* of src\/pricing\.ts: possibly harmless, they wait in the morning approval inbox \(npm run approve\)/);
+    expect(first.text).toContain('src/pricing.ts: the fix fails "discountRate > checks with isNaN as written" (test/pricing.test.ts), a test the crew added earlier that spies on the built-in isNaN: it observes how the code is written, not what it does; Writer A replaces it');
+    expect(first.text).toContain('src/pricing.ts: 2 possibly harmless mutant(s) that only the replaced tests caught (no input or output tells them apart) went to the morning approval inbox');
+    // Writer B was not handed back for a failure only Writer A may fix.
+    expect(effectCounts(first.effects)['writer:b-2:src/pricing.ts']).toBeUndefined();
+    expect(effectCounts(first.effects)['writer:r-1:src/pricing.ts']).toBe(1);
+
+    for (const item of await inbox.pending()) await inbox.approve(item.id, 'yash', 'equivalent: no input tells them apart');
+    const second = await run(true);
+    expect(second.outcome.status).toBe('fixed');
+    expect(effectCounts(second.effects)['writer:b2-1:src/pricing.ts']).toBe(1);
+    expect(openFileJournal(second.journalDir, 'practice-src-pricing').finishedStages()).toEqual(['break-1', 'task-b', 'replace-tests', 'start-fix-replaced', 'task-b-2', 'result']);
   });
 
   it('files the mutants task A could not kill for the morning, and lets task B start once a person approved them', async () => {

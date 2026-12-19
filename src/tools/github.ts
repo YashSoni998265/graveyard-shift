@@ -338,6 +338,16 @@ export class GitHubRepo {
   }
 }
 
+/** Each file the crew's own open pull requests (graveyard/ branches, from earlier runs) change, with those pull requests. */
+export function filesInCrewPullRequests(prs: readonly OpenPullRequest[]): Map<string, OpenPullRequest[]> {
+  const byFile = new Map<string, OpenPullRequest[]>();
+  for (const pr of prs) {
+    if (!isCrewPullRequest(pr)) continue;
+    for (const file of pr.files) byFile.set(file, [...(byFile.get(file) ?? []), pr]);
+  }
+  return byFile;
+}
+
 /** Each file that open pull requests by people touch, with those pull requests. */
 export function filesTouchedByPeople(prs: readonly OpenPullRequest[]): Map<string, OpenPullRequest[]> {
   const byFile = new Map<string, OpenPullRequest[]>();

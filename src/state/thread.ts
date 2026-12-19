@@ -25,14 +25,17 @@ export interface CurrentNight {
   readonly endsAt?: string;
   /** A short `--only` run: it ends when its files are done (no survey, no 6-hour wait). */
   readonly testRun?: boolean;
+  /** The run's own folder under runs/, picked by the first start (src/state/run-folder.ts): a restart writes there. */
+  readonly runDir?: string;
 }
 
-/** What the first run of a night saves about its end. */
+/** What the first run of a night saves about its end and its folder. */
 export interface NightPlan {
   readonly stopAt: string;
   readonly minHours: number;
   readonly endsAt: string;
   readonly testRun: boolean;
+  readonly runDir?: string;
 }
 
 const THREAD_ID = /^night-\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/;
@@ -50,7 +53,8 @@ function isCurrentNight(value: unknown): value is CurrentNight {
     (night.stopAt === undefined || typeof night.stopAt === 'string') &&
     (night.minHours === undefined || typeof night.minHours === 'number') &&
     (night.endsAt === undefined || (typeof night.endsAt === 'string' && !Number.isNaN(Date.parse(night.endsAt)))) &&
-    (night.testRun === undefined || typeof night.testRun === 'boolean')
+    (night.testRun === undefined || typeof night.testRun === 'boolean') &&
+    (night.runDir === undefined || (typeof night.runDir === 'string' && night.runDir !== ''))
   );
 }
 

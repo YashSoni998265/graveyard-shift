@@ -29,7 +29,7 @@ const ISSUES = readIssuesFile(join('practice', 'issues.json')).filter((item) => 
 /** The night starts at 03:00 local: stop_at 06:55 comes before start + 6 h, so it ends at 09:00. */
 const START = new Date('2026-12-19T03:00:00');
 const END = new Date('2026-12-19T09:00:00');
-/** How long the fake Stryker takes to survey one whole file. */
+/** How long the fake Stryker takes to survey one part of a file. */
 const SURVEY_FILE_MS = 35 * MINUTE;
 
 let root: string;
@@ -153,7 +153,7 @@ function scenario(extra: number, overrides: { sleep?: (clock: Clock, ms: number)
       return base.runWriter(options);
     },
     breakFile: async (options: BreakFileOptions) => {
-      if (options.label !== 'survey') {
+      if (!options.label.startsWith('part-')) {
         clock.advance(MINUTE);
         return base.breakFile(options);
       }
@@ -231,16 +231,16 @@ describe('a real night on a fake clock', () => {
     const surveyed = events.filter((event) => event.type === 'survey.file');
     expect(surveyed.length).toBeGreaterThanOrEqual(9);
     expect(surveyed.filter((event) => event.data?.status === 'done').length).toBeGreaterThanOrEqual(9);
-    // The survey ran to the end: its last file ended less than one survey slice (3 min) before the end time.
-    const last = surveyed.at(-1);
+    // The survey ran to the end: its last part ended less than one survey slice (3 min) before the end time.
+    const last = events.filter((event) => event.type === 'survey.part' || event.type === 'survey.cut_off').at(-1);
     expect(at(last as NightEvent)).toBeGreaterThan(END.getTime() - 3 * MINUTE);
-    expect(log).toMatch(/breaker +survey: src\/gen-\d\d\.ts: \d+\/40 mutants tested \(1 survived\), \d+ min so far/);
+    expect(log).toMatch(/breaker +survey: src\/gen-\d\d\.ts lines 1-4: \d+\/40 mutants tested \(1 survived\), \d+ min so far/);
     expect(log).toContain('mutation score 75%');
 
     const report = first(events, 'report.summary');
     expect(at(report)).toBeGreaterThanOrEqual(END.getTime());
     expect(at(first(events, 'night.finished'))).toBeGreaterThanOrEqual(END.getTime());
-    expect(log).toContain('survey: 2 of 14 ranked files surveyed'.replace('2 of', `${String(surveyed.filter((event) => event.data?.status === 'done').length)} of`));
+    expect(log).toMatch(new RegExp(`reporter +survey: tonight \\d+ parts in \\d+ h( \\d+ min)?, ${String(surveyed.length)} files finished; the map so far: ${String(surveyed.length)} files measured`));
     expect(readFileSync(join(s.runDir, 'survey.md'), 'utf8')).toContain('# Test-strength map (mutation survey)');
   });
 
@@ -268,10 +268,12 @@ describe('a real night on a fake clock', () => {
     const outcome2 = await runNight({ ...s2.options, stopAt: '09:20' });
     expect(outcome2.exitCode).toBe(EXIT.ok);
     const events2 = readEvents(join(s2.runDir, 'events.jsonl'));
-    const last = events2.filter((event) => event.type === 'survey.file').at(-1);
-    expect(last?.data?.status).toBe('cut_off');
+    const last = events2.filter((event) => event.type === 'survey.part' || event.type === 'survey.cut_off').at(-1);
+    expect(last?.type).toBe('survey.cut_off');
     expect(at(last as NightEvent)).toBe(new Date('2026-12-19T09:20:00').getTime());
-    expect(readFileSync(join(s2.runDir, 'night.log'), 'utf8')).toMatch(/breaker +survey: src\/gen-\d\d\.ts: cut off after \d+ min: its time limit ran out \(\d+ min: what was left of the night\) \(\d+\/40 mutants tested \(1 survived\)\)/);
+    expect(readFileSync(join(s2.runDir, 'night.log'), 'utf8')).toMatch(
+      /breaker +survey: src\/gen-\d\d\.ts lines 1-4 stopped after \d+ min: the run's time ran out \(\d+ min left\) \(\d+\/40 mutants tested \(1 survived\)\); only this part is measured again later, the parts before it are kept/,
+    );
   }, 60_000);
 
   it('files the fix file\u2019s surviving mutants nowhere when task A killed them all', async () => {
@@ -382,7 +384,7 @@ describe('a test run on a survey-only target', () => {
     expect(log).toContain('survey only (survey_only: true): no file jobs and no pull requests; 5 files for the mutation survey');
     expect(log).toContain("every target is survey only: no Writer runs tonight, so Tirion's preflight checks are skipped");
     expect(log).toMatch(/survey #1 of 1: src\/gen-02\.ts/);
-    expect(log).toContain('survey: src/gen-02.ts: 4 mutants, 3 caught, 1 not caught, 0 invalid: mutation score 75% in 35 min');
+    expect(log).toContain('survey: src/gen-02.ts: 4 mutants, 3 caught, 1 not caught, 0 invalid: mutation score 75% in 35 min (run 2026-12-19)');
     expect(log).toContain('test run (--only): not a night, so it ends now that its files are done');
     expect(log).toMatch(/reporter +ran 3\d min unattended \(03:00 to 03:3\d\)/);
     const effects = readFileSync(join(s.dir, 'effects.jsonl'), 'utf8');

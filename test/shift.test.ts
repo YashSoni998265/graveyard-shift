@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -132,7 +132,8 @@ describe('the shift supervisor', () => {
     const start = new Date('2026-12-18T00:30:00');
     // Its own state folder: a night running on this machine must not change the answer.
     const stateRoot = mkdtempSync(join(tmpdir(), 'graveyard-shift-ends-'));
-    const shiftStartAt = (args: string[], at: Date): ReturnType<typeof shiftStart> => shiftStart(args, at, stateRoot);
+    const runsRoot = join(stateRoot, 'runs');
+    const shiftStartAt = (args: string[], at: Date): ReturnType<typeof shiftStart> => shiftStart(args, at, stateRoot, runsRoot);
     const practice = shiftStartAt(['--practice'], start);
     expect(practice.runDir).toMatch(/runs[/\\]practice$/);
     expect(practice.endLine).toBe('practice mode is not a night: it ends when it is done');
@@ -147,6 +148,27 @@ describe('the shift supervisor', () => {
     const traversal = shiftStartAt(['--config', '../graveyard.yml'], start);
     expect(traversal.endLine).toContain('../graveyard.yml: is outside the repository');
     rmSync(stateRoot, { recursive: true, force: true });
+  });
+
+  it('gives a second run on the same date its own folder, and a restart the folder its first start saved', () => {
+    const stateRoot = mkdtempSync(join(tmpdir(), 'graveyard-shift-folder-'));
+    const runsRoot = join(stateRoot, 'runs');
+    try {
+      const config = ['--config', 'targets/cron-parser.yml'];
+      const first = shiftStart(config, new Date('2026-12-19T07:03:00'), stateRoot, runsRoot);
+      expect(first).toMatchObject({ runDir: join(runsRoot, '2026-12-19'), claimed: true });
+      // Run 1 wrote into runs/2026-12-19 (no run.json): tonight's run on the same date gets runs/2026-12-19-2300.
+      mkdirSync(first.runDir, { recursive: true });
+      writeFileSync(join(first.runDir, 'night.log'), '07:03  night  night started\n');
+      expect(shiftStart(config, new Date('2026-12-19T23:00:00'), stateRoot, runsRoot).runDir).toBe(join(runsRoot, '2026-12-19-2300'));
+      writeFileSync(
+        join(stateRoot, 'current-night.json'),
+        JSON.stringify({ threadId: 'night-2026-12-19-real-abcd', startedAt: new Date('2026-12-19T23:00:00').toISOString(), mode: 'real', runDir: join(runsRoot, '2026-12-19-2300') }),
+      );
+      expect(shiftStart(config, new Date('2026-12-20T01:00:00'), stateRoot, runsRoot)).toMatchObject({ runDir: join(runsRoot, '2026-12-19-2300'), claimed: false });
+    } finally {
+      rmSync(stateRoot, { recursive: true, force: true });
+    }
   });
 
   it('uses --stop-at for a run by day, keeps the 6-hour minimum, and says a --only run is no night', () => {
@@ -198,6 +220,7 @@ describe('the command line', () => {
     });
     expect(parseNightArgs(['--only', ' '])).toEqual({ ok: false, message: `--only needs a file path\n${USAGE}` });
     expect(parseNightArgs(['--stop-at', '13:05'])).toEqual({ ok: true, options: { practice: false, dryRun: false, drill: false, stopAt: '13:05' } });
+    expect(parseNightArgs(['--run-dir', '/r/2026-12-19-2300'])).toEqual({ ok: true, options: { practice: false, dryRun: false, drill: false, runDir: '/r/2026-12-19-2300' } });
     expect(parseNightArgs(['--stop-at', '25:00'])).toEqual({ ok: false, message: `--stop-at needs a 24-hour time like 13:05, got "25:00"\n${USAGE}` });
     const bad = parseNightArgs(['--nope']);
     expect(bad.ok).toBe(false);

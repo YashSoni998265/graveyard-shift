@@ -51,7 +51,7 @@ describe('checkStartFix', () => {
     expect(decision.allowed).toBe(false);
     if (decision.allowed || decision.reason !== 'not_caught') throw new Error('expected a not_caught refusal');
     expect(decision.notCaught.map((one) => one.key)).toEqual([survivor.key, expect.any(String)]);
-    expect(decision.message).toMatch(/^refused src\/a\.ts: 2 of 3 mutants on line 4-6 not caught: src\/a\.ts:4:3 f EqualityOperator: x >= 4 → x > 4; /);
+    expect(decision.message).toMatch(/^the tests miss 2 of 3 planted bugs \(mutants\) on line 4-6 of src\/a\.ts: src\/a\.ts:4:3 f EqualityOperator: x >= 4 → x > 4; /);
   });
 
   it('counts Ignored as not caught', async () => {

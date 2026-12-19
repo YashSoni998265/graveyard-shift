@@ -7,6 +7,7 @@ import { RedoCounter, StageJournal, journalDir, openFileJournal, openStepJournal
 import { LockBusyError, acquireLock, processAlive, readLock } from '../../src/state/lock.ts';
 import { type ProcessInfo, isTagged, leftovers, parsePs, reapLeftovers } from '../../src/state/reaper.ts';
 import { clearCurrentNight, newThreadId, openNight, readCurrentNight } from '../../src/state/thread.ts';
+import { claimRunDir, isFreeFor, pickRunDir, readRunOwner } from '../../src/state/run-folder.ts';
 import { BASE_BRANCH, assertOutsideTemp, defaultWorkRoot, fileBranch, prepareWorkFolder, tempRoots } from '../../src/state/workdir.ts';
 
 let root: string;
@@ -263,5 +264,41 @@ describe('the work folder', () => {
     const empty = join(dir, 'empty');
     mkdirSync(empty);
     await expect(prepareWorkFolder({ sourceDir: empty, workDir: join(dir, 'work', 'empty'), tempRoots: [] })).rejects.toThrow(/has no files to copy/);
+  });
+});
+
+describe('run folders', () => {
+  it("gives each run a folder no other run owns, named after its start time when the date's folder is taken", () => {
+    const runs = fresh();
+    const start = new Date(2026, 11, 19, 23, 0);
+    expect(pickRunDir(runs, 'real', start)).toBe(join(runs, '2026-12-19'));
+    // Run 1's folder: files and no run.json.
+    mkdirSync(join(runs, '2026-12-19'));
+    writeFileSync(join(runs, '2026-12-19', 'night.log'), 'x\n');
+    expect(pickRunDir(runs, 'real', start)).toBe(join(runs, '2026-12-19-2300'));
+    claimRunDir(join(runs, '2026-12-19-2300'), { threadId: 'night-2026-12-19-real-aaaa' });
+    expect(pickRunDir(runs, 'real', start)).toBe(join(runs, '2026-12-19-2300-2'));
+    expect(pickRunDir(runs, 'dry-run', start)).toBe(join(runs, '2026-12-19-dry-run'));
+    expect(pickRunDir(runs, 'practice', start)).toBe(join(runs, 'practice'));
+  });
+
+  it('lets only its own night, or the night the shift handed it, write into a claimed folder', () => {
+    const dir = join(fresh(), '2026-12-19-2300');
+    expect(isFreeFor(dir)).toBe(true);
+    claimRunDir(dir, { claimedBy: 'shift', pid: 42 }, new Date('2026-12-19T23:00:00Z'));
+    expect(readRunOwner(dir)).toEqual({ claimedBy: 'shift', pid: 42, at: '2026-12-19T23:00:00.000Z' });
+    expect(isFreeFor(dir)).toBe(false);
+    expect(isFreeFor(dir, undefined, true)).toBe(true);
+    claimRunDir(dir, { threadId: 'night-2026-12-19-real-bbbb' });
+    expect(isFreeFor(dir, 'night-2026-12-19-real-bbbb')).toBe(true);
+    expect(isFreeFor(dir, 'night-2026-12-19-real-cccc', true)).toBe(false);
+  });
+
+  it('saves the run folder in current-night.json at the first start, so a restart finds it', () => {
+    const path = join(fresh(), 'current-night.json');
+    const first = openNight(path, { mode: 'real', now: new Date('2026-12-19T23:00:00Z'), plan: () => ({ stopAt: '06:55', minHours: 6, endsAt: '2026-12-20T05:55:00.000Z', testRun: false, runDir: '/r/2026-12-19-2300' }) });
+    const again = openNight(path, { mode: 'real', now: new Date('2026-12-20T01:00:00Z'), plan: () => ({ stopAt: '06:55', minHours: 6, endsAt: 'x', testRun: false, runDir: '/r/other' }) });
+    expect(again).toEqual({ night: first.night, existing: true });
+    expect(again.night.runDir).toBe('/r/2026-12-19-2300');
   });
 });

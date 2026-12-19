@@ -16,7 +16,8 @@
     "night": "node --disable-warning=ExperimentalWarning src/cli.ts night",
     "shift": "node --disable-warning=ExperimentalWarning src/shift.ts",
     "approve": "node --disable-warning=ExperimentalWarning src/approve.ts",
-    "target-ci": "node --disable-warning=ExperimentalWarning scripts/target-ci.ts"
+    "target-ci": "node --disable-warning=ExperimentalWarning scripts/target-ci.ts",
+    "survey-import": "node --disable-warning=ExperimentalWarning scripts/survey-import.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.5.0",
