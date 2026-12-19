@@ -15,7 +15,6 @@
 //   - `failed` for any other Stryker failure, with the last lines of its output (tried again by a later run).
 //
 // Entries written before parts were keyed by content have no `blob` and match nothing until `rekey` adds it.
-import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { type LineRange, mergeRanges } from '../tools/source.ts';
@@ -89,11 +88,6 @@ function sameRange(a: EntryKey, b: EntryKey): boolean {
   return a.startLine === b.startLine && a.endLine === b.endLine && a.blob !== undefined && a.blob === b.blob;
 }
 
-/** The git blob hash of a file's content, as `git hash-object` computes it: SHA-1 of `blob <bytes>\0<content>`. */
-export function gitBlobHash(content: Buffer | string): string {
-  const bytes = typeof content === 'string' ? Buffer.from(content, 'utf8') : content;
-  return createHash('sha1').update(`blob ${String(bytes.length)}\0`).update(bytes).digest('hex');
-}
 
 export class SurveyHistory {
   readonly path: string;

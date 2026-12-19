@@ -9,7 +9,7 @@ import { basename, join, posix, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { loadConfig } from '../src/config.ts';
 import { REPO_ROOT, scoutTargets } from '../src/night.ts';
-import { type FileAtCommit, SURVEY_HISTORY_FILE, SurveyHistory, gitBlobHash, importRunSurvey } from '../src/state/survey-history.ts';
+import { type FileAtCommit, SURVEY_HISTORY_FILE, SurveyHistory, importRunSurvey } from '../src/state/survey-history.ts';
 import { defaultWorkRoot } from '../src/state/workdir.ts';
 import { SURVEY_JSON_FILE } from '../src/workflow/survey.ts';
 
@@ -28,8 +28,9 @@ function fileAt(repo: string, file: string, commit: string): FileAtCommit {
   if (target === undefined) throw new Error(`no --config names ${repo}`);
   const workDir = join(defaultWorkRoot(), target.idPrefix);
   const path = posix.join(target.config.package_path, file);
-  const content = execFileSync('git', ['-C', workDir, 'show', `${commit}:${path}`], { maxBuffer: 50_000_000 });
-  return { lines: Math.max(1, content.toString('utf8').split('\n').length), blob: gitBlobHash(content) };
+  const text = execFileSync('git', ['-C', workDir, 'show', `${commit}:${path}`], { encoding: 'utf8', maxBuffer: 50_000_000 });
+  const blob = execFileSync('git', ['-C', workDir, 'rev-parse', `${commit}:${path}`], { encoding: 'utf8' }).trim();
+  return { lines: Math.max(1, text.split('\n').length), blob };
 }
 
 const survey = JSON.parse(readFileSync(join(resolve(runDir), SURVEY_JSON_FILE), 'utf8')) as unknown;

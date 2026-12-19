@@ -16,13 +16,13 @@
 // weakest spots (the functions with the most surviving mutants) and the runs (and commits) that measured it, over every
 // run so far: the tests may have changed since. A file no test reaches with the target's test command is said so plainly
 // (and not tried again at that commit); any other Stryker failure keeps the last lines of Stryker's output.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, posix } from 'node:path';
 import type { GraveyardConfig } from '../config.ts';
 import { isTestFile } from '../guards/diff-guard.ts';
 import type { NightLog } from '../log.ts';
 import { type BreakFileOptions, type BreakResult, breakFile } from '../roles/breaker.ts';
-import { type DonePart, type FileAtCommit, type FunctionSurvivors, type RedoReason, SurveyHistory, gitBlobHash, mergeFunctions } from '../state/survey-history.ts';
+import { type DonePart, type FunctionSurvivors, type RedoReason, SurveyHistory, mergeFunctions } from '../state/survey-history.ts';
 import { git, headSha } from '../tools/git.ts';
 import type { FileMeasures } from '../tools/sonarqube.ts';
 import { type LineRange, formatRange, mergeRanges, splitIntoParts, uncoveredRanges } from '../tools/source.ts';
@@ -284,11 +284,14 @@ export interface SurveyTonight {
   readonly durationMs: number;
 }
 
-/** A file's line count and git blob hash, from its content in the work folder. */
-function readFileAt(path: string): FileAtCommit {
-  const content = readFileSync(path);
-  return { lines: Math.max(1, content.toString('utf8').split('\n').length), blob: gitBlobHash(content) };
+function lineCount(path: string): number {
+  return Math.max(1, readFileSync(path, 'utf8').split('\n').length);
 }
+
+/** The blob of a file the work folder does not have: no part has it. */
+const MISSING_BLOB = 'missing';
+/** How many paths one `git hash-object` call gets. */
+const HASH_BATCH = 200;
 
 /** The last lines of a failed run's output. */
 export function outputTail(output: string, lines = OUTPUT_TAIL_LINES): string {
@@ -316,8 +319,10 @@ export class Survey {
   private readonly commits = new Map<string, string>();
   /** Files that failed tonight: not tried again in this run. */
   private readonly failedTonight = new Set<string>();
-  /** Each file's line count and blob, by repo, file and the commit its work folder was at. */
-  private readonly files = new Map<string, FileAtCommit>();
+  /** Each file's line count, by repo, file and the commit its work folder was at. */
+  private readonly lineCounts = new Map<string, number>();
+  /** Each file's git blob hash, by repo, file and commit (`git hash-object`, loaded by `ready` and `runNext`). */
+  private readonly blobs = new Map<string, string>();
   private partsTonight = 0;
   private filesFinishedTonight = 0;
   private msTonight = 0;
@@ -348,30 +353,67 @@ export class Survey {
     return join(target.workDir, target.packagePath, item.file);
   }
 
-  /** The file's line count and blob with its work folder at `commit` (read once per commit). */
-  private fileAt(item: SurveyFile, commit: string): FileAtCommit {
-    const key = `${item.repo}\u0000${item.file}\u0000${commit}`;
-    let found = this.files.get(key);
-    if (found === undefined) {
+  private static key(item: Pick<SurveyFile, 'repo' | 'file'>, commit: string): string {
+    return `${item.repo}\u0000${item.file}\u0000${commit}`;
+  }
+
+  /** The file's line count with its work folder at `commit` (read once per commit). */
+  private fileLines(item: SurveyFile, commit: string): number {
+    const key = Survey.key(item, commit);
+    let lines = this.lineCounts.get(key);
+    if (lines === undefined) {
       try {
-        found = readFileAt(this.sourcePath(item));
+        lines = lineCount(this.sourcePath(item));
       } catch {
-        // A file the work folder no longer has: nothing to measure, and no blob any part has.
-        found = { lines: 1, blob: 'missing' };
+        lines = 1;
       }
-      this.files.set(key, found);
+      this.lineCounts.set(key, lines);
     }
-    return found;
+    return lines;
+  }
+
+  /**
+   * Loads the git blob hash of each ranked file of the target with its work folder at `commit`: `git hash-object` on the
+   * files as they are (the blob at the commit, for a clean work folder), one call per batch of files. Git computes it:
+   * the crew never hashes file content itself.
+   */
+  private async loadBlobs(target: SurveyTarget, commit: string): Promise<void> {
+    const unknown = this.plan.files.filter((item) => item.repo === target.repo && !this.blobs.has(Survey.key(item, commit)));
+    const present = unknown.filter((item) => existsSync(this.sourcePath(item)));
+    for (const item of unknown) if (!present.includes(item)) this.blobs.set(Survey.key(item, commit), MISSING_BLOB);
+    for (let start = 0; start < present.length; start += HASH_BATCH) {
+      const batch = present.slice(start, start + HASH_BATCH);
+      const out = await git(target.workDir, ['hash-object', '--', ...batch.map((item) => posix.join(target.packagePath, item.file))]);
+      const hashes = out.trim().split('\n');
+      batch.forEach((item, index) => {
+        const hash = hashes[index]?.trim();
+        if (hash !== undefined && hash !== '') this.blobs.set(Survey.key(item, commit), hash);
+      });
+    }
+  }
+
+  /**
+   * Loads every ranked file's blob at its repo's current commit, so `remaining()` knows which files a commit left
+   * unchanged. `runNext` loads them too; call this before asking `remaining()` first.
+   */
+  async ready(): Promise<void> {
+    for (const target of this.options.targets) {
+      const commit = this.commits.get(target.repo) ?? (await (this.options.commitOf ?? headSha)(target.workDir));
+      this.commits.set(target.repo, commit);
+      await this.loadBlobs(target, commit);
+    }
   }
 
   /**
    * The lines of a file still to measure with the work folder at `commit`: the lines no part measured with the file's
-   * current content (at any commit); none when it is measured, or when no test reached it at this commit.
+   * current content (at any commit); none when it is measured, or when no test reached it at this commit. Before its
+   * blob is loaded, the whole file counts as left.
    */
   private leftAt(item: SurveyFile, commit: string): LineRange[] {
     if (this.history.noTests(item.repo, item.file, commit) !== undefined) return [];
-    const { lines, blob } = this.fileAt(item, commit);
-    return uncoveredRanges({ startLine: 1, endLine: lines }, this.history.doneRanges(item.repo, item.file, blob));
+    const whole = { startLine: 1, endLine: this.fileLines(item, commit) };
+    const blob = this.blobs.get(Survey.key(item, commit));
+    return blob === undefined ? [whole] : uncoveredRanges(whole, this.history.doneRanges(item.repo, item.file, blob));
   }
 
   /** The files not measured yet (wholly) at their repo's commit, in rank order; files that failed tonight left out. */
@@ -411,6 +453,7 @@ export class Survey {
       }
       const commit = await (this.options.commitOf ?? headSha)(target.workDir);
       this.commits.set(item.repo, commit);
+      await this.loadBlobs(target, commit);
       const left = this.leftAt(item, commit);
       const [next] = left;
       if (next === undefined) continue;
@@ -424,7 +467,8 @@ export class Survey {
   private async surveyPart(item: SurveyFile, part: LineRange, commit: string, options: RunNextOptions, left: readonly LineRange[]): Promise<SurveyPartResult> {
     const { log, now } = this.options;
     const target = this.target(item.repo);
-    const { lines: fileLines, blob } = this.fileAt(item, commit);
+    const fileLines = this.fileLines(item, commit);
+    const blob = this.blobs.get(Survey.key(item, commit)) ?? MISSING_BLOB;
     const key = { repo: item.repo, file: item.file, startLine: part.startLine, endLine: part.endLine, commit, blob, run: this.run, fileLines };
     const redo = this.history.redoReason(item.repo, item.file, blob, part);
     if (redo !== undefined) {
