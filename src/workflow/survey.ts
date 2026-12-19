@@ -48,11 +48,13 @@ const OUTPUT_TAIL_LINES = 15;
 const WEAK_SPOTS = 5;
 const SOURCE = /\.(?:[cm]?[jt]sx?)$/;
 /** Mocks and test helpers: code for the tests, not product code. */
-const TEST_SUPPORT = /(?:^|\/)(?:mocks|__mocks__)\/|(?:^|\/)test-helpers?\.[cm]?[jt]sx?$/;
+const MOCKS_FOLDER = /(?:^|\/)(?:mocks|__mocks__)\//;
+const TEST_HELPERS = /(?:^|\/)test-helpers?\.[cm]?[jt]sx?$/;
 
 /** True for test-support code (src/mocks/, __mocks__/, test-helpers.ts): the survey leaves it out. */
 export function isTestSupportFile(path: string): boolean {
-  return TEST_SUPPORT.test(path.replaceAll('\\', '/'));
+  const normal = path.replaceAll('\\', '/');
+  return MOCKS_FOLDER.test(normal) || TEST_HELPERS.test(normal);
 }
 
 /** One file of the survey's ranked list. */

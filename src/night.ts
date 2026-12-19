@@ -723,7 +723,8 @@ function watchedPullRequests(ctx: NightContext, files: readonly FileJobResult[],
 function earlierJournalDir(ctx: NightContext, fileId: string, prNumber: number): string | undefined {
   const nights = join(ctx.stateDir, 'nights');
   if (!existsSync(nights)) return undefined;
-  for (const name of readdirSync(nights).sort().reverse()) {
+  // Newest first: thread ids start with the night's date.
+  for (const name of readdirSync(nights).sort((a, b) => b.localeCompare(a))) {
     const dir = join(nights, name);
     if (dir === ctx.journalDir || !existsSync(join(dir, 'files', `${fileId}.jsonl`))) continue;
     if (openFileJournal(dir, fileId).finished('gatekeeper')?.prNumber === prNumber) return dir;
