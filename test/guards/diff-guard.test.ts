@@ -142,10 +142,10 @@ describe('parseUnifiedDiff', () => {
       '',
     ].join('\n');
     expect(parseUnifiedDiff(diff)).toEqual([
-      { path: 'src/a b.ts', status: 'modified', binary: false, addedLines: ['new', '++ starts with pluses', 'y'], deletedLineCount: 2 },
-      { path: 'test/new.test.ts', status: 'added', binary: false, addedLines: ['it()'], deletedLineCount: 0 },
-      { path: 'old.ts', status: 'deleted', binary: false, addedLines: [], deletedLineCount: 2 },
-      { path: 'logo.png', status: 'modified', binary: true, addedLines: [], deletedLineCount: 0 },
+      { path: 'src/a b.ts', status: 'modified', binary: false, addedLines: ['new', '++ starts with pluses', 'y'], deletedLineCount: 2, deletedLines: ['old', 'x'] },
+      { path: 'test/new.test.ts', status: 'added', binary: false, addedLines: ['it()'], deletedLineCount: 0, deletedLines: [] },
+      { path: 'old.ts', status: 'deleted', binary: false, addedLines: [], deletedLineCount: 2, deletedLines: ['a', 'b'] },
+      { path: 'logo.png', status: 'modified', binary: true, addedLines: [], deletedLineCount: 0, deletedLines: [] },
     ]);
     expect(parseUnifiedDiff('')).toEqual([]);
   });
@@ -185,10 +185,10 @@ describe('collectChanges (a real git work folder)', () => {
 
     const changes = await collectChanges(repo);
     expect(changes.sort((a, b) => a.path.localeCompare(b.path))).toEqual([
-      { path: 'src/pricing.ts', status: 'modified', binary: false, addedLines: ['export const b = 3; // Stryker disable next-line all'], deletedLineCount: 1 },
+      { path: 'src/pricing.ts', status: 'modified', binary: false, addedLines: ['export const b = 3; // Stryker disable next-line all'], deletedLineCount: 1, deletedLines: ['export const b = 2;'] },
       { path: 'test/blob.bin', status: 'added', binary: true, addedLines: [], deletedLineCount: 0 },
       { path: 'test/new.test.ts', status: 'added', binary: false, addedLines: ['one', 'two'], deletedLineCount: 0 },
-      { path: 'test/old.test.ts', status: 'deleted', binary: false, addedLines: [], deletedLineCount: 1 },
+      { path: 'test/old.test.ts', status: 'deleted', binary: false, addedLines: [], deletedLineCount: 1, deletedLines: ['old'] },
     ]);
     const verdict = checkDiff(changes, { ...RULES_A, packagePath: '.' });
     expect(rules(verdict)).toEqual(['not_a_test_file', 'stryker_disable', 'binary_file', 'deleted_file']);

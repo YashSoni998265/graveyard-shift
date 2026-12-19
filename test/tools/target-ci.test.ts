@@ -92,7 +92,9 @@ describe('renderTargetCi for cron-parser', () => {
     expect(stryker['continue-on-error']).toBe(true);
     // The ranges reach the shell through the environment, never pasted into the script.
     expect(stryker.env).toEqual({ MUTATE: '${{ steps.changes.outputs.mutate }}' });
-    expect(stryker.run).toBe('npx stryker run --testRunner jest --coverageAnalysis perTest --reporters json,clear-text --mutate "$MUTATE"');
+    expect(stryker.run).toBe(
+      'node "$GITHUB_WORKSPACE/.graveyard-stryker/node_modules/@stryker-mutator/core/bin/stryker.js" run --testRunner jest --coverageAnalysis perTest --reporters json,clear-text --mutate "$MUTATE"',
+    );
     const convert = step(flow, 'Mutants not caught → SonarQube external issues');
     expect(convert.if).toBe("steps.stryker.outcome == 'success'");
     expect(convert.run).toContain('convert --diff .graveyard-shift/changes.diff --report ./reports/mutation/mutation.json --out .graveyard-shift/stryker-sonar.json');
@@ -121,6 +123,66 @@ describe('renderTargetCi for cron-parser', () => {
 
   it('leaves no placeholder behind', () => {
     expect(renderTargetCi(CRON_PARSER)).not.toContain('%%');
+  });
+
+  it('has no cache and no coverage-provider step without the settings for them: its CI is as before', () => {
+    const names = workflow().jobs['test-and-scan'].steps.map((candidate) => candidate.name);
+    expect(names).not.toContain('Cache the dependencies');
+    expect(names).not.toContain('Coverage provider (when the target has none)');
+    expect(renderTargetCi(CRON_PARSER)).not.toMatch(/\n\s*\n/);
+  });
+});
+
+describe('renderTargetCi for Actual (a yarn 4 workspace)', () => {
+  const ACTUAL = loadConfig('targets/actual.yml');
+
+  it('installs only loot-core and what its tests need, and keeps the dependencies between runs', () => {
+    const flow = workflow(ACTUAL);
+    const names = flow.jobs['test-and-scan'].steps.map((candidate) => candidate.name);
+    expect(names.indexOf('Cache the dependencies')).toBeLessThan(names.indexOf('Install'));
+    expect(step(flow, 'Install')).toMatchObject({ 'working-directory': 'packages/loot-core', run: 'corepack yarn workspaces focus @actual-app/core' });
+    const cache = step(flow, 'Cache the dependencies');
+    expect(cache.uses).toMatch(/^actions\/cache@[0-9a-f]{40}$/);
+    expect(cache.with?.path?.trim().split('\n')).toEqual(['.yarn/cache', '.yarn/install-state.gz', 'node_modules', 'packages/*/node_modules']);
+    // Keyed by OS, Node, the install command and the lockfile: a change to any of them starts afresh.
+    expect(cache.with?.key).toMatch(/^graveyard-deps-\$\{\{ runner\.os \}\}-node24\.22\.1-[0-9a-f]{12}-\$\{\{ hashFiles\('yarn\.lock'\) \}\}$/);
+    // Actual's own Node (its .nvmrc), not the default 22.18 cron-parser keeps.
+    expect(flow.jobs['test-and-scan'].steps.find((candidate) => candidate.uses?.startsWith('actions/setup-node@') === true)?.with?.['node-version']).toBe('24.22.1');
+    expect(workflow().jobs['test-and-scan'].steps.find((candidate) => candidate.uses?.startsWith('actions/setup-node@') === true)?.with?.['node-version']).toBe(22.18);
+    const other = step(workflow({ ...ACTUAL, ci: { ...ACTUAL.ci, install_command: 'corepack yarn install' } }), 'Cache the dependencies');
+    expect(other.with?.key).not.toBe(cache.with?.key);
+    expect(step(workflow({ ...ACTUAL, ci: undefined }), 'Install').run).toBe('corepack yarn install');
+  });
+
+  it("gives Vitest its coverage provider when the target has none, without touching the target's package files", () => {
+    const flow = workflow(ACTUAL);
+    const names = flow.jobs['test-and-scan'].steps.map((candidate) => candidate.name);
+    expect(names.indexOf('Coverage provider (when the target has none)')).toBe(names.indexOf('Install') + 1);
+    const provider = step(flow, 'Coverage provider (when the target has none)');
+    expect(provider['working-directory']).toBe('packages/loot-core');
+    expect(provider.run).toContain("import.meta.resolve('@vitest/coverage-v8')");
+    expect(provider.run).toContain('npm install --prefix "$GITHUB_WORKSPACE/.graveyard-tools" --no-package-lock --no-audit --no-fund --legacy-peer-deps "@vitest/coverage-v8@$version"');
+    expect(provider.run).toContain('ln -sfn "$GITHUB_WORKSPACE/.graveyard-tools/node_modules/@vitest/coverage-v8" "$GITHUB_WORKSPACE/node_modules/@vitest/coverage-v8"');
+    expect(step(flow, 'Tests with coverage (lcov)').run).toBe('corepack yarn vitest --run --coverage.enabled --coverage.reporter=lcov --coverage.reporter=text-summary');
+    expect(flow.env).toEqual({ ENV: 'node' });
+  });
+
+  it('installs Stryker in a folder of its own, never through yarn, and runs it from there', () => {
+    const flow = workflow(ACTUAL);
+    expect(step(flow, 'Install Stryker')).toMatchObject({ run: expect.stringContaining('npm install --prefix .graveyard-stryker') as string });
+    expect(step(flow, 'Install Stryker')['working-directory']).toBeUndefined();
+    expect(step(flow, 'Stryker on the changed lines (at most 10 minutes)')).toMatchObject({ 'working-directory': 'packages/loot-core', run: expect.stringContaining('--testRunner vitest') as string });
+  });
+
+  it('refuses cache settings that could change the workflow', () => {
+    expect(() => renderTargetCi({ ...ACTUAL, ci: { cache: { paths: ['node_modules\n      - run: x'], key_files: ['yarn.lock'] } } })).toThrow('ci.cache.paths');
+    expect(() => renderTargetCi({ ...ACTUAL, ci: { cache: { paths: ['node_modules'], key_files: ["yarn.lock') }}"] } } })).toThrow('ci.cache.key_files');
+    expect(() => renderTargetCi({ ...ACTUAL, ci: { install_command: 'yarn ${{ secrets.SONAR_TOKEN }}' } })).toThrow('ci.install_command must not contain a GitHub expression');
+    expect(() => validateConfig({ ...ACTUAL, ci: { cache: { paths: ['../x'], key_files: ['yarn.lock'] } } })).toThrow('ci.cache.paths[0]');
+    expect(() => validateConfig({ ...ACTUAL, ci: { cache: { paths: ['node_modules'], key_files: [] } } })).toThrow('ci.cache.key_files');
+    expect(() => validateConfig({ ...ACTUAL, ci: { other: 1 } })).toThrow('unknown setting in ci: other');
+    expect(() => validateConfig({ ...ACTUAL, ci: { node_version: '24; curl x' } })).toThrow('ci.node_version: must be a Node version');
+    expect(() => renderTargetCi({ ...ACTUAL, ci: { node_version: '24\n      - run: x' } })).toThrow('ci.node_version');
   });
 });
 

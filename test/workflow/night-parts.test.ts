@@ -323,6 +323,7 @@ describe('fileJob', () => {
       const { input, effects, log } = await jobInput();
       const deps = fakeNightDeps(effects);
       let fixes = 0;
+      const summaries: (string | undefined)[] = [];
       const outcome = await fileJob({
         ...input,
         approvals: inbox,
@@ -338,6 +339,7 @@ describe('fileJob', () => {
           },
           // Without the spy test, the boundary mutants are not caught any more (unless a person approved them).
           proveTaskA: async (prove) => {
+            summaries.push(prove.writerSummary);
             const verdict = await deps.proveTaskA(prove);
             if (!prove.breakLabel.startsWith('mutants-r-') || verdict.breakResult === undefined) return verdict;
             const mutants = verdict.breakResult.mutants.map((mutant) => (mutant.original.includes('>=') ? { ...mutant, status: 'Survived', verdict: 'not_caught' as const } : mutant));
@@ -348,6 +350,10 @@ describe('fileJob', () => {
         },
       });
       if (approved) expect(fixes).toBe(2);
+      // The Prover gets each Writer A run's own account (the replacement's, and task A's when it runs), for the agent's
+      // review of the tests it added and removed.
+      expect(summaries).toContain('fake Writer, run r-1: what I changed and why');
+      expect(summaries.every((summary) => summary?.startsWith('fake Writer, run ') === true)).toBe(true);
       return { outcome, text: readFileSync(log.logPath, 'utf8'), effects, journalDir: input.journalDir };
     };
 

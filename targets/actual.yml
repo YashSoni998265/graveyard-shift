@@ -1,6 +1,7 @@
 # Our fork of actualbudget/actual: the loot-core package of a yarn 4 monorepo (nodeLinker: node-modules).
-# Survey only until the fork has its CI (templates/target-ci.yml): no file jobs and no pull requests, only the
-# mutation survey. Use with `npm run night -- --config targets/actual.yml` (one --only file is a short test run).
+# The fork has its CI (templates/target-ci.yml, written by `npm run target-ci`; its upstream workflows are disabled),
+# so the night fixes SonarQube issues with one pull request per file, and the survey only fills the CI waits.
+# Use with `npm run night -- --config targets/actual.yml` (one --only file is a short test run).
 # See docs/design.md, "The input"; graveyard.yml documents every setting.
 repo: github.com/YashSoni998265/actual
 package_path: packages/loot-core
@@ -13,15 +14,23 @@ sonarqube_organization: yashsoni998265
 base_branch: master
 allowed_paths: [src/]
 issue_types: [MAINTAINABILITY, RELIABILITY]
-max_prs_per_night: 8
+# A night of fixes is about 8 hours (23:00 to 06:55): 30 files fill it at the pace of one file and its CI and gate,
+# and the budget is a hard cap (no Writer run, hand-back or agent call once it is spent; the survey and watch go on).
+max_prs_per_night: 30
 max_lines_changed_per_fix: 120
 max_test_lines_per_file: 300
-budget_usd: 15
+budget_usd: 30
 stop_at: "06:55"
 min_hours: 6
 report: { discord_webhook_env: DISCORD_WEBHOOK_URL }
 dry_run: false
-survey_only: true                        # until the fork's CI exists: no pull requests
+survey_only: false                       # the fork has its CI: fixes first, the survey only in the CI waits
+ci:                                      # the fork's CI only (npm run target-ci); it sets the night's pace
+  install_command: corepack yarn workspaces focus @actual-app/core   # only loot-core and what its tests need
+  node_version: 24.22.1                  # Actual's .nvmrc: on Node 22 two import tests decode windows-1252 differently
+  cache:
+    paths: [.yarn/cache, .yarn/install-state.gz, node_modules, packages/*/node_modules]
+    key_files: [yarn.lock]
 models:
   writer: claude-sonnet-5-5
   scout: claude-haiku-5-5

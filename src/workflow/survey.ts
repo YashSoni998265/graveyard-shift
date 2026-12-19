@@ -6,24 +6,26 @@
 //
 // Each file is surveyed in parts: line ranges of a few minutes each, sized from how long earlier parts of the same repo
 // took (src/state/survey-history.ts). Every finished part is kept in the survey history in state/, keyed by repo, file,
-// line range and commit, so a pause for a gate, the end of a run or a crash loses at most the part in progress, and a
-// later run carries on where the last one stopped: a part measured at the same commit is never measured again. In a
-// gate wait the Gatekeeper reads the checks between parts, so the gate is read within a few minutes of CI finishing.
+// line range and the file's own content (its git blob hash; the commit is kept too), so a pause for a gate, the end of a
+// run or a crash loses at most the part in progress, and a later run carries on where the last one stopped: a part is
+// measured again only when its file changed, never because some other commit landed (a CI pull request, a morning
+// merge). In a gate wait the Gatekeeper reads the checks between parts, so the gate is read within a few minutes of CI
+// finishing.
 //
 // The result is a test-strength map (survey.md and survey.json in the run's folder): each file's mutation score, its
-// weakest spots (the functions with the most surviving mutants) and the runs that measured it, over every run so far.
-// A file no test reaches with the target's test command is said so plainly (and not tried again at that commit); any
-// other Stryker failure keeps the last lines of Stryker's output.
+// weakest spots (the functions with the most surviving mutants) and the runs (and commits) that measured it, over every
+// run so far: the tests may have changed since. A file no test reaches with the target's test command is said so plainly
+// (and not tried again at that commit); any other Stryker failure keeps the last lines of Stryker's output.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, posix } from 'node:path';
 import type { GraveyardConfig } from '../config.ts';
 import { isTestFile } from '../guards/diff-guard.ts';
 import type { NightLog } from '../log.ts';
 import { type BreakFileOptions, type BreakResult, breakFile } from '../roles/breaker.ts';
-import { type DonePart, type FunctionSurvivors, type RedoReason, SurveyHistory, mergeFunctions } from '../state/survey-history.ts';
+import { type DonePart, type FileAtCommit, type FunctionSurvivors, type RedoReason, SurveyHistory, gitBlobHash, mergeFunctions } from '../state/survey-history.ts';
 import { git, headSha } from '../tools/git.ts';
 import type { FileMeasures } from '../tools/sonarqube.ts';
-import { type LineRange, formatRange, splitIntoParts, uncoveredRanges } from '../tools/source.ts';
+import { type LineRange, formatRange, mergeRanges, splitIntoParts, uncoveredRanges } from '../tools/source.ts';
 import { type Mutant, type StrykerProgress, StrykerRunError, type TestRunner, describeMutant, describeProgress, reachesNoTests } from '../tools/stryker.ts';
 import { durationText } from './clock.ts';
 import { type Heartbeat, PROGRESS_EVERY_MS, withHeartbeat } from './heartbeat.ts';
@@ -252,7 +254,10 @@ export interface SurveyResult {
   /** Its rank in tonight's list; absent for a file tonight's list no longer has. */
   readonly rank?: number;
   readonly status: MapStatus;
+  /** The commit of the newest entry for the file's content. */
   readonly commit: string;
+  /** The file's git blob hash its parts were measured at. */
+  readonly blob?: string;
   readonly fileLines: number;
   readonly measuredLines: number;
   readonly total: number;
@@ -264,6 +269,8 @@ export interface SurveyResult {
   readonly durationMs: number;
   /** The run folders whose parts measured it. */
   readonly runs: readonly string[];
+  /** Each of those runs with the commit it measured at (the tests at that commit are the ones measured). */
+  readonly measuredBy: readonly { readonly run: string; readonly commit: string }[];
   readonly weakest: readonly WeakSpot[];
   /** Why it is not measured (no tests reach it, or Stryker failed). */
   readonly reason?: string;
@@ -277,8 +284,10 @@ export interface SurveyTonight {
   readonly durationMs: number;
 }
 
-function lineCount(path: string): number {
-  return Math.max(1, readFileSync(path, 'utf8').split('\n').length);
+/** A file's line count and git blob hash, from its content in the work folder. */
+function readFileAt(path: string): FileAtCommit {
+  const content = readFileSync(path);
+  return { lines: Math.max(1, content.toString('utf8').split('\n').length), blob: gitBlobHash(content) };
 }
 
 /** The last lines of a failed run's output. */
@@ -307,7 +316,8 @@ export class Survey {
   private readonly commits = new Map<string, string>();
   /** Files that failed tonight: not tried again in this run. */
   private readonly failedTonight = new Set<string>();
-  private readonly lineCounts = new Map<string, number>();
+  /** Each file's line count and blob, by repo, file and the commit its work folder was at. */
+  private readonly files = new Map<string, FileAtCommit>();
   private partsTonight = 0;
   private filesFinishedTonight = 0;
   private msTonight = 0;
@@ -338,24 +348,30 @@ export class Survey {
     return join(target.workDir, target.packagePath, item.file);
   }
 
-  private fileLines(item: SurveyFile, commit: string): number {
+  /** The file's line count and blob with its work folder at `commit` (read once per commit). */
+  private fileAt(item: SurveyFile, commit: string): FileAtCommit {
     const key = `${item.repo}\u0000${item.file}\u0000${commit}`;
-    let lines = this.lineCounts.get(key);
-    if (lines === undefined) {
+    let found = this.files.get(key);
+    if (found === undefined) {
       try {
-        lines = lineCount(this.sourcePath(item));
+        found = readFileAt(this.sourcePath(item));
       } catch {
-        lines = 1;
+        // A file the work folder no longer has: nothing to measure, and no blob any part has.
+        found = { lines: 1, blob: 'missing' };
       }
-      this.lineCounts.set(key, lines);
+      this.files.set(key, found);
     }
-    return lines;
+    return found;
   }
 
-  /** The lines of a file still to measure at `commit`; none when it is measured or no test reaches it. */
+  /**
+   * The lines of a file still to measure with the work folder at `commit`: the lines no part measured with the file's
+   * current content (at any commit); none when it is measured, or when no test reached it at this commit.
+   */
   private leftAt(item: SurveyFile, commit: string): LineRange[] {
     if (this.history.noTests(item.repo, item.file, commit) !== undefined) return [];
-    return uncoveredRanges({ startLine: 1, endLine: this.fileLines(item, commit) }, this.history.doneRanges(item.repo, item.file, commit));
+    const { lines, blob } = this.fileAt(item, commit);
+    return uncoveredRanges({ startLine: 1, endLine: lines }, this.history.doneRanges(item.repo, item.file, blob));
   }
 
   /** The files not measured yet (wholly) at their repo's commit, in rank order; files that failed tonight left out. */
@@ -408,9 +424,9 @@ export class Survey {
   private async surveyPart(item: SurveyFile, part: LineRange, commit: string, options: RunNextOptions, left: readonly LineRange[]): Promise<SurveyPartResult> {
     const { log, now } = this.options;
     const target = this.target(item.repo);
-    const fileLines = this.fileLines(item, commit);
-    const key = { repo: item.repo, file: item.file, startLine: part.startLine, endLine: part.endLine, commit, run: this.run, fileLines };
-    const redo = this.history.redoReason(item.repo, item.file, commit, part);
+    const { lines: fileLines, blob } = this.fileAt(item, commit);
+    const key = { repo: item.repo, file: item.file, startLine: part.startLine, endLine: part.endLine, commit, blob, run: this.run, fileLines };
+    const redo = this.history.redoReason(item.repo, item.file, blob, part);
     if (redo !== undefined) {
       log.say('breaker', `survey: measuring ${linesWord(part)} of ${item.file} again: ${redoWords(redo.why, redo.run, this.run)}`, {
         type: 'survey.redone',
@@ -553,31 +569,35 @@ export class Survey {
     this.writeMap();
   }
 
-  /** The test-strength map over every run so far: each file at the newest commit any run measured it at. */
+  /** The test-strength map over every run so far: each file at the newest content (blob) any run measured it at. */
   results(): SurveyResult[] {
     const repos = new Set(this.options.targets.map((target) => target.repo));
-    const newest = new Map<string, { repo: string; file: string; commit: string; at: string }>();
+    const newest = new Map<string, { repo: string; file: string; commit: string; blob: string | undefined; at: string }>();
     for (const entry of this.history.all()) {
       if (!repos.has(entry.repo) || entry.event === 'started' || entry.event === 'interrupted' || isTestSupportFile(entry.file)) continue;
       if (entry.event === 'failed' && entry.run !== this.run) continue;
       const id = `${entry.repo}\u0000${entry.file}`;
       const known = newest.get(id);
-      if (known === undefined || entry.at >= known.at) newest.set(id, { repo: entry.repo, file: entry.file, commit: entry.commit, at: entry.at });
+      if (known === undefined || entry.at >= known.at) newest.set(id, { repo: entry.repo, file: entry.file, commit: entry.commit, blob: entry.blob, at: entry.at });
     }
     const rankOf = new Map(this.plan.files.map((item) => [`${item.repo}\u0000${item.file}`, item.rank]));
-    const rows = [...newest.values()].map((found) => this.row(found.repo, found.file, found.commit, rankOf.get(`${found.repo}\u0000${found.file}`)));
+    const rows = [...newest.values()].map((found) => this.row(found, rankOf.get(`${found.repo}\u0000${found.file}`)));
     return rows.sort((a, b) => (a.rank ?? Number.MAX_SAFE_INTEGER) - (b.rank ?? Number.MAX_SAFE_INTEGER) || a.repo.localeCompare(b.repo) || a.file.localeCompare(b.file));
   }
 
-  private row(repo: string, file: string, commit: string, rank: number | undefined): SurveyResult {
-    const entries = this.history.all().filter((entry) => entry.repo === repo && entry.file === file && entry.commit === commit);
+  private row(found: { readonly repo: string; readonly file: string; readonly commit: string; readonly blob: string | undefined }, rank: number | undefined): SurveyResult {
+    const { repo, file, commit, blob } = found;
+    // The file's entries for this content; an entry from before blobs (never re-keyed) stands alone, by its commit.
+    const entries = this.history
+      .all()
+      .filter((entry) => entry.repo === repo && entry.file === file && (blob === undefined ? entry.blob === undefined && entry.commit === commit : entry.blob === blob));
     const parts = entries.filter((entry): entry is DonePart => entry.event === 'done');
     const fileLines = Math.max(0, ...entries.map((entry) => entry.fileLines));
     const noTests = this.history.noTests(repo, file, commit);
     const failed = entries.findLast((entry) => entry.event === 'failed' && entry.run === this.run);
-    const measuredLines = this.history
-      .doneRanges(repo, file, commit)
-      .reduce((sum, range) => sum + range.endLine - range.startLine + 1, 0);
+    const measuredLines = mergeRanges(parts.map((part) => ({ startLine: part.startLine, endLine: part.endLine }))).reduce((sum, range) => sum + range.endLine - range.startLine + 1, 0);
+    const measuredBy = new Map<string, string>();
+    for (const part of parts) if (!measuredBy.has(part.run)) measuredBy.set(part.run, part.commit);
     const caught = parts.reduce((sum, part) => sum + part.caught, 0);
     const notCaught = parts.reduce((sum, part) => sum + part.notCaught, 0);
     let status: MapStatus = measuredLines >= fileLines && parts.length > 0 ? 'done' : 'partial';
@@ -589,6 +609,7 @@ export class Survey {
       ...(rank === undefined ? {} : { rank }),
       status,
       commit,
+      ...(blob === undefined ? {} : { blob }),
       fileLines,
       measuredLines,
       total: parts.reduce((sum, part) => sum + part.total, 0),
@@ -597,7 +618,8 @@ export class Survey {
       invalid: parts.reduce((sum, part) => sum + part.invalid, 0),
       score: mutationScore(caught, notCaught),
       durationMs: parts.reduce((sum, part) => sum + part.durationMs, 0),
-      runs: [...new Set(parts.map((part) => part.run))],
+      runs: [...measuredBy.keys()],
+      measuredBy: [...measuredBy].map(([run, at]) => ({ run, commit: at })),
       weakest: mergeFunctions(parts).slice(0, WEAK_SPOTS),
       ...(noTests === undefined ? {} : { reason: noTests.detail }),
       ...(noTests === undefined && failed?.event === 'failed' ? { reason: failed.reason, outputTail: failed.outputTail } : {}),
@@ -630,6 +652,12 @@ function notes(result: SurveyResult): string {
   return result.status === 'partial' ? `${spots} (so far)` : spots;
 }
 
+/** `2026-12-19 at 189c74f, 2026-12-20-2300 at 5d1e0a2`: each run that measured the file, at its commit. */
+function measuredByText(result: SurveyResult): string {
+  if (result.measuredBy.length === 0) return `— at ${result.commit.slice(0, 7)}`;
+  return result.measuredBy.map((entry) => `${entry.run} at ${entry.commit.slice(0, 7)}`).join(', ');
+}
+
 /** survey.md: the test-strength map for people, over every run so far. */
 export function renderSurvey(results: readonly SurveyResult[], notSurveyed: number): string {
   const done = results.filter((result) => result.status === 'done');
@@ -644,7 +672,9 @@ export function renderSurvey(results: readonly SurveyResult[], notSurveyed: numb
       `overall mutation score ${scoreText(mutationScore(caught, notCaught))}. ${String(notSurveyed)} ranked files not surveyed yet` +
       `${partial > 0 ? ` (${String(partial)} of them partly)` : ''}${noTests > 0 ? `; ${String(noTests)} that no test reaches` : ''}.`,
     '',
-    'Every run adds to this map: each file is shown at the newest commit it was measured at, with the runs that measured it.',
+    'Every run adds to this map. A file is measured again only when its content changes (each part is kept by the file\'s git blob),',
+    'so a commit that does not touch it keeps its numbers. The tests may have changed since: "Measured by" says which run',
+    'measured each file, and at which commit.',
     '',
     '| # | File | Lines measured | Mutants | Caught | Not caught | Score | Weakest spots | Measured by | Time |',
     '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
@@ -653,7 +683,7 @@ export function renderSurvey(results: readonly SurveyResult[], notSurveyed: numb
     lines.push(
       `| ${result.rank === undefined ? '—' : String(result.rank)} | ${cell(`${result.repo.replace(/^github\.com\//, '')}: ${result.file}`)} | ${String(result.measuredLines)} of ${String(result.fileLines)} | ` +
         `${String(result.total)} | ${String(result.caught)} | ${String(result.notCaught)} | ${result.status === 'done' ? scoreText(result.score) : '—'} | ${cell(notes(result))} | ` +
-        `${result.runs.join(', ') || '—'} at ${result.commit.slice(0, 7)} | ${durationText(result.durationMs)} |`,
+        `${measuredByText(result)} | ${durationText(result.durationMs)} |`,
     );
   }
   if (results.length === 0) lines.push('| — | nothing surveyed yet | | | | | | | | |');
