@@ -84,13 +84,26 @@ function dependencyNames(pkg: PackageJson | undefined): Set<string> {
   return new Set([...Object.keys(pkg?.dependencies ?? {}), ...Object.keys(pkg?.devDependencies ?? {})]);
 }
 
+/** `text` without the slashes at its end (a loop, not a regular expression: no backtracking on long input). */
+export function withoutTrailingSlashes(text: string): string {
+  let end = text.length;
+  while (end > 0 && text[end - 1] === '/') end -= 1;
+  return text.slice(0, end);
+}
+
+const MANAGER_NAMES: readonly string[] = ['npm', 'yarn', 'pnpm', 'bun'];
+
 /** `pnpm@12.6.0+sha512.…` → pnpm and 12.6.0; undefined for anything else. */
 export function parsePackageManagerField(value: unknown): { name: PackageManager; version?: string } | undefined {
   if (typeof value !== 'string') return undefined;
-  const match = /^(npm|yarn|pnpm|bun)(?:@(\d+\.\d+\.\d+[\w.-]*))?(?:\+.*)?$/.exec(value.trim());
-  if (match === null) return undefined;
-  const name = match[1] as PackageManager;
-  return match[2] === undefined ? { name } : { name, version: match[2] };
+  const [spec = '', ...hash] = value.trim().split('+');
+  if (hash.length > 1) return undefined;
+  const at = spec.indexOf('@');
+  const name = at === -1 ? spec : spec.slice(0, at);
+  if (!MANAGER_NAMES.includes(name)) return undefined;
+  if (at === -1) return { name: name as PackageManager };
+  const version = spec.slice(at + 1);
+  return /^\d+\.\d+\.\d+(?:[-.][\w.-]*)?$/.test(version) ? { name: name as PackageManager, version } : undefined;
 }
 
 function detectManager(repoDir: string, root: PackageJson | undefined): Pick<Detected, 'packageManager' | 'packageManagerVersion' | 'lockfile'> {
@@ -131,7 +144,7 @@ export function installCommand(repoDir: string, manager: Pick<Detected, 'package
 
 /** The folders a workspace pattern names: `packages/*` lists one level, anything else is taken as it is. */
 function expandPattern(repoDir: string, pattern: string): string[] {
-  const clean = posix.normalize(pattern.replace(/\/+$/, '').replace(/^\.\//, ''));
+  const clean = posix.normalize(withoutTrailingSlashes(pattern).replace(/^\.\//, ''));
   if (clean.startsWith('!') || clean.startsWith('..') || clean.startsWith('/')) return [];
   const star = clean.indexOf('*');
   if (star === -1) return [clean];
@@ -375,7 +388,7 @@ export function detectTarget(repoDir: string, options: DetectOptions = {}): Dete
   const notes: string[] = [];
   let chosen: Candidate | undefined;
   if (options.packagePath !== undefined) {
-    const path = posix.normalize(options.packagePath.replace(/\/+$/, '')) || '.';
+    const path = posix.normalize(withoutTrailingSlashes(options.packagePath)) || '.';
     const pkg = readPackageJson(join(repoDir, path));
     if (pkg === undefined) throw new DetectError(`--package-path ${path} has no package.json`);
     const runner = runnerOf(pkg, root);

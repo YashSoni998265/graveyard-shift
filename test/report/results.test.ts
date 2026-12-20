@@ -1,6 +1,6 @@
 // runs/results.md: one row per repo from every run folder's records, practice runs left out, a run on two repos split
 // between their rows, and the runs it read listed under it.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -8,6 +8,7 @@ import { type JsonObject, NightLog, type Role } from '../../src/log.ts';
 import { computeFacts } from '../../src/report/facts.ts';
 import { collectResults, costByRepo, plantedByRepo, renderResults, writeResults } from '../../src/report/results.ts';
 import { resultsMain } from '../../src/results.ts';
+import { repoTempDir } from '../helpers/repo-tmp.ts';
 import { at, writeRun } from '../helpers/run-fixture.ts';
 
 let root: string;
@@ -47,7 +48,8 @@ function writeTwoRepoRun(dir: string): void {
 }
 
 beforeAll(() => {
-  root = mkdtempSync(join(tmpdir(), 'graveyard-results-'));
+  // Inside the repo (git-ignored .test-tmp/): npm run results reads only folders inside it.
+  root = repoTempDir('graveyard-results-');
   runs = join(root, 'runs');
   writeRun(join(runs, '2026-12-19'));
   writeTwoRepoRun(join(runs, '2026-12-20'));
@@ -138,11 +140,24 @@ describe('renderResults and npm run results', () => {
     const out: string[] = [];
     const err: string[] = [];
     expect(resultsMain(['--runs', runs], { out: (line) => out.push(line), err: (line) => err.push(line) })).toBe(0);
-    expect(out).toEqual([`wrote ${join(runs, 'results.md')}: 2 repos from 4 runs`]);
+    expect(out).toEqual([`wrote ${join(realpathSync(runs), 'results.md')}: 2 repos from 4 runs`]);
     expect(err).toEqual([expect.stringContaining('not read: broken')]);
     expect(readFileSync(join(runs, 'results.md'), 'utf8')).toContain('# Results');
     expect(resultsMain(['--nope'], { out: () => undefined, err: (line) => err.push(line) })).toBe(2);
     const other = join(root, 'other.md');
     expect(writeResults(runs, other).path).toBe(other);
+  });
+
+  it('reads only a runs folder inside the repository', () => {
+    const outside = mkdtempSync(join(tmpdir(), 'graveyard-results-outside-'));
+    try {
+      const err: string[] = [];
+      expect(resultsMain(['--runs', outside], { out: () => undefined, err: (line) => err.push(line) })).toBe(2);
+      expect(err.join('\n')).toContain('is outside the repository');
+      expect(resultsMain(['--runs', join(root, 'missing')], { out: () => undefined, err: (line) => err.push(line) })).toBe(2);
+      expect(err.join('\n')).toContain('ENOENT');
+    } finally {
+      rmSync(outside, { recursive: true, force: true });
+    }
   });
 });

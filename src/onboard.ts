@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import { CONFIG_ROOT, type GraveyardConfig, parseConfig } from './config.ts';
-import { type Detected, detectTarget, renderTargetFile } from './tools/detect-target.ts';
+import { type Detected, detectTarget, renderTargetFile, withoutTrailingSlashes } from './tools/detect-target.ts';
 import { commitAll, git, pushBranch, remoteBranchSha } from './tools/git.ts';
 import { type GhRunner, GitHubRepo } from './tools/github.ts';
 import { minimalEnv, runProcess } from './tools/process.ts';
@@ -49,9 +49,8 @@ export function parseRepoArg(arg: string): RepoRef | undefined {
     .trim()
     .replace(/^(https?:\/\/|git@)/, '')
     .replace(/^(www\.)?github\.com[/:]/, '')
-    .replace(/\.git$/, '')
-    .replace(/\/+$/, '');
-  const [owner, name, ...rest] = text.split('/');
+    .replace(/\.git$/, '');
+  const [owner, name, ...rest] = withoutTrailingSlashes(text).split('/');
   if (owner === undefined || name === undefined || rest.length > 0 || !NAME.test(owner) || !NAME.test(name) || name === '.' || name === '..') return undefined;
   return { owner, name };
 }

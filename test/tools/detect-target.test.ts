@@ -14,6 +14,7 @@ import {
   scriptEnv,
   sonarOrganization,
   sonarProjectKey,
+  withoutTrailingSlashes,
   yamlScalar,
 } from '../../src/tools/detect-target.ts';
 
@@ -164,6 +165,11 @@ describe('the small readers', () => {
     expect(parsePackageManagerField('yarn')).toEqual({ name: 'yarn' });
     expect(parsePackageManagerField('deno@2')).toBeUndefined();
     expect(parsePackageManagerField(42)).toBeUndefined();
+    expect(parsePackageManagerField('npm@10.2.0-beta.1')).toEqual({ name: 'npm', version: '10.2.0-beta.1' });
+    expect(parsePackageManagerField('pnpm@latest')).toBeUndefined();
+    expect(parsePackageManagerField('pnpm@9.0.0+a+b')).toBeUndefined();
+    expect(withoutTrailingSlashes('src///')).toBe('src');
+    expect(withoutTrailingSlashes('///')).toBe('');
     expect(scriptEnv('cross-env TZ=UTC NODE_ENV="test" jest --ci')).toEqual({ TZ: 'UTC', NODE_ENV: 'test' });
     expect(scriptEnv('vitest --run FOO=bar')).toEqual({});
     const dir = checkout({ 'src/a.ts': '', 'src/a.spec.tsx': '', 'src/b.d.ts': '', 'src/node_modules/x.js': '', 'src/.hidden/y.ts': '', 'src/c.mjs': '', 'src/readme.md': '' });
