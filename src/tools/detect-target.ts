@@ -1,7 +1,8 @@
 // What `npm run onboard` finds in a checkout of a target repo (docs/plan.md §5 step 13): its package manager and install
 // command, its test runner and test command, the package folder the night works in (a monorepo's package with the most
-// source), the Node version its own files ask for, and what a person should check before the first night. Then the
-// target's settings file (targets/<name>.yml), written like the hand-made ones and checked with the settings schema.
+// source), the Node version its own files ask for, its own formatter (from its CI and scripts), and what a person should
+// check before the first night. Then the target's settings file (targets/<name>.yml), written like the hand-made ones
+// and checked with the settings schema.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { parse as parseYaml } from 'yaml';
@@ -36,8 +37,20 @@ export interface Detected {
   readonly node?: { readonly version: string; readonly file: string };
   /** What the target's CI keeps between runs (none for npm: `npm ci` starts from an empty node_modules). */
   readonly cache?: { readonly paths: readonly string[]; readonly key_files: readonly string[] };
+  /** The project's own formatter, from its CI and package.json's scripts (`format_command`); none when neither names one. */
+  readonly format?: DetectedFormat;
   /** Things a person should check before the first night, one line each. */
   readonly notes: readonly string[];
+}
+
+export type Formatter = 'vp' | 'oxfmt' | 'prettier' | 'biome' | 'dprint';
+
+export interface DetectedFormat {
+  readonly formatter: Formatter;
+  /** `format_command`: the formatter writing the files it is given, through the package manager. */
+  readonly command: string;
+  /** Where its format check was found, like `.github/workflows/check.yml: yarn lint → oxfmt --check .`. */
+  readonly source: string;
 }
 
 export interface DetectOptions {
@@ -279,6 +292,151 @@ function vitestProjectsNote(packageDir: string, packagePath: string): string | u
   return `${shown} defines Vitest projects${names.length === 0 ? '' : ` (${names.join(', ')})`}: the test command runs them all; if some need another runtime, name the ones to run in vitest.projects (and add --config ${CREW_VITEST_CONFIG} to test_command) and run it once by hand`;
 }
 
+/** The formatters onboard knows, each found by a command a script or a CI step runs. */
+const FORMATTER_PATTERNS: readonly (readonly [Formatter, RegExp])[] = [
+  ['vp', /(^|\s)vp\s+(fmt|check)(\s|$)/],
+  ['oxfmt', /(^|\s)oxfmt(\s|$)/],
+  ['prettier', /(^|\s)prettier(\s|$)/],
+  ['biome', /(^|\s)biome\s+(format|check|ci)(\s|$)/],
+  ['dprint', /(^|\s)dprint\s+(check|fmt)(\s|$)/],
+];
+
+/** Each formatter writing the files it is given, quiet about a file it ignores or cannot format. */
+const FORMATTER_WORDS: Readonly<Record<Formatter, string>> = {
+  vp: 'vp fmt --no-error-on-unmatched-pattern',
+  oxfmt: 'oxfmt --no-error-on-unmatched-pattern',
+  prettier: 'prettier --write --ignore-unknown',
+  biome: 'biome format --write --no-errors-on-unmatched',
+  dprint: 'dprint fmt --allow-no-files',
+};
+
+/** How many scripts deep a CI step is followed (`npm test` → `npm run lint` → `eslint .`). */
+const MAX_SCRIPT_DEPTH = 6;
+const MAX_SHOWN_CHARS = 80;
+
+/** One command a CI step or a script runs, and the way there. */
+interface Reached {
+  readonly segment: string;
+  readonly via: readonly string[];
+}
+
+/** The commands of a shell line, one by one: split at `&&`, `||`, `;`, `|` and new lines. */
+export function commandSegments(text: string): string[] {
+  return text
+    .split(/&&|\|\||[;|\n]/)
+    .map((part) => part.trim())
+    .filter((part) => part !== '');
+}
+
+/** A segment's words without what runs before the program: `cross-env`, `env` and variables (`TZ=UTC`). */
+function programWords(segment: string): string[] {
+  const words = segment.split(/\s+/).filter((word) => word !== '');
+  let start = 0;
+  while (start < words.length && (words[start] === 'cross-env' || words[start] === 'env' || /^[A-Za-z_]\w*=/.test(words[start] ?? ''))) start += 1;
+  return words.slice(start);
+}
+
+/** The package.json script a command runs (`npm test`, `pnpm run format`, `yarn lint`, `corepack yarn lint`), if any. */
+export function scriptCalled(segment: string, scripts: Readonly<Record<string, string>>): string | undefined {
+  const words = programWords(segment);
+  if (words[0] === 'corepack') words.shift();
+  const [manager, ...rest] = words;
+  if (manager === undefined || !MANAGER_NAMES.includes(manager)) return undefined;
+  const args = rest.filter((word) => !word.startsWith('-'));
+  let name = args[0];
+  if (name === 'run' || name === 'run-script') name = args[1];
+  if (name === 't') name = 'test';
+  return name !== undefined && Object.hasOwn(scripts, name) ? name : undefined;
+}
+
+/** The `run:` lines of the repo's workflows, with their file; the crew's own workflow left out. */
+function workflowRuns(repoDir: string): { readonly file: string; readonly run: string }[] {
+  const dir = join(repoDir, '.github', 'workflows');
+  if (!existsSync(dir)) return [];
+  const runs: { file: string; run: string }[] = [];
+  const files = readdirSync(dir)
+    .filter((name) => /\.ya?ml$/.test(name) && name !== 'graveyard-shift.yml')
+    .sort((a, b) => a.localeCompare(b));
+  for (const name of files) {
+    let data: unknown;
+    try {
+      data = parseYaml(readFileSync(join(dir, name), 'utf8'));
+    } catch {
+      continue;
+    }
+    const jobs = (data as { jobs?: unknown } | null)?.jobs;
+    if (typeof jobs !== 'object' || jobs === null) continue;
+    for (const job of Object.values(jobs as Record<string, unknown>)) {
+      const steps = (job as { steps?: unknown } | null)?.steps;
+      if (!Array.isArray(steps)) continue;
+      for (const step of steps) {
+        const run = (step as { run?: unknown } | null)?.run;
+        if (typeof run === 'string') runs.push({ file: `.github/workflows/${name}`, run });
+      }
+    }
+  }
+  return runs;
+}
+
+/** Every command the starts run, following the package.json scripts they call. */
+function reach(starts: readonly Reached[], scripts: Readonly<Record<string, string>>): Reached[] {
+  const reached: Reached[] = [];
+  const queue = [...starts];
+  const expanded = new Set<string>();
+  for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
+    reached.push(next);
+    const name = scriptCalled(next.segment, scripts);
+    if (name === undefined || expanded.has(name) || next.via.length > MAX_SCRIPT_DEPTH) continue;
+    expanded.add(name);
+    for (const segment of commandSegments(scripts[name] ?? '')) queue.push({ segment, via: [...next.via, next.segment] });
+  }
+  return reached;
+}
+
+function shown(segment: string): string {
+  return segment.length > MAX_SHOWN_CHARS ? `${segment.slice(0, MAX_SHOWN_CHARS - 1)}…` : segment;
+}
+
+/** The formatter a command runs; ESLint counts as Prettier when it runs eslint-plugin-prettier. */
+function formatterOf(segment: string, prettierThroughEslint: boolean): Formatter | undefined {
+  const words = programWords(segment).join(' ');
+  const found = FORMATTER_PATTERNS.find(([, pattern]) => pattern.test(words))?.[0];
+  if (found !== undefined) return found;
+  return prettierThroughEslint && /(^|\s)eslint(\s|$)/.test(words) ? 'prettier' : undefined;
+}
+
+/** True when the command checks the format rather than writing it (`--check`, `vp check`, ESLint without `--fix`). */
+function checksFormat(segment: string): boolean {
+  if (/(^|\s)(--fix|--write)(\s|=|$)/.test(segment)) return false;
+  return /(^|\s)(--check|--list-different|-l)(\s|$)|(^|\s)(vp\s+check|biome\s+ci|biome\s+check|dprint\s+check|eslint)(\s|$)/.test(segment);
+}
+
+/**
+ * The project's own formatter: the one its CI's format check runs (through the package.json scripts it calls), else one
+ * its CI runs at all, else one a script runs (a check first). Its command runs from the repo root on the files the crew
+ * changed, through the package manager like test_command.
+ */
+export function detectFormat(repoDir: string, root: PackageJson | undefined, manager: PackageManager): DetectedFormat | undefined {
+  const scripts = Object.fromEntries(Object.entries(root?.scripts ?? {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+  const throughEslint = dependencyNames(root).has('eslint-plugin-prettier');
+  const fromCi = reach(
+    workflowRuns(repoDir).flatMap(({ file, run }) => commandSegments(run).map((segment) => ({ segment, via: [file] }))),
+    scripts,
+  );
+  const fromScripts = Object.entries(scripts).flatMap(([name, text]) => commandSegments(text).map((segment) => ({ segment, via: [`package.json script "${name}"`] })));
+  const checks = (list: readonly Reached[]): Reached[] => list.filter((candidate) => checksFormat(candidate.segment));
+  for (const candidate of [...checks(fromCi), ...fromCi, ...checks(fromScripts), ...fromScripts]) {
+    const formatter = formatterOf(candidate.segment, throughEslint);
+    if (formatter === undefined) continue;
+    const prefix = manager === 'yarn' ? 'corepack yarn' : 'npx';
+    const [where, ...steps] = candidate.via;
+    const chain = [...steps, candidate.segment].map(shown).join(' → ');
+    const eslint = formatter === 'prettier' && !/(^|\s)prettier(\s|$)/.test(candidate.segment) ? ' (eslint-plugin-prettier)' : '';
+    return { formatter, command: `${prefix} ${FORMATTER_WORDS[formatter]}`, source: `${where ?? 'package.json'}: ${chain}${eslint}` };
+  }
+  return undefined;
+}
+
 /** The settings every new target starts with (like targets/cron-parser.yml); a person tunes them after a first night. */
 export const TARGET_DEFAULTS = {
   issue_types: ['MAINTAINABILITY', 'RELIABILITY'],
@@ -349,6 +507,9 @@ export function renderTargetFile(input: TargetFileInput): { readonly text: strin
     `install_command: ${yamlScalar(detected.installCommand)}`,
     `test_command: ${yamlScalar(detected.testCommand)}`,
     `test_runner: ${detected.testRunner}`,
+    detected.format === undefined
+      ? "# format_command: no formatter found in its CI or package.json's scripts; name the project's own here"
+      : `format_command: ${yamlScalar(detected.format.command)}   # its format check: ${detected.format.source}`,
     `env: {${envEntries.length === 0 ? '' : ` ${envEntries.map(([name, value]) => `${name}: ${yamlScalar(value)}`).join(', ')} `}}`,
     `sonarqube_project: ${yamlScalar(sonarProjectKey(input.fork))}`,
     `sonarqube_organization: ${yamlScalar(sonarOrganization(input.fork))}`,
@@ -423,6 +584,7 @@ export function detectTarget(repoDir: string, options: DetectOptions = {}): Dete
   const cachePaths = chosen.path === '.' ? ['node_modules'] : ['node_modules', posix.join(chosen.path, 'node_modules')];
   if (manager.packageManager === 'yarn' && isYarnBerry(repoDir, manager.packageManagerVersion)) cachePaths.unshift('.yarn/cache');
   const cache = manager.packageManager === 'npm' || manager.lockfile === undefined ? undefined : { paths: cachePaths, key_files: [manager.lockfile] };
+  const format = detectFormat(repoDir, root, manager.packageManager);
   return {
     ...manager,
     installCommand: installCommand(repoDir, manager),
@@ -433,6 +595,7 @@ export function detectTarget(repoDir: string, options: DetectOptions = {}): Dete
     env,
     ...(node === undefined ? {} : { node }),
     ...(cache === undefined ? {} : { cache }),
+    ...(format === undefined ? {} : { format }),
     notes,
   };
 }

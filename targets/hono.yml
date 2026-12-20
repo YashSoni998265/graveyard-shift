@@ -17,6 +17,8 @@ package_path: "."
 install_command: npx --yes pnpm@12.6.0 install --frozen-lockfile   # corepack 0.29 can neither verify nor start pnpm 12
 test_command: npx vitest run --config vitest.graveyard-shift.config.mts
 test_runner: vitest
+format_command: npx vp fmt --no-error-on-unmatched-pattern   # its ci-adapters.yml runs `pnpm run format`: vp fmt --check
+                                         # on src/ and the rest (vite.config.ts's fmt; .mts and .json are ignored)
 env: { NO_COLOR: null }                  # its colour tests need NO_COLOR unset (the crew sets it by default)
 sonarqube_project: YashSoni998265_hono
 sonarqube_organization: yashsoni998265

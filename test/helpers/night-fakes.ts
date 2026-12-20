@@ -10,6 +10,7 @@ import { type BreakFileOptions, breakFile } from '../../src/roles/breaker.ts';
 import { type GatekeeperInput, gatekeep } from '../../src/roles/gatekeeper.ts';
 import type { ProveTaskAInput, ProveTaskBInput, ProverVerdict } from '../../src/roles/prover.ts';
 import { type WriterRunOptions, runWriter } from '../../src/roles/writer.ts';
+import type { FormatOptions } from '../../src/tools/format.ts';
 import type { ProcessResult } from '../../src/tools/process.ts';
 import { type LineRange, enclosingFunction } from '../../src/tools/source.ts';
 import { type Mutant, type RunStrykerOptions, type StrykerRun, groupMutants, mutantKey, verdictOf } from '../../src/tools/stryker.ts';
@@ -181,6 +182,11 @@ export function fakeNightDeps(effectsPath: string, behaviour: FakeBehaviour = {}
       record(effectsPath, `break:${options.label}:${options.file}`);
       if (options.file === behaviour.breakThrowsOn) return Promise.reject(new Error('Stryker blew up'));
       return breakFile({ ...options, stryker: fakeStryker });
+    },
+    // The target's formatter (npx prettier for cron-parser) is outside the night too: it changes nothing here.
+    formatFiles: (options: FormatOptions) => {
+      record(effectsPath, `format:${options.files.join(',')}`);
+      return Promise.resolve({ ok: true, files: [...options.files], changed: [], detail: `${options.command}: ${String(options.files.length)} file(s), already formatted` });
     },
     runWriter: (options: WriterRunOptions) => {
       record(effectsPath, `writer:${options.label}:${options.file}`);

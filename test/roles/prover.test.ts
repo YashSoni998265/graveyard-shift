@@ -19,6 +19,7 @@ import {
   proveTaskB,
   survivorProblem,
 } from '../../src/roles/prover.ts';
+import type { FormatCheck, FormatOptions } from '../../src/tools/format.ts';
 import type { Mutant } from '../../src/tools/stryker.ts';
 import { groupMutants } from '../../src/tools/stryker.ts';
 import type { RepeatedRuns, RunRepeatedlyOptions, RunSuiteOptions, TestRun } from '../../src/tools/tests.ts';
@@ -58,6 +59,7 @@ interface Calls {
   suite: RunSuiteOptions[];
   repeated: RunRepeatedlyOptions[];
   breaks: BreakFileOptions[];
+  formats: FormatOptions[];
 }
 
 interface FakeSpec {
@@ -66,10 +68,12 @@ interface FakeSpec {
   readonly repeatFailsAt?: number;
   readonly mutants?: readonly Mutant[] | Error;
   readonly diff?: string;
+  /** The files the format check finds unformatted. */
+  readonly unformatted?: readonly string[];
 }
 
 function fakeDeps(spec: FakeSpec): { deps: ProverDeps; calls: Calls } {
-  const calls: Calls = { suite: [], repeated: [], breaks: [] };
+  const calls: Calls = { suite: [], repeated: [], breaks: [], formats: [] };
   const deps: ProverDeps = {
     collectChanges: () => Promise.resolve([...spec.changes]),
     diffText: () => Promise.resolve(spec.diff ?? ''),
@@ -90,6 +94,15 @@ function fakeDeps(spec: FakeSpec): { deps: ProverDeps; calls: Calls } {
       calls.breaks.push(options);
       const mutants = spec.mutants ?? [];
       return mutants instanceof Error ? Promise.reject(mutants) : Promise.resolve(breakResult(mutants, options));
+    },
+    checkFormatted: (options) => {
+      calls.formats.push(options);
+      const unformatted = [...(spec.unformatted ?? [])];
+      const check: FormatCheck =
+        unformatted.length === 0
+          ? { formatted: true, unformatted, detail: `${String(options.files.length)} file(s) formatted` }
+          : { formatted: false, unformatted, detail: `not formatted the project's way: ${unformatted.join(', ')}` };
+      return Promise.resolve(check);
     },
   };
   return { deps, calls };
@@ -222,6 +235,26 @@ describe('proveTaskA', () => {
     expect(check?.detail).toContain(GLOBALS_RULE);
   });
 
+  it('checks with the target\u2019s formatter that the changed files are formatted, and only when it has one', async () => {
+    const { deps, calls } = fakeDeps({ changes: [change(NEW_TEST, 'added')], mutants: [killedBy(SURVIVOR, NEW_TEST)] });
+    const verdict = await proveTaskA(inputA(deps, { formatCommand: 'npx prettier --write --ignore-unknown' }));
+    expect(verdict.passed).toBe(true);
+    expect(verdict.checks.map((check) => check.id)).toEqual(['diff_guard', 'formatted', 'tests_observe_behaviour', 'new_tests_repeat', 'full_suite', 'survivors_killed_by_new_tests']);
+    expect(calls.formats).toEqual([{ workDir: '/work/repo', command: 'npx prettier --write --ignore-unknown', files: [NEW_TEST] }]);
+
+    const without = fakeDeps({ changes: [change(NEW_TEST, 'added')], mutants: [killedBy(SURVIVOR, NEW_TEST)] });
+    expect((await proveTaskA(inputA(without.deps))).checks.map((check) => check.id)).not.toContain('formatted');
+    expect(without.calls.formats).toEqual([]);
+  });
+
+  it('fails task A when its test files are not formatted the project\u2019s way, and still runs the other checks', async () => {
+    const { deps, calls } = fakeDeps({ changes: [change(NEW_TEST, 'added')], mutants: [killedBy(SURVIVOR, NEW_TEST)], unformatted: [NEW_TEST] });
+    const verdict = await proveTaskA(inputA(deps, { formatCommand: 'npx vp fmt' }));
+    expect(verdict.passed).toBe(false);
+    expect(verdict.reasons).toEqual([`the changed files are formatted the project's way (format_command): not formatted the project's way: ${NEW_TEST}`]);
+    expect(calls.breaks).toHaveLength(1);
+  });
+
   it('fails when the full suite fails', async () => {
     const { deps } = fakeDeps({ changes: [change(NEW_TEST)], suitePasses: false });
     const verdict = await proveTaskA(inputA(deps));
@@ -286,6 +319,30 @@ describe('proveTaskB', () => {
     expect(verdict.passed).toBe(false);
     expect(verdict.reasons).toEqual(['every mutant on the changed lines is caught: the fix adds untested logic: src/a.ts:34:3 f EqualityOperator: x >= 34 → x > 34']);
     expect(verdict.checks[3]).toEqual({ id: 'sonar_issues_gone', outcome: 'passed', detail: '0 open issues on the PR' });
+  });
+
+  it('fails a fix whose file is not formatted the project\u2019s way; the format check is skipped after a failed diff guard', async () => {
+    const { deps } = fakeDeps({ changes: [change('src/pricing.ts', 'modified', 6)], mutants: [mutant({ line: 34 })], diff: FIX, unformatted: ['src/pricing.ts'] });
+    const verdict = await proveTaskB(inputB(deps, { formatCommand: 'npx vp fmt' }));
+    expect(verdict.passed).toBe(false);
+    expect(verdict.checks.map((check) => [check.id, check.outcome])).toEqual([
+      ['diff_guard', 'passed'],
+      ['formatted', 'failed'],
+      ['full_suite', 'passed'],
+      ['changed_lines_caught', 'passed'],
+      ['sonar_issues_gone', 'skipped'],
+    ]);
+
+    const guarded = fakeDeps({ changes: [change('src/pricing.ts'), change(NEW_TEST)] });
+    const refused = await proveTaskB(inputB(guarded.deps, { formatCommand: 'npx vp fmt' }));
+    expect(refused.checks.map((check) => [check.id, check.outcome])).toEqual([
+      ['diff_guard', 'failed'],
+      ['formatted', 'skipped'],
+      ['full_suite', 'skipped'],
+      ['changed_lines_caught', 'skipped'],
+      ['sonar_issues_gone', 'skipped'],
+    ]);
+    expect(guarded.calls.formats).toEqual([]);
   });
 
   it('skips Stryker when the suite fails, and reports issues that remain', async () => {

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseDocument } from 'yaml';
 import { z } from 'zod';
+import { splitCommand } from './tools/process.ts';
 import { PathRefusedError, realPathInside } from './tools/safe-path.ts';
 
 /** The settings file read when no `--config` is given. */
@@ -106,6 +107,23 @@ export function readsVitestConfig(testCommand: string, file: string): boolean {
   return words.some((word, index) => word === `--config=${file}` || (word === '--config' && words[index + 1] === file));
 }
 
+/** True when the command can run without a shell (plain words: no quotes, pipes, redirects, variables or globs). */
+function plainWords(command: string): boolean {
+  if (command.trim() === '') return true; // reported as empty already
+  try {
+    splitCommand(command);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The project's own formatter, run from the repo root on the files the crew changed (their paths go after it), like
+ * `npx prettier --write --ignore-unknown`. It must write the files in place.
+ */
+const formatCommand = nonEmpty.refine(plainWords, 'must be plain words: it runs without a shell (no quotes, pipes, redirects, variables or globs)');
+
 /** Settings for the target's CI only (npm run target-ci); the night itself uses install_command. */
 const targetCi = z.strictObject({
   /** The CI's install; install_command by default. Install no more than the tests need: CI sets the night's pace. */
@@ -127,6 +145,8 @@ const settingsSchema = z.strictObject({
   install_command: nonEmpty,
   test_command: nonEmpty,
   test_runner: z.enum(['vitest', 'jest'], { error: 'must be vitest or jest' }),
+  /** The project's own formatter, run on the changed files after each Writer run; the Prover fails unformatted files. */
+  format_command: formatCommand.optional(),
   env: targetEnv,
   sonarqube_project: nonEmpty,
   /** The SonarQube Cloud organization key; the target's CI (templates/target-ci.yml) needs it. */

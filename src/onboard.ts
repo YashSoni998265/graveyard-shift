@@ -1,8 +1,8 @@
 // `npm run onboard -- <github repo>` (docs/plan.md §5 step 13): a new target in minutes.
 //
 //   1. forks the repo with gh (none when it is already yours);
-//   2. clones the fork and finds its package manager, test runner, package folder, base branch and Node version
-//      (src/tools/detect-target.ts);
+//   2. clones the fork and finds its package manager, test runner, formatter, package folder, base branch and Node
+//      version (src/tools/detect-target.ts);
 //   3. writes targets/<name>.yml (an existing one is kept: delete it to detect again);
 //   4. opens a pull request in the fork that adds its CI: templates/target-ci.yml filled in, and the Stryker→SonarQube
 //      converter (src/tools/target-ci.ts), on the branch graveyard-shift/target-ci; never merged by the crew;
@@ -157,6 +157,7 @@ function describeDetected(detected: Detected, baseBranch: string): string[] {
     `  install:         ${detected.installCommand}`,
     `  test runner:     ${detected.testRunner}`,
     `  test command:    ${detected.testCommand}${Object.keys(detected.env).length === 0 ? '' : ` (with ${Object.entries(detected.env).map(([name, value]) => `${name}=${value}`).join(' ')})`}`,
+    `  formatter:       ${detected.format === undefined ? "none found in its CI or package.json's scripts (set format_command by hand)" : `${detected.format.command} (its format check: ${detected.format.source})`}`,
     `  package folder:  ${detected.packagePath}; allowed paths: ${detected.allowedPaths.join(', ')}`,
     `  base branch:     ${baseBranch}`,
     `  Node:            ${detected.node === undefined ? 'no version file (the CI uses 22.18)' : `${detected.node.version} (${detected.node.file})`}`,

@@ -86,6 +86,12 @@ describe('loadConfig', () => {
     expect(config.sonarqube_organization).toBe('yashsoni998265');
   });
 
+  it("runs each target's own formatter, the one its CI's format check uses", () => {
+    expect(loadConfig('targets/cron-parser.yml').format_command).toBe('npx prettier --write --ignore-unknown');
+    expect(loadConfig('targets/actual.yml').format_command).toBe('corepack yarn oxfmt --no-error-on-unmatched-pattern');
+    expect(loadConfig('targets/hono.yml').format_command).toBe('npx vp fmt --no-error-on-unmatched-pattern');
+  });
+
   it('loads a file from a given path', () => {
     const path = join(dir, 'custom.yml');
     writeFileSync(path, stringify({ ...validSettings(), budget_usd: 2.5 }));
@@ -403,6 +409,18 @@ describe('validateConfig', () => {
   it('accepts excluded_paths inside the repo', () => {
     expect(validateConfig({ ...validSettings(), excluded_paths: ['src/helper/adapter/', 'src/a.ts'] }).excluded_paths).toEqual(['src/helper/adapter/', 'src/a.ts']);
     expect(problemsFor({ excluded_paths: ['../x'] })).toEqual(['excluded_paths[0]: must be a path inside the repo (relative, without "..")']);
+  });
+
+  it('accepts a format_command of plain words, and leaves it unset by default', () => {
+    expect(validateConfig(validSettings()).format_command).toBeUndefined();
+    expect(validateConfig({ ...validSettings(), format_command: 'npx prettier --write --ignore-unknown' }).format_command).toBe('npx prettier --write --ignore-unknown');
+  });
+
+  it('refuses a format_command a shell would read differently, or a blank one', () => {
+    const plain = 'format_command: must be plain words: it runs without a shell (no quotes, pipes, redirects, variables or globs)';
+    expect(problemsFor({ format_command: 'npx vp fmt "src/**/*.ts"' })).toEqual([plain]);
+    expect(problemsFor({ format_command: 'npx prettier --write && git add .' })).toEqual([plain]);
+    expect(problemsFor({ format_command: ' ' })).toEqual(['format_command: must not be empty']);
   });
 
   it('accepts vitest settings with a test command that reads the crew\'s Vitest settings', () => {
