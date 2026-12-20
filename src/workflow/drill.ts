@@ -8,6 +8,8 @@ export const DRILL_SECONDS = 30;
 export interface DrillOptions {
   readonly log: NightLog;
   readonly seconds?: number;
+  /** The saved steps to pause after (`preflight`, `src/pricing.ts task-a`, ...); every one when absent. */
+  readonly at?: readonly string[];
   /** Prints the countdown; stderr by default. */
   readonly write?: (text: string) => void;
   readonly sleep?: (ms: number) => Promise<void>;
@@ -31,7 +33,9 @@ export function drillPause(options: DrillOptions): Pause {
   const seconds = options.seconds ?? DRILL_SECONDS;
   const write = options.write ?? ((text: string) => process.stderr.write(text));
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const at = options.at;
   return async (what) => {
+    if (at !== undefined && !at.includes(what)) return;
     options.log.say('night', `drill: ${what} saved; pull the plug now (${String(seconds)} s)`, {
       type: 'drill.pause',
       data: { what, seconds },

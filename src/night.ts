@@ -185,6 +185,8 @@ export interface NightOptions {
   readonly only?: string;
   readonly drill?: boolean;
   readonly drillSeconds?: number;
+  /** The saved steps the drill pauses after (`npm run plug-test` pauses once, inside a file); every one when absent. */
+  readonly drillAt?: readonly string[];
   /** One settings file per target repo (`--config`, repeatable); graveyard.yml when none. The first one's
    * night-wide settings (stop_at, min_hours, budget_usd) set the night's window. */
   readonly configPaths?: readonly string[];
@@ -1264,6 +1266,7 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
         ? drillPause({
             log,
             seconds: options.drillSeconds ?? 30,
+            ...(options.drillAt === undefined ? {} : { at: options.drillAt }),
             sleep: deps.sleep ?? defaultSleep,
             ...(echo === undefined ? {} : { write: (text: string) => { echo(text.trimEnd()); } }),
           })
@@ -1310,7 +1313,8 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
     }
     log.say('night', tracing.on ? `traces go to Future AGI (project ${tracing.project ?? ''})` : 'traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env', { type: 'night.tracing' });
     if (options.drill === true) {
-      log.say('night', `drill: pausing ${String(options.drillSeconds ?? 30)} s after each saved step`, { type: 'drill.on' });
+      const after = options.drillAt === undefined ? 'each saved step' : options.drillAt.join(', ');
+      log.say('night', `drill: pausing ${String(options.drillSeconds ?? 30)} s after ${after}`, { type: 'drill.on' });
     }
 
     const run = await app.runWorkflow(nightWorkflow(ctx), { mode: night.mode, startedAt: night.startedAt }, { threadId: night.threadId, checkpointer });

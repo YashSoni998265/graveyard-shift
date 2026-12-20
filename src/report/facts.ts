@@ -203,11 +203,15 @@ function usd(micros: number): number {
   return Math.round(micros / 100) / 10_000;
 }
 
-function runKind(started: NightEvent | undefined): RunKind {
+/**
+ * The kind of run, from its first line. Runs from before the first line said so: a `-dry-run` folder with no first line
+ * was a dry run, and a real run with `only <file>` was a short test run.
+ */
+function runKind(started: NightEvent | undefined, run: string): RunKind {
   const message = started?.message ?? '';
   if (message.includes('practice')) return 'practice';
-  if (message.includes('dry run')) return 'dry_run';
-  return started?.data?.night === false ? 'test_run' : 'night';
+  if (message.includes('dry run') || (started === undefined && run.endsWith('-dry-run'))) return 'dry_run';
+  return started?.data?.night === false || /; only \S/.test(message) ? 'test_run' : 'night';
 }
 
 // ---- the run's files ---------------------------------------------------------------------------------------------
@@ -876,7 +880,7 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
   const crewCommit = str(started?.data, 'commit');
   return {
     run: basename(runDir),
-    kind: runKind(started),
+    kind: runKind(started, basename(runDir)),
     repos,
     startedAt: new Date(startAt).toISOString(),
     endedAt: new Date(endAt).toISOString(),
