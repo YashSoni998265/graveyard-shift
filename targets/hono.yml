@@ -8,6 +8,8 @@
 #   - adapters/* (Bun, Deno, Workers, Lambda, ...) are packages of their own, outside src/. Inside src/, main's tests
 #     reach 98 % of the lines, but only 38 % of the adapter helper (runtime detection for Bun, Deno and Workers; every other
 #     file has 78 % or more): excluded_paths.
+# Found on the first test night: 12 tests (logger, dev helper, color) expect colours and check only whether NO_COLOR is
+# set, so the crew's runs leave it out (env); GitHub's runners do not set it.
 # Use with `npm run night -- --dry-run --config targets/hono.yml` (one --only file is a short test run).
 # See docs/design.md, "The input"; graveyard.yml documents every setting.
 repo: github.com/YashSoni998265/hono
@@ -15,7 +17,7 @@ package_path: "."
 install_command: npx --yes pnpm@12.6.0 install --frozen-lockfile   # corepack 0.29 can neither verify nor start pnpm 12
 test_command: npx vitest run --config vitest.graveyard-shift.config.mts
 test_runner: vitest
-env: {}
+env: { NO_COLOR: null }                  # its colour tests need NO_COLOR unset (the crew sets it by default)
 sonarqube_project: YashSoni998265_hono
 sonarqube_organization: yashsoni998265
 base_branch: main

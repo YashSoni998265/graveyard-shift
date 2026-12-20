@@ -206,6 +206,12 @@ describe('renderTargetCi for other targets', () => {
     expect(step(flow, 'Install Stryker').run).toContain('@stryker-mutator/vitest-runner@');
   });
 
+  it('sets no variable the settings leave out (null): the runners set neither NO_COLOR nor FORCE_COLOR', () => {
+    const flow = workflow(withSettings({ env: { NO_COLOR: null, TZ: 'UTC' } }));
+    expect(flow.env).toEqual({ TZ: 'UTC' });
+    expect(workflow(withSettings({ env: { NO_COLOR: null } })).env).toEqual({});
+  });
+
   it('quotes commands, branch names and env values so YAML reads them back unchanged', () => {
     const flow = workflow(withSettings({ install_command: 'npm ci # with: colon', base_branch: 'release/1.x', env: { NAME: 'a: "b" # c' } }));
     expect(step(flow, 'Install').run).toBe('npm ci # with: colon');

@@ -1,7 +1,7 @@
 // Runs a target's tests: the whole suite (the Prover's "full suite passes"), or chosen tests N times in a row
 // (the Prover's "new tests pass 5 runs in a row"). The command comes from graveyard.yml (`test_command`), and
 // runs without a shell and without the crew's secrets (see process.ts).
-import { type ProcessResult, commandWords, runProcess } from './process.ts';
+import { type EnvSettings, type ProcessResult, commandWords, runProcess } from './process.ts';
 
 /** `test_command` as written in graveyard.yml, or already split into words. */
 export type TestCommand = string | readonly string[];
@@ -72,11 +72,14 @@ function shellWord(value: string): string {
 
 /**
  * The test command as a person (or the Writer, in its shell) would type it with the target's environment settings in
- * front, like `TZ=UTC npx jest`. The crew itself never runs this string: it passes the settings as the environment.
+ * front, like `TZ=UTC npx jest`, or `env -u NO_COLOR npx vitest run` for a variable left out. The crew itself never runs
+ * this string: it passes the settings as the environment.
  */
-export function commandWithEnv(command: string, env: Readonly<Record<string, string>> = {}): string {
-  const settings = Object.entries(env).map(([name, value]) => `${name}=${shellWord(value)}`);
-  return [...settings, command].join(' ');
+export function commandWithEnv(command: string, env: EnvSettings = {}): string {
+  const entries = Object.entries(env);
+  const unset = entries.filter(([, value]) => value === null).map(([name]) => `-u ${name}`);
+  const settings = entries.flatMap(([name, value]) => (value === null ? [] : [`${name}=${shellWord(value)}`]));
+  return [...(unset.length === 0 ? [] : ['env', ...unset]), ...settings, command].join(' ');
 }
 
 /** Runs the whole suite once. */

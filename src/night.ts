@@ -56,7 +56,7 @@ import { CURRENT_NIGHT_FILE, type CurrentNight, type NightMode, clearCurrentNigh
 import { claimRunDir, isFreeFor, pickRunDir } from './state/run-folder.ts';
 import { type CloneOptions, cloneUrl, cloneWorkFolder, defaultWorkRoot, prepareWorkFolder } from './state/workdir.ts';
 import { GitHubRepo, openPullRequests, repoSlug } from './tools/github.ts';
-import { minimalEnv, runProcess, splitCommand } from './tools/process.ts';
+import { type EnvSettings, minimalEnv, runProcess, splitCommand } from './tools/process.ts';
 import { SonarQubeClient } from './tools/sonarqube.ts';
 import { git } from './tools/git.ts';
 import { type TestRunner, ensureStryker } from './tools/stryker.ts';
@@ -151,7 +151,7 @@ export interface InstallOptions {
   /** install_command from the settings. */
   readonly command: string;
   readonly testRunner: TestRunner;
-  readonly env?: Readonly<Record<string, string>>;
+  readonly env?: EnvSettings;
 }
 
 const INSTALL_TIMEOUT_MS = 20 * 60_000;

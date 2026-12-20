@@ -24,6 +24,7 @@ import type { NightLog } from '../log.ts';
 import { type BreakFileOptions, type BreakResult, breakFile } from '../roles/breaker.ts';
 import { type DonePart, type FunctionSurvivors, type RedoReason, SurveyHistory, mergeFunctions } from '../state/survey-history.ts';
 import { git, headSha } from '../tools/git.ts';
+import type { EnvSettings } from '../tools/process.ts';
 import type { FileMeasures } from '../tools/sonarqube.ts';
 import { type LineRange, formatRange, mergeRanges, splitIntoParts, uncoveredRanges } from '../tools/source.ts';
 import { type Mutant, type StrykerProgress, StrykerRunError, type TestRunner, describeMutant, describeProgress, reachesNoTests } from '../tools/stryker.ts';
@@ -197,7 +198,7 @@ export interface SurveyTarget {
   readonly testRunner: TestRunner;
   /** test_command, for saying which command reaches no test. */
   readonly testCommand?: string;
-  readonly env?: Readonly<Record<string, string>>;
+  readonly env?: EnvSettings;
   /** The commit the work folder's base branch is at: which work counts as done before the first part runs. */
   readonly baseSha?: string;
 }

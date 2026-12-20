@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { z } from 'zod';
 import { CREW_VITEST_CONFIG } from '../config.ts';
-import { type ProcessResult, minimalEnv, runProcess } from './process.ts';
+import { type EnvSettings, type ProcessResult, minimalEnv, runProcess } from './process.ts';
 import { type LineRange, type Position, formatRange, functionNamer, mergeRanges, textBetween } from './source.ts';
 
 /** The Stryker version the crew is built and tested against (practice/package.json pins the same). */
@@ -350,7 +350,7 @@ export interface RunStrykerOptions {
   readonly label: string;
   readonly timeoutMs?: number;
   /** The target's environment settings (`env` in graveyard.yml), added to the minimal environment. */
-  readonly env?: Readonly<Record<string, string>>;
+  readonly env?: EnvSettings;
   /** Gets Stryker's progress as it prints it (about every 10 s once mutants are being tested). */
   readonly onProgress?: (progress: StrykerProgress) => void;
 }

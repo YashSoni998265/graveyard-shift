@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { NightLog } from '../log.ts';
+import type { EnvSettings } from '../tools/process.ts';
 import { type LineRange, mergeRanges } from '../tools/source.ts';
 import {
   type Mutant,
@@ -31,7 +32,7 @@ export interface BreakFileOptions {
   readonly log?: NightLog;
   readonly timeoutMs?: number;
   /** The target's environment settings (`env` in graveyard.yml), for Stryker's test runs. */
-  readonly env?: Readonly<Record<string, string>>;
+  readonly env?: EnvSettings;
   /** Gets Stryker's progress lines (the survey logs them). */
   readonly onProgress?: RunStrykerOptions['onProgress'];
   /** Runs Stryker; tests pass a fake. */

@@ -153,12 +153,13 @@ export function templateValues(config: GraveyardConfig): Record<string, string> 
   if (organization === undefined) throw new TargetCiError('sonarqube_organization is required for the target CI');
   const packagePath = safePath('package_path', config.package_path);
   const allowed = config.allowed_paths.map((path) => safePath('allowed_paths', path));
-  for (const [name, value] of Object.entries(config.env)) checkText(`env.${name}`, value);
+  // A variable left out (null) is simply not set: GitHub's runners set neither NO_COLOR nor FORCE_COLOR.
+  const env = Object.fromEntries(Object.entries(config.env).flatMap(([name, value]) => (value === null ? [] : [[name, checkText(`env.${name}`, value)]])));
   const installCommand = config.ci?.install_command === undefined ? checkText('install_command', config.install_command) : checkText('ci.install_command', config.ci.install_command);
   return {
     REPO: checkText('repo', config.repo),
     BASE_BRANCH: JSON.stringify(checkText('base_branch', config.base_branch)),
-    ENV: JSON.stringify(config.env),
+    ENV: JSON.stringify(env),
     NODE_VERSION: nodeVersion(config),
     PACKAGE_PATH: packagePath,
     CACHE_STEP: cacheStep(config, installCommand),

@@ -50,14 +50,21 @@ const model = nonEmpty;
 /** Variables the crew sets itself; a target's `env` may not replace them. */
 const RESERVED_ENV: readonly string[] = ['PATH', 'HOME', 'CI'];
 
-/** Environment settings for the target's tests and Stryker, locally and in its CI (like `TZ: UTC`). */
+/**
+ * Environment settings for the target's tests and Stryker, locally and in its CI (like `TZ: UTC`). `null` leaves a
+ * variable out: the crew's runs set NO_COLOR and FORCE_COLOR for plain output, and a target whose tests need colours
+ * (Hono's check whether NO_COLOR is there at all) sets `NO_COLOR: null`.
+ */
 const targetEnv = z
   .record(
     z
       .string()
       .regex(ENV_NAME, 'must be an environment variable name, like TZ')
       .refine((name) => !RESERVED_ENV.includes(name), 'is set by the crew and cannot be changed here'),
-    z.string().refine((value) => !value.includes('\n'), 'must be one line'),
+    z
+      .string()
+      .refine((value) => !value.includes('\n'), 'must be one line')
+      .nullable(),
   )
   .default({});
 

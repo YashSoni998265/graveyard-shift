@@ -4,7 +4,8 @@ package_path: packages/loot-core     # '.' for a single-package repo
 install_command: yarn install
 test_command: yarn vitest --run
 test_runner: vitest                  # vitest | jest (decides the Stryker runner)
-env: {}                              # set for the tests and Stryker, locally and in the target's CI, e.g. { TZ: UTC }
+env: {}                              # set for the tests and Stryker, locally and in the target's CI, e.g. { TZ: UTC };
+                                     # null leaves one out, e.g. { NO_COLOR: null } (the crew sets NO_COLOR=1, FORCE_COLOR=0)
 sonarqube_project: OWNER_NAME
 sonarqube_organization: owner        # SonarQube Cloud organization key; the target's CI scan needs it
 base_branch: master                  # the target's main branch; PRs go here (Free plan only checks PRs into it)

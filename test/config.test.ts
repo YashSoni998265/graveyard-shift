@@ -387,6 +387,11 @@ describe('validateConfig', () => {
     expect(config.sonarqube_organization).toBe('octo');
   });
 
+  it('takes null in env as a variable left out', () => {
+    expect(validateConfig({ ...validSettings(), env: { NO_COLOR: null, TZ: 'UTC' } }).env).toEqual({ NO_COLOR: null, TZ: 'UTC' });
+    expect(problemsFor({ env: { PATH: null } })).toEqual(['env.PATH: is set by the crew and cannot be changed here']);
+  });
+
   it('refuses env names that are not variable names or that the crew sets, and values on several lines', () => {
     expect(problemsFor({ env: { 'not-a-name': 'x' } })).toEqual(['env.not-a-name: must be an environment variable name, like TZ']);
     expect(problemsFor({ env: { PATH: '/tmp' } })).toEqual(['env.PATH: is set by the crew and cannot be changed here']);

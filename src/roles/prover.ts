@@ -24,7 +24,7 @@ import { join, posix } from 'node:path';
 import { GLOBALS_RULE, implementationSpies, testOverrides } from '../guards/behaviour-tests.ts';
 import { type DiffRules, type FileChange, checkDiff, collectChanges, isTestFile } from '../guards/diff-guard.ts';
 import type { JsonObject, NightLog } from '../log.ts';
-import { minimalEnv, runProcess } from '../tools/process.ts';
+import { type EnvSettings, minimalEnv, runProcess } from '../tools/process.ts';
 import { type LineRange, formatRange, mergeRanges } from '../tools/source.ts';
 import { type Mutant, type TestRef, type TestRunner, describeMutant } from '../tools/stryker.ts';
 import { type RepeatedRuns, type RunRepeatedlyOptions, type RunSuiteOptions, type TestRun, runSuite, runTestsRepeatedly } from '../tools/tests.ts';
@@ -113,7 +113,7 @@ export interface ProverInput {
   readonly testTimeoutMs?: number;
   readonly strykerTimeoutMs?: number;
   /** The target's environment settings (`env` in graveyard.yml), for its tests and Stryker. */
-  readonly env?: Readonly<Record<string, string>>;
+  readonly env?: EnvSettings;
   readonly deps?: Partial<ProverDeps>;
 }
 
