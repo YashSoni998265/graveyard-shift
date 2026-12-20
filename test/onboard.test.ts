@@ -131,7 +131,7 @@ describe('npm run onboard (a real run)', () => {
     const config = parseConfig(readFileSync(join(targets, 'lib.yml'), 'utf8'));
     expect(config).toMatchObject({
       repo: 'github.com/tester/lib',
-      install_command: 'corepack pnpm install --frozen-lockfile',
+      install_command: 'npx --yes pnpm@12.6.0 install --frozen-lockfile',
       test_command: 'npx vitest run',
       base_branch: 'main',
       sonarqube_project: 'tester_lib',

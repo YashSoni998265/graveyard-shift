@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { parse as parseYaml } from 'yaml';
-import { type GraveyardConfig, parseConfig } from '../config.ts';
+import { CREW_VITEST_CONFIG, type GraveyardConfig, parseConfig } from '../config.ts';
 import type { TestRunner } from './stryker.ts';
 
 export type PackageManager = 'npm' | 'yarn' | 'pnpm' | 'bun';
@@ -67,7 +67,8 @@ const SKIPPED_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'coverage
 const NODE_VERSION = /^v?(\d+(?:\.\d+){0,2})$/;
 /** A variable a test script sets, like TZ=UTC; quotes are taken off. */
 const ENV_ASSIGNMENT = /^([A-Z_][A-Z0-9_]*)=['"]?([\w./:@-]*)['"]?$/;
-const VITEST_CONFIGS = ['vitest.config.ts', 'vitest.config.mts', 'vitest.config.js', 'vitest.config.mjs', 'vite.config.ts', 'vite.config.mts', 'vite.config.js', 'vite.config.mjs'];
+/** Vitest's settings files, in the order Vitest looks for them. */
+export const VITEST_CONFIGS: readonly string[] = ['vitest.config.ts', 'vitest.config.mts', 'vitest.config.js', 'vitest.config.mjs', 'vite.config.ts', 'vite.config.mts', 'vite.config.js', 'vite.config.mjs'];
 
 function readPackageJson(dir: string): PackageJson | undefined {
   const path = join(dir, 'package.json');
@@ -125,13 +126,14 @@ function isYarnBerry(repoDir: string, version: string | undefined): boolean {
 
 /**
  * The install command, plain words (the night runs it without a shell): the lockfile as it is, through corepack for
- * yarn and pnpm (the version package.json names, like the other targets), npx for bun.
+ * yarn (the version package.json names, like the other targets), npx for bun, and npx for pnpm when package.json names
+ * its version (corepack 0.29 can neither verify nor start pnpm 12; npx runs the named version with any Node).
  */
 export function installCommand(repoDir: string, manager: Pick<Detected, 'packageManager' | 'packageManagerVersion' | 'lockfile'>): string {
   const locked = manager.lockfile !== undefined;
   switch (manager.packageManager) {
     case 'pnpm':
-      return `corepack pnpm install${locked ? ' --frozen-lockfile' : ''}`;
+      return `${manager.packageManagerVersion === undefined ? 'corepack pnpm' : `npx --yes pnpm@${manager.packageManagerVersion}`} install${locked ? ' --frozen-lockfile' : ''}`;
     case 'yarn':
       if (!locked) return 'corepack yarn install';
       return `corepack yarn install ${isYarnBerry(repoDir, manager.packageManagerVersion) ? '--immutable' : '--frozen-lockfile'}`;
@@ -274,7 +276,7 @@ function vitestProjectsNote(packageDir: string, packagePath: string): string | u
   if (!/\b(projects|workspace)\s*:/.test(text)) return undefined;
   const names = [...text.matchAll(/\bname:\s*['"]([\w.:-]+)['"]/g)].map((match) => match[1] ?? '');
   const shown = posix.join(packagePath, file);
-  return `${shown} defines Vitest projects${names.length === 0 ? '' : ` (${names.join(', ')})`}: the test command runs them all; if some need another runtime, add --project <name> to test_command and run it once by hand`;
+  return `${shown} defines Vitest projects${names.length === 0 ? '' : ` (${names.join(', ')})`}: the test command runs them all; if some need another runtime, name the ones to run in vitest.projects (and add --config ${CREW_VITEST_CONFIG} to test_command) and run it once by hand`;
 }
 
 /** The settings every new target starts with (like targets/cron-parser.yml); a person tunes them after a first night. */

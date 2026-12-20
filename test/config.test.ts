@@ -9,6 +9,7 @@ import {
   DEFAULT_CONFIG_PATH,
   loadConfig,
   parseConfig,
+  readsVitestConfig,
   validateConfig,
 } from '../src/config.ts';
 import { repoTempDir } from './helpers/repo-tmp.ts';
@@ -262,8 +263,8 @@ describe('parseConfig', () => {
 });
 
 describe('validateConfig', () => {
-  it('returns the settings unchanged when they are valid, with env defaulting to none', () => {
-    expect(validateConfig(validSettings())).toEqual({ ...validSettings(), env: {} });
+  it('returns the settings unchanged when they are valid, with env and excluded_paths defaulting to none', () => {
+    expect(validateConfig(validSettings())).toEqual({ ...validSettings(), env: {}, excluded_paths: [] });
   });
 
   it('rejects null at the top level', () => {
@@ -392,6 +393,37 @@ describe('validateConfig', () => {
     expect(problemsFor({ env: { TZ: 'UTC\nX=1' } })).toEqual(['env.TZ: must be one line']);
     expect(problemsFor({ env: { TZ: 0 } })).toEqual(['env.TZ: must be a string, got a number']);
     expect(problemsFor({ sonarqube_organization: ' ' })).toEqual(['sonarqube_organization: must not be empty']);
+  });
+
+  it('accepts excluded_paths inside the repo', () => {
+    expect(validateConfig({ ...validSettings(), excluded_paths: ['src/helper/adapter/', 'src/a.ts'] }).excluded_paths).toEqual(['src/helper/adapter/', 'src/a.ts']);
+    expect(problemsFor({ excluded_paths: ['../x'] })).toEqual(['excluded_paths[0]: must be a path inside the repo (relative, without "..")']);
+  });
+
+  it('accepts vitest settings with a test command that reads the crew\'s Vitest settings', () => {
+    const vitest = { projects: ['main', 'jsx-*'], exclude: ['build/**'] };
+    for (const test_command of ['npx vitest run --config vitest.graveyard-shift.config.mts', 'npx vitest run --config=vitest.graveyard-shift.config.mts --silent']) {
+      expect(validateConfig({ ...validSettings(), test_command, vitest }).vitest).toEqual(vitest);
+    }
+    expect(readsVitestConfig('npx vitest run --config', 'vitest.graveyard-shift.config.mts')).toBe(false);
+    expect(readsVitestConfig('npx vitest run --config vitest.config.ts', 'vitest.graveyard-shift.config.mts')).toBe(false);
+  });
+
+  it('refuses vitest settings the crew could not keep to', () => {
+    const command = { test_command: 'npx vitest run --config vitest.graveyard-shift.config.mts' };
+    expect(problemsFor({ vitest: { projects: ['main'] } })).toEqual([
+      "test_command: must read the crew's Vitest settings when vitest is set: add --config vitest.graveyard-shift.config.mts",
+    ]);
+    expect(problemsFor({ ...command, test_runner: 'jest', vitest: { projects: ['main'] } })).toEqual(['vitest: is for Vitest only (test_runner is jest)']);
+    expect(problemsFor({ ...command, vitest: { projects: [] } })).toEqual(['vitest.projects: must list at least one project']);
+    expect(problemsFor({ ...command, vitest: { projects: ["main'); evil('"] } })).toEqual([
+      'vitest.projects[0]: must be a Vitest project name (letters, digits, . : @ _ - and *)',
+    ]);
+    expect(problemsFor({ ...command, vitest: { exclude: ['../build/**'] } })).toEqual([
+      'vitest.exclude[0]: must be a glob inside the package folder (relative, without ".."; letters, digits, . _ - / and *)',
+    ]);
+    expect(problemsFor({ ...command, vitest: { exclude: ['build/**"]})'] } })).toHaveLength(1);
+    expect(problemsFor({ ...command, vitest: { project: ['main'] } })).toEqual(['unknown setting in vitest: project']);
   });
 
   it('lists every problem at once', () => {

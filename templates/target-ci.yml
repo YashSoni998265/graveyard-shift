@@ -50,6 +50,7 @@ jobs:
           echo "mutate=$mutate" >> "$GITHUB_OUTPUT"
       # Stryker goes into a folder of its own (never through the target's package manager: npm would break a yarn
       # workspace), and without its peer dependencies, so it loads the target's own test runner from the repo's node_modules.
+      # A target with `vitest` settings gives Stryker its settings file, so Stryker runs the same tests as the step above.
       - name: Install Stryker
         if: steps.changes.outputs.mutate != ''
         run: npm install --prefix .graveyard-stryker --no-package-lock --no-audit --no-fund --legacy-peer-deps @stryker-mutator/core@%%STRYKER_VERSION%% @stryker-mutator/%%TEST_RUNNER%%-runner@%%STRYKER_VERSION%%
@@ -61,7 +62,7 @@ jobs:
         continue-on-error: true
         env:
           MUTATE: ${{ steps.changes.outputs.mutate }}
-        run: node "$GITHUB_WORKSPACE/.graveyard-stryker/node_modules/@stryker-mutator/core/bin/stryker.js" run --testRunner %%TEST_RUNNER%% --coverageAnalysis perTest --reporters json,clear-text --mutate "$MUTATE"
+        run: node "$GITHUB_WORKSPACE/.graveyard-stryker/node_modules/@stryker-mutator/core/bin/stryker.js" run%%STRYKER_CONFIG_ARG%% --testRunner %%TEST_RUNNER%% --coverageAnalysis perTest --reporters json,clear-text --mutate "$MUTATE"
       - name: Mutants not caught → SonarQube external issues
         id: convert
         if: steps.stryker.outcome == 'success'

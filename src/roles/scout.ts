@@ -3,7 +3,7 @@
 // For each repo (one per --config, decision 21), in code:
 //   1. reads the project's open issues from SonarQube (text ranges and impacts);
 //   2. leaves out issues not on a file, any issue with a SECURITY impact (decision 10), issues with none of the
-//      repo's issue_types, and issues outside package_path or allowed_paths;
+//      repo's issue_types, issues outside package_path or allowed_paths, and issues in excluded_paths;
 //   3. leaves out files that open pull requests by people touch (gh), so the crew never races a person, and files that
 //      already have one of the crew's own open pull requests from an earlier run (a graveyard/ branch): they are
 //      "waiting for review in #N", the crew never force-pushes, and watch mode looks after those pull requests;
@@ -148,12 +148,16 @@ function hasWantedType(issue: SonarIssue, types: readonly string[]): boolean {
   return issue.impacts.some((impact) => types.includes(impact.softwareQuality));
 }
 
-function inAllowedPaths(file: string, allowedPaths: readonly string[]): boolean {
-  return allowedPaths.some((path) => {
+/** True when `file` (relative to the package folder) is one of `paths` or inside one of them. */
+export function inPaths(file: string, paths: readonly string[]): boolean {
+  return paths.some((path) => {
     const prefix = folderPrefix(path);
     return file === path || file.startsWith(prefix);
   });
 }
+
+/** The settings the Scout filters with; excluded_paths is none when left out. */
+export type ScoutPaths = Pick<GraveyardConfig, 'issue_types' | 'package_path' | 'allowed_paths'> & Partial<Pick<GraveyardConfig, 'excluded_paths'>>;
 
 /** The project path of an issue, or undefined when it is on the project rather than a file. */
 function projectPathOf(issue: SonarIssue): string | undefined {
@@ -165,7 +169,7 @@ function projectPathOf(issue: SonarIssue): string | undefined {
 }
 
 /** Why the Scout leaves an issue out, or undefined when it keeps it. Checks run in the order the header lists. */
-export function whyLeftOut(issue: SonarIssue, config: Pick<GraveyardConfig, 'issue_types' | 'package_path' | 'allowed_paths'>): string | undefined {
+export function whyLeftOut(issue: SonarIssue, config: ScoutPaths): string | undefined {
   const projectPath = projectPathOf(issue);
   if (projectPath === undefined) return 'is on the project, not a file';
   if (hasSecurityImpact(issue)) return 'has a SECURITY impact: a person handles it';
@@ -175,7 +179,9 @@ export function whyLeftOut(issue: SonarIssue, config: Pick<GraveyardConfig, 'iss
   }
   const prefix = folderPrefix(config.package_path);
   if (!projectPath.startsWith(prefix)) return `outside package_path (${config.package_path})`;
-  if (!inAllowedPaths(projectPath.slice(prefix.length), config.allowed_paths)) return 'outside allowed_paths';
+  const file = projectPath.slice(prefix.length);
+  if (!inPaths(file, config.allowed_paths)) return 'outside allowed_paths';
+  if (inPaths(file, config.excluded_paths ?? [])) return 'in excluded_paths';
   return undefined;
 }
 
@@ -188,7 +194,7 @@ export interface FilteredIssues {
 /** Steps 2 and 3: filters one repo's issues and groups the rest by file. */
 export function filterIssues(
   issues: readonly SonarIssue[],
-  config: Pick<GraveyardConfig, 'repo' | 'issue_types' | 'package_path' | 'allowed_paths'>,
+  config: ScoutPaths & Pick<GraveyardConfig, 'repo'>,
   touched: ReadonlyMap<string, readonly OpenPullRequest[]> = new Map(),
   crew: ReadonlyMap<string, readonly OpenPullRequest[]> = new Map(),
 ): FilteredIssues {

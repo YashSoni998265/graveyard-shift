@@ -106,21 +106,26 @@ function compareSurvey(a: Omit<SurveyFile, 'rank'>, b: Omit<SurveyFile, 'rank'>)
 }
 
 /**
- * One target's survey candidates: every source file SonarQube measured inside package_path and allowed_paths, test
- * files, test-support code and type declarations left out, with its risk.
+ * One target's survey candidates: every source file SonarQube measured inside package_path and allowed_paths and not
+ * in excluded_paths, test files, test-support code and type declarations left out, with its risk.
  */
 export function surveyCandidates(
-  target: { readonly config: Pick<GraveyardConfig, 'repo' | 'package_path' | 'allowed_paths'>; readonly idPrefix: string },
+  target: {
+    readonly config: Pick<GraveyardConfig, 'repo' | 'package_path' | 'allowed_paths'> & Partial<Pick<GraveyardConfig, 'excluded_paths'>>;
+    readonly idPrefix: string;
+  },
   measures: ReadonlyMap<string, FileMeasures>,
   issueCounts: ReadonlyMap<string, number> = new Map(),
 ): Omit<SurveyFile, 'rank'>[] {
   const prefix = folderPrefix(target.config.package_path);
   const allowed = target.config.allowed_paths.map(folderPrefix);
+  const excluded = target.config.excluded_paths ?? [];
   const files: Omit<SurveyFile, 'rank'>[] = [];
   for (const [projectPath, measure] of measures) {
     if (!projectPath.startsWith(prefix)) continue;
     const file = projectPath.slice(prefix.length);
     if (!allowed.some((path) => path === '' || file.startsWith(path))) continue;
+    if (excluded.some((path) => file === path || file.startsWith(folderPrefix(path)))) continue;
     if (!SOURCE.test(file) || file.endsWith('.d.ts') || isTestFile(file) || isTestSupportFile(file)) continue;
     files.push({
       fileId: fileIdFor(`${target.idPrefix}-survey`, file),

@@ -85,7 +85,7 @@ describe('detectTarget', () => {
     expect(found).toMatchObject({
       packageManager: 'pnpm',
       packageManagerVersion: '12.6.0',
-      installCommand: 'corepack pnpm install --frozen-lockfile',
+      installCommand: 'npx --yes pnpm@12.6.0 install --frozen-lockfile',
       testRunner: 'vitest',
       testCommand: 'npx vitest run',
       packagePath: '.',
@@ -95,7 +95,7 @@ describe('detectTarget', () => {
     expect(found.notes).toEqual([
       'other packages with tests: adapters/node; choose one with --package-path',
       'its test script also runs more than the tests (`tsc -p tsconfig.spec.json && vp test --run`); the night runs only `npx vitest run`',
-      'vitest.config.ts defines Vitest projects (main, dom): the test command runs them all; if some need another runtime, add --project <name> to test_command and run it once by hand',
+      'vitest.config.ts defines Vitest projects (main, dom): the test command runs them all; if some need another runtime, name the ones to run in vitest.projects (and add --config vitest.graveyard-shift.config.mts to test_command) and run it once by hand',
     ]);
   });
 
@@ -136,7 +136,10 @@ describe('detectTarget', () => {
     const loose = checkout({ 'package.json': { devDependencies: { vitest: '1' } }, 'src/a.ts': '' });
     expect(detectTarget(loose)).toMatchObject({ installCommand: 'npm install', notes: ['package.json has no test script: check that `npx vitest run` runs its tests'] });
     const pnpmLoose = checkout({ 'package.json': { packageManager: 'pnpm@9.0.0', devDependencies: { vitest: '1' } }, 'src/a.ts': '' });
-    expect(detectTarget(pnpmLoose)).toMatchObject({ installCommand: 'corepack pnpm install' });
+    expect(detectTarget(pnpmLoose)).toMatchObject({ installCommand: 'npx --yes pnpm@9.0.0 install' });
+    // pnpm with no version named: corepack picks one, as before.
+    const pnpmAny = checkout({ 'package.json': { devDependencies: { vitest: '1' } }, 'pnpm-lock.yaml': '', 'src/a.ts': '' });
+    expect(detectTarget(pnpmAny)).toMatchObject({ installCommand: 'corepack pnpm install --frozen-lockfile' });
     const yarnLoose = checkout({ 'package.json': { packageManager: 'yarn@4.0.0', devDependencies: { vitest: '1' } }, 'src/a.ts': '' });
     expect(detectTarget(yarnLoose)).toMatchObject({ installCommand: 'corepack yarn install' });
   });
@@ -213,7 +216,7 @@ describe('renderTargetFile', () => {
     expect(config).toMatchObject({
       repo: 'github.com/YashSoni998265/hono',
       package_path: '.',
-      install_command: 'corepack pnpm install --frozen-lockfile',
+      install_command: 'npx --yes pnpm@12.6.0 install --frozen-lockfile',
       test_command: 'npx vitest run',
       test_runner: 'vitest',
       env: { TZ: 'UTC' },

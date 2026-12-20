@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { CREW_VITEST_CONFIG } from '../../src/config.ts';
 import type { ProcessResult } from '../../src/tools/process.ts';
 import {
   STRYKER_HOME,
@@ -19,6 +20,7 @@ import {
   parseReport,
   resolveStryker,
   runStryker,
+  crewVitestConfigIn,
   strykerConfig,
   verdictOf,
 } from '../../src/tools/stryker.ts';
@@ -231,6 +233,11 @@ describe('mutateArg, strykerConfig and descriptions', () => {
       jsonReporter: { fileName: '/out/r.json' },
       incremental: false,
     });
+    expect(strykerConfig('jest', '/out/r.json')).not.toHaveProperty('vitest');
+    expect(strykerConfig('vitest', '/out/r.json', 'vitest.graveyard-shift.config.mts')).toMatchObject({
+      testRunner: 'vitest',
+      vitest: { configFile: 'vitest.graveyard-shift.config.mts' },
+    });
   });
 
   it('describes mutants and ranges in one line', () => {
@@ -346,6 +353,20 @@ describe('runStryker (with a fake Stryker CLI)', () => {
     expect(run.notCaught).toHaveLength(3);
     const config = JSON.parse(readFileSync(join(outDir, 'mutants-1.stryker.json'), 'utf8')) as Record<string, unknown>;
     expect(config).toMatchObject({ testRunner: 'vitest', coverageAnalysis: 'perTest' });
+    // The package has no crew Vitest settings: Vitest finds the target's own.
+    expect(config).not.toHaveProperty('vitest');
+  });
+
+  it("has Vitest load the crew's settings when the package folder has them, so Stryker runs the test command's tests", async () => {
+    const pkg = fakeStrykerPackage(canned);
+    writeFileSync(join(pkg, CREW_VITEST_CONFIG), 'export default {};\n');
+    const outDir = freshDir('out');
+    await runStryker({ cwd: pkg, file: 'src/grow.ts', ranges: [{ startLine: 2, endLine: 5 }], testRunner: 'vitest', outDir, label: 'm' });
+    const config = JSON.parse(readFileSync(join(outDir, 'm.stryker.json'), 'utf8')) as Record<string, unknown>;
+    expect(config).toMatchObject({ vitest: { configFile: CREW_VITEST_CONFIG } });
+    expect(crewVitestConfigIn(pkg, 'vitest')).toBe(CREW_VITEST_CONFIG);
+    expect(crewVitestConfigIn(pkg, 'jest')).toBeUndefined();
+    expect(crewVitestConfigIn(freshDir('none'), 'vitest')).toBeUndefined();
   });
 
   it('throws with Stryker output when it fails or leaves no report', async () => {

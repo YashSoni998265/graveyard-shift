@@ -48,6 +48,7 @@ sonarqube_project: OWNER_NAME
 sonarqube_organization: owner        # SonarQube Cloud organization key; the target's CI scan needs it
 base_branch: master                  # the target's main branch; PRs go here (Free plan only checks PRs into it)
 allowed_paths: [src/]
+excluded_paths: []                   # inside allowed_paths, left alone (code the tests do not reach)
 issue_types: [MAINTAINABILITY, RELIABILITY]   # never SECURITY: those go to a person
 max_prs_per_night: 8                 # one PR per file
 max_lines_changed_per_fix: 120      # source lines in task B
@@ -57,6 +58,7 @@ stop_at: "06:55"
 min_hours: 6                         # the night ends at the later of stop_at and start + min_hours
 report: { discord_webhook_env: DISCORD_WEBHOOK_URL }
 dry_run: false                       # true = only report what it would do
+# vitest: { projects: [main], exclude: [build/**] }   # optional: the Vitest tests the crew runs (tests, Stryker, target CI)
 models:
   writer: claude-sonnet-5-5          # Tirion's model at night
   scout: claude-haiku-5-5
