@@ -22,6 +22,54 @@ export const WAITING: Mutant = mutant({
   replacement: '{}',
 });
 
+/**
+ * A run with one of every other problem the report knows (a reaper, an unreadable repo and pause switch, the survey's
+ * cut-offs, redos, failures and files no test reaches, an unreadable and a pending gate) and files that gave up, were
+ * refused, stopped or never finished. Returns `dir`.
+ */
+export function writeProblemRun(dir: string): string {
+  let minute = 0;
+  const log = new NightLog({ dir, now: () => new Date(2026, 11, 19, 22, minute) });
+  const say = (type: string, message: string, data?: JsonObject): void => {
+    minute += 1;
+    log.say('night', message, { type, ...(data === undefined ? {} : { data }) });
+  };
+  say('night.started', 'night started', { night: true });
+  say('reaper.killed', 'killed 1 leftover process: 9 (node)');
+  say('scout.repo_failed', 'the Scout could not read github.com/o/gone', { repo: 'github.com/o/gone', error: 'not found' });
+  say('scout.reasons_failed', 'github.com/o/p: no reason lines (boom)');
+  say('pause.unreadable', 'the pause switch could not be read');
+  say('pause.unreadable', 'the pause switch could not be read');
+  say('survey.cut_off', 'survey: src/big.ts lines 1-90 stopped after 5 min', { fileId: 'o-survey-big' });
+  say('survey.file', 'survey: src/big.ts: done', { fileId: 'o-survey-big', status: 'done' });
+  say('survey.redone', 'survey: redoing src/x.ts: a crash cut it off', { fileId: 'o-survey-x' });
+  say('survey.no_tests', 'survey: src/n1.ts: no test reaches it', { fileId: 'o-survey-n1', file: 'src/n1.ts' });
+  say('survey.no_tests', 'survey: src/n2.ts: no test reaches it', { fileId: 'o-survey-n2', file: 'src/n2.ts' });
+  say('survey.error', 'survey: could not run while waiting for CI (boom)');
+  say('survey.file', 'survey: src/fs.ts: failed after 0 min', { fileId: 'o-survey-fs', status: 'failed' });
+  say('scout.file', '#1 src/p.ts', { fileId: 'p', repo: 'github.com/o/p', file: 'src/p.ts', issues: ['P1', 'P2'] });
+  say('file.started', 'src/p.ts: started', { fileId: 'p', file: 'src/p.ts' });
+  say('file.issue_not_fixed', 'src/p.ts: P2 is not fixed', { key: 'P2', rule: 'typescript:S2', reason: 'unchanged' });
+  say('gatekeeper.pr', 'pull request #7', { fileId: 'p', prNumber: 7, url: 'https://github.com/o/p/pull/7' });
+  say('gatekeeper.gate', 'pull request #7: pending', { fileId: 'p', prNumber: 7, sha: 'abc1234', state: 'pending', gate: 'NONE', issues: [] });
+  say('file.finished', 'src/p.ts: gate_pending', { fileId: 'p', file: 'src/p.ts', status: 'gate_pending' });
+  say('watch.pr', '#7: unreadable', { fileId: 'p', prNumber: 7, state: 'unreadable' });
+  say('watch.pr', '#7 at def5678: FAILED', { fileId: 'p', prNumber: 7, state: 'failed', headSha: 'def5678' });
+  say('gatekeeper.gate', 'pull request #8: pending', { prNumber: 8, state: 'pending' });
+  for (const [id, status] of [
+    ['g', 'gave_up'],
+    ['r', 'refused'],
+    ['s', 'stopped'],
+    ['u', 'unfinished'],
+  ] as const) {
+    say('file.started', `src/${id}.ts: started`, { fileId: id, file: `src/${id}.ts` });
+    say('file.finished', `src/${id}.ts: ${status}: why ${id}`, { fileId: id, file: `src/${id}.ts`, status });
+  }
+  say('night.finished', 'night finished');
+  writeFileSync(join(dir, 'plan.json'), JSON.stringify({ files: [{ fileId: 'p', issues: [{ key: 'P1', rule: 'typescript:S1', message: 'Fix this.' }, { key: 'P2', rule: 'typescript:S2', message: 'And this.' }] }] }));
+  return dir;
+}
+
 /** Writes the run into `dir` (created) and returns it. */
 export function writeRun(dir: string): string {
   mkdirSync(join(dir, 'files', 'cron-field'), { recursive: true });

@@ -7,9 +7,10 @@ import { type JsonObject, NightLog } from '../../src/log.ts';
 import { approvalKeys, computeFacts } from '../../src/report/facts.ts';
 import { describeMutant } from '../../src/tools/stryker.ts';
 import { mutant } from '../helpers/mutants.ts';
-import { WAITING, at, writeRun } from '../helpers/run-fixture.ts';
+import { WAITING, at, writeProblemRun, writeRun } from '../helpers/run-fixture.ts';
 
 let root: string;
+
 
 beforeAll(() => {
   root = mkdtempSync(join(tmpdir(), 'graveyard-facts-'));
@@ -171,6 +172,38 @@ describe('computeFacts', () => {
         details: ['23:20 took over the lock of pid 4, which is gone', '23:20 picked up again: steps done: preflight, scout; next: files', '23:20 redoing src/x.ts task-a'],
       }),
     );
+  });
+
+  it('says every other kind of problem in plain words, with what it cost and whether a later line fixed it', () => {
+    const dir = writeProblemRun(join(root, 'run-every-problem'));
+    const facts = computeFacts(dir);
+    const byKind = (kind: string): Record<string, unknown>[] => facts.problems.filter((problem) => problem.kind === kind).map((problem) => ({ ...problem }));
+    expect(byKind('reaper')).toEqual([expect.objectContaining({ text: 'the run killed processes an earlier run had left behind', outcome: 'fixed: they are gone' })]);
+    expect(byKind('scout_repo')).toEqual([expect.objectContaining({ text: 'the Scout could not read github.com/o/gone', cost: 'every file of that repo this run' })]);
+    expect(byKind('scout_reasons')).toEqual([expect.objectContaining({ text: 'the Scout agent could not write its reason lines, because of an error (its message is in the details)' })]);
+    expect(byKind('pause')).toEqual([expect.objectContaining({ text: 'the pause switch could not be read 2 times', count: 2 })]);
+    expect(byKind('survey_cut_off')).toEqual([expect.objectContaining({ text: 'the survey cut src/big.ts off part-way', outcome: 'fixed: it was measured in full later' })]);
+    expect(byKind('survey_redone')).toEqual([expect.objectContaining({ text: 'the survey measured part of src/x.ts again, because the earlier try was interrupted', outcome: 'not fixed in this run' })]);
+    expect(byKind('survey_no_tests')).toEqual([expect.objectContaining({ text: 'no test reaches 2 survey files', cost: 'their places on the test-strength map' })]);
+    expect(byKind('survey_error')).toEqual([expect.objectContaining({ text: 'the survey hit an error once' })]);
+    expect(byKind('survey_failed')).toEqual([expect.objectContaining({ text: 'Stryker failed on the survey file src/fs.ts', cost: 'its score on the test-strength map' })]);
+    expect(byKind('watch_unreadable')).toEqual([expect.objectContaining({ text: 'watch mode could not read pull request #7 once', outcome: 'fixed: it was read again later' })]);
+    expect(byKind('gate_pending')).toEqual([
+      expect.objectContaining({ text: 'the checks of pull request #7 had not finished within the wait', outcome: 'fixed: a later read found its gate failed' }),
+      expect.objectContaining({ text: 'the checks of pull request #8 had not finished within the wait', outcome: 'not fixed: its gate is still unread' }),
+    ]);
+    expect(byKind('file').map((problem) => problem.text)).toEqual([
+      'the crew gave up on src/g.ts',
+      'the crew refused src/r.ts',
+      'the file src/s.ts was stopped part-way',
+      'the file src/u.ts never finished',
+    ]);
+    // An issue the fix changed nothing for is not counted among the fixed ones.
+    const pending = facts.files.find((file) => file.file === 'src/p.ts');
+    expect(pending).toMatchObject({ notFixed: 1, rules: [{ rule: 'typescript:S1', name: 'Fix this', count: 1 }], gate: { state: 'failed' } });
+    expect(facts.gatesPassed).toBe(0);
+    expect(facts.fixedIssues).toBe(1);
+    expect(facts.needsYouItems).toBe(5);
   });
 
   it('knows a test run that began by starting its thread over, and calls a daytime run a run', () => {

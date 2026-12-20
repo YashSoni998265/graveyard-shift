@@ -208,7 +208,7 @@ export interface RunFacts {
   readonly restarts: readonly RestartFact[];
   /** Bugs planted: every mutant every Stryker run of the run made. */
   readonly planted: number;
-  /** SonarQube issues fixed in green pull requests. */
+  /** SonarQube issues fixed in the crew's pull requests (green, or with the gate still pending). */
   readonly fixedIssues: number;
   /** The pull requests of the files the crew fixed. */
   readonly pullRequests: number;
@@ -1284,7 +1284,8 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
   }
   const sonar: SonarContext = { issues: planIssues(runDir), ruleNames: ruleNamesOf(events), projects };
   const files = buildFiles(events).map((build) => fileFact(build, runDir, options.decisions, sonar));
-  const fixed = files.filter((file) => file.status === 'pr_ready' || file.status === 'fixed');
+  // A pull request whose gate is still pending holds its fix too: the report counts it, and says the gate is pending.
+  const fixed = files.filter((file) => FIXED_STATUSES.has(file.status));
   const repos = [...new Set([...events.filter((event) => event.type === 'scout.repo').map((event) => str(event.data, 'repo') ?? ''), ...files.map((file) => file.repo)])].filter(
     (repo) => repo !== '',
   );

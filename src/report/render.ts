@@ -52,6 +52,11 @@ function repoName(repo: string): string {
   return repo.replace(/^github\.com\//, '');
 }
 
+/** ` (owner/repo)`, or nothing when the records name no repo. */
+function inRepo(repo: string): string {
+  return repo === '' ? '' : ` (${repoName(repo)})`;
+}
+
 function capital(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
@@ -256,7 +261,7 @@ function doneLines(facts: RunFacts): string[] {
     const rules = rulesText(file);
     const pending = file.status === 'pr_ready' || file.status === 'fixed' ? '' : ` (${file.status.replace('_', ' ')})`;
     lines.push(
-      `- ${prRef(file)} \`${file.file}\` (${repoName(file.repo)})${pending}: fixed ${plural(issues, 'SonarQube issue')}${rules === '' ? '' : `: ${rules}`}.`,
+      `- ${prRef(file)} \`${file.file}\`${inRepo(file.repo)}${pending}: fixed ${plural(issues, 'SonarQube issue')}${rules === '' ? '' : `: ${rules}`}.`,
       `  - Proof: ${proofText(file) || 'no planted bugs recorded'}.`,
       `  - ${gateText(file)}.`,
       ...approvedLines(file),
@@ -338,21 +343,31 @@ function surveyLines(facts: RunFacts): string[] {
 
 // ---- needs you -----------------------------------------------------------------------------------------------------
 
+/** The pull requests a person reviews and merges. */
+function reviewable(facts: RunFacts): FileFact[] {
+  return facts.files.filter((file) => file.prNumber !== undefined && ['pr_ready', 'gate_pending', 'fixed'].includes(file.status));
+}
+
+/** The files the crew stopped on, for a person to look at. */
+function toLookAt(facts: RunFacts): FileFact[] {
+  return facts.files.filter((file) => ['gave_up', 'refused', 'stopped', 'unfinished'].includes(file.status));
+}
+
 function needsYouLines(facts: RunFacts): string[] {
   const lines: string[] = [];
   const lists: string[] = [];
-  const prs = facts.files.filter((file) => file.prNumber !== undefined && (file.status === 'pr_ready' || file.status === 'gate_pending' || file.status === 'fixed'));
+  const prs = reviewable(facts);
   if (prs.length > 0) lines.push(`- Review and merge ${listText(prs.map(prRef))}; the crew never merges.`);
   for (const file of facts.files) {
     const open = openWaiting(file);
     if (open.length === 0) continue;
     const shared = sharedReason(open);
     const why = shared === undefined ? ' Each one\u2019s reason is in the details below.' : ` ${capital(shared.prover)}`;
-    lines.push(`- \`${file.file}\` (${repoName(file.repo)}): approve or reject ${plural(open.length, 'planted bug')} the tests cannot catch (\`npm run approve\`).${why}`);
+    lines.push(`- \`${file.file}\`${inRepo(file.repo)}: approve or reject ${plural(open.length, 'planted bug')} the tests cannot catch (\`npm run approve\`).${why}`);
     lists.push(...details(`The ${plural(open.length, 'planted bug')} waiting in ${file.file}`, open.map((note) => (shared === undefined ? mutantLine(note) : `- \`${note.description}\``))));
   }
-  const others = facts.files.filter((item) => ['gave_up', 'refused', 'stopped', 'unfinished'].includes(item.status));
-  for (const file of others) lines.push(`- \`${file.file}\` (${repoName(file.repo)}) ${file.status.replace('_', ' ')}: look at why; the reason is in the details below.`);
+  const others = toLookAt(facts);
+  for (const file of others) lines.push(`- \`${file.file}\`${inRepo(file.repo)} ${file.status.replace('_', ' ')}: look at why; the reason is in the details below.`);
   lists.push(...details('Why those files stopped', others.map((file) => `- ${file.file}: ${escapeRaw(file.reason ?? 'no reason recorded')}`)));
   const decided = facts.files.filter((file) => file.waiting.length > 0 && openWaiting(file).length === 0);
   for (const file of decided) {
@@ -460,12 +475,15 @@ export function renderDiscord(facts: RunFacts, words: ReporterWords = factsOnlyW
 
 /** The voice note's script: the headline and "Needs you", short enough for about 30 seconds. */
 export function voiceScript(facts: RunFacts, words: ReporterWords = factsOnlyWords(facts)): string {
-  const prs = facts.files.filter((file) => file.prNumber !== undefined && file.status === 'pr_ready').length;
+  // The same things as the report's "Needs you".
+  const prs = reviewable(facts).length;
   const mutants = facts.files.reduce((sum, file) => sum + openWaiting(file).length, 0);
+  const others = toLookAt(facts).length;
   const needs: string[] = [];
   if (prs > 0) needs.push(`${plural(prs, 'pull request')} to review`);
   if (mutants > 0) needs.push(`${plural(mutants, 'planted bug')} to decide on`);
-  const tail = needs.length === 0 ? 'Nothing needs you.' : `Needs you: ${needs.join(' and ')}.`;
+  if (others > 0) needs.push(`${plural(others, 'file')} to look at`);
+  const tail = needs.length === 0 ? 'Nothing needs you.' : `Needs you: ${listText(needs)}.`;
   const spoken = `${words.headline.replaceAll(/[`*_]/g, '')} ${tail}`.split(/\s+/);
   return spoken.length <= VOICE_MAX_WORDS ? spoken.join(' ') : `${spoken.slice(0, VOICE_MAX_WORDS).join(' ')}\u2026`;
 }

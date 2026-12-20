@@ -20,7 +20,7 @@ import {
   summaryLines,
   voiceScript,
 } from '../../src/report/render.ts';
-import { writeRun } from '../helpers/run-fixture.ts';
+import { writeProblemRun, writeRun } from '../helpers/run-fixture.ts';
 
 let root: string;
 let facts: RunFacts;
@@ -209,6 +209,31 @@ describe('the morning report', () => {
     delete (untested as { testsBefore?: unknown }).testsBefore;
     expect(summaryLines(untested)[0]).toBe('Fixed: nothing this run, so no pull requests.');
     expect(summaryLines(untested).some((line) => line.startsWith('Tests:'))).toBe(false);
+  });
+
+  it('renders a run where little went right: a failed gate, files to look at, no survey, nothing fixed', () => {
+    const rough = computeFacts(writeProblemRun(join(root, 'rough')));
+    const report = renderReport(rough);
+    expect(rough.runWord).toBe('night');
+    expect(report).toMatch(/^# Morning report: rough\n\n> Good morning\. I fixed 1 SonarQube issue in 1 pull request, and 5 things need you, about 30 minutes\.\n/);
+    expect(report).toContain('- Fixed 1 SonarQube issue in 1 pull request.\n- SonarQube quality gate: Passed on 0 of 1 pull request.');
+    expect(report).toContain('- [#7](https://github.com/o/p/pull/7) `src/p.ts` (o/p) (gate pending): fixed 1 SonarQube issue: \u201cFix this\u201d \u00d71.');
+    expect(report).toContain('  - Proof: no planted bugs recorded.');
+    expect(report).toContain('  - SonarQube quality gate: Failed at `def5678`, 0 open issues ([checks](https://github.com/o/p/pull/7/checks)).');
+    expect(report).toContain('- `src/g.ts` gave up: look at why; the reason is in the details below.');
+    expect(report).toContain('<details><summary>Why those files stopped</summary>\n\n- src/g.ts: why g');
+    expect(report).toContain('No survey ran in this night, so there is no new test-strength map.');
+    expect(report).toContain('None this night.');
+    expect(report).toContain("- Tirion's own savings: not reported.");
+    expect(renderDiscord(rough).split('\n').length).toBeLessThanOrEqual(DISCORD_MAX_LINES);
+    expect(renderDiscord(rough)).toContain('\u2705 #7 src/p.ts: gate failed at def5678 https://github.com/o/p/pull/7');
+    expect(voiceScript(rough)).toMatch(/ Needs you: 1 pull request to review and 4 files to look at\.$/);
+    expect(voiceScript({ ...rough, files: [] })).toMatch(/ Nothing needs you\.$/);
+    // Nothing fixed and a file refused: the headline says so.
+    const none: RunFacts = { ...rough, fixedIssues: 0, pullRequests: 0 };
+    expect(factsOnlyWords(none).headline).toBe('Good morning. Not my best night: I fixed no SonarQube issues this night, and 5 things need you, about 30 minutes.');
+    expect(factsOnlyWords({ ...none, needsYouItems: 0 }).headline).toMatch(/, and nothing needs you\.$/);
+    expect(summaryLines({ ...none, needsYouItems: 0 })).toContain('Needs you: nothing.');
   });
 
   it('says a planted bug in plain words, without its mutator name', () => {
