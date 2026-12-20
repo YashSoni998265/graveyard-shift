@@ -4,7 +4,7 @@
 // run to one file (its path in the package folder or the repo) and makes it a short test run, not a night.
 // `--stop-at HH:MM` replaces stop_at for this run (a run by day); the 6-hour minimum still holds. `--run-dir <folder>`
 // is how `npm run shift` hands the night the run folder it claimed (src/state/run-folder.ts); people need not pass it.
-// Board, report and onboard come in later steps of docs/plan.md §5.
+// Report, results, onboard and plug-test are commands of their own (package.json); the Board comes later.
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';

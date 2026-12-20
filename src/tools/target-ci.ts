@@ -44,11 +44,14 @@ export class TargetCiError extends Error {
   }
 }
 
-/** The test command with coverage written as lcov (`coverage/lcov.info` in the package folder). */
+/**
+ * The test command with coverage written as lcov to `coverage/lcov.info` in the package folder, wherever the target's
+ * own settings put its reports (Hono's Vitest settings write to coverage/raw/default).
+ */
 export function coverageCommand(testCommand: string, testRunner: TestRunner): string {
   return testRunner === 'jest'
-    ? `${testCommand} --coverage --coverageReporters=lcov --coverageReporters=text-summary`
-    : `${testCommand} --coverage.enabled --coverage.reporter=lcov --coverage.reporter=text-summary`;
+    ? `${testCommand} --coverage --coverageDirectory=coverage --coverageReporters=lcov --coverageReporters=text-summary`
+    : `${testCommand} --coverage.enabled --coverage.reportsDirectory=coverage --coverage.reporter=lcov --coverage.reporter=text-summary`;
 }
 
 function checkText(name: string, value: string): string {

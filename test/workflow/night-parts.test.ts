@@ -61,6 +61,20 @@ describe('the drill', () => {
     expect(written).toEqual(['drill: 5…\n', 'drill: 4…\n', 'drill: 3…\n', 'drill: 2…\n', 'drill: 1…\n', 'drill: carrying on\n']);
     expect(slept).toEqual([1000, 1000, 1000, 1000, 1000, 1000]);
   });
+
+  it('pauses only after the steps it is told to, when told', async () => {
+    const log = new NightLog({ dir: fresh() });
+    const written: string[] = [];
+    const pause = drillPause({ log, seconds: 2, at: ['src/pricing.ts task-a'], write: (text) => written.push(text), sleep: () => Promise.resolve() });
+    await pause('scout');
+    await pause('src/pricing.ts break-1');
+    expect(written).toEqual([]);
+    await pause('src/pricing.ts task-a');
+    expect(written).toEqual(['drill: 2…\n', 'drill: 1…\n', 'drill: carrying on\n']);
+    const log2 = readFileSync(log.logPath, 'utf8');
+    expect(log2).toContain('drill: src/pricing.ts task-a saved; pull the plug now (2 s)');
+    expect(log2).not.toContain('scout saved');
+  });
 });
 
 function result(exitCode: number | null, stdout: string, stderr = '', timedOut = false): ProcessResult {

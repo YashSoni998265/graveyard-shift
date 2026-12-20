@@ -85,7 +85,9 @@ models:
 | `npm run night -- --drill` | Pauses after a completed step with a 30-second countdown so a person can kill the process (the pull-the-plug test) |
 | `npm run board` | Serves the Night Board (a read-only page) on localhost |
 | `npm run report` | Re-renders the morning report from a finished night's records |
-| `npm run onboard -- <github repo>` | Forks a repo, writes its `graveyard.yml` and its CI workflow, and prints the remaining manual steps (importing it into SonarQube) |
+| `npm run onboard -- <github repo> [--dry-run] [--package-path <folder>]` | Forks a repo with gh, finds its package manager, test runner and package folder, writes `targets/<name>.yml`, opens a pull request in the fork that adds its CI (`templates/target-ci.yml`), and prints the remaining manual steps (enable Actions, import it into SonarQube Cloud, switch off Automatic Analysis, add `SONAR_TOKEN`). `--dry-run` forks nothing and writes only into a temp folder |
+| `npm run results` | Writes `runs/results.md`: one row per target repo, from every run folder's records |
+| `npm run plug-test` | The pull-the-plug test for judges: a practice night with the CI tests' fakes (no API keys, no Tirion or SonarQube account), under 2 minutes; it pauses with a 30-second countdown for Ctrl+C, and the next start shows `picked up again` and `finished steps redone: 0` |
 
 ## The crew: roles and handoffs
 

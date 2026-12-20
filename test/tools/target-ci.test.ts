@@ -75,7 +75,7 @@ describe('renderTargetCi for cron-parser', () => {
   it('installs, then runs the tests with lcov coverage', () => {
     const flow = workflow();
     expect(step(flow, 'Install').run).toBe('npm ci');
-    expect(step(flow, 'Tests with coverage (lcov)').run).toBe('npx jest --coverage --coverageReporters=lcov --coverageReporters=text-summary');
+    expect(step(flow, 'Tests with coverage (lcov)').run).toBe('npx jest --coverage --coverageDirectory=coverage --coverageReporters=lcov --coverageReporters=text-summary');
   });
 
   it('runs Stryker on pull requests only, on the changed lines, for at most 10 minutes', () => {
@@ -163,7 +163,7 @@ describe('renderTargetCi for Actual (a yarn 4 workspace)', () => {
     expect(provider.run).toContain("import.meta.resolve('@vitest/coverage-v8')");
     expect(provider.run).toContain('npm install --prefix "$GITHUB_WORKSPACE/.graveyard-tools" --no-package-lock --no-audit --no-fund --legacy-peer-deps "@vitest/coverage-v8@$version"');
     expect(provider.run).toContain('ln -sfn "$GITHUB_WORKSPACE/.graveyard-tools/node_modules/@vitest/coverage-v8" "$GITHUB_WORKSPACE/node_modules/@vitest/coverage-v8"');
-    expect(step(flow, 'Tests with coverage (lcov)').run).toBe('corepack yarn vitest --run --coverage.enabled --coverage.reporter=lcov --coverage.reporter=text-summary');
+    expect(step(flow, 'Tests with coverage (lcov)').run).toBe('corepack yarn vitest --run --coverage.enabled --coverage.reportsDirectory=coverage --coverage.reporter=lcov --coverage.reporter=text-summary');
     expect(flow.env).toEqual({ ENV: 'node' });
   });
 
@@ -191,7 +191,7 @@ describe('renderTargetCi for other targets', () => {
     const flow = workflow(withSettings({ package_path: 'packages/core/', test_runner: 'vitest', test_command: 'npx vitest run', allowed_paths: ['src/', 'lib'], env: {} }));
     expect(flow.env).toEqual({});
     expect(step(flow, 'Install')['working-directory']).toBe('packages/core');
-    expect(step(flow, 'Tests with coverage (lcov)').run).toBe('npx vitest run --coverage.enabled --coverage.reporter=lcov --coverage.reporter=text-summary');
+    expect(step(flow, 'Tests with coverage (lcov)').run).toBe('npx vitest run --coverage.enabled --coverage.reportsDirectory=coverage --coverage.reporter=lcov --coverage.reporter=text-summary');
     expect(step(flow, 'Lines this pull request changed').run).toContain('--package-path packages/core --include src --include lib');
     const args = step(flow, 'SonarQube Cloud scan').with?.args ?? '';
     expect(args).toContain('-Dsonar.sources=packages/core/src,packages/core/lib');
