@@ -502,7 +502,8 @@ function filedElsewhere(runDir: string, note: MutantNote): MutantNote {
   } catch {
     return note;
   }
-  for (const name of names.sort().reverse()) {
+  // Newest run first: run folders are named by date and time.
+  for (const name of names.sort((a, b) => b.localeCompare(a))) {
     let builds: FileBuild[];
     try {
       builds = buildFiles(readEvents(join(runsRoot, name, EVENTS_FILE)));

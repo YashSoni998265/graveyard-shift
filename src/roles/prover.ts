@@ -271,7 +271,7 @@ function behaviourCheck(list: CheckList, changes: readonly FileChange[], files: 
     if (!files.includes(change.path.slice(prefix.length))) continue;
     for (const spy of implementationSpies(change.addedLines, overrides)) problems.push(`${change.path}: \`${spy.text}\` ${spy.what}`);
   }
-  const allowed = overrides.size === 0 ? '' : ` (it may set the file's own test overrides: ${[...overrides].sort().join(', ')})`;
+  const allowed = overrides.size === 0 ? '' : ` (it may set the file's own test overrides: ${[...overrides].sort((a, b) => a.localeCompare(b)).join(', ')})`;
   if (problems.length === 0) {
     return list.add('tests_observe_behaviour', 'passed', `no new test spies on, stubs or replaces a built-in or switches the code's mode${allowed}`);
   }
