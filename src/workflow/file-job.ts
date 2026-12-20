@@ -595,7 +595,12 @@ class FileRun {
   private async writerRun(options: WriterRunOptions): Promise<WriterRun> {
     const run = await this.deps.runWriter(options);
     const command = this.input.settings.formatCommand;
-    if (command === undefined) return run;
+    if (command !== undefined) await this.formatChanges(options, command);
+    return run;
+  }
+
+  /** The target's formatter on the files the Writer run changed, with a log line saying what it did. */
+  private async formatChanges(options: WriterRunOptions, command: string): Promise<void> {
     const files = formattableFiles(await collectChanges(this.input.workDir));
     const outcome = await (this.deps.formatFiles ?? formatFiles)({ workDir: this.input.workDir, command, files });
     const message = outcome.ok ? outcome.detail : `${outcome.detail.split('\n')[0] ?? outcome.detail}; the Prover's format check fails the change`;
@@ -605,7 +610,6 @@ class FileRun {
       files: [...outcome.files],
       changed: [...outcome.changed],
     });
-    return run;
   }
 
   /**
