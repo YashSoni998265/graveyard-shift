@@ -1,7 +1,7 @@
 // The voice note (decision 23): macOS `say` reads the script into an AIFF file, `afconvert` turns it into an .m4a for
 // Discord. Made on the machine that ran the night, with no paid service; on other systems it is skipped with a reason.
 import { rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { runProcess } from './process.ts';
 
 export const VOICE_FILE = 'morning-report.m4a';
@@ -24,14 +24,16 @@ const defaultRun: NonNullable<VoiceOptions['run']> = (command, cwd) => runProces
 export async function makeVoiceNote(options: VoiceOptions): Promise<VoiceResult> {
   if ((options.platform ?? process.platform) !== 'darwin') return { made: false, why: 'the voice note needs macOS say and afconvert' };
   const run = options.run ?? defaultRun;
-  const scriptPath = join(options.dir, 'morning-report.voice.txt');
-  const aiffPath = join(options.dir, 'morning-report.aiff');
-  const path = join(options.dir, VOICE_FILE);
+  // The commands run inside the folder, so every path is absolute: `npm run report -- runs/x` names it relatively.
+  const dir = resolve(options.dir);
+  const scriptPath = join(dir, 'morning-report.voice.txt');
+  const aiffPath = join(dir, 'morning-report.aiff');
+  const path = join(dir, VOICE_FILE);
   try {
     writeFileSync(scriptPath, `${options.script}\n`);
-    const said = await run(['say', '-f', scriptPath, '-o', aiffPath], options.dir);
+    const said = await run(['say', '-f', scriptPath, '-o', aiffPath], dir);
     if (said.exitCode !== 0) return { made: false, why: `say failed: ${said.output.trim().slice(0, 200)}` };
-    const converted = await run(['afconvert', '-f', 'm4af', '-d', 'aac', aiffPath, path], options.dir);
+    const converted = await run(['afconvert', '-f', 'm4af', '-d', 'aac', aiffPath, path], dir);
     if (converted.exitCode !== 0) return { made: false, why: `afconvert failed: ${converted.output.trim().slice(0, 200)}` };
     return { made: true, path };
   } catch (error) {

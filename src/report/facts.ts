@@ -10,8 +10,11 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { EVENTS_FILE, type JsonObject, type NightEvent, readEvents } from '../log.ts';
 import type { MutantDecision } from '../state/approvals.ts';
+import { SONARCLOUD_URL } from '../tools/sonarqube.ts';
 import { type Mutant, describeMutant } from '../tools/stryker.ts';
+import { durationText, hhmm } from '../workflow/clock.ts';
 import { nightTimes } from './night-time.ts';
+import { zoneName } from './when.ts';
 
 export type RunKind = 'night' | 'test_run' | 'practice' | 'dry_run';
 
@@ -47,6 +50,23 @@ export interface HandbackFact {
   readonly count: number;
   /** The reason of the first hand-back. */
   readonly reason: string;
+  /** The Prover's check that failed first, in its own words (`full suite passes`). */
+  readonly check: string;
+  /** What the extra Writer runs cost (the ones that finished). */
+  readonly costUsd: number;
+  /** The task's last verdict passed. */
+  readonly fixed: boolean;
+  /** When the first and the last extra Writer run started. */
+  readonly from: string;
+  readonly to: string;
+}
+
+/** The SonarQube issues a file's fix is for, by rule. */
+export interface RuleCount {
+  readonly rule: string;
+  /** The rule's name from SonarQube (Tirion's show_rule), else the first issue's message. */
+  readonly name: string;
+  readonly count: number;
 }
 
 export interface FileFact {
@@ -56,6 +76,12 @@ export interface FileFact {
   readonly issueKeys: readonly string[];
   /** Issues the fix changed nothing for (`file.issue_not_fixed`). */
   readonly notFixed: number;
+  /** The fixed issues by rule (the run's plan.json says each issue's rule). */
+  readonly rules: readonly RuleCount[];
+  /** The fixed issues one by one, as SonarQube words them (no keys: the report shows none). */
+  readonly issues: readonly { readonly line?: number; readonly message: string }[];
+  /** The pull request's page on SonarQube Cloud. */
+  readonly sonarUrl?: string;
   /** pr_ready, gate_pending, fixed, refused, awaiting_approval, gave_up, stopped, or unfinished. */
   readonly status: string;
   readonly reason?: string;
@@ -96,12 +122,37 @@ export interface HourFact {
   readonly idle: boolean;
 }
 
-/** One thing that went wrong; repeated ones are one line with the first and last time. */
+/**
+ * One thing that went wrong, said in one sentence: what happened, what it cost and whether it is fixed. Repeated ones
+ * are one line with how often, and the first and last time.
+ */
 export interface Problem {
+  /** What kind of problem (`restart`, `prover_agent`, `survey_failed`, …): one line per kind and subject. */
+  readonly kind: string;
+  /** What happened, in plain words. */
   readonly text: string;
+  /** What it cost: "it cost <cost>". */
+  readonly cost: string;
+  /** Whether it is fixed: "fixed: …", "not fixed: …". */
+  readonly outcome: string;
   readonly count: number;
   readonly first: string;
   readonly last: string;
+  /** The raw messages behind it, for the report's details. */
+  readonly details: readonly string[];
+}
+
+/** A stop and the start that picked the run up again. */
+export interface RestartFact {
+  /** The run's last record before it stopped; absent when this run's records hold nothing before (it started over). */
+  readonly stoppedAt?: string;
+  readonly pickedUpAt: string;
+  /** The step it picked up from, counted from 1 of `steps`; absent when it started over from the beginning. */
+  readonly step?: number;
+  readonly steps: number;
+  readonly stepName?: string;
+  /** The file stages it started again because the stop cut them off (`task-a of src/x.ts`). */
+  readonly redoneStages: readonly string[];
 }
 
 export interface WeakSpot {
@@ -141,6 +192,10 @@ export interface RunFacts {
   /** The run folder's name, like `2026-12-19-2129`. */
   readonly run: string;
   readonly kind: RunKind;
+  /** What the report calls it: a night only when it was one and ran at night; a daytime run is a run. */
+  readonly runWord: 'night' | 'run';
+  /** The local time zone's short name, like `IST`. */
+  readonly zone: string;
   readonly repos: readonly string[];
   readonly startedAt: string;
   readonly endedAt: string;
@@ -150,17 +205,30 @@ export interface RunFacts {
   readonly longestGapMs: number;
   readonly longestGapFrom?: string;
   readonly downMs: number;
+  readonly restarts: readonly RestartFact[];
   /** Bugs planted: every mutant every Stryker run of the run made. */
   readonly planted: number;
-  /** SonarQube issues fixed in green pull requests. */
+  /** SonarQube issues fixed in the crew's pull requests (green, or with the gate still pending). */
   readonly fixedIssues: number;
+  /** The pull requests of the files the crew fixed. */
+  readonly pullRequests: number;
+  /** Of those, the ones whose SonarQube quality gate passed at the last read. */
+  readonly gatesPassed: number;
+  /** The planted bugs the tests caught before the Writer's tests, over the fixed files. */
+  readonly testsBefore?: BreakCount;
+  /** And after them. */
+  readonly testsAfter?: BreakCount;
   /** Files the crew did not fix: refused, waiting for a person, gave up or stopped. */
   readonly refusedFiles: number;
   readonly files: readonly FileFact[];
   readonly problems: readonly Problem[];
   readonly hours: readonly HourFact[];
+  /** The clock hours in which Tirion, SonarQube and the Omega agents all worked. */
+  readonly hoursAllWorked: number;
   readonly survey?: SurveyFact;
   readonly cost: CostFact;
+  /** The things in "Needs you": pull requests to review, files with mutants to decide on, files to look at. */
+  readonly needsYouItems: number;
   /** About how long "Needs you" takes a person. */
   readonly needsYouMinutes: number;
 }
@@ -207,11 +275,19 @@ function usd(micros: number): number {
  * The kind of run, from its first line. Runs from before the first line said so: a `-dry-run` folder with no first line
  * was a dry run, and a real run with `only <file>` was a short test run.
  */
-function runKind(started: NightEvent | undefined, run: string): RunKind {
+function runKind(started: NightEvent | undefined, run: string, events: readonly NightEvent[]): RunKind {
   const message = started?.message ?? '';
   if (message.includes('practice')) return 'practice';
   if (message.includes('dry run') || (started === undefined && run.endsWith('-dry-run'))) return 'dry_run';
-  return started?.data?.night === false || /; only \S/.test(message) ? 'test_run' : 'night';
+  // A run that began by starting its thread over has no first line: its --only (scout.only) says it was a test run.
+  const only = started === undefined && events.some((event) => event.type === 'scout.only' || event.type === 'watch.test_run');
+  return started?.data?.night === false || /; only \S/.test(message) || only ? 'test_run' : 'night';
+}
+
+/** A night only when it was one and started at night (18:00 to 05:59 local); any other run is a run. */
+function runWordOf(kind: RunKind, start: Date): 'night' | 'run' {
+  const hour = start.getHours();
+  return kind === 'night' && (hour >= 18 || hour < 6) ? 'night' : 'run';
 }
 
 // ---- the run's files ---------------------------------------------------------------------------------------------
@@ -229,6 +305,7 @@ interface FileBuild {
   repo: string;
   issueKeys: string[];
   notFixed: number;
+  notFixedKeys: string[];
   status?: string | undefined;
   reason?: string;
   prNumber?: number | undefined;
@@ -239,7 +316,9 @@ interface FileBuild {
   verdicts: Verdict[];
   commits: { task: string; sha: string }[];
   gate?: GateFact;
-  writerLabels: { task: string; label: string }[];
+  writerLabels: { task: string; label: string; at: number }[];
+  /** Each finished Writer run's cost, by task and label (`A:a-2`). */
+  writerCosts: Map<string, number>;
   costMicros: number;
   queued: string[];
   approvedKeys: Set<string>;
@@ -259,9 +338,11 @@ function newFile(fileId: string, file = '', repo = ''): FileBuild {
     repo,
     issueKeys: [],
     notFixed: 0,
+    notFixedKeys: [],
     verdicts: [],
     commits: [],
     writerLabels: [],
+    writerCosts: new Map(),
     costMicros: 0,
     queued: [],
     approvedKeys: new Set(),
@@ -293,8 +374,10 @@ const FILE_HANDLERS: Readonly<Record<string, FileHandler>> = {
     const cut = message.indexOf(`${file.status ?? ''}: `);
     if (cut >= 0) file.reason = message.slice(cut + (file.status ?? '').length + 2);
   },
-  'file.issue_not_fixed': (file) => {
+  'file.issue_not_fixed': (file, event) => {
     file.notFixed += 1;
+    const key = str(event.data, 'key');
+    if (key !== undefined) file.notFixedKeys.push(key);
   },
   'file.committed': (file, event) => {
     const sha = str(event.data, 'commit');
@@ -349,11 +432,14 @@ const FILE_HANDLERS: Readonly<Record<string, FileHandler>> = {
       if (place !== undefined && why !== undefined) file.mutantReasons.set(place, why);
     }
   },
-  'writer.started': (file, event) => {
-    file.writerLabels.push({ task: str(event.data, 'task') ?? '?', label: str(event.data, 'label') ?? '' });
+  'writer.started': (file, event, at) => {
+    file.writerLabels.push({ task: str(event.data, 'task') ?? '?', label: str(event.data, 'label') ?? '', at });
   },
   'writer.finished': (file, event) => {
-    file.costMicros += num(event.data, 'costUsdMicros') ?? 0;
+    const cost = num(event.data, 'costUsdMicros') ?? 0;
+    file.costMicros += cost;
+    const label = `${str(event.data, 'task') ?? '?'}:${str(event.data, 'label') ?? ''}`;
+    file.writerCosts.set(label, (file.writerCosts.get(label) ?? 0) + cost);
   },
   'approvals.queued': (file, event) => {
     file.queued.push(...strings(event.data, 'keys'));
@@ -467,13 +553,27 @@ function noteFor(key: string, build: FileBuild, mutants: ReadonlyMap<string, Mut
   };
 }
 
+const FIRST_RUN = /-1$/;
+
 function handbacksOf(build: FileBuild): HandbackFact[] {
   const found: HandbackFact[] = [];
   for (const task of ['A', 'B']) {
-    const count = build.writerLabels.filter((run) => run.task === task && !/-1$/.test(run.label)).length;
+    const retries = build.writerLabels.filter((run) => run.task === task && !FIRST_RUN.test(run.label));
+    const count = retries.length;
     if (count === 0) continue;
     const failed = build.verdicts.find((verdict) => verdict.task === task && !verdict.passed);
-    found.push({ task, count, reason: failed?.reasons[0] ?? 'the Prover gave no reason' });
+    const reason = failed?.reasons[0] ?? 'the Prover gave no reason';
+    const costMicros = [...build.writerCosts].filter(([label]) => label.startsWith(`${task}:`) && !FIRST_RUN.test(label)).reduce((sum, [, cost]) => sum + cost, 0);
+    found.push({
+      task,
+      count,
+      reason,
+      check: reason.split(': ')[0] ?? reason,
+      costUsd: usd(costMicros),
+      fixed: build.verdicts.findLast((verdict) => verdict.task === task)?.passed === true,
+      from: new Date(retries[0]?.at ?? 0).toISOString(),
+      to: new Date(retries.at(-1)?.at ?? 0).toISOString(),
+    });
   }
   return found;
 }
@@ -528,7 +628,85 @@ function filedElsewhere(runDir: string, note: MutantNote): MutantNote {
   return note;
 }
 
-function fileFact(build: FileBuild, runDir: string, decisions: ReadonlyMap<string, MutantDecision> | undefined): FileFact {
+/** What the run knows about SonarQube beyond the events of one file: each issue's rule, the rules' names, the projects. */
+interface PlanIssue {
+  readonly rule: string;
+  readonly message: string;
+  readonly line?: number;
+}
+
+interface SonarContext {
+  readonly issues: ReadonlyMap<string, PlanIssue>;
+  readonly ruleNames: ReadonlyMap<string, string>;
+  /** The SonarQube project of each repo (`scout.repo`). */
+  readonly projects: ReadonlyMap<string, string>;
+}
+
+/** Each issue's rule and message, from the run's plan.json (the Scout's plan); empty when the run has none. */
+function planIssues(runDir: string): Map<string, PlanIssue> {
+  const found = new Map<string, PlanIssue>();
+  try {
+    const plan = JSON.parse(readFileSync(join(runDir, 'plan.json'), 'utf8')) as { files?: { issues?: { key?: unknown; rule?: unknown; message?: unknown; line?: unknown }[] }[] };
+    for (const file of plan.files ?? []) {
+      for (const issue of file.issues ?? []) {
+        if (typeof issue.key !== 'string' || typeof issue.rule !== 'string') continue;
+        const message = typeof issue.message === 'string' ? issue.message : '';
+        found.set(issue.key, { rule: issue.rule, message, ...(typeof issue.line === 'number' ? { line: issue.line } : {}) });
+      }
+    }
+  } catch {
+    // No plan, or not one this code reads: the report gives the rules' keys alone.
+  }
+  return found;
+}
+
+const RULE_IN_RESULT = /"key":"([^"]+)","name":"((?:[^"\\]|\\.)+)"/;
+
+/** The rules' names Tirion read with show_rule (the start of each result is kept in `writer.sonar_call`). */
+function ruleNamesOf(events: readonly NightEvent[]): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const event of events) {
+    if (event.type !== 'writer.sonar_call' || str(event.data, 'tool') !== 'show_rule') continue;
+    const match = RULE_IN_RESULT.exec(str(event.data, 'result') ?? '');
+    if (match?.[1] !== undefined && match[2] !== undefined) names.set(match[1], match[2].replaceAll(/\\(.)/g, '$1'));
+  }
+  return names;
+}
+
+/** The fixed issues by rule, the rule with the most issues first. */
+function fixedKeys(build: FileBuild): string[] {
+  return build.issueKeys.filter((issue) => !build.notFixedKeys.includes(issue));
+}
+
+function issuesOf(build: FileBuild, sonar: SonarContext): FileFact['issues'] {
+  return fixedKeys(build)
+    .map((key) => sonar.issues.get(key))
+    .filter((issue): issue is PlanIssue => issue !== undefined)
+    .map((issue) => ({ ...(issue.line === undefined ? {} : { line: issue.line }), message: issue.message }))
+    .sort((a, b) => (a.line ?? 0) - (b.line ?? 0));
+}
+
+function rulesOf(build: FileBuild, sonar: SonarContext): RuleCount[] {
+  const byRule = new Map<string, RuleCount>();
+  for (const key of fixedKeys(build)) {
+    // An issue the plan does not describe (a run with no plan.json) has no rule to show.
+    const issue = sonar.issues.get(key);
+    if (issue === undefined) continue;
+    const known = byRule.get(issue.rule);
+    const name = sonar.ruleNames.get(issue.rule) ?? (issue.message.replace(/\.$/, '') || issue.rule);
+    byRule.set(issue.rule, { rule: issue.rule, name: known?.name ?? name, count: (known?.count ?? 0) + 1 });
+  }
+  return [...byRule.values()].sort((a, b) => b.count - a.count);
+}
+
+function sonarUrlOf(build: FileBuild, sonar: SonarContext): string | undefined {
+  const project = sonar.projects.get(build.repo);
+  if (project === undefined || build.prNumber === undefined) return undefined;
+  return `${SONARCLOUD_URL}/summary/new_code?id=${encodeURIComponent(project)}&pullRequest=${String(build.prNumber)}`;
+}
+
+function fileFact(build: FileBuild, runDir: string, decisions: ReadonlyMap<string, MutantDecision> | undefined, sonar: SonarContext): FileFact {
+  const sonarUrl = sonarUrlOf(build, sonar);
   const dir = join(runDir, 'files', build.fileId);
   const mutants = mutantsOf(dir);
   const first = readDecision(join(dir, 'startfix-mutants-1.json'));
@@ -541,6 +719,9 @@ function fileFact(build: FileBuild, runDir: string, decisions: ReadonlyMap<strin
     repo: build.repo,
     issueKeys: build.issueKeys,
     notFixed: build.notFixed,
+    rules: rulesOf(build, sonar),
+    issues: issuesOf(build, sonar),
+    ...(sonarUrl === undefined ? {} : { sonarUrl }),
     status: statusOf(build),
     ...(build.reason === undefined ? {} : { reason: build.reason }),
     ...(build.prNumber === undefined ? {} : { prNumber: build.prNumber }),
@@ -677,83 +858,310 @@ export function hoursOf(events: readonly NightEvent[], start: number, end: numbe
   return hours;
 }
 
+/** Tirion, SonarQube and the Omega agents all worked in this hour. */
+function allWorked(hour: HourFact): boolean {
+  const agents = Object.values(hour.agentCalls).reduce((sum, value) => sum + value, 0);
+  return hour.tirionRuns + hour.tirionMinutes > 0 && hour.issuesRead + hour.rulesRead + hour.gatesRead > 0 && agents > 0;
+}
+
 // ---- what went wrong ---------------------------------------------------------------------------------------------
 
-/** Problems grouped by their words: a repeated one is one line with how often, and the first and last time. */
-class Problems {
-  private readonly byText = new Map<string, { count: number; first: string; last: string }>();
+/** One problem as an event or a fact says it. */
+interface ProblemWords {
+  readonly kind: string;
+  /** The line's subject within its kind (a file, a pull request): one line per kind and subject. */
+  readonly subject?: string;
+  readonly text: (count: number) => string;
+  readonly cost: (count: number) => string;
+  readonly outcome: string;
+  /** The raw message; the line gets the problem's time. */
+  readonly detail?: string;
+  /** Raw messages that carry their own time already. */
+  readonly detailLines?: readonly string[];
+}
 
-  add(text: string, at: string): void {
-    const known = this.byText.get(text);
-    if (known === undefined) this.byText.set(text, { count: 1, first: at, last: at });
-    else this.byText.set(text, { count: known.count + 1, first: known.first, last: at });
+/** Problems grouped by kind and subject: a repeated one is one line with how often, and the first and last time. */
+class Problems {
+  private readonly byKey = new Map<string, { words: ProblemWords; count: number; first: string; last: string; details: string[] }>();
+
+  add(words: ProblemWords, at: string, last = at): void {
+    const key = `${words.kind}\u0000${words.subject ?? ''}`;
+    const known = this.byKey.get(key);
+    const own = words.detail === undefined || words.detail.trim() === '' ? [] : [`${localTime(at)} ${short(words.detail, MAX_DETAIL_CHARS)}`];
+    const details = [...own, ...(words.detailLines ?? []).map((line) => short(line, MAX_DETAIL_CHARS))];
+    if (known === undefined) this.byKey.set(key, { words, count: 1, first: at, last, details });
+    // The latest outcome stands: a later event may have fixed it.
+    else this.byKey.set(key, { words: { ...known.words, outcome: words.outcome }, count: known.count + 1, first: known.first, last, details: [...known.details, ...details] });
   }
 
   list(): Problem[] {
-    return [...this.byText].map(([text, seen]) => ({ text, ...seen }));
+    return [...this.byKey.values()]
+      .map(({ words, count, first, last, details }) => ({ kind: words.kind, text: words.text(count), cost: words.cost(count), outcome: words.outcome, count, first, last, details }))
+      .sort((a, b) => Date.parse(a.first) - Date.parse(b.first));
   }
 }
 
-const MAX_PROBLEM_CHARS = 240;
+const MAX_DETAIL_CHARS = 600;
 
-function short(text: string, max = MAX_PROBLEM_CHARS): string {
+function short(text: string, max: number): string {
   const line = text.replaceAll(/\s+/g, ' ').trim();
   return line.length > max ? `${line.slice(0, max - 1)}…` : line;
 }
 
-/** The cause in a line like "… was not used for task A on src/x.ts: <cause>; the code's reasons stand". */
-function causeIn(message: string | undefined): string {
-  const text = message ?? '';
-  const start = text.search(/ on [^ ]+: /);
-  const cause = start < 0 ? text : text.slice(text.indexOf(': ', start) + 2);
-  return short(cause.replace(/; the code's reasons stand$/, '').split(/(?<=\.) /)[0] ?? cause, 160);
+function localTime(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? '' : hhmm(date);
 }
 
-const PROBLEM_WORDS: Readonly<Record<string, (event: NightEvent) => string | undefined>> = {
-  'night.picked_up': () => 'the night crashed or stopped and was picked up again',
-  'night.restarted': () => 'the night was restarted',
-  'night.redone': (event) => ((num(event.data, 'count') ?? 0) > 0 ? `finished steps redone after a restart: ${String(num(event.data, 'count'))}` : undefined),
-  'lock.taken_over': () => 'took over the lock of an earlier process that had died',
-  'reaper.killed': () => 'killed processes an earlier night left behind',
-  'prover.agent_unavailable': (event) => `the Prover agent could not run, so the code's own reasons stood: ${causeIn(event.message)}`,
-  'scout.reasons_failed': (event) => `the Scout agent could not write its reason lines: ${short(str(event.data, 'error') ?? '', 160)}`,
-  'scout.repo_failed': (event) => `the Scout could not read ${str(event.data, 'repo') ?? 'a repo'}: ${short(str(event.data, 'error') ?? '', 160)}`,
-  'pause.unreadable': () => 'the pause switch could not be read',
-  'breaker.invalid_mutant': () => 'Stryker made mutants that would not compile or run (they count neither way)',
-  'survey.cut_off': (event) => `the survey cut off ${str(event.data, 'fileId') ?? 'a file'} part-way`,
-  'survey.redone': (event) => `the survey measured part of ${str(event.data, 'fileId') ?? 'a file'} again (the earlier try was interrupted)`,
-  'survey.no_tests': (event) => `no test reaches ${str(event.data, 'fileId') ?? 'a file'}, so the survey could not measure it`,
-  'survey.error': (event) => `the survey hit an error: ${short(event.message ?? '', 160)}`,
-  'survey.file': (event) => (str(event.data, 'status') === 'failed' ? `Stryker failed on ${str(event.data, 'fileId') ?? 'a survey file'} (survey.md keeps its output)` : undefined),
-  'watch.pr': (event) => (str(event.data, 'state') === 'unreadable' ? `watch mode could not read pull request #${String(num(event.data, 'prNumber') ?? '?')}` : undefined),
-  'gatekeeper.gate': (event) => (str(event.data, 'state') === 'pending' ? `pull request #${String(num(event.data, 'prNumber') ?? '?')}: its checks had not finished within the wait` : undefined),
+function plural(count: number, word: string, many = `${word}s`): string {
+  return `${String(count)} ${count === 1 ? word : many}`;
+}
+
+function times(count: number): string {
+  return count === 1 ? 'once' : `${String(count)} times`;
+}
+
+/** Why an agent could not run, in plain words; the raw message goes to the details. */
+function plainCause(text: string): string {
+  return /price-table entry|no price for/.test(text) ? "its model has no price in the budget's price table" : 'of an error (its message is in the details)';
+}
+
+/** The file a survey line is about: its own `file`, else the path its message names, else its fileId. */
+function surveyFile(event: NightEvent): string {
+  const own = str(event.data, 'file');
+  if (own !== undefined) return own;
+  const named = /^survey: (?:redoing |measuring .+? of )?(\S+?)(?::| again| lines)/.exec(event.message ?? '');
+  return named?.[1] ?? str(event.data, 'fileId') ?? 'a survey file';
+}
+
+/** A later survey line measured the file in full. */
+function measuredLater(event: NightEvent, after: () => readonly NightEvent[]): boolean {
+  const fileId = str(event.data, 'fileId');
+  return after().some((later) => later.type === 'survey.file' && str(later.data, 'fileId') === fileId && str(later.data, 'status') === 'done');
+}
+
+/** The gate state a later read gave this pull request, when one did. */
+function gateReadLater(event: NightEvent, after: () => readonly NightEvent[]): string | undefined {
+  const pr = num(event.data, 'prNumber');
+  const later = after().find(
+    (item) => (item.type === 'gatekeeper.gate' || item.type === 'watch.pr') && num(item.data, 'prNumber') === pr && ['passed', 'failed'].includes(str(item.data, 'state') ?? ''),
+  );
+  return later === undefined ? undefined : str(later.data, 'state');
+}
+
+type WordsOf = (event: NightEvent, after: () => readonly NightEvent[]) => ProblemWords | undefined;
+
+const NOT_FIXED = 'not fixed in this run';
+
+const PROBLEM_WORDS: Readonly<Record<string, WordsOf>> = {
+  'reaper.killed': (event) => ({ kind: 'reaper', text: () => 'the run killed processes an earlier run had left behind', cost: () => 'nothing', outcome: 'fixed: they are gone', ...detail(event) }),
+  'prover.agent_unavailable': (event) => ({
+    kind: 'prover_agent',
+    text: (count) => `the Prover agent could not run ${times(count)}, because ${plainCause(event.message ?? '')}`,
+    cost: () => "the hand-backs the agent's reasons (they carried the code's own check results only)",
+    outcome: NOT_FIXED,
+    ...detail(event),
+  }),
+  'scout.reasons_failed': (event) => ({
+    kind: 'scout_reasons',
+    text: () => `the Scout agent could not write its reason lines, because ${plainCause(event.message ?? '')}`,
+    cost: () => 'the plan its reason lines',
+    outcome: NOT_FIXED,
+    ...detail(event),
+  }),
+  'scout.repo_failed': (event) => ({
+    kind: 'scout_repo',
+    subject: str(event.data, 'repo') ?? 'a repo',
+    text: () => `the Scout could not read ${str(event.data, 'repo') ?? 'a repo'}`,
+    cost: () => 'every file of that repo this run',
+    outcome: NOT_FIXED,
+    ...detail(event),
+  }),
+  'pause.unreadable': (event) => ({ kind: 'pause', text: (count) => `the pause switch could not be read ${times(count)}`, cost: () => 'nothing, though a pause asked for then went unseen', outcome: NOT_FIXED, ...detail(event) }),
+  'breaker.invalid_mutant': (event) => ({
+    kind: 'invalid_mutants',
+    text: (count) => `Stryker planted ${plural(count, 'bug')} that would not compile or run`,
+    cost: () => 'nothing: they count neither way',
+    outcome: 'nothing to fix',
+    ...detail(event),
+  }),
+  'survey.cut_off': (event, after) => ({
+    kind: 'survey_cut_off',
+    subject: surveyFile(event),
+    text: () => `the survey cut ${surveyFile(event)} off part-way`,
+    cost: () => 'the rest of its measurement',
+    outcome: measuredLater(event, after) ? 'fixed: it was measured in full later' : 'not fixed: the next survey carries on',
+    ...detail(event),
+  }),
+  'survey.redone': (event, after) => ({
+    kind: 'survey_redone',
+    subject: surveyFile(event),
+    text: () => `the survey measured part of ${surveyFile(event)} again, because the earlier try was interrupted`,
+    cost: () => 'the time of the interrupted try',
+    outcome: measuredLater(event, after) ? 'fixed: the second try finished' : NOT_FIXED,
+    ...detail(event),
+  }),
+  'survey.no_tests': (event) => ({
+    kind: 'survey_no_tests',
+    text: (count) => (count === 1 ? `no test reaches ${surveyFile(event)}` : `no test reaches ${String(count)} survey files`),
+    cost: (count) => (count === 1 ? 'its place on the test-strength map' : 'their places on the test-strength map'),
+    outcome: 'not fixed: they need tests first',
+    detail: `${surveyFile(event)}: ${event.message ?? ''}`,
+  }),
+  'survey.error': (event) => ({ kind: 'survey_error', text: (count) => `the survey hit an error ${times(count)}`, cost: () => 'those survey parts', outcome: NOT_FIXED, ...detail(event) }),
+  'survey.file': (event) =>
+    str(event.data, 'status') === 'failed'
+      ? {
+          kind: 'survey_failed',
+          text: (count) => (count === 1 ? `Stryker failed on the survey file ${surveyFile(event)}` : `Stryker failed on ${String(count)} survey files`),
+          cost: (count) => (count === 1 ? 'its score on the test-strength map' : 'their scores on the test-strength map'),
+          outcome: 'not fixed: survey.md keeps each failure',
+          detail: `${surveyFile(event)}: ${event.message ?? ''}`,
+        }
+      : undefined,
+  'watch.pr': (event, after) =>
+    str(event.data, 'state') === 'unreadable'
+      ? {
+          kind: 'watch_unreadable',
+          subject: String(num(event.data, 'prNumber') ?? '?'),
+          text: (count) => `watch mode could not read pull request #${String(num(event.data, 'prNumber') ?? '?')} ${times(count)}`,
+          cost: () => 'those gate re-checks',
+          outcome: gateReadLater(event, after) === undefined ? NOT_FIXED : 'fixed: it was read again later',
+          ...detail(event),
+        }
+      : undefined,
+  'gatekeeper.gate': (event, after) => {
+    if (str(event.data, 'state') !== 'pending') return undefined;
+    const later = gateReadLater(event, after);
+    return {
+      kind: 'gate_pending',
+      subject: String(num(event.data, 'prNumber') ?? '?'),
+      text: () => `the checks of pull request #${String(num(event.data, 'prNumber') ?? '?')} had not finished within the wait`,
+      cost: () => 'its gate status at the time',
+      outcome: later === undefined ? 'not fixed: its gate is still unread' : `fixed: a later read found its gate ${later}`,
+      ...detail(event),
+    };
+  },
 };
 
-const STATUS_WORDS: Readonly<Record<string, string>> = {
-  awaiting_approval: 'waits for a person',
-  gave_up: 'gave up',
-  refused: 'refused',
-  stopped: 'stopped',
-  unfinished: 'never finished',
-};
+function detail(event: NightEvent): { detail?: string } {
+  return event.message === undefined ? {} : { detail: event.message };
+}
 
-function problemsOf(events: readonly NightEvent[], files: readonly FileFact[]): Problem[] {
-  const problems = new Problems();
-  for (const event of events) {
-    const words = PROBLEM_WORDS[event.type]?.(event);
-    if (words !== undefined) problems.add(words, event.at);
+/** The steps of the night's workflow, in order (`nightWorkflow` in src/night.ts), and their plain names. */
+export const NIGHT_STEPS = ['preflight', 'scout', 'files', 'survey_watch', 'report'] as const;
+const STEP_WORDS: Readonly<Record<string, string>> = {
+  preflight: 'the preflight checks',
+  scout: "the Scout's plan",
+  files: 'the files',
+  survey_watch: 'the survey and watch mode',
+  report: 'the report',
+};
+/** Lines a new process writes before it says it picked the run up: they belong to the new start, not to the stop. */
+const START_LINES = new Set(['lock.taken_over', 'reaper.killed', 'night.run_dir_taken', 'shift.started', 'shift.line']);
+const RESTARTS = new Set(['night.picked_up', 'night.restarted']);
+
+function stageWords(stage: string): string {
+  return stage.replace(/^task-([ab])$/, (_match, task: string) => `task ${task.toUpperCase()}`);
+}
+
+/** Each stop and the start that picked the run up again, from `night.picked_up` and `night.restarted`. */
+export function restartsOf(events: readonly NightEvent[]): RestartFact[] {
+  const found: RestartFact[] = [];
+  events.forEach((event, index) => {
+    if (!RESTARTS.has(event.type)) return;
+    const stopped = events.slice(0, index).findLast((before) => !START_LINES.has(before.type));
+    const next = event.type === 'night.picked_up' ? strings(event.data, 'next')[0] : undefined;
+    const step = next === undefined ? -1 : (NIGHT_STEPS as readonly string[]).indexOf(next);
+    const rest = events.slice(index + 1);
+    const until = rest.findIndex((later) => RESTARTS.has(later.type));
+    const redoneStages = (until < 0 ? rest : rest.slice(0, until))
+      .filter((later) => later.type === 'file.stage_redone')
+      .map((later) => `${stageWords(str(later.data, 'stage') ?? 'a stage')} on ${str(later.data, 'file') ?? 'a file'}`);
+    found.push({
+      ...(stopped === undefined ? {} : { stoppedAt: stopped.at }),
+      pickedUpAt: event.at,
+      ...(step < 0 || next === undefined ? {} : { step: step + 1, stepName: STEP_WORDS[next] ?? next }),
+      steps: NIGHT_STEPS.length,
+      redoneStages,
+    });
+  });
+  return found;
+}
+
+function restartWords(restart: RestartFact, events: readonly NightEvent[]): ProblemWords {
+  const startLines = events.filter((event) => START_LINES.has(event.type) || RESTARTS.has(event.type) || event.type === 'file.stage_redone');
+  const near = startLines.filter((event) => event.at >= (restart.stoppedAt ?? restart.pickedUpAt) && Date.parse(event.at) - Date.parse(restart.pickedUpAt) < MINUTE_MS);
+  const detailLines = near.filter((event) => event.message !== undefined).map((event) => `${localTime(event.at)} ${event.message ?? ''}`);
+  if (restart.stoppedAt === undefined) {
+    const finished = events.some((event) => event.type === 'night.finished');
+    return {
+      kind: 'restart',
+      subject: restart.pickedUpAt,
+      text: () => 'the run started over: an earlier start of it had left nothing to pick up',
+      cost: () => "nothing in this run's records",
+      outcome: finished ? 'fixed: this start ran to the end' : NOT_FIXED,
+      detailLines,
+    };
   }
-  const list = problems.list();
+  const redone = events.findLast((event) => event.type === 'night.redone');
+  const count = num(redone?.data, 'count') ?? 0;
+  const from = restart.step === undefined ? 'from the beginning' : `from step ${String(restart.step)} of ${String(restart.steps)} (${restart.stepName ?? ''})`;
+  const down = durationText(Math.max(0, Date.parse(restart.pickedUpAt) - Date.parse(restart.stoppedAt)));
+  const stages = restart.redoneStages.length === 0 ? '' : `, and ${restart.redoneStages.join(', ')} started over`;
+  return {
+    kind: 'restart',
+    subject: restart.pickedUpAt,
+    text: () => `the run stopped (its last record at ${localTime(restart.stoppedAt ?? '')}) and picked up again ${from}`,
+    cost: () => `${down} down${stages}`,
+    outcome: count === 0 ? 'fixed: it carried on, and no finished step ran twice' : `fixed, but ${plural(count, 'finished step')} ran again`,
+    detailLines,
+  };
+}
+
+function handbackWords(file: FileFact, handback: HandbackFact): ProblemWords {
+  return {
+    kind: 'handback',
+    subject: `${file.file} ${handback.task}`,
+    text: () => `the Prover sent task ${handback.task} on ${file.file} back to the Writer ${times(handback.count)}, because its check \u201c${handback.check}\u201d failed`,
+    cost: () => `${plural(handback.count, 'more Writer run')}${handback.costUsd > 0 ? ` ($${handback.costUsd.toFixed(2)})` : ''}`,
+    outcome: handback.fixed ? 'fixed: the last try passed' : NOT_FIXED,
+    detail: handback.reason,
+  };
+}
+
+function fileProblems(file: FileFact): ProblemWords[] {
+  const found: ProblemWords[] = [];
+  const reason = file.reason ?? 'no reason recorded';
+  const open = file.waiting.filter((note) => note.decision?.status !== 'approved').length;
+  const status: Readonly<Record<string, Omit<ProblemWords, 'kind' | 'cost' | 'detail'>>> = {
+    awaiting_approval: {
+      text: () => `the file ${file.file} waits for a person: the tests cannot catch ${plural(file.waiting.length, 'planted bug')} in it`,
+      outcome: open === 0 && file.waiting.length > 0 ? 'fixed since: a person decided on them' : 'not fixed: it waits for you (Needs you)',
+    },
+    gave_up: { text: () => `the crew gave up on ${file.file}`, outcome: 'not fixed (Needs you)' },
+    refused: { text: () => `the crew refused ${file.file}`, outcome: 'not fixed (Needs you)' },
+    stopped: { text: () => `the file ${file.file} was stopped part-way`, outcome: 'not fixed (Needs you)' },
+    unfinished: { text: () => `the file ${file.file} never finished`, outcome: 'not fixed (Needs you)' },
+  };
+  const words = status[file.status];
+  if (words !== undefined) found.push({ ...words, kind: 'file', subject: file.file, cost: () => 'its pull request this run', detail: reason });
+  return found;
+}
+
+function problemsOf(events: readonly NightEvent[], files: readonly FileFact[], restarts: readonly RestartFact[]): Problem[] {
+  const problems = new Problems();
+  events.forEach((event, index) => {
+    const words = PROBLEM_WORDS[event.type]?.(event, () => events.slice(index + 1));
+    if (words !== undefined) problems.add(words, event.at);
+  });
+  for (const restart of restarts) problems.add(restartWords(restart, events), restart.stoppedAt ?? restart.pickedUpAt, restart.pickedUpAt);
   const at = (file: FileFact): string => file.finishedAt ?? events.findLast((event) => str(event.data, 'fileId') === file.fileId)?.at ?? '';
   for (const file of files) {
-    for (const handback of file.handbacks) {
-      const text = `the Prover sent task ${handback.task} on ${file.file} back to the Writer ${String(handback.count)} time${handback.count === 1 ? '' : 's'}: ${short(handback.reason)}`;
-      list.push({ text, count: 1, first: at(file), last: at(file) });
-    }
-    const words = STATUS_WORDS[file.status];
-    if (words !== undefined) list.push({ text: `${file.file} ${words}: ${short(file.reason ?? 'no reason recorded')}`, count: 1, first: at(file), last: at(file) });
+    for (const handback of file.handbacks) problems.add(handbackWords(file, handback), handback.from, handback.to);
+    for (const words of fileProblems(file)) problems.add(words, at(file));
   }
-  return list;
+  return problems.list();
 }
 
 // ---- the test-strength map ---------------------------------------------------------------------------------------
@@ -868,8 +1276,16 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
   const startAt = Date.parse(started?.at ?? events[0]?.at ?? '');
   const endAt = Math.max(...events.map((event) => Date.parse(event.at)));
   const times = nightTimes(events, new Date(startAt), new Date(endAt));
-  const files = buildFiles(events).map((build) => fileFact(build, runDir, options.decisions));
-  const fixed = files.filter((file) => file.status === 'pr_ready' || file.status === 'fixed');
+  const projects = new Map<string, string>();
+  for (const event of events.filter((item) => item.type === 'scout.repo')) {
+    const repo = str(event.data, 'repo');
+    const project = str(event.data, 'project');
+    if (repo !== undefined && project !== undefined) projects.set(repo, project);
+  }
+  const sonar: SonarContext = { issues: planIssues(runDir), ruleNames: ruleNamesOf(events), projects };
+  const files = buildFiles(events).map((build) => fileFact(build, runDir, options.decisions, sonar));
+  // A pull request whose gate is still pending holds its fix too: the report counts it, and says the gate is pending.
+  const fixed = files.filter((file) => FIXED_STATUSES.has(file.status));
   const repos = [...new Set([...events.filter((event) => event.type === 'scout.repo').map((event) => str(event.data, 'repo') ?? ''), ...files.map((file) => file.repo)])].filter(
     (repo) => repo !== '',
   );
@@ -878,9 +1294,20 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
   const prs = files.filter((file) => file.prNumber !== undefined && FIXED_STATUSES.has(file.status));
   const survey = surveyOf(runDir);
   const crewCommit = str(started?.data, 'commit');
+  const kind = runKind(started, basename(runDir), events);
+  const restarts = restartsOf(events);
+  const hours = hoursOf(events, startAt, endAt);
+  const proven = prs.filter((file) => file.before !== undefined && file.afterTests !== undefined);
+  const sum = (counts: (BreakCount | undefined)[]): BreakCount => ({
+    caught: counts.reduce((total, count) => total + (count?.caught ?? 0), 0),
+    total: counts.reduce((total, count) => total + (count?.total ?? 0), 0),
+  });
+  const otherFiles = notFixedFiles.filter((file) => file.status !== 'awaiting_approval').length;
   return {
     run: basename(runDir),
-    kind: runKind(started, basename(runDir)),
+    kind,
+    runWord: runWordOf(kind, new Date(startAt)),
+    zone: zoneName(new Date(startAt)),
     repos,
     startedAt: new Date(startAt).toISOString(),
     endedAt: new Date(endAt).toISOString(),
@@ -890,18 +1317,21 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
     longestGapMs: times.longestGapMs,
     ...(times.longestGapFrom === undefined ? {} : { longestGapFrom: times.longestGapFrom.toISOString() }),
     downMs: times.downMs,
-    planted: events.filter((event) => event.type === 'breaker.result').reduce((sum, event) => sum + (num(event.data, 'total') ?? 0), 0),
-    fixedIssues: fixed.reduce((sum, file) => sum + Math.max(file.issueKeys.length - file.notFixed, 0), 0),
+    restarts,
+    planted: events.filter((event) => event.type === 'breaker.result').reduce((total, event) => total + (num(event.data, 'total') ?? 0), 0),
+    fixedIssues: fixed.reduce((total, file) => total + Math.max(file.issueKeys.length - file.notFixed, 0), 0),
+    pullRequests: prs.length,
+    gatesPassed: prs.filter((file) => file.gate?.state === 'passed').length,
+    ...(proven.length === 0 ? {} : { testsBefore: sum(proven.map((file) => file.before)), testsAfter: sum(proven.map((file) => file.afterTests)) }),
     refusedFiles: notFixedFiles.length,
     files,
-    problems: problemsOf(events, files),
-    hours: hoursOf(events, startAt, endAt),
+    problems: problemsOf(events, files, restarts),
+    hours,
+    hoursAllWorked: hours.filter(allWorked).length,
     ...(survey === undefined ? {} : { survey }),
     cost: costOf(events),
-    needsYouMinutes:
-      prs.length * REVIEW_MINUTES.pullRequest +
-      waitingMutants * REVIEW_MINUTES.mutant +
-      notFixedFiles.filter((file) => file.status !== 'awaiting_approval').length * REVIEW_MINUTES.file,
+    needsYouItems: prs.length + files.filter((file) => file.waiting.some((note) => note.decision?.status !== 'approved')).length + otherFiles,
+    needsYouMinutes: prs.length * REVIEW_MINUTES.pullRequest + waitingMutants * REVIEW_MINUTES.mutant + otherFiles * REVIEW_MINUTES.file,
   };
 }
 

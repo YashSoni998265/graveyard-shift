@@ -8,8 +8,9 @@
 //
 // Everything goes into state/plug-test/ (git-ignored): the night's state, its log (runs/practice/night.log), its work
 // folder, and effects.jsonl, one line per fake call, which shows that nothing ran twice. A start after a finished plug
-// test starts a new one. npm's script turns off Omega's warning that its tool steps re-run on resume without a tool
-// journal: inside a file the night's own file journal skips what finished, and the last lines count the calls to show it.
+// test starts a new one. Omega's warning that tool calls re-run on resume without a durable tool journal is shown, not
+// hidden: the line after it says that the crew's own journal keeps finished steps from running again, and the last line
+// counts any repeats to show it.
 import { existsSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +25,18 @@ export const DEFAULT_SECONDS = 30;
 /** The exit code after Ctrl+C, as a shell reports it (128 + SIGINT). */
 export const CTRL_C_EXIT = 130;
 export const PLUG_USAGE = 'usage: npm run plug-test [-- --seconds <countdown, 1-120>] [--dir <folder>]';
+
+/** The code of Omega's warning "tool calls re-run on resume: no durable tool journal". */
+export const JOURNAL_WARNING_CODE = 'OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT';
+/** The one line printed right after that warning. */
+export const JOURNAL_WARNING_NOTE =
+  "plug test: that warning is Omega's own, shown on purpose: the crew's own journal keeps finished steps from running again, and the last line counts any repeats.";
+
+/** A process warning as the plug test prints it: Node's own words, then the note after Omega's tool-journal warning. */
+export function warningLines(warning: Error & { readonly code?: string }): string[] {
+  const shown = `(node) ${warning.code === undefined ? '' : `[${warning.code}] `}${warning.name}: ${warning.message}`;
+  return warning.code === JOURNAL_WARNING_CODE ? [shown, JOURNAL_WARNING_NOTE] : [shown];
+}
 
 export interface PlugIo {
   readonly out: (line: string) => void;
@@ -100,9 +113,10 @@ export async function plugTest(argv: readonly string[], io: PlugIo): Promise<num
     [
       '',
       `plug test: picked up again: the same run (${outcome.runId ?? '?'}) carried on from where the plug was pulled, and finished in ${took}`,
-      `plug test: finished steps redone: ${String(redone)}`,
-      `plug test: fake Tirion, Stryker and Prover calls made twice: ${repeated.length === 0 ? '0' : repeated.join(', ')}`,
       `plug test: the whole log: ${join(dir, 'runs', 'practice', 'night.log')}`,
+      `plug test: finished steps redone: ${String(redone)}`,
+      // The last line: the repeats, counted from every fake call of every start.
+      `plug test: fake Tirion, Stryker and Prover calls made twice: ${repeated.length === 0 ? '0' : repeated.join(', ')}`,
     ].join('\n'),
   );
   return redone === 0 && repeated.length === 0 ? EXIT.ok : EXIT.failed;
@@ -111,6 +125,11 @@ export async function plugTest(argv: readonly string[], io: PlugIo): Promise<num
 const script = process.argv[1];
 if (script !== undefined && resolve(script) === fileURLToPath(import.meta.url)) {
   const io: PlugIo = { out: (line) => process.stdout.write(`${line}\n`), err: (line) => process.stderr.write(`${line}\n`) };
+  // The plug test prints process warnings itself, so the line that explains Omega's comes right after it.
+  process.removeAllListeners('warning');
+  process.on('warning', (warning) => {
+    for (const line of warningLines(warning)) io.err(line);
+  });
   // Ctrl+C pulls the plug: the process ends at once, mid-step, as in a crash; the next start picks up the same run.
   process.once('SIGINT', () => {
     io.out('\n\nplug pulled (Ctrl+C). Now run `npm run plug-test` again: it picks up where this one stopped.');

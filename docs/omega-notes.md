@@ -35,7 +35,7 @@ What this means for us:
 
 - **The item in flight re-runs its current tool step from scratch.** If `fileJob` is one tool step, a crash redoes the whole file, including every paid Writer run so far. So the file journal (decision 3) is still needed. The alternative, one workflow step per sub-stage inside the item, would let Omega resume at the last finished sub-stage, but the hand-back loops make that graph much more complex. Keep the file journal.
 - **A resume needs the same workflow graph.** A changed graph throws `WorkflowGraphChangedError`, and a graph that lost the step named in the checkpoint throws `Checkpoint … references unknown workflow node: files`. Neither call changes the stored run, so it still resumes with the old graph. (`app.resumeWorkflow` takes `allowGraphChange: true`.) Don't change `night.ts` between a crash and the restart.
-- Omega prints the warning `OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT` once per process. It concerns tool steps that pause with `workflowInterrupt()`, which we don't use.
+- Omega prints the warning `OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT` ("tool calls re-run on resume: no durable tool journal") once per process. It concerns tool steps that pause with `workflowInterrupt()`, which we don't use. `npm run plug-test` shows it rather than hiding it, with one line after it: the crew's own journal keeps finished steps from running again, and the plug test's last line counts any repeats.
 - Omega's docs warn that a second process calling the same thread resumes the run too, even while the first is still running, so a step can run twice. The single-instance lock is essential.
 
 ### Does an item that throws stop the rest? Yes.

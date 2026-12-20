@@ -1,12 +1,13 @@
 // Writing a run's morning report: the file, the Discord post with the voice note when the webhook is set (and quietly
 // nothing when it is not), and `npm run report` for any finished run.
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Secrets } from '../../src/env.ts';
 import { REPORT_USAGE, reportMain } from '../../src/report.ts';
 import { type MorningReportOptions, describeReport, withoutHome, writeMorningReport } from '../../src/report/morning-report.ts';
+import { voiceScript } from '../../src/report/render.ts';
 import { ApprovalInbox } from '../../src/state/approvals.ts';
 import type { DiscordPost } from '../../src/tools/discord.ts';
 import type { VoiceOptions } from '../../src/tools/voice.ts';
@@ -22,19 +23,45 @@ afterAll(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
+/** A voice note made without macOS `say`: it writes a stand-in file where the real one goes. */
+function fakeVoice(voices: VoiceOptions[] = []): NonNullable<MorningReportOptions['makeVoiceNote']> {
+  return (voice) => {
+    voices.push(voice);
+    const path = join(voice.dir, 'morning-report.m4a');
+    writeFileSync(path, 'audio');
+    return Promise.resolve({ made: true, path });
+  };
+}
+
 function options(runDir: string, extra: Partial<MorningReportOptions> = {}): MorningReportOptions {
-  return { runDir, secrets: new Secrets({}), model: 'claude-opus-5-5', webhookEnv: 'DISCORD_WEBHOOK_URL', useModel: false, ...extra };
+  return { runDir, secrets: new Secrets({}), model: 'claude-opus-5-5', webhookEnv: 'DISCORD_WEBHOOK_URL', useModel: false, makeVoiceNote: fakeVoice(), ...extra };
 }
 
 describe('writeMorningReport', () => {
-  it('saves the report and, with no webhook set, posts nothing and makes no voice note', async () => {
+  it('saves the report, its short version and the voice note even with no webhook set, and posts nothing', async () => {
     const runDir = writeRun(join(root, 'quiet'));
     const posts: DiscordPost[] = [];
-    const result = await writeMorningReport(options(runDir, { postToDiscord: (post) => (posts.push(post), Promise.resolve({ ok: true })), makeVoiceNote: () => Promise.reject(new Error('no voice')) }));
+    const voices: VoiceOptions[] = [];
+    const result = await writeMorningReport(options(runDir, { postToDiscord: (post) => (posts.push(post), Promise.resolve({ ok: true })), makeVoiceNote: fakeVoice(voices) }));
     expect(readFileSync(join(runDir, 'morning-report.md'), 'utf8')).toBe(result.markdown);
+    expect(readFileSync(join(runDir, 'morning-report-short.md'), 'utf8')).toBe(`${result.discord}\n`);
+    expect(result.shortPath).toBe(join(runDir, 'morning-report-short.md'));
+    expect(existsSync(join(runDir, 'morning-report.m4a'))).toBe(true);
+    expect(voices.map((voice) => voice.script)).toEqual([voiceScript(result.facts)]);
     expect(result.notPosted).toBe('DISCORD_WEBHOOK_URL is not set');
     expect(posts).toEqual([]);
-    expect(describeReport(result, 'DISCORD_WEBHOOK_URL')).toMatch(/^morning report written: \S+morning-report\.md \(facts-only wording \(the Reporter agent was not asked \(--no-model\)\)\); not posted: DISCORD_WEBHOOK_URL is not set$/);
+    expect(describeReport(result, 'DISCORD_WEBHOOK_URL')).toMatch(
+      /^morning report written: \S+morning-report\.md \(facts-only wording \(the Reporter agent was not asked \(--no-model\)\)\); not posted: DISCORD_WEBHOOK_URL is not set; saved morning-report-short\.md and morning-report\.m4a beside it$/,
+    );
+  });
+
+  it('saves the short version with --no-post too, and says why there is no voice note where it cannot be made', async () => {
+    const runDir = writeRun(join(root, 'no-post'));
+    const result = await writeMorningReport(options(runDir, { post: false, makeVoiceNote: () => Promise.resolve({ made: false, why: 'the voice note needs macOS say and afconvert' }) }));
+    expect(existsSync(join(runDir, 'morning-report-short.md'))).toBe(true);
+    expect(describeReport(result, 'DISCORD_WEBHOOK_URL')).toMatch(
+      /; not posted: posting is off \(--no-post\); saved morning-report-short\.md beside it; no voice note \(the voice note needs macOS say and afconvert\)$/,
+    );
   });
 
   it("posts the short version with the voice note, the Reporter's words, and where each mutant stands in the inbox", async () => {
@@ -49,16 +76,18 @@ describe('writeMorningReport', () => {
         secrets: new Secrets({ DISCORD_WEBHOOK_URL: 'https://discord.example/hook' }),
         inbox,
         useModel: true,
-        words: () => Promise.resolve({ by: 'agent', words: { headline: 'Morning! 12 bugs planted.' } }),
+        words: () => Promise.resolve({ by: 'agent', words: { headline: 'Morning! 2 issues fixed, 1 pull request for you.' } }),
         postToDiscord: (post) => (posts.push(post), Promise.resolve({ ok: true, status: 200 })),
-        makeVoiceNote: (voice) => (voices.push(voice), Promise.resolve({ made: true, path: join(runDir, 'morning-report.m4a') })),
+        makeVoiceNote: fakeVoice(voices),
       }),
     );
-    expect(result.markdown).toContain('> Morning! 12 bugs planted.');
+    expect(result.markdown).toContain('> Morning! 2 issues fixed, 1 pull request for you.');
     expect(result.markdown).toContain('approved by a person (yash, ');
     expect(posts).toEqual([{ webhookUrl: 'https://discord.example/hook', content: result.discord, attachmentPath: join(runDir, 'morning-report.m4a') }]);
-    expect(voices[0]?.script).toMatch(/^Morning! 12 bugs planted\. Needs you: 1 pull request to review\.$/);
-    expect(describeReport(result, 'DISCORD_WEBHOOK_URL')).toMatch(/\(words by the Reporter agent, every number checked against the facts\); posted to Discord with the voice note$/);
+    expect(voices[0]?.script).toMatch(/^Morning! 2 issues fixed, 1 pull request for you\. Needs you: 1 pull request to review\.$/);
+    expect(describeReport(result, 'DISCORD_WEBHOOK_URL')).toMatch(
+      /\(words by the Reporter agent, every number checked against the facts\); posted to Discord with the voice note; saved morning-report-short\.md and morning-report\.m4a beside it$/,
+    );
   });
 
   it('never shows a local home-folder path', () => {
@@ -94,11 +123,11 @@ describe('npm run report', () => {
       inboxPath: join(root, 'cli-inbox.json'),
       write: (given) => {
         seen.push(given);
-        return writeMorningReport(given);
+        return writeMorningReport({ ...given, makeVoiceNote: fakeVoice() });
       },
     });
     expect(code).toBe(0);
     expect(seen[0]).toMatchObject({ runDir, model: 'claude-opus-5-5', webhookEnv: 'DISCORD_WEBHOOK_URL', useModel: false, post: false });
-    expect(out[0]).toMatch(/^morning report written: .*; not posted: posting is off \(--no-post\)$/);
+    expect(out[0]).toMatch(/^morning report written: .*; not posted: posting is off \(--no-post\); saved morning-report-short\.md and morning-report\.m4a beside it$/);
   });
 });

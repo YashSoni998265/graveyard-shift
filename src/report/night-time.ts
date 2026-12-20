@@ -7,8 +7,11 @@
 import type { NightEvent } from '../log.ts';
 import { durationText, hhmm } from '../workflow/clock.ts';
 
-/** Records written when a new process picks the night up: the gap before them is downtime. */
-const RESTART_TYPES = new Set(['night.picked_up', 'night.restarted']);
+/**
+ * Records written when a new process picks the night up: the gap before them is downtime. Taking over a dead process's
+ * lock comes first, so the gap is before that line.
+ */
+const RESTART_TYPES = new Set(['lock.taken_over', 'night.picked_up', 'night.restarted']);
 
 export interface NightTimes {
   readonly start: Date;

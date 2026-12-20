@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { CTRL_C_EXIT, plugTest } from '../scripts/plug-test.ts';
+import { CTRL_C_EXIT, JOURNAL_WARNING_CODE, JOURNAL_WARNING_NOTE, plugTest, warningLines } from '../scripts/plug-test.ts';
 
 const SCRIPT = fileURLToPath(new URL('../scripts/plug-test.ts', import.meta.url));
 
@@ -57,6 +57,9 @@ describe('npm run plug-test', () => {
     expect(await first.exited).toBe(CTRL_C_EXIT);
     expect(first.output()).toContain('plug pulled (Ctrl+C)');
     expect(first.output()).not.toContain('night finished');
+    // Omega's warning is shown, with the line that explains it right after it.
+    expect(first.output()).toContain(`[${JOURNAL_WARNING_CODE}] Warning: tool calls re-run on resume: no durable tool journal`);
+    expect(first.output()).toMatch(new RegExp(String.raw`no durable tool journal[^\n]*\n${JOURNAL_WARNING_NOTE.replaceAll(/[.()'?:]/g, String.raw`\$&`)}\n`));
 
     const second = start();
     expect(await second.exited).toBe(0);
@@ -66,7 +69,8 @@ describe('npm run plug-test', () => {
     expect(text).toMatch(/picked up again: src\/pricing\.ts after break-1, task-a/);
     expect(text).toContain('finished steps redone: 0');
     expect(text).toContain('plug test: finished steps redone: 0');
-    expect(text).toContain('fake Tirion, Stryker and Prover calls made twice: 0');
+    // The last line counts the repeats, as the line after the warning says.
+    expect(text.trimEnd().split('\n').at(-1)).toBe('plug test: fake Tirion, Stryker and Prover calls made twice: 0');
     expect(text).not.toContain('>>> Pull the plug now');
 
     // The plug test finished: the next start is a new one, and says so when nobody stops it.
@@ -75,6 +79,12 @@ describe('npm run plug-test', () => {
     expect(third.output()).toContain('night started');
     expect(third.output()).toContain('ran to the end');
   }, 120_000);
+
+  it("prints Omega's tool-journal warning with the line that explains it, and any other warning alone", () => {
+    const omega = Object.assign(new Error('tool calls re-run on resume: no durable tool journal'), { name: 'Warning', code: JOURNAL_WARNING_CODE });
+    expect(warningLines(omega)).toEqual([`(node) [${JOURNAL_WARNING_CODE}] Warning: tool calls re-run on resume: no durable tool journal`, JOURNAL_WARNING_NOTE]);
+    expect(warningLines(Object.assign(new Error('old'), { name: 'DeprecationWarning' }))).toEqual(['(node) DeprecationWarning: old']);
+  });
 
   it('refuses a countdown it cannot run', async () => {
     const errors: string[] = [];

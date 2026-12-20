@@ -1,6 +1,8 @@
 // Writes a run's morning report (docs/morning-report.md): the facts from the run's records, the Reporter agent's words
-// (checked number by number), runs/<run>/morning-report.md, and the short version on Discord with the voice note. The
-// night's report step calls it after the end; `npm run report` calls it for any finished run.
+// (checked number by number), runs/<run>/morning-report.md, and beside it the short version (morning-report-short.md)
+// and the voice note (morning-report.m4a), saved every time so both can be shown; the short version goes to Discord
+// with the voice note when the webhook is set. The night's report step calls it after the end; `npm run report` calls
+// it for any finished run.
 import { writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -9,12 +11,14 @@ import { type ReporterResult, reporterWords } from '../roles/reporter.ts';
 import type { ApprovalInbox, MutantDecision } from '../state/approvals.ts';
 import type { NightBudget } from '../state/budget.ts';
 import { type DiscordResult, postToDiscord } from '../tools/discord.ts';
-import { type VoiceResult, makeVoiceNote } from '../tools/voice.ts';
+import { VOICE_FILE, type VoiceResult, makeVoiceNote } from '../tools/voice.ts';
 import type { Tracing } from '../tracing.ts';
 import { type RunFacts, approvalKeys, computeFacts } from './facts.ts';
 import { factsOnlyWords, renderDiscord, renderReport, voiceScript } from './render.ts';
 
 export const REPORT_FILE = 'morning-report.md';
+/** The short version, as Discord gets it. */
+export const SHORT_REPORT_FILE = 'morning-report-short.md';
 
 export interface MorningReportOptions {
   readonly runDir: string;
@@ -39,6 +43,8 @@ export interface MorningReportOptions {
 
 export interface MorningReportResult {
   readonly path: string;
+  /** Where the short version is saved. */
+  readonly shortPath: string;
   readonly facts: RunFacts;
   readonly markdown: string;
   readonly discord: string;
@@ -46,7 +52,8 @@ export interface MorningReportResult {
   readonly wordsWhy?: string;
   /** Undefined when nothing was posted (no webhook, or posting is off). */
   readonly posted?: DiscordResult;
-  readonly voice?: VoiceResult;
+  /** The voice note, made every time (or why not, on a machine without macOS say). */
+  readonly voice: VoiceResult;
   /** Why the approval inbox was not read, when it could not be. */
   readonly inboxWhy?: string;
   /** Why nothing was posted, when nothing was. */
@@ -79,22 +86,27 @@ export async function writeMorningReport(options: MorningReportOptions): Promise
   const path = join(options.runDir, REPORT_FILE);
   writeFileSync(path, markdown);
   const discord = withoutHome(renderDiscord(facts, chosen.words));
+  const shortPath = join(options.runDir, SHORT_REPORT_FILE);
+  writeFileSync(shortPath, `${discord}\n`);
+  // The voice note is made every time, posted or not, so the run folder always holds all three formats.
+  const voice = await (options.makeVoiceNote ?? makeVoiceNote)({ script: voiceScript(facts, chosen.words), dir: options.runDir });
   const base: MorningReportResult = {
     path,
+    shortPath,
     facts,
     markdown,
     discord,
+    voice,
     wordsBy: chosen.by,
     ...(chosen.why === undefined ? {} : { wordsWhy: chosen.why }),
     ...(inboxWhy === undefined ? {} : { inboxWhy }),
   };
   const webhook = options.secrets.get(options.webhookEnv);
-  // No webhook: the report is saved and nothing is posted, quietly (no voice note either: it goes with the post).
+  // No webhook: the three formats are saved and nothing is posted, quietly.
   if (options.post === false) return { ...base, notPosted: 'posting is off (--no-post)' };
   if (webhook === undefined) return { ...base, notPosted: `${options.webhookEnv} is not set` };
-  const voice = await (options.makeVoiceNote ?? makeVoiceNote)({ script: voiceScript(facts, chosen.words), dir: options.runDir });
   const posted = await (options.postToDiscord ?? postToDiscord)({ webhookUrl: webhook, content: discord, ...(voice.made ? { attachmentPath: voice.path } : {}) });
-  return { ...base, posted, voice };
+  return { ...base, posted };
 }
 
 function budgetAndTracing(options: MorningReportOptions): { budget?: NightBudget; tracing?: Tracing } {
@@ -106,8 +118,9 @@ export function describeReport(result: MorningReportResult, webhookEnv: string):
   const words = result.wordsBy === 'agent' ? 'words by the Reporter agent, every number checked against the facts' : `facts-only wording (${result.wordsWhy ?? 'no reason'})`;
   let posted = `not posted: ${result.notPosted ?? `${webhookEnv} is not set`}`;
   if (result.posted !== undefined) {
-    const voice = result.voice?.made === true ? 'with the voice note' : `without a voice note (${result.voice?.made === false ? result.voice.why : 'none'})`;
+    const voice = result.voice.made ? 'with the voice note' : 'without a voice note';
     posted = result.posted.ok ? `posted to Discord ${voice}` : `Discord post failed: ${result.posted.error ?? 'unknown error'}`;
   }
-  return `morning report written: ${withoutHome(result.path)} (${words}); ${posted}`;
+  const saved = result.voice.made ? `saved ${SHORT_REPORT_FILE} and ${VOICE_FILE} beside it` : `saved ${SHORT_REPORT_FILE} beside it; no voice note (${result.voice.why})`;
+  return `morning report written: ${withoutHome(result.path)} (${words}); ${posted}; ${saved}`;
 }
