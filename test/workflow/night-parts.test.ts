@@ -10,6 +10,7 @@ import { RedoCounter, openFileJournal } from '../../src/state/file-journal.ts';
 import { prepareWorkFolder } from '../../src/state/workdir.ts';
 import { commitAll, diffAgainstHead, discardChanges, git, headSha, resetBranch } from '../../src/tools/git.ts';
 import { readIssuesFile } from '../../src/tools/issues.ts';
+import { formatFiles } from '../../src/tools/format.ts';
 import type { ProcessResult } from '../../src/tools/process.ts';
 import { countdownMarks, drillPause } from '../../src/workflow/drill.ts';
 import { InMemoryOmegaDurableTaskJournalStore } from '@future-agi/omega-core';
@@ -575,6 +576,78 @@ describe('fileJob', () => {
     expect(outcome.reason).toMatch(/^pull request #7: the gate still fails and the file has no hand-backs left: the check "SonarCloud Code Analysis" ended failure/);
     expect(effectCounts(effects)['writer:g-1:src/pricing.ts']).toBeUndefined();
     expect(effectCounts(effects)['gh:label-add:7:graveyard:ready']).toBeUndefined();
+  });
+
+  it("formats what each Writer run changed with the target's own formatter before the Prover checks it, and commits it formatted", async () => {
+    const { input, origin, log } = await realJob({ gate: ['failure', 'success'] });
+    // Like the projects' formatters: two spaces before a line comment, and a capital in task A's comment. Idempotent.
+    const script = join(fresh(), 'fmt.mjs');
+    writeFileSync(
+      script,
+      [
+        "import { readFileSync, writeFileSync } from 'node:fs';",
+        'for (const file of process.argv.slice(2)) {',
+        "  const text = readFileSync(file, 'utf8');",
+        "  const formatted = text.replace(/(\\S) \\/\\/ task/g, '$1  // task').replaceAll('// task A', '// Task A');",
+        '  if (formatted !== text) writeFileSync(file, formatted);',
+        '}',
+        '',
+      ].join('\n'),
+    );
+    const formatCommand = `${process.execPath} ${script}`;
+    const deps = input.deps ?? {};
+    const proved: string[] = [];
+    const changedText = (workDir: string): string => {
+      const files = execFileSync('git', ['-C', workDir, 'status', '--porcelain', '--untracked-files=all'], { encoding: 'utf8' })
+        .split('\n')
+        .filter((line) => line !== '')
+        .map((line) => line.slice(3));
+      return files.map((file) => readFileSync(join(workDir, file), 'utf8')).join('');
+    };
+    const outcome = await fileJob({
+      ...input,
+      settings: { ...input.settings, formatCommand },
+      deps: {
+        ...deps,
+        formatFiles,
+        proveTaskA: (prove) => {
+          proved.push(`A ${String(prove.formatCommand === formatCommand)} ${changedText(prove.workDir).includes('// Task A run a-1') ? 'formatted' : 'raw'}`);
+          return deps.proveTaskA?.(prove) ?? Promise.reject(new Error('no Prover'));
+        },
+        proveTaskB: (prove) => {
+          const text = changedText(prove.workDir);
+          proved.push(`B ${String(prove.formatCommand === formatCommand)} ${/\S \/\/ task/.test(text) ? 'raw' : 'formatted'}`);
+          return deps.proveTaskB?.(prove) ?? Promise.reject(new Error('no Prover'));
+        },
+      },
+    });
+    expect(outcome.status).toBe('pr_ready');
+    expect(proved).toEqual(['A true formatted', 'B true formatted', 'B true formatted']);
+    const formatted = readEvents(log.eventsPath).filter((event) => event.type === 'file.formatted');
+    expect(formatted.map((event) => [event.data?.label, event.data?.ok])).toEqual([
+      ['a-1', true],
+      ['b-1', true],
+      ['g-1', true],
+    ]);
+    expect(formatted[0]?.data?.changed).toEqual(['test/graveyard-a-1.test.ts']);
+    expect(formatted[1]?.data?.changed).toEqual(['src/pricing.ts']);
+    const show = (path: string): string => execFileSync('git', ['-C', origin, 'show', `graveyard/practice-src-pricing:${path}`], { encoding: 'utf8' });
+    expect(show('test/graveyard-a-1.test.ts')).toBe('// Task A run a-1\n');
+    expect(show('src/pricing.ts')).toContain('  // task B run b-1');
+    expect(show('src/pricing.ts')).not.toMatch(/\S \/\/ task/);
+    expect(readFileSync(log.logPath, 'utf8')).toContain(`src/pricing.ts: after Writer B (b-1): ${formatCommand}: 1 file(s), formatted src/pricing.ts`);
+  });
+
+  it('logs a formatter that fails after a Writer run, and leaves the verdict to the Prover', async () => {
+    const { input, log } = await jobInput();
+    const outcome = await fileJob({
+      ...input,
+      settings: { ...input.settings, formatCommand: 'graveyard-no-such-formatter --write' },
+      deps: { ...input.deps, formatFiles },
+    });
+    expect(outcome.status).toBe('fixed');
+    const text = readFileSync(log.logPath, 'utf8');
+    expect(text).toMatch(/src\/pricing\.ts: after Writer A \(a-1\): graveyard-no-such-formatter --write could not start: .*ENOENT; the Prover's format check fails the change/);
   });
 
   it('keeps a gate-pending pull request as gate_pending', async () => {

@@ -16,6 +16,8 @@
 //   4. the SonarQube issues are gone. The hosted SonarQube MCP server has no `analyze_code_snippet`, so this is
 //      SonarQube Cloud's analysis of the pull request; the check runs only when the caller gives one, and is
 //      otherwise reported as skipped.
+// Both tasks, for a target with a `format_command`: the changed files are formatted the project's way (its own
+// formatter, which the crew ran after the Writer, changes nothing more; src/tools/format.ts).
 //
 // Checks stop early where the rest would mean nothing: after a diff guard failure nothing else runs, and Stryker
 // does not run while tests fail. Every failed check gives one reason line; the reasons go to the Writer's hand-back.
@@ -24,6 +26,7 @@ import { join, posix } from 'node:path';
 import { GLOBALS_RULE, implementationSpies, testOverrides } from '../guards/behaviour-tests.ts';
 import { type DiffRules, type FileChange, checkDiff, collectChanges, isTestFile } from '../guards/diff-guard.ts';
 import type { JsonObject, NightLog } from '../log.ts';
+import { type FormatCheck, type FormatOptions, checkFormatted, formattableFiles } from '../tools/format.ts';
 import { type EnvSettings, minimalEnv, runProcess } from '../tools/process.ts';
 import { type LineRange, formatRange, mergeRanges } from '../tools/source.ts';
 import { type Mutant, type TestRef, type TestRunner, describeMutant } from '../tools/stryker.ts';
@@ -36,6 +39,7 @@ export const RUNS_IN_A_ROW = 5;
 
 export type CheckId =
   | 'diff_guard'
+  | 'formatted'
   | 'new_tests_repeat'
   | 'full_suite'
   | 'survivors_killed_by_new_tests'
@@ -47,6 +51,7 @@ export type CheckId =
 
 export const CHECK_TITLES: Readonly<Record<CheckId, string>> = {
   diff_guard: 'only allowed files changed',
+  formatted: "the changed files are formatted the project's way (format_command)",
   new_tests_repeat: `new tests pass ${String(RUNS_IN_A_ROW)} runs in a row`,
   full_suite: 'full suite passes',
   survivors_killed_by_new_tests: 'every surviving mutant is killed by a new test',
@@ -91,6 +96,8 @@ export interface ProverDeps {
   readonly runSuite: (options: RunSuiteOptions) => Promise<TestRun>;
   readonly runTestsRepeatedly: (options: RunRepeatedlyOptions) => Promise<RepeatedRuns>;
   readonly breakFile: (options: BreakFileOptions) => Promise<BreakResult>;
+  /** Runs the target's formatter once more on the changed files; a file it changes was not formatted. */
+  readonly checkFormatted: (options: FormatOptions) => Promise<FormatCheck>;
 }
 
 export interface ProverInput {
@@ -114,6 +121,8 @@ export interface ProverInput {
   readonly strykerTimeoutMs?: number;
   /** The target's environment settings (`env` in graveyard.yml), for its tests and Stryker. */
   readonly env?: EnvSettings;
+  /** The target's own formatter (`format_command`); absent: no format check. */
+  readonly formatCommand?: string;
   readonly deps?: Partial<ProverDeps>;
 }
 
@@ -160,6 +169,7 @@ function depsOf(input: ProverInput): ProverDeps {
     runSuite,
     runTestsRepeatedly,
     breakFile,
+    checkFormatted,
     ...input.deps,
   };
 }
@@ -251,6 +261,16 @@ function diffCheck(list: CheckList, changes: readonly FileChange[], rules: DiffR
   return list.add('diff_guard', verdict.ok ? 'passed' : 'failed', detail);
 }
 
+/**
+ * The changed files are formatted the project's way: its formatter, run once more, changes nothing. Only for a target
+ * with a `format_command`; without one there is no check.
+ */
+async function formatCheck(list: CheckList, deps: ProverDeps, input: ProverInput, changes: readonly FileChange[]): Promise<void> {
+  if (input.formatCommand === undefined) return;
+  const check = await deps.checkFormatted({ workDir: input.workDir, command: input.formatCommand, files: formattableFiles(changes) });
+  list.add('formatted', check.formatted ? 'passed' : 'failed', check.detail);
+}
+
 /** The file under test's own test overrides (GLOBALS_RULE); none when it cannot be read. */
 export function overridesOf(packageDir: string, file: string): Set<string> {
   try {
@@ -333,6 +353,11 @@ async function rebreak(input: ProverInput, deps: ProverDeps, packageDir: string,
   }
 }
 
+/** The format check's id, for a target that has one. */
+function formatIds(input: ProverInput): CheckId[] {
+  return input.formatCommand === undefined ? [] : ['formatted'];
+}
+
 function diffRules(input: ProverInput, task: WriterTask): DiffRules {
   return {
     task,
@@ -381,9 +406,10 @@ export async function proveTaskA(input: ProveTaskAInput): Promise<ProverVerdict>
   const list = new CheckList();
   const changes = await deps.collectChanges(input.workDir);
   if (!diffCheck(list, changes, diffRules(input, 'A'))) {
-    list.skipRest(['tests_observe_behaviour', 'new_tests_repeat', 'full_suite', 'survivors_killed_by_new_tests'], 'not run: the diff guard failed');
+    list.skipRest([...formatIds(input), 'tests_observe_behaviour', 'new_tests_repeat', 'full_suite', 'survivors_killed_by_new_tests'], 'not run: the diff guard failed');
     return finish('A', input, list, changes);
   }
+  await formatCheck(list, deps, input, changes);
   const files = changedTestFiles(changes, input.packagePath);
   behaviourCheck(list, changes, files, input.packagePath, overridesOf(packageDir, input.file));
   const repeated = await repeatCheck(list, deps, input, packageDir, files);
@@ -439,9 +465,10 @@ export async function proveTaskB(input: ProveTaskBInput): Promise<ProverVerdict>
   const list = new CheckList();
   const changes = await deps.collectChanges(input.workDir);
   if (!diffCheck(list, changes, diffRules(input, 'B'))) {
-    list.skipRest(['full_suite', 'changed_lines_caught', 'sonar_issues_gone'], 'not run: the diff guard failed');
+    list.skipRest([...formatIds(input), 'full_suite', 'changed_lines_caught', 'sonar_issues_gone'], 'not run: the diff guard failed');
     return finish('B', input, list, changes);
   }
+  await formatCheck(list, deps, input, changes);
   let breakResult: BreakResult | undefined;
   if (await suiteCheck(list, deps, input, packageDir)) {
     breakResult = await changedLinesCheck(list, deps, input, packageDir);

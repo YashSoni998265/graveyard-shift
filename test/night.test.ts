@@ -359,7 +359,9 @@ describe('repoSettings and scoutTargets', () => {
       sonarProject: 'YashSoni998265_cron-parser',
       writerModel: 'claude-sonnet-5-5',
       env: { TZ: 'UTC' },
+      formatCommand: 'npx prettier --write --ignore-unknown',
     });
+    expect(repoSettings({ ...cron, format_command: undefined })).not.toHaveProperty('formatCommand');
   });
 
   it('names file ids after the repo, adding the owner when two repos share a name, and refuses a repo twice', () => {

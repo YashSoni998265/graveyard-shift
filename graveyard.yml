@@ -4,6 +4,10 @@ package_path: packages/loot-core     # '.' for a single-package repo
 install_command: yarn install
 test_command: yarn vitest --run
 test_runner: vitest                  # vitest | jest (decides the Stryker runner)
+# format_command: npx prettier --write --ignore-unknown   # optional: the project's own formatter, run from the repo
+                                     # root on the files each Writer run changed (their paths go after it), before the
+                                     # Prover's checks and the commit; the Prover fails files it still changes. Match the
+                                     # project's own format check (its CI); npm run onboard finds it
 env: {}                              # set for the tests and Stryker, locally and in the target's CI, e.g. { TZ: UTC };
                                      # null leaves one out, e.g. { NO_COLOR: null } (the crew sets NO_COLOR=1, FORCE_COLOR=0)
 sonarqube_project: OWNER_NAME

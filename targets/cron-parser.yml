@@ -5,6 +5,8 @@ package_path: .
 install_command: npm ci
 test_command: npx jest               # the repo's own `test:unit` is `cross-env TZ=UTC jest`
 test_runner: jest
+format_command: npx prettier --write --ignore-unknown   # its CI's `npm test` runs `npm run lint`: eslint . with
+                                     # eslint-plugin-prettier (.prettierrc); `npm run format:check` is prettier --check
 env: { TZ: UTC }                     # its tests assume UTC (tests and Stryker, locally and in CI)
 sonarqube_project: YashSoni998265_cron-parser
 sonarqube_organization: yashsoni998265

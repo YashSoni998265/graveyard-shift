@@ -295,6 +295,7 @@ export function repoSettings(config: GraveyardConfig): FileJobSettings {
     sonarProject: config.sonarqube_project,
     strykerTimeoutMs: STRYKER_TIMEOUT_MS,
     env: config.env,
+    ...(config.format_command === undefined ? {} : { formatCommand: config.format_command }),
   };
 }
 

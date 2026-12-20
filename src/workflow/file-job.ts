@@ -6,6 +6,8 @@
 //   2. Task A when mutants survive: Writer A → Prover A, at most 2 hand-backs; a proven run is committed.
 //   3. The start-fix gate again on the re-broken ranges (code, not a prompt).
 //   4. Task B: Writer B → Prover B; a proven fix is committed.
+//   After every Writer run the target's own formatter (format_command) formats the files it changed, before the
+//   Prover's checks and the commit; the Prover fails files it still changes.
 //   5. The Gatekeeper: push, one pull request, the checks and SonarQube's gate on its head commit, hand-backs of a
 //      failing gate to Writer B (each a journaled stage with its own commit), and the label graveyard:ready.
 //      Practice mode has no pull request, no push and no gate, and says so.
@@ -20,6 +22,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { type ImplementationTest, crewImplementationTests, titlePattern } from '../guards/behaviour-tests.ts';
 import { checkClaims } from '../guards/claims.ts';
+import { collectChanges } from '../guards/diff-guard.ts';
 import { type StartFixDecision, checkStartFix } from '../guards/start-fix.ts';
 import type { JsonObject, NightLog } from '../log.ts';
 import { type BreakFileOptions, type BreakResult, breakFile } from '../roles/breaker.ts';
@@ -50,6 +53,7 @@ import { type RedoCounter, type StageJournal, openFileJournal } from '../state/f
 import type { ApprovalInbox } from '../state/approvals.ts';
 import type { IntentJournal } from '../state/journal.ts';
 import { fileBranch } from '../state/workdir.ts';
+import { type FormatOptions, type FormatRun, formatFiles, formattableFiles } from '../tools/format.ts';
 import { commitAll, diffAgainstHead, discardChanges, fetchBranch, resetBranch } from '../tools/git.ts';
 import { type SonarIssue, rangesForIssues } from '../tools/issues.ts';
 import { type LineRange, formatRange } from '../tools/source.ts';
@@ -104,6 +108,8 @@ export interface FileJobSettings {
   readonly strykerTimeoutMs?: number;
   /** The target's environment settings (`env` in graveyard.yml) for its tests and Stryker; absent in practice mode. */
   readonly env?: EnvSettings;
+  /** The target's own formatter (`format_command`), run after each Writer run; absent: none (practice mode). */
+  readonly formatCommand?: string;
 }
 
 /** The crew a file job calls; tests replace them with fakes. */
@@ -113,6 +119,8 @@ export interface FileJobDeps {
   readonly proveTaskA: (input: ProveTaskAInput) => Promise<ProverVerdict>;
   readonly proveTaskB: (input: ProveTaskBInput) => Promise<ProverVerdict>;
   readonly gatekeep: (input: GatekeeperInput) => Promise<GatekeeperResult>;
+  /** The target's formatter on the files a Writer run changed; src/tools/format.ts by default. */
+  readonly formatFiles?: (options: FormatOptions) => Promise<FormatRun>;
   /** The crew's earlier implementation tests a fix fails; git blame and the test runner by default. */
   readonly brokenCrewTests?: (where: { workDir: string; packagePath: string }) => Promise<ImplementationTest[]>;
 }
@@ -474,7 +482,7 @@ class FileRun {
         reasons: request.reasons,
         gate: { sonarProject: context.sonarProject, pullRequest: String(request.prNumber) },
       });
-      const run = await this.deps.runWriter({
+      const run = await this.writerRun({
         task: 'B',
         file: this.file,
         workDir: this.input.workDir,
@@ -576,7 +584,28 @@ class FileRun {
       log: this.input.log,
       ...(settings.strykerTimeoutMs === undefined ? {} : { strykerTimeoutMs: settings.strykerTimeoutMs }),
       ...(settings.env === undefined ? {} : { env: settings.env }),
+      ...(settings.formatCommand === undefined ? {} : { formatCommand: settings.formatCommand }),
     };
+  }
+
+  /**
+   * One Writer run, then the target's own formatter on the files it changed, so the Prover checks (and the commit holds)
+   * the code as the project's team would write it. A formatter that fails is logged; the Prover's format check fails it.
+   */
+  private async writerRun(options: WriterRunOptions): Promise<WriterRun> {
+    const run = await this.deps.runWriter(options);
+    const command = this.input.settings.formatCommand;
+    if (command === undefined) return run;
+    const files = formattableFiles(await collectChanges(this.input.workDir));
+    const outcome = await (this.deps.formatFiles ?? formatFiles)({ workDir: this.input.workDir, command, files });
+    const message = outcome.ok ? outcome.detail : `${outcome.detail.split('\n')[0] ?? outcome.detail}; the Prover's format check fails the change`;
+    this.say(`${this.file}: after Writer ${options.task} (${options.label}): ${message}`, 'file.formatted', {
+      label: options.label,
+      ok: outcome.ok,
+      files: [...outcome.files],
+      changed: [...outcome.changed],
+    });
+    return run;
   }
 
   /**
@@ -594,13 +623,13 @@ class FileRun {
     const usedBefore = this.handbacksUsed();
     const budget = Math.max(MAX_HANDBACKS - usedBefore, 0);
     const writer = { task, file: this.file, workDir: this.input.workDir, outDir: this.outDir, model: this.input.settings.writerModel, log: this.input.log };
-    let run = await this.deps.runWriter({ ...writer, prompt, label: `${prefix}-1` });
+    let run = await this.writerRun({ ...writer, prompt, label: `${prefix}-1` });
     for (let handback = 0; ; handback += 1) {
       const verdict = await prove(handback + 1, run);
       if (verdict.passed || handback >= budget || run.sessionId === undefined || (stop !== undefined && (await stop(verdict)))) {
         return { verdict, handbacks: handback, ...(run.sessionId === undefined ? {} : { sessionId: run.sessionId }) };
       }
-      run = await this.deps.runWriter({
+      run = await this.writerRun({
         ...writer,
         prompt: handbackPrompt({ task, file: this.file, attempt: usedBefore + handback + 1, reasons: verdict.reasons }),
         label: `${prefix}-${String(handback + 2)}`,

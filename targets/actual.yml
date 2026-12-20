@@ -8,6 +8,8 @@ package_path: packages/loot-core
 install_command: corepack yarn install   # yarn 4.19 from packageManager; installs the whole workspace (about 1 min)
 test_command: corepack yarn vitest --run # loot-core's `test:node` is `ENV=node vitest --run` (env below); 1 831 tests, about 2 min
 test_runner: vitest
+format_command: corepack yarn oxfmt --no-error-on-unmatched-pattern   # its check.yml runs `yarn lint`: oxfmt --check .
+                                         # (.oxfmtrc.json at the repo root; oxlint is the other half)
 env: { ENV: node }
 sonarqube_project: YashSoni998265_actual
 sonarqube_organization: yashsoni998265

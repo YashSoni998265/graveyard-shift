@@ -7,10 +7,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { renderTargetCi } from '../../src/tools/target-ci.ts';
 import {
   DetectError,
+  commandSegments,
   countSourceFiles,
   detectTarget,
   parsePackageManagerField,
   renderTargetFile,
+  scriptCalled,
   scriptEnv,
   sonarOrganization,
   sonarProjectKey,
@@ -162,6 +164,89 @@ describe('detectTarget', () => {
   });
 });
 
+describe('the formatter onboard finds', () => {
+  it('takes the one its CI runs through a script, like Hono\u2019s vp fmt --check, and runs it on the files as they are', () => {
+    const dir = checkout({
+      'package.json': {
+        packageManager: 'pnpm@12.6.0',
+        scripts: {
+          test: 'vp test --run',
+          format: 'vp fmt --check "src/**/*.{js,ts,tsx}" "build/**/*.{js,ts,tsx}"',
+          'format:fix': 'vp fmt "src/**/*.{js,ts,tsx}"',
+          lint: 'vp lint src',
+        },
+        devDependencies: { 'vite-plus': '1' },
+      },
+      'pnpm-lock.yaml': '',
+      'src/a.ts': '',
+      // An autofix workflow formats too, but the format check is the one the CI holds a pull request to.
+      '.github/workflows/autofix.yml': 'jobs:\n  fix:\n    steps:\n      - run: pnpm run format:fix\n',
+      '.github/workflows/ci-adapters.yml': 'jobs:\n  adapters:\n    steps:\n      - uses: actions/checkout@v6\n      - run: pnpm run lint\n      - run: pnpm run format\n',
+      '.github/workflows/graveyard-shift.yml': 'jobs:\n  t:\n    steps:\n      - run: npx prettier --check .\n',
+      '.github/workflows/broken.yml': 'jobs: [\n',
+    });
+    expect(detectTarget(dir).format).toEqual({
+      formatter: 'vp',
+      command: 'npx vp fmt --no-error-on-unmatched-pattern',
+      source: '.github/workflows/ci-adapters.yml: pnpm run format \u2192 vp fmt --check "src/**/*.{js,ts,tsx}" "build/**/*.{js,ts,tsx}"',
+    });
+  });
+
+  it('follows yarn through corepack, like Actual\u2019s yarn lint that runs oxfmt --check', () => {
+    const dir = checkout({
+      'package.json': { packageManager: 'yarn@4.19.0', workspaces: ['packages/*'], scripts: { lint: 'oxfmt --check . && oxlint --type-aware --quiet' }, devDependencies: { oxfmt: '1' } },
+      'yarn.lock': '',
+      'packages/core/package.json': { scripts: { test: 'vitest --run' }, devDependencies: { vitest: '5' } },
+      'packages/core/src/a.ts': '',
+      '.github/workflows/check.yml': 'jobs:\n  lint:\n    steps:\n      - name: Lint\n        run: yarn lint\n',
+    });
+    expect(detectTarget(dir).format).toEqual({ formatter: 'oxfmt', command: 'corepack yarn oxfmt --no-error-on-unmatched-pattern', source: '.github/workflows/check.yml: yarn lint \u2192 oxfmt --check .' });
+  });
+
+  it('counts ESLint as Prettier when it runs eslint-plugin-prettier, like cron-parser\u2019s npm test', () => {
+    const dir = checkout({
+      'package.json': {
+        scripts: { test: 'cross-env TZ=UTC npm run lint && npm run test:unit', lint: 'eslint .', 'test:unit': 'jest', 'format:check': 'prettier --check "**/*.ts"' },
+        devDependencies: { jest: '30', prettier: '3', 'eslint-plugin-prettier': '5' },
+      },
+      'package-lock.json': '{}',
+      'src/a.ts': '',
+      '.github/workflows/push.yml': 'jobs:\n  build:\n    steps:\n      - run: npm ci\n      - run: |\n          npm run build\n          npm test\n',
+    });
+    expect(detectTarget(dir).format).toEqual({
+      formatter: 'prettier',
+      command: 'npx prettier --write --ignore-unknown',
+      source: '.github/workflows/push.yml: npm test \u2192 cross-env TZ=UTC npm run lint \u2192 eslint . (eslint-plugin-prettier)',
+    });
+  });
+
+  it('falls back to a script that runs a formatter when the CI runs none, and finds none in a repo without one', () => {
+    const scriptsOnly = checkout({ 'package.json': { scripts: { test: 'jest', fmt: 'biome format --write .' }, devDependencies: { jest: '30' } }, 'src/a.ts': '' });
+    expect(detectTarget(scriptsOnly).format).toEqual({ formatter: 'biome', command: 'npx biome format --write --no-errors-on-unmatched', source: 'package.json script "fmt": biome format --write .' });
+    const dprint = checkout({ 'package.json': { scripts: { test: 'jest', check: 'dprint check' }, devDependencies: { jest: '30' } }, 'src/a.ts': '' });
+    expect(detectTarget(dprint).format?.command).toBe('npx dprint fmt --allow-no-files');
+    // A script that checks wins over one that writes.
+    const both = checkout({ 'package.json': { scripts: { test: 'jest', format: 'prettier --write .', 'format:check': 'prettier --check .' }, devDependencies: { jest: '30' } }, 'src/a.ts': '' });
+    expect(detectTarget(both).format?.source).toBe('package.json script "format:check": prettier --check .');
+    const none = checkout({ 'package.json': { scripts: { test: 'jest', lint: 'eslint .' }, devDependencies: { jest: '30' } }, 'src/a.ts': '', '.github/workflows/ci.yml': 'name: ci\n' });
+    expect(detectTarget(none).format).toBeUndefined();
+  });
+
+  it('splits a step into its commands and finds the scripts they run, whichever package manager', () => {
+    expect(commandSegments('npm ci && npm test; pnpm run format | tee out\nyarn lint || true')).toEqual(['npm ci', 'npm test', 'pnpm run format', 'tee out', 'yarn lint', 'true']);
+    const scripts = { test: 'jest', lint: 'eslint .', format: 'prettier --check .' };
+    expect(scriptCalled('npm test', scripts)).toBe('test');
+    expect(scriptCalled('npm t', scripts)).toBe('test');
+    expect(scriptCalled('npm run --silent lint', scripts)).toBe('lint');
+    expect(scriptCalled('cross-env TZ=UTC pnpm run-script format', scripts)).toBe('format');
+    expect(scriptCalled('corepack yarn lint', scripts)).toBe('lint');
+    expect(scriptCalled('bun run format', scripts)).toBe('format');
+    expect(scriptCalled('npm ci', scripts)).toBeUndefined();
+    expect(scriptCalled('npx prettier --check .', scripts)).toBeUndefined();
+    expect(scriptCalled('yarn constructor', scripts)).toBeUndefined();
+  });
+});
+
 describe('the small readers', () => {
   it('reads packageManager, a test script\'s variables, and counts source files only', () => {
     expect(parsePackageManagerField('pnpm@12.6.0+sha512.x')).toEqual({ name: 'pnpm', version: '12.6.0' });
@@ -240,5 +325,18 @@ describe('renderTargetFile', () => {
     expect(text).not.toContain('ci:');
     expect(text).toContain('env: {}');
     expect(config.ci).toBeUndefined();
+    expect(text).toContain("# format_command: no formatter found in its CI or package.json's scripts; name the project's own here");
+    expect(config.format_command).toBeUndefined();
+  });
+
+  it('writes the formatter it found as format_command, with where its check runs', () => {
+    const dir = checkout({
+      'package.json': { scripts: { test: 'jest', 'format:check': 'prettier --check .' }, devDependencies: { jest: '30', prettier: '3' } },
+      'package-lock.json': '{}',
+      'src/a.ts': '',
+    });
+    const { text, config } = renderTargetFile({ upstream: 'a/b', fork: 'me/b', baseBranch: 'master', detected: detectTarget(dir), command: 'x', date: '2026-12-20', source: 'targets/b.yml' });
+    expect(text).toContain('format_command: npx prettier --write --ignore-unknown   # its format check: package.json script "format:check": prettier --check .');
+    expect(config.format_command).toBe('npx prettier --write --ignore-unknown');
   });
 });
