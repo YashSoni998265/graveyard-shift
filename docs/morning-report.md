@@ -25,7 +25,7 @@ All three formats are built from the same facts, so they never disagree.
 
 The Night Board (step 12) shows the same facts as a one-page dashboard after the run.
 
-`npm run report` writes the report of any finished run from its folder, for example the first 6-hour run, which ended before step 11 existed.
+`npm run report -- <run folder>` writes the report of any finished run from its folder, for example the first 6-hour run, which ended before step 11 existed (`--no-model` keeps the facts-only wording, `--no-post` never posts). The night writes its own report after its end time. The code is `src/report/` (facts, rendering, writing and posting), `src/roles/reporter.ts` (the agent and its number check), `src/tools/discord.ts` and `src/tools/voice.ts`.
 
 ## The order
 
@@ -44,13 +44,14 @@ The sections always come in this order. "What went wrong" is second, before the 
    - the file and the SonarQube issues it fixes;
    - the proof: planted bugs caught before and after the Writer's tests, and the Prover's checks;
    - the quality gate status next to the commit SHA it applies to, with a link to the check runs.
-4. **🧪 The test-strength map.** The survey's five weakest spots (the functions with the most planted bugs no test caught), each file's mutation score, and a link to `survey.md`. "Bug of the night" is the sneakiest planted bug the tests missed.
-5. **🙋 Needs you.** The exact actions, with links and a time estimate ("about 10 minutes"):
+4. **🕐 The run, hour by hour.** A small table from the log: for each clock hour, Tirion's runs and minutes, SonarQube's checks (issues read, rules read, gates read, gates passed), each Omega agent's model calls (Scout, Prover, Reporter) and the mutants Stryker planted. An hour where nothing ran says so plainly.
+5. **🧪 The test-strength map.** The survey's five weakest spots (the functions with the most planted bugs no test caught), each file's mutation score, and a link to `survey.md`. "Bug of the night" is the sneakiest planted bug the tests missed.
+6. **🙋 Needs you.** The exact actions, with links and a time estimate ("about 10 minutes"):
    - the pull requests to review and merge;
-   - the approval requests in the inbox (`npm run approve`): planted bugs the crew thinks may be harmless, which only a person may accept;
+   - each file whose mutants wait in the approval inbox: "waiting for you: approve N mutants" (`npm run approve`), never "gave up". Each mutant comes with the Prover agent's own reason (equivalent, or only out of the tests' reach, and what it would do in the real app), never a blanket "possibly harmless". Once decided, it says "approved by a person" with that person's name and reason, never "approved as harmless";
    - the files the crew refused or gave up on, and why.
-6. **💡 Suggestions.** In their own section, never mixed into the findings.
-7. **💸 The footer:**
+7. **💡 Suggestions.** In their own section, never mixed into the findings.
+8. **💸 The footer:**
    - the cost: Tirion's reported cost for each Writer run plus every agent call;
    - Tirion's own savings;
    - the number of Writer runs;

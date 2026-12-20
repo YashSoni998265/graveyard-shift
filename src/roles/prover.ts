@@ -19,8 +19,9 @@
 //
 // Checks stop early where the rest would mean nothing: after a diff guard failure nothing else runs, and Stryker
 // does not run while tests fail. Every failed check gives one reason line; the reasons go to the Writer's hand-back.
+import { readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { implementationSpies } from '../guards/behaviour-tests.ts';
+import { GLOBALS_RULE, implementationSpies, testOverrides } from '../guards/behaviour-tests.ts';
 import { type DiffRules, type FileChange, checkDiff, collectChanges, isTestFile } from '../guards/diff-guard.ts';
 import type { JsonObject, NightLog } from '../log.ts';
 import { minimalEnv, runProcess } from '../tools/process.ts';
@@ -75,6 +76,11 @@ export interface ProverVerdict {
   readonly changes: readonly FileChange[];
   /** The Stryker run the Prover made, when it got that far. */
   readonly breakResult?: BreakResult;
+  /**
+   * The Prover agent's reason for each mutant that still survives, by its place (`src/a.ts:12:5`): why no test catches
+   * it through inputs and outputs, and what it would do in the real app. Filed with the mutant in the approval inbox.
+   */
+  readonly mutantReasons?: Readonly<Record<string, string>>;
 }
 
 /** What the Prover runs; tests replace them. */
@@ -245,19 +251,34 @@ function diffCheck(list: CheckList, changes: readonly FileChange[], rules: DiffR
   return list.add('diff_guard', verdict.ok ? 'passed' : 'failed', detail);
 }
 
-/** Check 5 of task A: no added test line spies on, stubs or replaces a global or a built-in. */
-function behaviourCheck(list: CheckList, changes: readonly FileChange[], files: readonly string[], packagePath: string): boolean {
+/** The file under test's own test overrides (GLOBALS_RULE); none when it cannot be read. */
+export function overridesOf(packageDir: string, file: string): Set<string> {
+  try {
+    return testOverrides(readFileSync(join(packageDir, file), 'utf8'));
+  } catch {
+    return new Set();
+  }
+}
+
+/**
+ * Check 5 of task A: no added test line spies on, stubs or replaces a built-in or switches the code's mode; it may set a
+ * value the file under test reads as its own test override (GLOBALS_RULE).
+ */
+function behaviourCheck(list: CheckList, changes: readonly FileChange[], files: readonly string[], packagePath: string, overrides: ReadonlySet<string>): boolean {
   const prefix = packagePrefix(packagePath);
   const problems: string[] = [];
   for (const change of changes) {
     if (!files.includes(change.path.slice(prefix.length))) continue;
-    for (const spy of implementationSpies(change.addedLines)) problems.push(`${change.path}: \`${spy.text}\` ${spy.what}`);
+    for (const spy of implementationSpies(change.addedLines, overrides)) problems.push(`${change.path}: \`${spy.text}\` ${spy.what}`);
   }
-  if (problems.length === 0) return list.add('tests_observe_behaviour', 'passed', 'no new test spies on, stubs or replaces a global or a built-in');
+  const allowed = overrides.size === 0 ? '' : ` (it may set the file's own test overrides: ${[...overrides].sort((a, b) => a.localeCompare(b)).join(', ')})`;
+  if (problems.length === 0) {
+    return list.add('tests_observe_behaviour', 'passed', `no new test spies on, stubs or replaces a built-in or switches the code's mode${allowed}`);
+  }
   return list.add(
     'tests_observe_behaviour',
     'failed',
-    `${problems.join('; ')}. A test must catch a mutant through the code's inputs and outputs; a mutant no test can catch that way is possibly harmless: leave it, and it goes to a person`,
+    `${problems.join('; ')}. ${GLOBALS_RULE} A test must catch a mutant through the code's inputs and outputs; a mutant no test can catch that way is possibly harmless: leave it, and it goes to a person`,
   );
 }
 
@@ -364,7 +385,7 @@ export async function proveTaskA(input: ProveTaskAInput): Promise<ProverVerdict>
     return finish('A', input, list, changes);
   }
   const files = changedTestFiles(changes, input.packagePath);
-  behaviourCheck(list, changes, files, input.packagePath);
+  behaviourCheck(list, changes, files, input.packagePath, overridesOf(packageDir, input.file));
   const repeated = await repeatCheck(list, deps, input, packageDir, files);
   const suite = await suiteCheck(list, deps, input, packageDir);
   if (!repeated || !suite) {

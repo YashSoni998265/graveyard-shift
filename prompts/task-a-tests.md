@@ -25,9 +25,13 @@ Code checks these after you finish; breaking one fails the task.
   `{{file}}`, another source file, a config file, `package.json` or a lockfile.
 - At most {{max_test_lines}} test lines changed in total (added plus deleted).
 - Each mutant above must be caught by one of the tests you add or change, unless no input can tell it apart.
-- Test behaviour, not how the code is written: never spy on, stub or replace a global or a built-in (`isNaN`,
-  `Math`, `Date`, `JSON`, `RegExp.prototype`, `String.prototype`, `globalThis`, ...) to catch a mutant. Such a test
-  locks in the call it watches and fails when the code is rightly rewritten; the Prover rejects it.
+- Test behaviour, not how the code is written: never spy on, stub or replace a built-in (`isNaN`, `Math`, `Date`,
+  `JSON`, `RegExp.prototype`, `String.prototype`, `globalThis`, ...) to catch a mutant. Such a test locks in the call
+  it watches and fails when the code is rightly rewritten; the Prover rejects it.
+- You may set a value that `{{file}}` itself reads as its own test override (like Actual's `global.currentWeek`), but
+  never a global that switches the code's mode (`IS_TESTING`, `isPlaywright`, `NODE_ENV`, `ENV`), however you reach
+  it. A mutant only such a switch reaches is left for a person: say so in your summary, and what it would do in the
+  real app.
 - Your tests must pass 5 runs in a row: no timing, randomness, network or shared state.
 - The whole suite must still pass.
 - No `Stryker disable` comments, no skipped tests, no `.only`.

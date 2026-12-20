@@ -8,7 +8,8 @@ import { scriptedModel } from '@future-agi/omega-core/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Secrets } from '../../src/env.ts';
 import { NightLog, readEvents } from '../../src/log.ts';
-import { parseProverAnswer, proverAgent } from '../../src/roles/prover-agent.ts';
+import { PROVER_INSTRUCTIONS, parseProverAnswer, proverAgent } from '../../src/roles/prover-agent.ts';
+import { GLOBALS_RULE } from '../../src/guards/behaviour-tests.ts';
 import type { ProveTaskAInput, ProverVerdict } from '../../src/roles/prover.ts';
 import { NightBudget } from '../../src/state/budget.ts';
 
@@ -110,6 +111,29 @@ describe('the Prover agent', () => {
     expect(verdict.passed).toBe(false);
     expect(verdict.reasons).toEqual(['the new tests need a revision: the second test repeats the first with the same input']);
     expect(verdict.checks.at(-1)?.outcome).toBe('failed');
+  });
+
+  it("gives its own reason for each mutant that still survives, and follows the same globals rule as the check", async () => {
+    const night = log();
+    const failedA: ProverVerdict = { ...PASSED_A, passed: false, checks: [{ id: 'survivors_killed_by_new_tests', outcome: 'failed', detail: 'still not caught (Survived): src/a.ts:147:7 currentWeek ConditionalExpression: a || b → true' }], reasons: ['still not caught'] };
+    const answer = JSON.stringify({
+      reasons: ['Line 147 is reachable only by switching IS_TESTING; leave it for a person.'],
+      mutants: [
+        { mutant: 'src/a.ts:147:7 currentWeek ConditionalExpression', why: 'not equivalent: in the real app it would always show the week of 2017-01-01; tests reach it only by switching IS_TESTING' },
+        { mutant: 'no place here', why: 'dropped' },
+        { mutant: 'src/a.ts:9:1', why: '' },
+      ],
+    });
+    const agent = proverAgent({ model: 'claude-sonnet-5-5', secrets: new Secrets({}), log: night, provider: model(['run_checks'], answer, []), checks: { proveTaskA: () => Promise.resolve(failedA) } });
+    const verdict = await agent.proveTaskA(INPUT_A);
+    expect(verdict.mutantReasons).toEqual({ 'src/a.ts:147:7': 'not equivalent: in the real app it would always show the week of 2017-01-01; tests reach it only by switching IS_TESTING' });
+    expect(readEvents(night.eventsPath).find((event) => event.type === 'prover.mutant_reasons')?.data).toEqual({
+      task: 'A',
+      file: 'src/a.ts',
+      mutants: [{ mutant: 'src/a.ts:147:7', why: 'not equivalent: in the real app it would always show the week of 2017-01-01; tests reach it only by switching IS_TESTING' }],
+    });
+    expect(PROVER_INSTRUCTIONS).toContain(GLOBALS_RULE);
+    expect(parseProverAnswer('{"mutants": "nope"}')).toEqual({ reasons: [] });
   });
 
   describe('tests the Writer removes or rewrites', () => {

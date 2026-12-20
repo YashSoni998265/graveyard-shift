@@ -359,10 +359,10 @@ describe('fileJob', () => {
     };
 
     const first = await run(false);
-    expect(first.outcome.status).toBe('gave_up');
-    expect(first.outcome.reason).toMatch(/^without the replaced tests, the tests miss 2 of \d+ planted bugs \(mutants\) on line .* of src\/pricing\.ts: possibly harmless, they wait in the morning approval inbox \(npm run approve\)/);
+    expect(first.outcome.status).toBe('awaiting_approval');
+    expect(first.outcome.reason).toMatch(/^waiting for you: approve 2 mutants \(npm run approve\); without the replaced tests, the tests miss 2 of \d+ planted bugs \(mutants\) on line .* of src\/pricing\.ts: they wait in the morning approval inbox \(npm run approve\)/);
     expect(first.text).toContain('src/pricing.ts: the fix fails "discountRate > checks with isNaN as written" (test/pricing.test.ts), a test the crew added earlier that spies on the built-in isNaN: it observes how the code is written, not what it does; Writer A replaces it');
-    expect(first.text).toContain('src/pricing.ts: 2 possibly harmless mutant(s) that only the replaced tests caught (no input or output tells them apart) went to the morning approval inbox');
+    expect(first.text).toContain("src/pricing.ts: 2 mutant(s) that only the replaced tests caught (no input or output tells them apart) went to the morning approval inbox, each with the Prover's reason");
     // Writer B was not handed back for a failure only Writer A may fix.
     expect(effectCounts(first.effects)['writer:b-2:src/pricing.ts']).toBeUndefined();
     expect(effectCounts(first.effects)['writer:r-1:src/pricing.ts']).toBe(1);
@@ -380,26 +380,37 @@ describe('fileJob', () => {
     const deps = fakeNightDeps(effects, { proveA: [false] });
     const keepSurvivors = {
       ...deps,
-      // Task A fails, and its re-break still shows the boundary mutants alive.
+      // Task A fails, and its re-break still shows the boundary mutants alive; the Prover agent says why for one.
       proveTaskA: async (prove: ProveTaskAInput) => {
         const verdict = await deps.proveTaskA(prove);
         const mutants = (verdict.breakResult?.mutants ?? []).map((mutant) => (mutant.original.includes('>=') ? { ...mutant, status: 'Survived', verdict: 'not_caught' as const } : mutant));
-        return verdict.breakResult === undefined ? verdict : { ...verdict, breakResult: { ...verdict.breakResult, mutants } };
+        const mutantReasons = { 'src/pricing.ts:23:1': 'no total reaches exactly 100 through the public API' };
+        return verdict.breakResult === undefined ? verdict : { ...verdict, mutantReasons, breakResult: { ...verdict.breakResult, mutants } };
       },
     };
     const outcome = await fileJob({ ...input, approvals: inbox, repo: 'github.com/o/n', deps: keepSurvivors });
-    expect(outcome.status).toBe('gave_up');
+    // Not "gave up": the file waits for a person.
+    expect(outcome.status).toBe('awaiting_approval');
+    expect(outcome.reason).toMatch(/^waiting for you: approve 2 mutants \(npm run approve\); task A not proven/);
     const pending = await inbox.pending();
     expect(pending).toHaveLength(2);
-    expect(pending[0]?.reason).toMatch(/^possibly harmless mutant in github\.com\/o\/n: src\/pricing\.ts:23:1 discountRate EqualityOperator: /);
-    expect(readFileSync(log.logPath, 'utf8')).toContain('src/pricing.ts: 2 possibly harmless mutant(s) the new tests could not kill went to the morning approval inbox (npm run approve)');
+    expect(pending[0]?.reason).toMatch(/^mutant no test catches in github\.com\/o\/n: src\/pricing\.ts:23:1 discountRate EqualityOperator: .* \u2014 the Prover: no total reaches exactly 100 through the public API$/);
+    expect(readFileSync(log.logPath, 'utf8')).toContain("src/pricing.ts: 2 mutant(s) the new tests could not kill went to the morning approval inbox, each with the Prover's reason (npm run approve)");
+    const queued = readEvents(log.eventsPath).find((event) => event.type === 'approvals.queued');
+    expect(queued?.data?.mutants).toEqual([
+      expect.objectContaining({ why: 'no total reaches exactly 100 through the public API' }),
+      expect.objectContaining({ why: null }),
+    ]);
+    expect(readFileSync(log.logPath, 'utf8')).toContain('src/pricing.ts: awaiting_approval: waiting for you: approve 2 mutants (npm run approve)');
 
     for (const item of pending) await inbox.approve(item.id, 'yash', 'equivalent');
     const next = await jobInput();
     const again = await fileJob({ ...next.input, approvals: inbox, repo: 'github.com/o/n' });
     expect(again.status).toBe('fixed');
     expect(effectCounts(next.effects)['writer:a-1:src/pricing.ts']).toBeUndefined();
-    expect(readFileSync(next.log.logPath, 'utf8')).toMatch(/task B may start on src\/pricing\.ts: all \d+ mutants on line .* caught \(2 approved as harmless\)/);
+    expect(readFileSync(next.log.logPath, 'utf8')).toMatch(/task B may start on src\/pricing\.ts: \d+ of \d+ mutants on line .* caught, and 2 the tests miss approved by a person/);
+    const decided = readEvents(next.log.eventsPath).findLast((event) => event.type === 'startfix.decision');
+    expect(decided?.data?.approved).toHaveLength(2);
   });
 
   it('counts a mutant a person approved even when only the widened break finds it: never in task A\'s prompt or survivors', async () => {
@@ -438,7 +449,7 @@ describe('fileJob', () => {
     });
     expect(outcome.status).toBe('fixed');
     const text = readFileSync(log.logPath, 'utf8');
-    expect(text).toMatch(/the tests miss \d+ of \d+ planted bugs \(mutants\) on line .* of src\/pricing\.ts \(1 approved as harmless\)/);
+    expect(text).toMatch(/the tests miss \d+ of \d+ planted bugs \(mutants\) on line .* of src\/pricing\.ts \(1 approved by a person\)/);
     expect(survivors.length).toBeGreaterThan(0);
     expect(survivors.flat()).not.toContain('approved-widened-only');
     const taskA = readFileSync(join(input.runDir, 'files', 'practice-src-pricing', 'writer-a-1', 'task.md'), 'utf8');

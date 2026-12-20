@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { CREW_EMAIL, crewImplementationTests, implementationSpies, testNameAt, titlePattern } from '../../src/guards/behaviour-tests.ts';
+import { CREW_EMAIL, GLOBALS_RULE, crewImplementationTests, implementationSpies, testNameAt, testOverrides, titlePattern } from '../../src/guards/behaviour-tests.ts';
 
 const dirs: string[] = [];
 
@@ -46,6 +46,43 @@ describe('implementation spies', () => {
       [14, 'stubs the global fetch'],
       [15, 'replaces the built-in Math.random'],
     ]);
+  });
+
+  it("lets a test set the file's own test override, never a mode switch or a built-in (GLOBALS_RULE)", () => {
+    // Actual's months.ts reads global.currentWeek in test mode, and IS_TESTING to choose the mode.
+    const source = "if (global.IS_TESTING || Platform.isPlaywright) { return global.currentWeek || '2017-01-01'; }\nglobal.fetch(url); globalThis.isNaN(x);";
+    const overrides = testOverrides(source);
+    expect(overrides).toEqual(new Set(['currentWeek']));
+    const found = implementationSpies(
+      [
+        "global.currentWeek = '2020-02-02';",
+        "vi.stubGlobal('currentWeek', '2020-02-02');",
+        "vi.spyOn(globalThis, 'currentWeek', 'get');",
+        'global.IS_TESTING = false;',
+        '(global as any).IS_TESTING = false;',
+        'testGlobal.isPlaywright = true;',
+        "process.env.NODE_ENV = 'production';",
+        "vi.stubEnv('NODE_ENV', 'production');",
+        "global['ENV'] = 'prod';",
+        'global.fetch = vi.fn();',
+        "global.somethingElse = 'x';",
+        'if (global.IS_TESTING === false) {}',
+      ],
+      overrides,
+    );
+    expect(found.map((spy) => [spy.line, spy.what])).toEqual([
+      [4, "switches the code's mode (sets IS_TESTING)"],
+      [5, "switches the code's mode (sets IS_TESTING)"],
+      [6, "switches the code's mode (sets isPlaywright)"],
+      [7, "switches the code's mode (sets NODE_ENV)"],
+      [8, "switches the code's mode (sets NODE_ENV)"],
+      [9, "switches the code's mode (sets ENV)"],
+      [10, 'replaces the built-in fetch'],
+      [11, 'replaces the global somethingElse, which the file under test does not read as its own test override'],
+    ]);
+    // Without the file's overrides, setting currentWeek is refused like any other global.
+    expect(implementationSpies(["global.currentWeek = '2020-02-02';"]).map((spy) => spy.what)).toEqual(['replaces the global currentWeek, which the file under test does not read as its own test override']);
+    expect(GLOBALS_RULE).toContain('IS_TESTING, isPlaywright, NODE_ENV, ENV');
   });
 
   it('names the test around a line, with its describe blocks, and matches its title exactly', () => {

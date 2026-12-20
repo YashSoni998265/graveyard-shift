@@ -34,7 +34,7 @@ import {
   pushOnce,
   readProof,
 } from '../roles/gatekeeper.ts';
-import { type ProveTaskAInput, type ProveTaskBInput, type ProverInput, type ProverVerdict, gitDiffText, proveTaskA, proveTaskB } from '../roles/prover.ts';
+import { type ProveTaskAInput, type ProveTaskBInput, type ProverInput, type ProverVerdict, gitDiffText, overridesOf, proveTaskA, proveTaskB } from '../roles/prover.ts';
 import {
   MAX_HANDBACKS,
   type WriterRun,
@@ -61,11 +61,17 @@ import type { StageCheck } from './clock.ts';
 
 /** fixed: proven and committed (practice mode: no pull request); pr_ready: its pull request is green and labelled;
  * gate_pending: its pull request's checks had not finished after 20 minutes; refused: nothing to prove;
- * gave_up: the tests, the fix or the gate could not be proven, or something broke; stopped: the clock or the budget
- * ran out. */
-export type FileJobStatus = 'fixed' | 'pr_ready' | 'gate_pending' | 'refused' | 'gave_up' | 'stopped';
+ * awaiting_approval: the tests cannot catch some mutants, which wait in the approval inbox for a person ("waiting for
+ * you: approve N mutants"), not a file the crew gave up on; gave_up: the tests, the fix or the gate could not be proven,
+ * or something broke; stopped: the clock or the budget ran out. */
+export type FileJobStatus = 'fixed' | 'pr_ready' | 'gate_pending' | 'refused' | 'awaiting_approval' | 'gave_up' | 'stopped';
 
-export const FILE_STATUSES: readonly FileJobStatus[] = ['fixed', 'pr_ready', 'gate_pending', 'refused', 'gave_up', 'stopped'];
+export const FILE_STATUSES: readonly FileJobStatus[] = ['fixed', 'pr_ready', 'gate_pending', 'refused', 'awaiting_approval', 'gave_up', 'stopped'];
+
+/** The words of a file that waits on the approval inbox; the Scout and the report say the same. */
+export function waitingForApprovalText(count: number): string {
+  return `waiting for you: approve ${String(count)} mutant${count === 1 ? '' : 's'} (npm run approve)`;
+}
 
 /** What a file item returns: small, because every checkpoint copies it (design rule 3). */
 export type FileJobResult = {
@@ -328,7 +334,7 @@ class FileRun {
     let proven: { taskA: JsonObject; checked: JsonObject } | undefined;
     if (!decision.allowed) {
       const taskA = await this.stage('task-a', () => this.taskA(decision));
-      if (taskA.passed !== true) return result(this.fileId, 'gave_up', text(taskA, 'reason') ?? 'task A failed');
+      if (taskA.passed !== true) return this.notProven(taskA, 'task A failed');
       const checked = await this.stage('start-fix', () => this.startFix(decision, recordedPath(taskA, 'mutantsPath')));
       gate = readDecision(recordedPath(checked, 'decisionPath'));
       proven = { taskA, checked };
@@ -343,7 +349,7 @@ class FileRun {
       if (replaced.passed !== true) return result(this.fileId, 'gave_up', text(replaced, 'reason') ?? 'the replacement of the tests was not proven');
       const rechecked = await this.stage('start-fix-replaced', () => this.startFixAfterReplace(gate, recordedPath(replaced, 'mutantsPath')));
       const after = readDecision(recordedPath(rechecked, 'decisionPath'));
-      if (!after.allowed) return result(this.fileId, 'gave_up', after.message);
+      if (!after.allowed) return this.notProven({ ...replaced, reason: after.message }, after.message);
       taskB = await this.stage('task-b-2', () => this.taskB());
     }
     if (taskB.passed !== true) return result(this.fileId, 'gave_up', text(taskB, 'reason') ?? 'task B failed');
@@ -364,6 +370,17 @@ class FileRun {
     const status = text(pr, 'status');
     if (status === 'pr_ready' || status === 'gate_pending') return result(this.fileId, status, text(pr, 'reason'), prNumber);
     return result(this.fileId, 'gave_up', text(pr, 'reason') ?? 'the gate failed', prNumber);
+  }
+
+  /**
+   * A stage that was not proven: the file waits for a person when its last survivors wait in the approval inbox
+   * (`waiting` mutants), and gave up otherwise.
+   */
+  private notProven(stage: JsonObject, fallback: string): FileJobResult {
+    const why = text(stage, 'reason') ?? fallback;
+    const waiting = typeof stage.waiting === 'number' ? stage.waiting : 0;
+    if (waiting > 0) return result(this.fileId, 'awaiting_approval', `${waitingForApprovalText(waiting)}; ${why}`);
+    return result(this.fileId, 'gave_up', why);
   }
 
   /** Hand-backs the file used so far, by every task and the Gatekeeper (decision 9: one budget of MAX_HANDBACKS). */
@@ -505,20 +522,24 @@ class FileRun {
     // Mutants the tests miss are no refusal at Break #1: they are task A's work. After task A they stop the file.
     if (!checked.allowed && checked.reason === 'not_caught') {
       const approved = checked.inScope.filter((mutant) => mutant.verdict === 'not_caught').length - checked.notCaught.length;
-      const where = `on line ${checked.ranges.map(formatRange).join(', ')} of ${this.file}${approved > 0 ? ` (${String(approved)} approved as harmless)` : ''}`;
+      const where = `on line ${checked.ranges.map(formatRange).join(', ')} of ${this.file}${approved > 0 ? ` (${String(approved)} approved by a person)` : ''}`;
       const counts = `${String(checked.notCaught.length)} of ${String(checked.inScope.length)} planted bugs (mutants)`;
       const list = checked.notCaught.map(describeMutant).join('; ');
       let message = `the tests still miss ${counts} ${where} after task A: task B may not start: ${list}`;
       if (label === 'mutants-1') message = `the tests miss ${counts} ${where}, so Writer A writes tests that catch them first: ${list}`;
       if (label === 'after-replace') {
         message =
-          `without the replaced tests, the tests miss ${counts} ${where}: possibly harmless, they wait in the morning approval inbox ` +
+          `without the replaced tests, the tests miss ${counts} ${where}: they wait in the morning approval inbox ` +
           `(npm run approve), and task B may start once a person approves them: ${list}`;
       }
       checked = { ...checked, message };
     }
     const decision = checked;
-    this.say(decision.message, 'startfix.decision', { allowed: decision.allowed });
+    const notCaughtKeys = new Set(!decision.allowed && decision.reason === 'not_caught' ? decision.notCaught.map((mutant) => mutant.key) : []);
+    const approvedKeys = decision.allowed
+      ? decision.approved.map((mutant) => mutant.key)
+      : decision.inScope.filter((mutant) => mutant.verdict === 'not_caught' && !notCaughtKeys.has(mutant.key)).map((mutant) => mutant.key);
+    this.say(decision.message, 'startfix.decision', { allowed: decision.allowed, approved: approvedKeys });
     const decisionPath = join(this.outDir, `startfix-${label}.json`);
     writeJson(decisionPath, decision);
     return { decisionPath, decision };
@@ -615,31 +636,52 @@ class FileRun {
     const { verdict, handbacks } = await this.writerLoop('A', prompt, (attempt, run) =>
       this.deps.proveTaskA({ ...this.proverInput(`mutants-${String(attempt + 1)}`), ranges: decision.ranges, survivors: decision.notCaught, ...writerSummary(run) }),
     );
-    if (!verdict.passed) await this.fileForTheMorning(decision.notCaught, verdict.breakResult?.mutants);
+    const waiting = verdict.passed ? 0 : await this.fileForTheMorning(decision.notCaught, verdict.breakResult?.mutants, verdict.mutantReasons);
     const mutantsPath = verdict.breakResult?.summaryPath;
     if (verdict.passed && mutantsPath === undefined) {
       return { handbacks, passed: false, reason: 'task A passed without a Stryker run to check the gate against' };
     }
     const count = String(decision.notCaught.length);
-    return this.settle('A', verdict, `test(${this.file}): catch ${count} surviving mutants`, { handbacks, ...(mutantsPath === undefined ? {} : { mutantsPath }) });
+    return this.settle('A', verdict, `test(${this.file}): catch ${count} surviving mutants`, {
+      handbacks,
+      ...(waiting > 0 ? { waiting } : {}),
+      ...(mutantsPath === undefined ? {} : { mutantsPath }),
+    });
   }
 
   /**
-   * Task A could not kill these mutants: they may be harmless (equivalent). Each one Stryker still shows alive goes to
-   * the morning approval inbox, never applied by the crew itself.
+   * Task A could not kill these mutants: they may be equivalent, or out of the tests' reach. Each one Stryker still
+   * shows alive goes to the morning approval inbox with the Prover agent's own reason for it (`reasons`, by the mutant's
+   * place), never accepted by the crew itself. Returns how many wait for a person.
    */
-  private async fileForTheMorning(survivors: readonly Mutant[], now: readonly Mutant[] | undefined, why = 'the new tests could not kill'): Promise<void> {
+  private async fileForTheMorning(
+    survivors: readonly Mutant[],
+    now: readonly Mutant[] | undefined,
+    reasons: Readonly<Record<string, string>> = {},
+    why = 'the new tests could not kill',
+  ): Promise<number> {
     const inbox = this.input.approvals;
-    if (inbox === undefined || now === undefined) return;
+    if (inbox === undefined || now === undefined) return 0;
     const alive = survivors.filter((survivor) => now.some((mutant) => mutant.key === survivor.key && mutant.verdict === 'not_caught'));
-    if (alive.length === 0) return;
-    const answers = await inbox.ask(alive.map((mutant) => ({ key: mutant.key, description: describeMutant(mutant), repo: this.input.repo ?? 'practice' })));
+    if (alive.length === 0) return 0;
+    const questions = alive.map((mutant) => {
+      const reason = reasons[`${mutant.file}:${String(mutant.start.line)}:${String(mutant.start.column)}`];
+      return { key: mutant.key, description: describeMutant(mutant), repo: this.input.repo ?? 'practice', ...(reason === undefined ? {} : { why: reason }) };
+    });
+    const answers = await inbox.ask(questions);
     const queued = answers.filter((answer) => answer.status === 'queued');
     this.say(
-      `${this.file}: ${String(queued.length)} possibly harmless mutant(s) ${why} went to the morning approval inbox (npm run approve); the crew never accepts them itself`,
+      `${this.file}: ${String(queued.length)} mutant(s) ${why} went to the morning approval inbox, each with the Prover's reason (npm run approve); the crew never accepts them itself`,
       'approvals.queued',
-      { keys: queued.map((answer) => answer.key), requests: queued.map((answer) => answer.requestId ?? '') },
+      {
+        keys: queued.map((answer) => answer.key),
+        requests: queued.map((answer) => answer.requestId ?? ''),
+        mutants: questions
+          .filter((question) => queued.some((answer) => answer.key === question.key))
+          .map((question) => ({ key: question.key, description: question.description, why: question.why ?? null })),
+      },
     );
+    return queued.length;
   }
 
   /**
@@ -674,7 +716,7 @@ class FileRun {
   private async brokenCrewTests(): Promise<ImplementationTest[]> {
     const { settings } = this.input;
     if (this.deps.brokenCrewTests !== undefined) return this.deps.brokenCrewTests({ workDir: this.input.workDir, packagePath: settings.packagePath });
-    const candidates = await crewImplementationTests(this.input.workDir, settings.packagePath);
+    const candidates = await crewImplementationTests(this.input.workDir, settings.packagePath, overridesOf(this.packageDir, this.file));
     const broken: ImplementationTest[] = [];
     for (const test of candidates) {
       const runs = await runTestsRepeatedly({
@@ -705,7 +747,7 @@ class FileRun {
     });
     const { verdict: proven, handbacks } = await this.writerLoop('A', prompt, async (attempt, run) => {
       const verdict = await this.deps.proveTaskA({ ...this.proverInput(`mutants-r-${String(attempt)}`), ranges: gate.ranges, survivors: [], ...writerSummary(run) });
-      const still = (this.deps.brokenCrewTests === undefined ? await crewImplementationTests(this.input.workDir, settings.packagePath) : []).filter((test) =>
+      const still = (this.deps.brokenCrewTests === undefined ? await crewImplementationTests(this.input.workDir, settings.packagePath, overridesOf(this.packageDir, this.file)) : []).filter((test) =>
         broken.some((old) => old.file === test.file && old.name === test.name),
       );
       if (still.length === 0) return verdict;
@@ -717,10 +759,11 @@ class FileRun {
     const names = broken.map((test) => `"${test.title}"`).join(', ');
     const settled = await this.settle('A', proven, `test(${this.file}): replace ${String(broken.length)} test(s) that observed how the code is written (${names})`, { handbacks, ...(mutantsPath === undefined ? {} : { mutantsPath }) }, 'task-a-replace.diff');
     if (settled.passed === true) {
-      // What only the replaced tests caught is possibly harmless: a person decides, never the crew.
+      // What only the replaced tests caught goes to a person, never decided by the crew.
       const now = proven.breakResult?.mutants ?? [];
       const uncaught = now.filter((mutant) => mutant.verdict === 'not_caught');
-      await this.fileForTheMorning(uncaught, now, 'that only the replaced tests caught (no input or output tells them apart)');
+      const waiting = await this.fileForTheMorning(uncaught, now, proven.mutantReasons, 'that only the replaced tests caught (no input or output tells them apart)');
+      return waiting > 0 ? { ...settled, waiting } : settled;
     }
     return settled;
   }

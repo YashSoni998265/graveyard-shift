@@ -20,6 +20,7 @@ import type { NightLog } from '../log.ts';
 import { type NightBudget, anthropicModel } from '../state/budget.ts';
 import { NO_TRACING, type Tracing } from '../tracing.ts';
 import type { FileChange } from '../guards/diff-guard.ts';
+import { GLOBALS_RULE } from '../guards/behaviour-tests.ts';
 import { type ProveTaskAInput, type ProveTaskBInput, type ProverCheck, type ProverVerdict, changedTestFiles, proveTaskA, proveTaskB } from './prover.ts';
 import { contentText } from './scout.ts';
 
@@ -38,15 +39,20 @@ export const PROVER_INSTRUCTIONS = [
   'reason, and say whether the removal is right: what the removed lines checked is still checked by a test that remains',
   '(name it), or it was a check of how the code is written that no input or output can show. Call it wrong when a',
   'behaviour the code must keep is no longer checked, or when the reason does not hold. Tests must check behaviour through the',
-  "code's inputs and outputs, not how it is written: ask for a revision of any test that spies on, stubs or replaces a",
-  'global or a built-in (isNaN, Math, Date, RegExp.prototype, String.prototype, globalThis, ...) or asserts which calls',
-  'the code makes, and say why: it locks in the very call a fix may rightly change. A mutant no test can catch through',
-  'inputs and outputs is possibly harmless and goes to a person, never to such a test. Ask for a revision only for a real',
-  'problem, never for style preferences. When a check failed, write the hand-back reasons for the Writer: one short,',
-  'actionable sentence per problem, naming the file, line or mutant the check names; never invent facts.',
+  `code's inputs and outputs, not how it is written. ${GLOBALS_RULE} This is the same rule as the tests_observe_behaviour`,
+  'check: never judge differently. Ask for a revision of any test that breaks it, or asserts which calls the code makes,',
+  'and say why: it locks in the very call a fix may rightly change. A mutant no test can catch through inputs and outputs',
+  'goes to a person, never to such a test. Ask for a revision only for a real problem, never for style preferences. When a',
+  'check failed, write the hand-back reasons for the Writer: one short, actionable sentence per problem, naming the file,',
+  'line or mutant the check names; never invent facts. When mutants still survive after the checks, give "mutants": one',
+  'entry per surviving mutant, named by its place as the checks show it (file:line:column), saying why no test catches it',
+  'and what it would do in the real app if it were the code. Call a mutant equivalent only when no input could ever tell',
+  'it apart; when the tests could reach it only by switching the code\'s mode, say exactly that, and what the change would',
+  'do to the real app. A person reads this when deciding whether to approve the mutant.',
   'Answer with JSON only, no code fence: {"reasons": ["..."], "review": {"verdict": "ok" | "revise", "notes": ["..."]},',
-  '"removal": {"verdict": "right" | "wrong", "why": "..."}}. Give "review" only for task A; give "removal" only when',
-  'read_test_changes shows removed lines; give "reasons" only when a check failed.',
+  '"removal": {"verdict": "right" | "wrong", "why": "..."}, "mutants": [{"mutant": "src/a.ts:12:5", "why": "..."}]}.',
+  'Give "review" only for task A; give "removal" only when read_test_changes shows removed lines; give "reasons" only',
+  'when a check failed; give "mutants" only when mutants still survive.',
 ].join(' ');
 
 export interface ProverAgentOptions {
@@ -69,6 +75,24 @@ interface AgentAnswer {
   readonly review?: { readonly verdict: 'ok' | 'revise'; readonly notes: string[] };
   /** Whether the test lines the Writer removed or rewrote were rightly removed. */
   readonly removal?: { readonly verdict: 'right' | 'wrong'; readonly why: string };
+  /** Why each mutant that still survives is not caught, by its place (`src/a.ts:12:5`). */
+  readonly mutants?: Readonly<Record<string, string>>;
+}
+
+/** `src/a.ts:12:5` from an agent's `"mutant"` field, which may carry the rest of the mutant's line after its place. */
+const MUTANT_PLACE = /^\s*([^\s:]+:\d+:\d+)/;
+
+function mutantReasons(value: unknown): Record<string, string> | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const reasons: Record<string, string> = {};
+  for (const entry of value) {
+    if (typeof entry !== 'object' || entry === null) continue;
+    const { mutant, why } = entry as { mutant?: unknown; why?: unknown };
+    const place = typeof mutant === 'string' ? MUTANT_PLACE.exec(mutant)?.[1] : undefined;
+    if (place === undefined || typeof why !== 'string' || why.trim() === '') continue;
+    reasons[place] = oneLine(why, MAX_REASON_CHARS);
+  }
+  return Object.keys(reasons).length === 0 ? undefined : reasons;
 }
 
 function oneLine(text: string, max: number): string {
@@ -92,7 +116,8 @@ export function parseProverAnswer(text: string): AgentAnswer {
     parsed = undefined;
   }
   if (typeof parsed !== 'object' || parsed === null) return { reasons: [] };
-  const record = parsed as { reasons?: unknown; review?: unknown; removal?: unknown };
+  const record = parsed as { reasons?: unknown; review?: unknown; removal?: unknown; mutants?: unknown };
+  const mutants = mutantReasons(record.mutants);
   const review = typeof record.review === 'object' && record.review !== null ? (record.review as { verdict?: unknown; notes?: unknown }) : undefined;
   const verdict = review?.verdict === 'revise' || review?.verdict === 'ok' ? review.verdict : undefined;
   const removal = typeof record.removal === 'object' && record.removal !== null ? (record.removal as { verdict?: unknown; why?: unknown }) : undefined;
@@ -101,6 +126,7 @@ export function parseProverAnswer(text: string): AgentAnswer {
     reasons: strings(record.reasons),
     ...(verdict === undefined ? {} : { review: { verdict, notes: strings(review?.notes) } }),
     ...(removalVerdict === undefined ? {} : { removal: { verdict: removalVerdict, why: typeof removal?.why === 'string' ? oneLine(removal.why, MAX_REASON_CHARS) : '' } }),
+    ...(mutants === undefined ? {} : { mutants }),
   };
 }
 
@@ -233,6 +259,14 @@ export function proverAgent(options: ProverAgentOptions): {
       log?.say('prover', `the Prover agent (${options.model}) wrote ${String(answer.reasons.length)} hand-back reason(s) for task ${task} on ${file}: ${answer.reasons.join(' / ')}`, {
         type: 'prover.agent_reasons',
         data: { task, file, reasons: answer.reasons },
+      });
+    }
+    if (!verdict.passed && answer.mutants !== undefined) {
+      result = { ...result, mutantReasons: answer.mutants };
+      const list = Object.entries(answer.mutants).map(([place, why]) => ({ mutant: place, why }));
+      log?.say('prover', `the Prover agent's reason for each mutant that still survives in ${file}: ${list.map((item) => `${item.mutant}: ${item.why}`).join(' / ')}`, {
+        type: 'prover.mutant_reasons',
+        data: { task, file, mutants: list },
       });
     }
     if (task !== 'A') return result;

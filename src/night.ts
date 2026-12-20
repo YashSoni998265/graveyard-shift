@@ -46,6 +46,7 @@ import { type GitHubPort, type SonarPort, labelReady } from './roles/gatekeeper.
 import { proverAgent } from './roles/prover-agent.ts';
 import { type ScoutPlan, type ScoutPlanFile, type ScoutSources, type ScoutTarget, omegaReasonWriter, scout } from './roles/scout.ts';
 import { APPROVALS_FILE, ApprovalInbox } from './state/approvals.ts';
+import { type MorningReportOptions, type MorningReportResult, describeReport, writeMorningReport } from './report/morning-report.ts';
 import { NightBudget, spentSince as spentSinceInBudget } from './state/budget.ts';
 import { INTENT_JOURNAL_FILE, IntentJournal } from './state/journal.ts';
 import { type StageJournal, RedoCounter, journalDir, openFileJournal, openStepJournal } from './state/file-journal.ts';
@@ -135,6 +136,8 @@ export interface NightDeps extends FileJobDeps {
   readonly crewCommit: () => Promise<CrewCommit>;
   /** The commit a survey work folder is at; git by default. */
   readonly surveyCommitOf: (workDir: string) => Promise<string>;
+  /** Writes the morning report (the Reporter agent, Discord, the voice note); tests keep it to the facts. */
+  readonly writeReport: (options: MorningReportOptions) => Promise<MorningReportResult>;
 }
 
 /** The secrets a dry run needs: SonarQube's Web API and the Scout's model. A real night needs the same; GITHUB_TOKEN
@@ -491,8 +494,14 @@ function realScoutSources(ctx: NightContext): ScoutSources {
     openIssues: (project) => sonar.openIssues(project),
     fileMeasures: (project) => sonar.fileMeasures(project),
     openPullRequests: (repo) => openPullRequests(repo),
+    ...(ctx.approvals === undefined ? {} : { pendingApprovals: (repo: string) => pendingCounts(ctx.approvals as ApprovalInbox, repo) }),
     writeReasons: omegaReasonWriter(ctx.secrets, { budget: ctx.budget, tracing: ctx.tracing }),
   };
+}
+
+/** How many mutants of each file of `repo` wait in the approval inbox. */
+async function pendingCounts(inbox: ApprovalInbox, repo: string): Promise<Map<string, number>> {
+  return new Map([...(await inbox.pendingByFile(repo))].map(([file, items]) => [file, items.length]));
 }
 
 /** Whether tonight ranks files for the survey: a night, a dry run (the plan only), or a test run on a survey-only target. */
@@ -902,8 +911,8 @@ async function reportStep(ctx: NightContext, args: Readonly<Record<string, unkno
     ctx.log.say(
       'reporter',
       `${count(files.length, 'file')}: ${count(counts.pr_ready, 'pull request')} ready, ${String(counts.gate_pending)} gate pending, ` +
-        `${String(counts.refused)} refused, ${String(counts.gave_up)} gave up, ${String(counts.stopped)} stopped; ${pullRequestsText(files)} ` +
-        '(the morning report comes in docs/plan.md §5 step 11)',
+        `${String(counts.refused)} refused, ${String(counts.awaiting_approval)} waiting for a person's approval, ${String(counts.gave_up)} gave up, ` +
+        `${String(counts.stopped)} stopped; ${pullRequestsText(files)}`,
       {
         type: 'report.summary',
         data: { files: files.length, ...counts, prs: files.flatMap((file) => (file.prNumber === undefined ? [] : [{ fileId: file.fileId, prNumber: file.prNumber, status: file.status }])) },
@@ -924,15 +933,42 @@ async function reportStep(ctx: NightContext, args: Readonly<Record<string, unkno
   ctx.log.say(
     'reporter',
     `${String(files.length)} files: ${String(counts.fixed)} fixed, ${String(counts.refused)} refused, ` +
-      `${String(counts.gave_up)} gave up, ${String(counts.stopped)} stopped (the morning report comes in docs/plan.md §5 step 11)`,
+      `${String(counts.awaiting_approval)} waiting for a person's approval, ${String(counts.gave_up)} gave up, ${String(counts.stopped)} stopped`,
     { type: 'report.summary', data: { files: files.length, ...counts } },
   );
   const output = { files: files.length, ...counts };
   return finishReport(ctx, output);
 }
 
-/** The report's last lines: the survey, whether work ran out, and how long the night ran. */
-function finishReport(ctx: NightContext, output: StepOutput): StepOutput {
+/**
+ * The morning report itself (docs/morning-report.md), after the night's own last lines: written to the run folder and
+ * posted to Discord when the webhook is set. A dry run has nothing to report. It never fails the night.
+ */
+async function morningReport(ctx: NightContext): Promise<void> {
+  if (ctx.mode === 'dry-run') return;
+  const webhookEnv = ctx.config.report.discord_webhook_env;
+  try {
+    const result = await (ctx.deps.writeReport ?? writeMorningReport)({
+      runDir: ctx.runDir,
+      secrets: ctx.secrets,
+      model: ctx.config.models.reporter,
+      webhookEnv,
+      budget: ctx.budget,
+      tracing: ctx.tracing,
+      ...(ctx.approvals === undefined ? {} : { inbox: ctx.approvals }),
+      post: !ctx.practice,
+    });
+    ctx.log.say('reporter', describeReport(result, webhookEnv), {
+      type: 'report.written',
+      data: { path: result.path, words: result.wordsBy, posted: result.posted?.ok ?? false, voice: result.voice?.made ?? false },
+    });
+  } catch (error) {
+    ctx.log.say('reporter', `the morning report could not be written: ${error instanceof Error ? error.message : String(error)}`, { type: 'report.failed' });
+  }
+}
+
+/** The report's last lines: the survey, whether work ran out, and how long the night ran; then the morning report. */
+async function finishReport(ctx: NightContext, output: StepOutput): Promise<StepOutput> {
   const survey = surveyOf(ctx);
   const results = ctx.mode === 'real' && survey !== undefined ? survey.results() : [];
   if (results.length > 0 && survey !== undefined) {
@@ -962,6 +998,7 @@ function finishReport(ctx: NightContext, output: StepOutput): StepOutput {
     type: 'report.times',
     data: { ranMs: times.ranMs, activeMs: times.activeMs, longestGapMs: times.longestGapMs, end: ctx.window.end.toISOString() },
   });
+  await morningReport(ctx);
   ctx.steps.finish('report', output);
   return output;
 }

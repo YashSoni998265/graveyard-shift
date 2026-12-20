@@ -370,6 +370,27 @@ describe('scout', () => {
     expect(readFileSync(join(runDir, 'plan.md'), 'utf8')).toContain("# Tonight's plan\n");
   });
 
+  it('skips a file whose mutants wait in the approval inbox, as it skips one with an open crew pull request', async () => {
+    const runDir = fresh();
+    const log = new NightLog({ dir: runDir });
+    const asked: string[] = [];
+    const { sources } = fakeSources({
+      pendingApprovals: (repo) => {
+        asked.push(repo);
+        return Promise.resolve(new Map(repo.endsWith('/a') ? [['src/big.ts', 4]] : []));
+      },
+    });
+    const { plan } = await scout({ targets: targets(), sources, runDir, log, dryRun: false });
+    expect(asked).toEqual(['github.com/o/a', 'github.com/o/b']);
+    expect(plan.files.map((item) => item.fileId)).toEqual(['b-lib-mid']);
+    expect(plan.skipped.filter((skip) => skip.why.startsWith('waiting for you')).map((skip) => [skip.key, skip.why])).toEqual([
+      ['A1', 'waiting for you: approve 4 mutants (npm run approve)'],
+      ['A2', 'waiting for you: approve 4 mutants (npm run approve)'],
+    ]);
+    expect(readFileSync(log.logPath, 'utf8')).toContain('src/big.ts (github.com/o/a): waiting for you: approve 4 mutants (npm run approve): not planned again until a person decides');
+    expect(readEvents(log.eventsPath).find((event) => event.type === 'scout.waiting_approval')?.data).toEqual({ repo: 'github.com/o/a', file: 'src/big.ts', mutants: 4 });
+  });
+
   it('writes an empty plan when there is nothing to do, and says when SonarQube has no coverage', async () => {
     const runDir = fresh();
     const log = new NightLog({ dir: runDir });

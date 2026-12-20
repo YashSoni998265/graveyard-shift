@@ -61,6 +61,35 @@ export interface MutantQuestion {
   readonly description: string;
   /** github.com/OWNER/NAME, or `practice`. */
   readonly repo: string;
+  /** The Prover agent's reason no test catches it, and what it would do in the real app. */
+  readonly why?: string;
+}
+
+/** The request's reason: what a person reads in `npm run approve`, and how the Scout finds the file it waits on. */
+export function requestReason(mutant: MutantQuestion): string {
+  const why = mutant.why === undefined || mutant.why.trim() === '' ? '' : ` — the Prover: ${mutant.why.trim()}`;
+  return `mutant no test catches in ${mutant.repo}: ${mutant.description}${why}`;
+}
+
+/** The repo and file a request's reason names (also the older "possibly harmless mutant in …" wording). */
+const REASON_FILE = /^(?:possibly harmless mutant|mutant no test catches) in (\S+): ([^\s:]+):\d+:\d+/;
+
+export function reasonFile(reason: string): { repo: string; file: string } | undefined {
+  const match = REASON_FILE.exec(reason);
+  return match === null ? undefined : { repo: match[1] ?? '', file: match[2] ?? '' };
+}
+
+/** Where one mutant's request stands: still waiting, or decided by a person (who, when and why). */
+export interface MutantDecision {
+  readonly key: string;
+  readonly requestId: string;
+  readonly status: 'pending' | 'approved' | 'denied' | 'expired' | 'other';
+  /** What the night filed: the mutant and the Prover's reason. */
+  readonly requestReason: string;
+  readonly reviewer?: string;
+  /** The person's own reason. */
+  readonly reason?: string;
+  readonly decidedAt?: string;
 }
 
 export interface Asked {
@@ -111,7 +140,7 @@ export class ApprovalInbox {
     for (const mutant of mutants) {
       try {
         await assertToolPermissionGrant(this.controller, acceptMutantTool, { mutantKey: mutant.key }, CONTEXT, {
-          reason: `possibly harmless mutant in ${mutant.repo}: ${mutant.description}`,
+          reason: requestReason(mutant),
         });
         answers.push({ key: mutant.key, status: 'approved' });
       } catch (error) {
@@ -129,6 +158,40 @@ export class ApprovalInbox {
       .filter((request) => request.toolName === ACCEPT_MUTANT)
       .sort((a, b) => a.requestedAt.localeCompare(b.requestedAt))
       .map((request) => ({ id: request.id, mutantKey: mutantKeyOf(request), reason: request.reason, requestedAt: request.requestedAt }));
+  }
+
+  /** The pending requests of one repo, by the file they wait on (relative to the package folder). */
+  async pendingByFile(repo: string): Promise<Map<string, PendingApproval[]>> {
+    const byFile = new Map<string, PendingApproval[]>();
+    for (const item of await this.pending()) {
+      const where = reasonFile(item.reason);
+      if (where?.repo !== repo) continue;
+      byFile.set(where.file, [...(byFile.get(where.file) ?? []), item]);
+    }
+    return byFile;
+  }
+
+  /** Where each mutant's newest request stands; a key never asked about is left out. */
+  async decisions(keys: Iterable<string>): Promise<Map<string, MutantDecision>> {
+    const wanted = new Set(keys);
+    const requests = await this.controller.store.listRequests({ toolName: ACCEPT_MUTANT });
+    const found = new Map<string, MutantDecision>();
+    for (const request of [...requests].sort((a, b) => a.requestedAt.localeCompare(b.requestedAt))) {
+      const key = mutantKeyOf(request);
+      if (!wanted.has(key)) continue;
+      const known = ['pending', 'approved', 'denied', 'expired'] as const;
+      const status = (known as readonly string[]).includes(request.status) ? (request.status as MutantDecision['status']) : 'other';
+      found.set(key, {
+        key,
+        requestId: request.id,
+        status,
+        requestReason: request.reason,
+        ...(request.reviewerId === undefined ? {} : { reviewer: request.reviewerId }),
+        ...(request.decisionReason === undefined ? {} : { reason: request.decisionReason }),
+        ...(request.decidedAt === undefined ? {} : { decidedAt: request.decidedAt }),
+      });
+    }
+    return found;
   }
 
   async approve(id: string, reviewerId: string, reason: string): Promise<void> {
