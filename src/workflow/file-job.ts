@@ -55,7 +55,7 @@ import { type SonarIssue, rangesForIssues } from '../tools/issues.ts';
 import { type LineRange, formatRange } from '../tools/source.ts';
 import { type Mutant, type TestRunner, describeMutant } from '../tools/stryker.ts';
 import { commandWithEnv, runTestsRepeatedly } from '../tools/tests.ts';
-import { minimalEnv } from '../tools/process.ts';
+import { type EnvSettings, minimalEnv } from '../tools/process.ts';
 import { type Pause, NO_PAUSE } from './drill.ts';
 import type { StageCheck } from './clock.ts';
 
@@ -103,7 +103,7 @@ export interface FileJobSettings {
   readonly sonarProject?: string;
   readonly strykerTimeoutMs?: number;
   /** The target's environment settings (`env` in graveyard.yml) for its tests and Stryker; absent in practice mode. */
-  readonly env?: Readonly<Record<string, string>>;
+  readonly env?: EnvSettings;
 }
 
 /** The crew a file job calls; tests replace them with fakes. */

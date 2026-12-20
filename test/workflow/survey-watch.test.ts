@@ -68,6 +68,14 @@ describe('the survey plan', () => {
     expect(ranked[0]?.fileId).toBe('n-survey-src-b');
   });
 
+  it('leaves out files in excluded_paths', () => {
+    const measures = new Map(
+      ['src/helper/adapter/index.ts', 'src/helper/adapters.ts', 'src/legacy.ts', 'src/hono.ts'].map((path) => [`packages/core/${path}`, { path: `packages/core/${path}`, cognitiveComplexity: 9 }]),
+    );
+    const excluding = { ...TARGET, config: { ...TARGET.config, excluded_paths: ['src/helper/adapter', 'src/legacy.ts'] } };
+    expect(surveyCandidates(excluding, measures).map((item) => item.file).sort()).toEqual(['src/helper/adapters.ts', 'src/hono.ts']);
+  });
+
   it('finds the weakest spots and the mutation score', () => {
     const mutants = [mutant('a.ts', 'f', 3, 'Survived', 1), mutant('a.ts', 'f', 5, 'NoCoverage', 2), mutant('a.ts', 'g', 9, 'Survived', 3), mutant('a.ts', 'g', 9, 'Killed', 4), mutant('a.ts', 'h', 1, 'CompileError', 5)];
     expect(weakSpots(mutants).map((spot) => [spot.functionName, spot.notCaught, spot.lines])).toEqual([

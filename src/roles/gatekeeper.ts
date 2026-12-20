@@ -20,6 +20,7 @@ import type { NotFixed } from '../guards/claims.ts';
 import type { IntentJournal } from '../state/journal.ts';
 import { fetchBranch, git, headSha, isAncestor, pushBranch, remoteBranchSha } from '../tools/git.ts';
 import type { CommitCheck, GitHubRepo, PullRequestRef } from '../tools/github.ts';
+import type { EnvSettings } from '../tools/process.ts';
 import { type SonarIssue, issueRange } from '../tools/issues.ts';
 import { type QualityGate, type SonarQubeClient, describeCondition } from '../tools/sonarqube.ts';
 import { type LineRange, formatRange, mergeRanges } from '../tools/source.ts';
@@ -136,7 +137,7 @@ export interface ProofInput {
   readonly afterFixPath?: string;
   /** `test_command` from the settings, and the target's env settings. */
   readonly testCommand: string;
-  readonly env?: Readonly<Record<string, string>>;
+  readonly env?: EnvSettings;
 }
 
 export interface Tally {
@@ -247,7 +248,7 @@ export function thirtySecondCheck(options: {
   readonly newTestFiles: readonly string[];
   readonly packagePath: string;
   readonly testCommand: string;
-  readonly env?: Readonly<Record<string, string>>;
+  readonly env?: EnvSettings;
 }): ThirtySecondCheck | undefined {
   const missedBefore = new Set(options.before.filter((mutant) => mutant.verdict === 'not_caught').map((mutant) => mutant.key));
   const prefix = options.packagePath === '.' ? '' : `${options.packagePath}/`;

@@ -64,6 +64,11 @@ describe('commandWithEnv', () => {
     expect(commandWithEnv('npx jest')).toBe('npx jest');
   });
 
+  it('unsets the variables the settings leave out, with env -u', () => {
+    expect(commandWithEnv('npx vitest run', { NO_COLOR: null })).toBe('env -u NO_COLOR npx vitest run');
+    expect(commandWithEnv('npx jest', { NO_COLOR: null, TZ: 'UTC', FORCE_COLOR: null })).toBe('env -u NO_COLOR -u FORCE_COLOR TZ=UTC npx jest');
+  });
+
   it('quotes values a shell would split or expand', () => {
     expect(commandWithEnv('npx jest', { NAME: 'a b' })).toBe("NAME='a b' npx jest");
     expect(commandWithEnv('npx jest', { NAME: "it's $HOME" })).toBe(String.raw`NAME='it'\''s $HOME' npx jest`);

@@ -46,6 +46,13 @@ describe('minimalEnv', () => {
   it('adds extra variables last', () => {
     expect(minimalEnv({}, { CI: 'false', EXTRA: '1' })).toEqual({ CI: 'false', FORCE_COLOR: '0', NO_COLOR: '1', EXTRA: '1' });
   });
+
+  it('leaves out the variables extra sets to null, even the crew\'s own (a target whose tests need colours)', () => {
+    const env = minimalEnv({ PATH: '/bin', LANG: 'C' }, { NO_COLOR: null, LANG: null, TZ: 'UTC' });
+    expect(env).toEqual({ PATH: '/bin', CI: 'true', FORCE_COLOR: '0', TZ: 'UTC' });
+    // Hono checks whether NO_COLOR is there at all, not its value.
+    expect('NO_COLOR' in env).toBe(false);
+  });
 });
 
 describe('runProcess', () => {

@@ -11,7 +11,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { z } from 'zod';
-import { type ProcessResult, minimalEnv, runProcess } from './process.ts';
+import { CREW_VITEST_CONFIG } from '../config.ts';
+import { type EnvSettings, type ProcessResult, minimalEnv, runProcess } from './process.ts';
 import { type LineRange, type Position, formatRange, functionNamer, mergeRanges, textBetween } from './source.ts';
 
 /** The Stryker version the crew is built and tested against (practice/package.json pins the same). */
@@ -197,10 +198,23 @@ export function mutateArg(file: string, ranges: readonly LineRange[]): string {
   return merged.map((range) => `${file}:${String(range.startLine)}-${String(range.endLine)}`).join(',');
 }
 
-/** The Stryker config the crew writes for each run; `--mutate` is passed on the command line. */
-export function strykerConfig(testRunner: TestRunner, reportPath: string): Record<string, unknown> {
+/**
+ * The Vitest settings Stryker should load in `cwd`: the crew's own (CREW_VITEST_CONFIG, written by npm run target-ci from
+ * the target's `vitest` settings) when the package folder has them, so Stryker runs the same tests as test_command;
+ * undefined otherwise (Vitest finds the target's own).
+ */
+export function crewVitestConfigIn(cwd: string, testRunner: TestRunner): string | undefined {
+  return testRunner === 'vitest' && existsSync(join(cwd, CREW_VITEST_CONFIG)) ? CREW_VITEST_CONFIG : undefined;
+}
+
+/**
+ * The Stryker config the crew writes for each run; `--mutate` is passed on the command line. `vitestConfigFile` is
+ * relative to the package folder, so it also resolves in Stryker's sandbox copy of it.
+ */
+export function strykerConfig(testRunner: TestRunner, reportPath: string, vitestConfigFile?: string): Record<string, unknown> {
   return {
     testRunner,
+    ...(vitestConfigFile === undefined ? {} : { vitest: { configFile: vitestConfigFile } }),
     coverageAnalysis: 'perTest',
     // progress-append-only prints `12/30 tested (3 survived, 0 timed out)` every 10 s: the survey's progress lines.
     reporters: ['json', 'progress-append-only'],
@@ -336,7 +350,7 @@ export interface RunStrykerOptions {
   readonly label: string;
   readonly timeoutMs?: number;
   /** The target's environment settings (`env` in graveyard.yml), added to the minimal environment. */
-  readonly env?: Readonly<Record<string, string>>;
+  readonly env?: EnvSettings;
   /** Gets Stryker's progress as it prints it (about every 10 s once mutants are being tested). */
   readonly onProgress?: (progress: StrykerProgress) => void;
 }
@@ -392,7 +406,8 @@ export async function runStryker(options: RunStrykerOptions): Promise<StrykerRun
   mkdirSync(outDir, { recursive: true });
   const reportPath = join(outDir, `${options.label}.report.json`);
   const configPath = join(outDir, `${options.label}.stryker.json`);
-  writeFileSync(configPath, `${JSON.stringify(strykerConfig(options.testRunner, reportPath), null, 2)}\n`);
+  const config = strykerConfig(options.testRunner, reportPath, crewVitestConfigIn(options.cwd, options.testRunner));
+  writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
 
   const onProgress = options.onProgress;
   let pending = '';

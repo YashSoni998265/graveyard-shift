@@ -1,17 +1,22 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { type GraveyardConfig, loadConfig, validateConfig } from '../../src/config.ts';
+import { CONFIG_ROOT, CREW_VITEST_CONFIG, type GraveyardConfig, loadConfig, validateConfig } from '../../src/config.ts';
+import { repoTempDir } from '../helpers/repo-tmp.ts';
 import { STRYKER_VERSION } from '../../src/tools/stryker.ts';
 import {
   CONVERTER_PATH,
   CONVERTER_TARGET_PATH,
+  STRYKER_CONFIG_TARGET_PATH,
   TargetCiError,
   WORKFLOW_TARGET_PATH,
   coverageCommand,
+  crewVitestConfig,
   fillTemplate,
+  findVitestConfig,
   renderTargetCi,
   targetCiFiles,
   templateValues,
@@ -29,6 +34,8 @@ afterAll(() => {
 });
 
 const CRON_PARSER = loadConfig('targets/cron-parser.yml');
+/** The crew's own Vitest, which runs the crew's Vitest settings in the test below as a target's would. */
+const VITEST_CLI = join(CONFIG_ROOT, 'node_modules', 'vitest', 'vitest.mjs');
 
 function withSettings(changes: Partial<Record<keyof GraveyardConfig, unknown>>): GraveyardConfig {
   return validateConfig({ ...CRON_PARSER, ...changes });
@@ -199,6 +206,12 @@ describe('renderTargetCi for other targets', () => {
     expect(step(flow, 'Install Stryker').run).toContain('@stryker-mutator/vitest-runner@');
   });
 
+  it('sets no variable the settings leave out (null): the runners set neither NO_COLOR nor FORCE_COLOR', () => {
+    const flow = workflow(withSettings({ env: { NO_COLOR: null, TZ: 'UTC' } }));
+    expect(flow.env).toEqual({ TZ: 'UTC' });
+    expect(workflow(withSettings({ env: { NO_COLOR: null } })).env).toEqual({});
+  });
+
   it('quotes commands, branch names and env values so YAML reads them back unchanged', () => {
     const flow = workflow(withSettings({ install_command: 'npm ci # with: colon', base_branch: 'release/1.x', env: { NAME: 'a: "b" # c' } }));
     expect(step(flow, 'Install').run).toBe('npm ci # with: colon');
@@ -236,6 +249,90 @@ describe('fillTemplate', () => {
     expect(coverageCommand('npx jest', 'jest')).toContain('--coverageReporters=lcov');
     expect(coverageCommand('npx vitest run', 'vitest')).toContain('--coverage.reporter=lcov');
   });
+});
+
+describe('a target with vitest settings (Hono: only its main project, without the tests that need a build)', () => {
+  const HONO = validateConfig({
+    ...CRON_PARSER,
+    repo: 'github.com/YashSoni998265/hono',
+    test_runner: 'vitest',
+    test_command: `npx vitest run --config ${CREW_VITEST_CONFIG}`,
+    env: {},
+    vitest: { projects: ['main'], exclude: ['build/**'] },
+  });
+
+  it('runs the coverage with the test command as it is, and gives Stryker its settings file', () => {
+    const flow = workflow(HONO);
+    expect(step(flow, 'Tests with coverage (lcov)').run).toBe(
+      `npx vitest run --config ${CREW_VITEST_CONFIG} --coverage.enabled --coverage.reportsDirectory=coverage --coverage.reporter=lcov --coverage.reporter=text-summary`,
+    );
+    expect(step(flow, 'Stryker on the changed lines (at most 10 minutes)').run).toBe(
+      `node "$GITHUB_WORKSPACE/.graveyard-stryker/node_modules/@stryker-mutator/core/bin/stryker.js" run "$GITHUB_WORKSPACE/${STRYKER_CONFIG_TARGET_PATH}" --testRunner vitest --coverageAnalysis perTest --reporters json,clear-text --mutate "$MUTATE"`,
+    );
+  });
+
+  it('writes the crew\'s Vitest settings next to the target\'s own, and the CI\'s Stryker settings', () => {
+    const repo = join(root, 'hono');
+    mkdirSync(repo, { recursive: true });
+    writeFileSync(join(repo, 'vitest.config.ts'), 'export default {};\n');
+    expect(writeTargetCi(HONO, repo)).toEqual([WORKFLOW_TARGET_PATH, CONVERTER_TARGET_PATH, STRYKER_CONFIG_TARGET_PATH, CREW_VITEST_CONFIG].map((path) => join(repo, path)));
+    expect(JSON.parse(readFileSync(join(repo, STRYKER_CONFIG_TARGET_PATH), 'utf8'))).toEqual({ vitest: { configFile: CREW_VITEST_CONFIG } });
+    const crew = readFileSync(join(repo, CREW_VITEST_CONFIG), 'utf8');
+    expect(crew).toContain("import base from './vitest.config.ts';");
+    expect(crew).toContain('const crew = { test: { project: ["main"], exclude: [...configDefaults.exclude, "build/**"] } };');
+    // In a monorepo it goes into the package folder, where the test command runs.
+    const packages = join(root, 'mono');
+    mkdirSync(join(packages, 'packages', 'core'), { recursive: true });
+    writeFileSync(join(packages, 'packages', 'core', 'vite.config.mts'), 'export default {};\n');
+    const files = targetCiFiles({ ...HONO, package_path: 'packages/core/' }, packages);
+    expect(files.at(-1)?.path).toBe(`packages/core/${CREW_VITEST_CONFIG}`);
+    expect(files.at(-1)?.content).toContain("import base from './vite.config.mts';");
+    expect(findVitestConfig(join(root, 'nowhere'))).toBeUndefined();
+  });
+
+  it('needs the checkout to build on, and the vitest settings', () => {
+    expect(() => targetCiFiles(HONO)).toThrow('pass its checkout');
+    expect(() => crewVitestConfig(CRON_PARSER, undefined)).toThrow(TargetCiError);
+    expect(() => crewVitestConfig(HONO, '../evil.ts')).toThrow('is not a Vitest settings file');
+    // Without a settings file of its own, only the crew's; without exclude, Vitest's own exclusions stay as they are.
+    const alone = crewVitestConfig(validateConfig({ ...HONO, vitest: { projects: ['main'] } }), undefined);
+    expect(alone).not.toContain('import base');
+    expect(alone).not.toContain('configDefaults');
+    expect(alone).toContain('export default defineConfig(crew);');
+  });
+
+  it('runs only the chosen projects without the excluded tests, in a real Vitest', () => {
+    const repo = repoTempDir('crew-vitest-');
+    try {
+      const files: Record<string, string> = {
+        'vitest.config.ts': [
+          "import { defineConfig } from 'vitest/config';",
+          'export default defineConfig({ test: { projects: [',
+          "  { extends: true, test: { name: 'main', include: ['src/**/*.test.ts', 'build/**/*.test.ts'] } },",
+          "  { extends: true, test: { name: 'workerd', include: ['runtime/**/*.test.ts'] } },",
+          '] } });',
+          '',
+        ].join('\n'),
+        'src/a.test.ts': "import { test } from 'vitest';\ntest('a', () => {});\n",
+        'build/b.test.ts': "import { test } from 'vitest';\ntest('b', () => { throw new Error('needs a build'); });\n",
+        'runtime/c.test.ts': "import { test } from 'vitest';\ntest('c', () => { throw new Error('needs workerd'); });\n",
+      };
+      for (const [path, content] of Object.entries(files)) {
+        mkdirSync(dirname(join(repo, path)), { recursive: true });
+        writeFileSync(join(repo, path), content);
+      }
+      writeTargetCi(HONO, repo);
+      const out = execFileSync(process.execPath, [VITEST_CLI, 'list', '--config', CREW_VITEST_CONFIG, '--filesOnly', '--json'], {
+        cwd: repo,
+        encoding: 'utf8',
+        env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '' },
+      });
+      const listed = (JSON.parse(out) as { file: string; projectName?: string }[]).map((entry) => [relative(repo, entry.file), entry.projectName]);
+      expect(listed).toEqual([['src/a.test.ts', 'main']]);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+  }, 30_000);
 });
 
 describe('targetCiFiles and writeTargetCi', () => {

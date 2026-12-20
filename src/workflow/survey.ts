@@ -24,6 +24,7 @@ import type { NightLog } from '../log.ts';
 import { type BreakFileOptions, type BreakResult, breakFile } from '../roles/breaker.ts';
 import { type DonePart, type FunctionSurvivors, type RedoReason, SurveyHistory, mergeFunctions } from '../state/survey-history.ts';
 import { git, headSha } from '../tools/git.ts';
+import type { EnvSettings } from '../tools/process.ts';
 import type { FileMeasures } from '../tools/sonarqube.ts';
 import { type LineRange, formatRange, mergeRanges, splitIntoParts, uncoveredRanges } from '../tools/source.ts';
 import { type Mutant, type StrykerProgress, StrykerRunError, type TestRunner, describeMutant, describeProgress, reachesNoTests } from '../tools/stryker.ts';
@@ -106,21 +107,26 @@ function compareSurvey(a: Omit<SurveyFile, 'rank'>, b: Omit<SurveyFile, 'rank'>)
 }
 
 /**
- * One target's survey candidates: every source file SonarQube measured inside package_path and allowed_paths, test
- * files, test-support code and type declarations left out, with its risk.
+ * One target's survey candidates: every source file SonarQube measured inside package_path and allowed_paths and not
+ * in excluded_paths, test files, test-support code and type declarations left out, with its risk.
  */
 export function surveyCandidates(
-  target: { readonly config: Pick<GraveyardConfig, 'repo' | 'package_path' | 'allowed_paths'>; readonly idPrefix: string },
+  target: {
+    readonly config: Pick<GraveyardConfig, 'repo' | 'package_path' | 'allowed_paths'> & Partial<Pick<GraveyardConfig, 'excluded_paths'>>;
+    readonly idPrefix: string;
+  },
   measures: ReadonlyMap<string, FileMeasures>,
   issueCounts: ReadonlyMap<string, number> = new Map(),
 ): Omit<SurveyFile, 'rank'>[] {
   const prefix = folderPrefix(target.config.package_path);
   const allowed = target.config.allowed_paths.map(folderPrefix);
+  const excluded = target.config.excluded_paths ?? [];
   const files: Omit<SurveyFile, 'rank'>[] = [];
   for (const [projectPath, measure] of measures) {
     if (!projectPath.startsWith(prefix)) continue;
     const file = projectPath.slice(prefix.length);
     if (!allowed.some((path) => path === '' || file.startsWith(path))) continue;
+    if (excluded.some((path) => file === path || file.startsWith(folderPrefix(path)))) continue;
     if (!SOURCE.test(file) || file.endsWith('.d.ts') || isTestFile(file) || isTestSupportFile(file)) continue;
     files.push({
       fileId: fileIdFor(`${target.idPrefix}-survey`, file),
@@ -192,7 +198,7 @@ export interface SurveyTarget {
   readonly testRunner: TestRunner;
   /** test_command, for saying which command reaches no test. */
   readonly testCommand?: string;
-  readonly env?: Readonly<Record<string, string>>;
+  readonly env?: EnvSettings;
   /** The commit the work folder's base branch is at: which work counts as done before the first part runs. */
   readonly baseSha?: string;
 }

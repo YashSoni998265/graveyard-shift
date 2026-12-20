@@ -101,6 +101,18 @@ describe('whyLeftOut', () => {
     expect(whyLeftOut(issue('f', 'packages/core/scripts/a.ts'), settings)).toBe('outside allowed_paths');
     expect(whyLeftOut(issue('g', 'packages/core/src/a.ts'), settings)).toBeUndefined();
   });
+
+  it('leaves out issues in excluded_paths, folders and files, after allowed_paths', () => {
+    const excluding = config({ package_path: 'packages/core', allowed_paths: ['src'], excluded_paths: ['src/helper/adapter/', 'src/legacy.ts'] });
+    expect(whyLeftOut(issue('a', 'packages/core/src/helper/adapter/index.ts'), excluding)).toBe('in excluded_paths');
+    expect(whyLeftOut(issue('b', 'packages/core/src/legacy.ts'), excluding)).toBe('in excluded_paths');
+    expect(whyLeftOut(issue('c', 'packages/core/scripts/a.ts'), excluding)).toBe('outside allowed_paths');
+    // A folder whose name only starts like an excluded one, and a file next to it, stay in.
+    expect(whyLeftOut(issue('d', 'packages/core/src/helper/adapters.ts'), excluding)).toBeUndefined();
+    expect(whyLeftOut(issue('e', 'packages/core/src/helper/cookie/index.ts'), excluding)).toBeUndefined();
+    const skipped = filterIssues([issue('f', 'packages/core/src/helper/adapter/index.ts')], { ...excluding, repo: BASE.repo }).skipped;
+    expect(skipped).toEqual([{ repo: BASE.repo, key: 'f', file: 'packages/core/src/helper/adapter/index.ts', why: 'in excluded_paths' }]);
+  });
 });
 
 describe('filterIssues', () => {

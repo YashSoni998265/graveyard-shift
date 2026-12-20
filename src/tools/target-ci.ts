@@ -5,12 +5,20 @@
 //   .github/graveyard-shift/stryker-to-sonar.mts a copy of src/tools/stryker-to-sonar.ts (Node runs it as it is;
 //                                                .mts, so it is an ES module even in a CommonJS package)
 //
+// and, for a target with `vitest` settings (the Vitest projects to run, the test files to leave out):
+//
+//   <package_path>/vitest.graveyard-shift.config.mts  the target's own Vitest settings with those (test_command reads it
+//                                                with --config; the crew's Stryker finds it in the package folder)
+//   .github/graveyard-shift/stryker.config.json  the CI's Stryker settings: load that Vitest file (Stryker's command line
+//                                                has no option for it)
+//
 // Every value goes into the workflow as a JSON string or after a strict check, and no value may hold a GitHub
 // expression (`${{`) or a line break, so a settings file cannot add steps or read the target's secrets.
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
-import type { GraveyardConfig } from '../config.ts';
+import { CREW_VITEST_CONFIG, type GraveyardConfig } from '../config.ts';
+import { VITEST_CONFIGS } from './detect-target.ts';
 import { STRYKER_VERSION, type TestRunner } from './stryker.ts';
 
 export const TEMPLATE_PATH = resolve(import.meta.dirname, '..', '..', 'templates', 'target-ci.yml');
@@ -19,6 +27,7 @@ export const CONVERTER_PATH = resolve(import.meta.dirname, 'stryker-to-sonar.ts'
 /** Where the files go in the target repo. */
 export const WORKFLOW_TARGET_PATH = '.github/workflows/graveyard-shift.yml';
 export const CONVERTER_TARGET_PATH = '.github/graveyard-shift/stryker-to-sonar.mts';
+export const STRYKER_CONFIG_TARGET_PATH = '.github/graveyard-shift/stryker.config.json';
 
 /** Test files SonarQube should not count as source when they sit next to it. */
 export const SONAR_TEST_EXCLUSIONS = ['**/*.test.*', '**/*.spec.*', '**/__tests__/**', '**/__mocks__/**'];
@@ -144,12 +153,13 @@ export function templateValues(config: GraveyardConfig): Record<string, string> 
   if (organization === undefined) throw new TargetCiError('sonarqube_organization is required for the target CI');
   const packagePath = safePath('package_path', config.package_path);
   const allowed = config.allowed_paths.map((path) => safePath('allowed_paths', path));
-  for (const [name, value] of Object.entries(config.env)) checkText(`env.${name}`, value);
+  // A variable left out (null) is simply not set: GitHub's runners set neither NO_COLOR nor FORCE_COLOR.
+  const env = Object.fromEntries(Object.entries(config.env).flatMap(([name, value]) => (value === null ? [] : [[name, checkText(`env.${name}`, value)]])));
   const installCommand = config.ci?.install_command === undefined ? checkText('install_command', config.install_command) : checkText('ci.install_command', config.ci.install_command);
   return {
     REPO: checkText('repo', config.repo),
     BASE_BRANCH: JSON.stringify(checkText('base_branch', config.base_branch)),
-    ENV: JSON.stringify(config.env),
+    ENV: JSON.stringify(env),
     NODE_VERSION: nodeVersion(config),
     PACKAGE_PATH: packagePath,
     CACHE_STEP: cacheStep(config, installCommand),
@@ -165,7 +175,43 @@ export function templateValues(config: GraveyardConfig): Record<string, string> 
     SONAR_SOURCES: allowed.map((path) => posix.join(packagePath, path)).join(','),
     SONAR_EXCLUSIONS: SONAR_TEST_EXCLUSIONS.join(','),
     LCOV_PATH: posix.join(packagePath, 'coverage', 'lcov.info'),
+    STRYKER_CONFIG_ARG: config.vitest === undefined ? '' : ` "$GITHUB_WORKSPACE/${STRYKER_CONFIG_TARGET_PATH}"`,
   };
+}
+
+/**
+ * The crew's Vitest settings for a target with `vitest` settings: the target's own settings file in the package folder
+ * (`baseConfig`, one of VITEST_CONFIGS; none when it has none) merged with the projects and exclusions. Values go in as
+ * JSON, after the settings schema's checks.
+ */
+export function crewVitestConfig(config: GraveyardConfig, baseConfig: string | undefined): string {
+  const vitest = config.vitest;
+  if (vitest === undefined) throw new TargetCiError('the crew\'s Vitest settings need `vitest` in the target\'s settings');
+  if (baseConfig !== undefined && !VITEST_CONFIGS.includes(baseConfig)) throw new TargetCiError(`${baseConfig} is not a Vitest settings file`);
+  const parts: string[] = [];
+  if (vitest.projects !== undefined) parts.push(`project: ${JSON.stringify(vitest.projects)}`);
+  // Added to Vitest's own exclusions (node_modules and the like), which an `exclude` setting would otherwise replace.
+  if (vitest.exclude !== undefined) parts.push(`exclude: [...configDefaults.exclude, ${vitest.exclude.map((glob) => JSON.stringify(glob)).join(', ')}]`);
+  const crew = `{ test: { ${parts.join(', ')} } }`;
+  return [
+    `// Graveyard Shift's Vitest settings for ${config.repo}, written by graveyard-shift (src/tools/target-ci.ts) from the`,
+    '// `vitest` settings of its target file: the repo\'s own settings, running only the tests the crew runs. The crew\'s',
+    `// test command reads it (--config ${CREW_VITEST_CONFIG}), and so do its Stryker and this repo's Graveyard Shift CI.`,
+    `import { ${vitest.exclude === undefined ? '' : 'configDefaults, '}defineConfig, mergeConfig } from 'vitest/config';`,
+    ...(baseConfig === undefined ? [] : [`import base from './${baseConfig}';`]),
+    '',
+    `const crew = ${crew};`,
+    '',
+    baseConfig === undefined
+      ? 'export default defineConfig(crew);'
+      : 'export default defineConfig(async (env) => mergeConfig(typeof base === \'function\' ? await base(env) : await base, crew));',
+    '',
+  ].join('\n');
+}
+
+/** The CI's Stryker settings for a target with `vitest` settings: Vitest loads the crew's settings file. */
+export function strykerCiConfig(): string {
+  return `${JSON.stringify({ vitest: { configFile: CREW_VITEST_CONFIG } }, null, 2)}\n`;
 }
 
 /** Fills in `%%NAME%%` placeholders; an unknown or leftover placeholder is an error. */
@@ -195,17 +241,33 @@ export interface TargetFile {
   readonly content: string;
 }
 
-/** The files the target's CI needs in the target repo. */
-export function targetCiFiles(config: GraveyardConfig): TargetFile[] {
-  return [
+/** The target's own Vitest settings file in `packageDir`, the first of VITEST_CONFIGS there; undefined when none. */
+export function findVitestConfig(packageDir: string): string | undefined {
+  return VITEST_CONFIGS.find((name) => existsSync(join(packageDir, name)));
+}
+
+/**
+ * The files the target's CI needs in the target repo. With `vitest` settings they include the crew's Vitest settings,
+ * built on the target's own settings file in the checkout at `repoDir` (needed then).
+ */
+export function targetCiFiles(config: GraveyardConfig, repoDir?: string): TargetFile[] {
+  const files = [
     { path: WORKFLOW_TARGET_PATH, content: renderTargetCi(config) },
     { path: CONVERTER_TARGET_PATH, content: readFileSync(CONVERTER_PATH, 'utf8') },
+  ];
+  if (config.vitest === undefined) return files;
+  if (repoDir === undefined) throw new TargetCiError('the crew\'s Vitest settings are built on the target\'s own: pass its checkout');
+  const packagePath = safePath('package_path', config.package_path);
+  return [
+    ...files,
+    { path: STRYKER_CONFIG_TARGET_PATH, content: strykerCiConfig() },
+    { path: posix.join(packagePath, CREW_VITEST_CONFIG), content: crewVitestConfig(config, findVitestConfig(join(repoDir, packagePath))) },
   ];
 }
 
 /** Writes the target's CI files into a checkout of the target repo; returns their paths. */
 export function writeTargetCi(config: GraveyardConfig, repoDir: string): string[] {
-  return targetCiFiles(config).map((file) => {
+  return targetCiFiles(config, repoDir).map((file) => {
     const path = join(repoDir, file.path);
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, file.content);

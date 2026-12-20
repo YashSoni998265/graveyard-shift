@@ -53,17 +53,20 @@ export class ProcessStartError extends Error {
   }
 }
 
-/** The environment for a child process: PASSED_ENV from `source`, plus CI mode and no colours, plus `extra`. */
-export function minimalEnv(
-  source: NodeJS.ProcessEnv = process.env,
-  extra: Readonly<Record<string, string>> = {},
-): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = {};
-  for (const name of PASSED_ENV) {
+/** Variables to set for a child process; `null` leaves one out (like a target's `NO_COLOR: null`). */
+export type EnvSettings = Readonly<Record<string, string | null>>;
+
+/**
+ * The environment for a child process: PASSED_ENV from `source`, plus CI mode and no colours, plus `extra`, without
+ * the variables `extra` sets to null.
+ */
+export function minimalEnv(source: NodeJS.ProcessEnv = process.env, extra: EnvSettings = {}): NodeJS.ProcessEnv {
+  const passed = PASSED_ENV.flatMap((name) => {
     const value = source[name];
-    if (value !== undefined) env[name] = value;
-  }
-  return { ...env, CI: 'true', FORCE_COLOR: '0', NO_COLOR: '1', ...extra };
+    return value === undefined ? [] : [[name, value] as const];
+  });
+  const merged: Record<string, string | null> = { ...Object.fromEntries(passed), CI: 'true', FORCE_COLOR: '0', NO_COLOR: '1', ...extra };
+  return Object.fromEntries(Object.entries(merged).filter((entry): entry is [string, string] => entry[1] !== null));
 }
 
 /**

@@ -1,0 +1,49 @@
+# Our fork of honojs/hono, written by `npm run onboard -- honojs/hono` on 2026-12-20.
+# Found: pnpm 12.6.0 (pnpm-lock.yaml), Vitest, package folder ., base branch main, Node 24.21.0 (.tool-versions).
+# Settled before the first night (what the dry run flagged):
+#   - its Vitest projects: runtime-tests/* (node, fastly, workerd), main, jsx-runtime-default and jsx-runtime-dom. The crew
+#     runs main only (src/ under Node: 109 test files, about 15 s), without build/'s tests of the published package (they
+#     need `pnpm build` first): `vitest` below, which test_command, Stryker and the fork's CI read through --config.
+#   - its test script also runs `tsc -p tsconfig.spec.json`, a type check: the crew runs only the tests.
+#   - adapters/* (Bun, Deno, Workers, Lambda, ...) are packages of their own, outside src/. Inside src/, main's tests
+#     reach 98 % of the lines, but only 38 % of the adapter helper (runtime detection for Bun, Deno and Workers; every other
+#     file has 78 % or more): excluded_paths.
+# Found on the first test night: 12 tests (logger, dev helper, color) expect colours and check only whether NO_COLOR is
+# set, so the crew's runs leave it out (env); GitHub's runners do not set it.
+# Use with `npm run night -- --dry-run --config targets/hono.yml` (one --only file is a short test run).
+# See docs/design.md, "The input"; graveyard.yml documents every setting.
+repo: github.com/YashSoni998265/hono
+package_path: "."
+install_command: npx --yes pnpm@12.6.0 install --frozen-lockfile   # corepack 0.29 can neither verify nor start pnpm 12
+test_command: npx vitest run --config vitest.graveyard-shift.config.mts
+test_runner: vitest
+env: { NO_COLOR: null }                  # its colour tests need NO_COLOR unset (the crew sets it by default)
+sonarqube_project: YashSoni998265_hono
+sonarqube_organization: yashsoni998265
+base_branch: main
+allowed_paths: [src/]
+excluded_paths: [src/helper/adapter/]
+issue_types: [MAINTAINABILITY, RELIABILITY]
+max_prs_per_night: 8
+max_lines_changed_per_fix: 120
+max_test_lines_per_file: 300
+budget_usd: 15
+stop_at: "06:55"
+min_hours: 6
+report: { discord_webhook_env: DISCORD_WEBHOOK_URL }
+dry_run: false
+survey_only: false
+vitest:                                  # written into the fork as vitest.graveyard-shift.config.mts (npm run target-ci)
+  projects: [main]
+  exclude: [build/**]
+ci:                                      # the fork's CI only (templates/target-ci.yml)
+  node_version: "24.21.0"   # .tool-versions
+  cache:
+    paths: [node_modules]
+    key_files: [pnpm-lock.yaml]
+models:
+  writer: claude-sonnet-5-5
+  scout: claude-haiku-5-5
+  gatekeeper: claude-haiku-5-5
+  prover: claude-sonnet-5-5
+  reporter: claude-opus-5-5

@@ -4,11 +4,13 @@ package_path: packages/loot-core     # '.' for a single-package repo
 install_command: yarn install
 test_command: yarn vitest --run
 test_runner: vitest                  # vitest | jest (decides the Stryker runner)
-env: {}                              # set for the tests and Stryker, locally and in the target's CI, e.g. { TZ: UTC }
+env: {}                              # set for the tests and Stryker, locally and in the target's CI, e.g. { TZ: UTC };
+                                     # null leaves one out, e.g. { NO_COLOR: null } (the crew sets NO_COLOR=1, FORCE_COLOR=0)
 sonarqube_project: OWNER_NAME
 sonarqube_organization: owner        # SonarQube Cloud organization key; the target's CI scan needs it
 base_branch: master                  # the target's main branch; PRs go here (Free plan only checks PRs into it)
 allowed_paths: [src/]
+excluded_paths: []                   # folders or files inside allowed_paths the crew leaves alone, e.g. code only another runtime's tests reach
 issue_types: [MAINTAINABILITY, RELIABILITY]   # never SECURITY: those go to a person
 max_prs_per_night: 8                 # one PR per file
 max_lines_changed_per_fix: 120       # source lines in task B
@@ -19,6 +21,12 @@ min_hours: 6                         # the night ends at the later of stop_at an
 report: { discord_webhook_env: DISCORD_WEBHOOK_URL }
 dry_run: false                       # true = only report what it would do
 survey_only: false                   # true = only the mutation survey: no pull requests (a fork without its CI yet)
+# vitest:                            # optional, Vitest only: which of its tests the crew runs, when not all suit it
+#   projects: [main]                 # the Vitest projects (like --project main); all by default
+#   exclude: [build/**]              # test files left out, e.g. ones that need a build first
+#                                    # npm run target-ci writes them into the target as vitest.graveyard-shift.config.mts;
+#                                    # test_command must read it (--config vitest.graveyard-shift.config.mts), and the
+#                                    # crew's Stryker and the target's CI use it too, so all run the same tests
 # ci:                                # optional, the target's CI only (npm run target-ci); it sets the night's pace
 #   install_command: yarn workspaces focus my-package   # default install_command: install no more than the tests need
 #   cache: { paths: [node_modules, .yarn/cache], key_files: [yarn.lock] }   # kept between runs (actions/cache)

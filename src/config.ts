@@ -50,14 +50,21 @@ const model = nonEmpty;
 /** Variables the crew sets itself; a target's `env` may not replace them. */
 const RESERVED_ENV: readonly string[] = ['PATH', 'HOME', 'CI'];
 
-/** Environment settings for the target's tests and Stryker, locally and in its CI (like `TZ: UTC`). */
+/**
+ * Environment settings for the target's tests and Stryker, locally and in its CI (like `TZ: UTC`). `null` leaves a
+ * variable out: the crew's runs set NO_COLOR and FORCE_COLOR for plain output, and a target whose tests need colours
+ * (Hono's check whether NO_COLOR is there at all) sets `NO_COLOR: null`.
+ */
 const targetEnv = z
   .record(
     z
       .string()
       .regex(ENV_NAME, 'must be an environment variable name, like TZ')
       .refine((name) => !RESERVED_ENV.includes(name), 'is set by the crew and cannot be changed here'),
-    z.string().refine((value) => !value.includes('\n'), 'must be one line'),
+    z
+      .string()
+      .refine((value) => !value.includes('\n'), 'must be one line')
+      .nullable(),
   )
   .default({});
 
@@ -66,6 +73,38 @@ const cachePath = nonEmpty.refine(
   (value) => !value.startsWith('/') && !value.split('/').includes('..') && /^[\w.*/-]+$/.test(value),
   'must be a path inside the repo (relative, without ".."; letters, digits, . _ - / and *)',
 );
+
+/**
+ * The crew's Vitest settings file for a target with `vitest` settings: `npm run target-ci` writes it into the target's
+ * package folder, next to the target's own Vitest settings, and the test command, Stryker and the target's CI read it.
+ */
+export const CREW_VITEST_CONFIG = 'vitest.graveyard-shift.config.mts';
+
+/** A Vitest project name or name pattern (`--project`), like main or jsx-*. */
+const vitestProject = nonEmpty.regex(/^[\w.:@*-]+$/, 'must be a Vitest project name (letters, digits, . : @ _ - and *)');
+
+// A glob of test files inside the package folder, like build/**.
+const testGlob = nonEmpty.refine(
+  (value) => !value.startsWith('/') && !value.split('/').includes('..') && /^[\w.*/-]+$/.test(value),
+  'must be a glob inside the package folder (relative, without ".."; letters, digits, . _ - / and *)',
+);
+
+/**
+ * Which of the target's Vitest tests the crew runs, when not all of them suit it (projects for another runtime, tests
+ * that need a build first). They go into CREW_VITEST_CONFIG, so the tests, Stryker and the target's CI run the same ones.
+ */
+const vitestSettings = z.strictObject({
+  /** The Vitest projects to run (like `--project main`); all by default. */
+  projects: z.array(vitestProject).min(1, 'must list at least one project').optional(),
+  /** Test files left out (globs), added to Vitest's own exclusions. */
+  exclude: z.array(testGlob).min(1, 'must list at least one glob').optional(),
+});
+
+/** True when the test command reads `file` as its Vitest settings (`--config <file>` or `--config=<file>`). */
+export function readsVitestConfig(testCommand: string, file: string): boolean {
+  const words = testCommand.trim().split(/\s+/);
+  return words.some((word, index) => word === `--config=${file}` || (word === '--config' && words[index + 1] === file));
+}
 
 /** Settings for the target's CI only (npm run target-ci); the night itself uses install_command. */
 const targetCi = z.strictObject({
@@ -82,7 +121,7 @@ const targetCi = z.strictObject({
     .optional(),
 });
 
-export const configSchema = z.strictObject({
+const settingsSchema = z.strictObject({
   repo: z.string().regex(GITHUB_REPO, 'must look like github.com/OWNER/NAME'),
   package_path: relativePath,
   install_command: nonEmpty,
@@ -94,6 +133,8 @@ export const configSchema = z.strictObject({
   sonarqube_organization: nonEmpty.optional(),
   base_branch: nonEmpty,
   allowed_paths: z.array(relativePath).min(1, 'must list at least one path'),
+  /** Folders or files inside allowed_paths the crew leaves alone (code its test command does not reach). */
+  excluded_paths: z.array(relativePath).default([]),
   issue_types: z.array(issueType).min(1, 'must list at least one issue type'),
   max_prs_per_night: positiveInt,
   max_lines_changed_per_fix: positiveInt,
@@ -110,6 +151,7 @@ export const configSchema = z.strictObject({
   /** Only the mutation survey for this target: no file jobs and no pull requests (for a fork without its CI yet). */
   survey_only: z.boolean().default(false),
   ci: targetCi.optional(),
+  vitest: vitestSettings.optional(),
   models: z.strictObject({
     writer: model,
     scout: model,
@@ -117,6 +159,19 @@ export const configSchema = z.strictObject({
     prover: model,
     reporter: model,
   }),
+});
+
+export const configSchema = settingsSchema.superRefine((settings, context) => {
+  if (settings.vitest === undefined) return;
+  if (settings.test_runner !== 'vitest') {
+    context.addIssue({ code: 'custom', path: ['vitest'], message: 'is for Vitest only (test_runner is jest)' });
+  } else if (!readsVitestConfig(settings.test_command, CREW_VITEST_CONFIG)) {
+    context.addIssue({
+      code: 'custom',
+      path: ['test_command'],
+      message: `must read the crew's Vitest settings when vitest is set: add --config ${CREW_VITEST_CONFIG}`,
+    });
+  }
 });
 
 export type GraveyardConfig = z.output<typeof configSchema>;
