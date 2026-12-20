@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { NightLog } from '../../src/log.ts';
+import { type JsonObject, NightLog } from '../../src/log.ts';
 import { approvalKeys, computeFacts } from '../../src/report/facts.ts';
 import { describeMutant } from '../../src/tools/stryker.ts';
 import { mutant } from '../helpers/mutants.ts';
@@ -79,16 +79,112 @@ describe('computeFacts', () => {
     expect(hours[2]).toMatchObject({ hour: '09:00', gatesRead: 1, gatesPassed: 1, watchChecks: 1, idle: false });
   });
 
-  it('groups what went wrong: one line per repeated finding, with its first and last time', () => {
+  it('groups what went wrong: one line per repeated finding, with its first and last time, what it cost and whether it is fixed', () => {
     const { problems } = computeFacts(writeRun(join(root, 'run-problems')));
     expect(problems).toContainEqual({
-      text: "the Prover agent could not run, so the code's own reasons stood: no price for prover",
+      kind: 'prover_agent',
+      text: "the Prover agent could not run 2 times, because its model has no price in the budget's price table",
+      cost: "the hand-backs the agent's reasons (they carried the code's own check results only)",
+      outcome: 'not fixed in this run',
       count: 2,
       first: at(7, 16).toISOString(),
       last: at(7, 50).toISOString(),
+      details: [
+        "07:16 the Prover agent was not used for task A on src/a.ts: no price for prover; the code's reasons stand",
+        "07:50 the Prover agent was not used for task A on src/fields/CronField.ts: no price for prover; the code's reasons stand",
+      ],
     });
-    expect(problems).toContainEqual(expect.objectContaining({ text: 'the Prover sent task A on src/a.ts back to the Writer 1 time: a mutant still survives on line 3', first: at(7, 41).toISOString() }));
-    expect(problems).toContainEqual(expect.objectContaining({ text: 'src/fields/CronField.ts waits for a person: task A not proven: still not caught' }));
+    expect(problems).toContainEqual(
+      expect.objectContaining({
+        kind: 'handback',
+        text: 'the Prover sent task A on src/a.ts back to the Writer once, because its check \u201ca mutant still survives on line 3\u201d failed',
+        cost: '1 more Writer run ($0.10)',
+        outcome: 'fixed: the last try passed',
+        first: at(7, 17).toISOString(),
+      }),
+    );
+    expect(problems).toContainEqual(
+      expect.objectContaining({ kind: 'file', text: 'the file src/fields/CronField.ts waits for a person: the tests cannot catch 1 planted bug in it', details: ['07:51 task A not proven: still not caught'] }),
+    );
+    // In the order they happened.
+    expect(problems.map((problem) => problem.first)).toEqual([...problems.map((problem) => problem.first)].sort());
+  });
+
+  it('names the rules of the fixed issues, never their keys, and links the pull request on SonarQube', () => {
+    const facts = computeFacts(writeRun(join(root, 'run-rules')));
+    const [fixed] = facts.files;
+    expect(fixed?.rules).toEqual([{ rule: 'typescript:S7773', name: 'Number static methods and properties should be preferred over global equivalents', count: 2 }]);
+    expect(fixed?.issues).toEqual([
+      { line: 12, message: 'Prefer `Number.parseInt` over `parseInt`.' },
+      { line: 30, message: 'Prefer `Number.isNaN` over `isNaN`.' },
+    ]);
+    expect(fixed?.sonarUrl).toBe('https://sonarcloud.io/summary/new_code?id=o_cron&pullRequest=4');
+    // A rule Tirion never read is named by its first issue's message.
+    expect(facts.files[1]?.rules).toEqual([{ rule: 'typescript:S7737', name: 'Do not use an object literal as default for parameter `options`', count: 1 }]);
+  });
+
+  it('sums up the run: pull requests, gates, the tests before and after, what needs you, the hours all three worked', () => {
+    const facts = computeFacts(writeRun(join(root, 'run-summary')));
+    expect(facts).toMatchObject({
+      runWord: 'run',
+      pullRequests: 1,
+      gatesPassed: 1,
+      testsBefore: { caught: 6, total: 7 },
+      testsAfter: { caught: 7, total: 7 },
+      needsYouItems: 2,
+      needsYouMinutes: 12,
+      hoursAllWorked: 1,
+      restarts: [],
+    });
+    expect(facts.zone).not.toBe('');
+  });
+
+  it('tells a stop and its pick-up: when it stopped, the step it picked up from, what started over, and the time down', () => {
+    const dir = join(root, 'run-restart');
+    let now = new Date(2026, 11, 19, 23, 0);
+    const log = new NightLog({ dir, now: () => now });
+    const say = (hours: number, minutes: number, type: string, message: string, data?: JsonObject): void => {
+      now = new Date(2026, 11, hours < 12 ? 20 : 19, hours, minutes);
+      log.say('night', message, { type, ...(data === undefined ? {} : { data }) });
+    };
+    say(23, 0, 'night.started', 'night started', { night: true });
+    say(23, 1, 'file.started', 'src/x.ts: started', { fileId: 'x', file: 'src/x.ts' });
+    say(23, 2, 'writer.started', 'task A run a-1', { task: 'A', label: 'a-1', file: 'src/x.ts' });
+    say(23, 10, 'heartbeat', 'still working');
+    say(23, 20, 'lock.taken_over', 'took over the lock of pid 4, which is gone', { pid: 4 });
+    say(23, 20, 'night.picked_up', 'picked up again: steps done: preflight, scout; next: files', { next: ['files'] });
+    say(23, 20, 'file.stage_redone', 'redoing src/x.ts task-a', { fileId: 'x', file: 'src/x.ts', stage: 'task-a' });
+    say(0, 40, 'night.redone', 'finished steps redone: 0', { count: 0, stages: [] });
+    say(0, 40, 'night.finished', 'night finished');
+    const facts = computeFacts(dir);
+    expect(facts.runWord).toBe('night');
+    expect(facts.restarts).toEqual([
+      { stoppedAt: new Date(2026, 11, 19, 23, 10).toISOString(), pickedUpAt: new Date(2026, 11, 19, 23, 20).toISOString(), step: 3, steps: 5, stepName: 'the files', redoneStages: ['task A on src/x.ts'] },
+    ]);
+    expect(facts.downMs).toBe(10 * 60_000);
+    expect(facts.problems).toContainEqual(
+      expect.objectContaining({
+        kind: 'restart',
+        text: 'the run stopped (its last record at 23:10) and picked up again from step 3 of 5 (the files)',
+        cost: '10 min down, and task A on src/x.ts started over',
+        outcome: 'fixed: it carried on, and no finished step ran twice',
+        details: ['23:20 took over the lock of pid 4, which is gone', '23:20 picked up again: steps done: preflight, scout; next: files', '23:20 redoing src/x.ts task-a'],
+      }),
+    );
+  });
+
+  it('knows a test run that began by starting its thread over, and calls a daytime run a run', () => {
+    const dir = join(root, 'run-started-over');
+    let now = new Date(2026, 11, 20, 16, 24);
+    const log = new NightLog({ dir, now: () => now });
+    log.say('night', 'starting thread t again: it has no run to resume', { type: 'night.restarted', data: { threadId: 't' } });
+    now = new Date(2026, 11, 20, 16, 25);
+    log.say('scout', '--only src/x.ts', { type: 'scout.only' });
+    log.say('night', 'night finished', { type: 'night.finished' });
+    const facts = computeFacts(dir);
+    expect(facts).toMatchObject({ kind: 'test_run', runWord: 'run' });
+    expect(facts.restarts).toEqual([{ pickedUpAt: new Date(2026, 11, 20, 16, 24).toISOString(), steps: 5, redoneStages: [] }]);
+    expect(facts.problems[0]).toMatchObject({ text: 'the run started over: an earlier start of it had left nothing to pick up', outcome: 'fixed: this start ran to the end' });
   });
 
   it('reads the test-strength map: the weakest spots, the score, and the bug of the night', () => {

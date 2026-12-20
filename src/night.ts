@@ -963,7 +963,7 @@ async function morningReport(ctx: NightContext): Promise<void> {
     });
     ctx.log.say('reporter', describeReport(result, webhookEnv), {
       type: 'report.written',
-      data: { path: result.path, words: result.wordsBy, posted: result.posted?.ok ?? false, voice: result.voice?.made ?? false },
+      data: { path: result.path, words: result.wordsBy, posted: result.posted?.ok ?? false, voice: result.voice.made },
     });
   } catch (error) {
     ctx.log.say('reporter', `the morning report could not be written: ${error instanceof Error ? error.message : String(error)}`, { type: 'report.failed' });

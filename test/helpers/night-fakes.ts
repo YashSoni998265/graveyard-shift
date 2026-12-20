@@ -162,10 +162,10 @@ export function fakeNightDeps(effectsPath: string, behaviour: FakeBehaviour = {}
     sleep: () => Promise.resolve(),
     readNightSwitch: () => Promise.resolve(undefined),
     tracing: NO_TRACING,
-    // The morning report in its facts-only wording: no Reporter model, no Discord post, no voice note.
+    // The morning report in its facts-only wording: no Reporter model, no Discord post, no real voice note.
     writeReport: (options) => {
       record(effectsPath, 'report');
-      return writeMorningReport({ ...options, useModel: false, post: false });
+      return writeMorningReport({ ...options, useModel: false, post: false, makeVoiceNote: () => Promise.resolve({ made: false, why: 'the fakes make no voice note' }) });
     },
     crewCommit: () => Promise.resolve({ sha: 'abc1234', dirty: false }),
     runCommand: (command) => {

@@ -21,10 +21,13 @@ export const REPORTER_INSTRUCTIONS = [
   'person approved is "approved by a person", never "harmless", and never call a mutant the tests miss unimportant or',
   'say which bugs "matter": a person approved it, that is all. A file whose mutants wait in the approval inbox is',
   '"waiting for you", never "gave up". When the facts list nothing that went wrong, give no "wentWrong".',
+  'The reader is a busy senior engineer with 60 seconds: plain words, no SonarQube issue keys, no Stryker mutator names',
+  '(say "planted bugs"), no check counts (say "the Prover\'s checks all passed"). Call the run what the facts\' runWord',
+  'says: a daytime run is a "run", never a "night", and only a night opens with "Good morning".',
   'Answer with JSON only, no code fence:',
-  '{"headline": "one sentence with the three numbers (bugs planted, SonarQube issues fixed, files refused) and how long it ran",',
+  '{"headline": "one sentence that leads with what was fixed (SonarQube issues, pull requests) and what needs a person (how many things, about how many minutes); never lead with the number of planted bugs",',
   '"wentWrong": "one sentence before the list of what went wrong",',
-  '"needsYou": "one sentence before what needs a person", "suggestions": ["at most 3 repair suggestions, from the facts"],',
+  '"suggestions": ["at most 3 repair suggestions, from the facts"],',
   '"signoff": "one short closing line"}.',
 ].join(' ');
 
@@ -63,7 +66,7 @@ export function allowedFacts(facts: RunFacts, factsText: string): AllowedFacts {
 }
 
 function wordTexts(words: ReporterWords): string[] {
-  return [words.headline, words.wentWrong, words.needsYou, words.signoff, ...(words.suggestions ?? [])].filter((text): text is string => text !== undefined);
+  return [words.headline, words.wentWrong, words.signoff, ...(words.suggestions ?? [])].filter((text): text is string => text !== undefined);
 }
 
 /** The numbers and SHAs in the Reporter's words that are not in the facts; empty when the words may be sent. */
@@ -107,7 +110,6 @@ export function parseWords(text: string): ReporterWords | undefined {
   return {
     headline,
     ...optional('wentWrong'),
-    ...optional('needsYou'),
     ...optional('signoff'),
     ...(suggestions === undefined || suggestions.length === 0 ? {} : { suggestions }),
   };

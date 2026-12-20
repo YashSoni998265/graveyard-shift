@@ -56,7 +56,8 @@ describe('reporterWords', () => {
   it("uses the Reporter's words when every number is in the facts", async () => {
     const answer = JSON.stringify({ headline: 'Morning! I planted 12 bugs, fixed 2 SonarQube issues and refused 1 file, in 3 h 2 min.', needsYou: 'One pull request and one mutant.', suggestions: ['Give the Prover a price.'] });
     const result = await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, provider: answering(answer) });
-    expect(result).toEqual({ by: 'agent', words: { headline: 'Morning! I planted 12 bugs, fixed 2 SonarQube issues and refused 1 file, in 3 h 2 min.', needsYou: 'One pull request and one mutant.', suggestions: ['Give the Prover a price.'] } });
+    // "Needs you" says its count and time once, in the report's own line: a sentence of the agent's there is dropped.
+    expect(result).toEqual({ by: 'agent', words: { headline: 'Morning! I planted 12 bugs, fixed 2 SonarQube issues and refused 1 file, in 3 h 2 min.', suggestions: ['Give the Prover a price.'] } });
   });
 
   it('keeps the facts-only wording when the words hold an invented number', async () => {

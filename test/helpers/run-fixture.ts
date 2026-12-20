@@ -32,7 +32,7 @@ export function writeRun(dir: string): string {
     log.say(role, message, { type, ...(data === undefined ? {} : { data }) });
   };
   say(at(7, 3), 'night', 'night started (real night: one pull request per proven file, never merged)', 'night.started', { night: true, commit: 'abc1234', end: at(10, 5).toISOString() });
-  say(at(7, 4), 'scout', 'github.com/o/cron: 16 open issues', 'scout.repo', { repo: 'github.com/o/cron', openIssues: 16 });
+  say(at(7, 4), 'scout', 'github.com/o/cron: 16 open issues', 'scout.repo', { repo: 'github.com/o/cron', project: 'o_cron', openIssues: 16 });
   say(at(7, 4), 'scout', '#1 src/a.ts', 'scout.file', { fileId: 'cron-a', repo: 'github.com/o/cron', file: 'src/a.ts', issues: ['I1', 'I2'] });
   say(at(7, 4), 'scout', '#2 src/fields/CronField.ts', 'scout.file', { fileId: 'cron-field', repo: 'github.com/o/cron', file: 'src/fields/CronField.ts', issues: ['I3'] });
   say(at(7, 5), 'night', 'src/a.ts: started (2 issues)', 'file.started', { fileId: 'cron-a', file: 'src/a.ts' });
@@ -46,7 +46,12 @@ export function writeRun(dir: string): string {
   say(at(7, 21), 'prover', 'task A on src/a.ts: PASSED (4 passed, 0 failed, 0 skipped)', 'prover.verdict', { task: 'A', file: 'src/a.ts', passed: true, reasons: [] });
   say(at(7, 21), 'night', 'src/a.ts: task A committed', 'file.committed', { fileId: 'cron-a', file: 'src/a.ts', task: 'A', commit: '26da161aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' });
   say(at(7, 22), 'writer', 'b-1: SonarQube search', 'writer.sonar_call', { label: 'b-1', tool: 'search_sonar_issues_in_projects' });
-  say(at(7, 22), 'writer', 'b-1: SonarQube show_rule', 'writer.sonar_call', { label: 'b-1', tool: 'show_rule' });
+  say(at(7, 22), 'writer', 'b-1: SonarQube show_rule', 'writer.sonar_call', {
+    label: 'b-1',
+    tool: 'show_rule',
+    // Only the start of the result is kept, so it is cut off mid-JSON.
+    result: '{"key":"typescript:S7773","name":"Number static methods and properties should be preferred over global equivalents","severity":"MINOR","htmlDesc":"<p>This rule',
+  });
   say(at(7, 23), 'breaker', 'mutants-b-1: 5 mutants', 'breaker.result', { file: 'src/a.ts', label: 'mutants-b-1', total: 5, caught: 5, notCaught: [] });
   say(at(7, 23), 'prover', 'task B on src/a.ts: PASSED (3 passed, 0 failed, 1 skipped)', 'prover.verdict', { task: 'B', file: 'src/a.ts', passed: true, reasons: [] });
   say(at(7, 23), 'night', 'src/a.ts: task B committed', 'file.committed', { fileId: 'cron-a', file: 'src/a.ts', task: 'B', commit: '88a2a4ebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' });
@@ -71,6 +76,22 @@ export function writeRun(dir: string): string {
   say(at(9, 10), 'watch', '#4 at 88a2a4e: PASSED', 'watch.pr', { fileId: 'cron-a', prNumber: 4, state: 'passed', headSha: '88a2a4ebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' });
   say(at(10, 5), 'night', 'night finished', 'night.finished', { runId: 'run-1' });
   writeFileSync(join(dir, 'files', 'cron-field', 'mutants-1.json'), JSON.stringify({ mutants: [WAITING] }));
+  // The start-fix decisions of src/a.ts: 6 of 7 planted bugs caught before the Writer's tests, all 7 after.
+  mkdirSync(join(dir, 'files', 'cron-a'), { recursive: true });
+  const before = Array.from({ length: 7 }, (_, index) => mutant({ line: index + 1, status: index === 0 ? 'Survived' : 'Killed' }));
+  writeFileSync(join(dir, 'files', 'cron-a', 'startfix-mutants-1.json'), JSON.stringify({ inScope: before, approved: [] }));
+  writeFileSync(join(dir, 'files', 'cron-a', 'startfix-after-task-a.json'), JSON.stringify({ inScope: before.map((item) => ({ ...item, verdict: 'caught' })), approved: [] }));
+  // The Scout's plan: each issue's rule, line and message (the report shows these, never the issue keys).
+  const issue = (key: string, rule: string, line: number, message: string): JsonObject => ({ key, rule, line, message });
+  writeFileSync(
+    join(dir, 'plan.json'),
+    JSON.stringify({
+      files: [
+        { fileId: 'cron-a', issues: [issue('I1', 'typescript:S7773', 12, 'Prefer `Number.parseInt` over `parseInt`.'), issue('I2', 'typescript:S7773', 30, 'Prefer `Number.isNaN` over `isNaN`.')] },
+        { fileId: 'cron-field', issues: [issue('I3', 'typescript:S7737', 95, 'Do not use an object literal as default for parameter `options`.')] },
+      ],
+    }),
+  );
   writeFileSync(
     join(dir, 'survey.json'),
     JSON.stringify({

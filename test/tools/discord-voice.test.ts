@@ -1,7 +1,7 @@
 // The Discord post (multipart, with the voice note attached) and the voice note (macOS say + afconvert).
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { isAbsolute, join, relative } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DISCORD_MAX_CHARS, postToDiscord } from '../../src/tools/discord.ts';
 import { VOICE_FILE, makeVoiceNote } from '../../src/tools/voice.ts';
@@ -65,5 +65,21 @@ describe('makeVoiceNote', () => {
 
     const failing = await makeVoiceNote({ script: 'x', dir, platform: 'darwin', run: () => Promise.resolve({ exitCode: 1, output: 'no voice' }) });
     expect(failing).toEqual({ made: false, why: 'say failed: no voice' });
+  });
+
+  it('gives say and afconvert absolute paths when the folder is named relatively, since they run inside it', async () => {
+    const seen: { command: string[]; cwd: string }[] = [];
+    const run = (command: readonly string[], cwd: string): Promise<{ exitCode: number; output: string }> => {
+      seen.push({ command: [...command], cwd });
+      writeFileSync(command.at(-1) ?? '', 'sound');
+      return Promise.resolve({ exitCode: 0, output: '' });
+    };
+    const relativeDir = relative(process.cwd(), dir);
+    const result = await makeVoiceNote({ script: 'hi', dir: relativeDir, platform: 'darwin', run });
+    expect(result).toEqual({ made: true, path: join(dir, VOICE_FILE) });
+    for (const { command, cwd } of seen) {
+      expect(cwd).toBe(dir);
+      expect(command.filter((word) => word.includes('morning-report')).every((path) => isAbsolute(path))).toBe(true);
+    }
   });
 });
