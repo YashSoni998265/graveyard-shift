@@ -30,7 +30,7 @@ export const PRICE_TABLE: Readonly<Record<string, OmegaModelPrice>> = {
 };
 
 /** The Omega agents that call a model of their own; each one's provider id is `<agent>-<model>`. */
-export const AGENTS = ['scout', 'prover'] as const;
+export const AGENTS = ['scout', 'prover', 'reporter'] as const;
 export type Agent = (typeof AGENTS)[number];
 
 /** The id of an agent's provider: Omega's ledger looks its price up by this id, not by the model id. */

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FileChange } from '../../src/guards/diff-guard.ts';
+import { GLOBALS_RULE } from '../../src/guards/behaviour-tests.ts';
 import { NightLog, readEvents } from '../../src/log.ts';
 import type { BreakFileOptions, BreakResult } from '../../src/roles/breaker.ts';
 import {
@@ -192,8 +193,33 @@ describe('proveTaskA', () => {
     expect(verdict.passed).toBe(false);
     expect(verdict.checks.find((check) => check.id === 'tests_observe_behaviour')?.outcome).toBe('failed');
     expect(verdict.reasons).toEqual([
-      `the new tests check behaviour, not how the code is written: ${NEW_TEST}: \`const spy = jest.spyOn(globalThis, 'isNaN');\` spies on the built-in isNaN. A test must catch a mutant through the code's inputs and outputs; a mutant no test can catch that way is possibly harmless: leave it, and it goes to a person`,
+      `the new tests check behaviour, not how the code is written: ${NEW_TEST}: \`const spy = jest.spyOn(globalThis, 'isNaN');\` spies on the built-in isNaN. ${GLOBALS_RULE} A test must catch a mutant through the code's inputs and outputs; a mutant no test can catch that way is possibly harmless: leave it, and it goes to a person`,
     ]);
+  });
+
+  it("lets a test set the file's own test override (P10c's global.currentWeek), never a mode switch like IS_TESTING", async () => {
+    const work = join(root, 'override-work');
+    mkdirSync(join(work, 'src'), { recursive: true });
+    writeFileSync(
+      join(work, 'src', 'pricing.ts'),
+      "export function currentWeek() {\n  if (global.IS_TESTING || Platform.isPlaywright) return global.currentWeek || '2017-01-01';\n  return 'now';\n}\n",
+    );
+    const lines = (...added: string[]): FileChange => ({ path: NEW_TEST, status: 'modified', binary: false, addedLines: added, deletedLineCount: 0 });
+    const override = fakeDeps({ changes: [lines("    global.currentWeek = '2020-02-02';", '    const testGlobal = global as unknown as { currentWeek?: string };', "    testGlobal.currentWeek = '2020-02-02';")], mutants: [killedBy(SURVIVOR, NEW_TEST)] });
+    const allowed = await proveTaskA(inputA(override.deps, { workDir: work }));
+    expect(allowed.checks.find((check) => check.id === 'tests_observe_behaviour')).toEqual({
+      id: 'tests_observe_behaviour',
+      outcome: 'passed',
+      detail: "no new test spies on, stubs or replaces a built-in or switches the code's mode (it may set the file's own test overrides: currentWeek)",
+    });
+
+    // Run 1 of P10c: the same check, by any path to the global, refuses the mode switch.
+    const mode = fakeDeps({ changes: [lines('    global.IS_TESTING = false;', '    testGlobal.IS_TESTING = false;', "    vi.stubGlobal('IS_TESTING', false);")], mutants: [killedBy(SURVIVOR, NEW_TEST)] });
+    const refused = await proveTaskA(inputA(mode.deps, { workDir: work }));
+    const check = refused.checks.find((item) => item.id === 'tests_observe_behaviour');
+    expect(check?.outcome).toBe('failed');
+    expect(check?.detail.match(/switches the code's mode \(sets IS_TESTING\)/g)).toHaveLength(3);
+    expect(check?.detail).toContain(GLOBALS_RULE);
   });
 
   it('fails when the full suite fails', async () => {

@@ -95,6 +95,7 @@ describe('a night killed mid-way', () => {
       'writer:b-1:src/pricing.ts': 1,
       'prove:B:mutants-b-1:src/pricing.ts': 1,
       'break:mutants-1:src/text.ts': 1,
+      report: 1,
     });
 
     const log = logText();
@@ -106,7 +107,7 @@ describe('a night killed mid-way', () => {
     expect(log).toContain('finished steps redone: 0');
     expect(log).not.toMatch(/finished steps redone: [1-9]/);
     expect(log).not.toContain('redoing');
-    expect(log).toContain('2 files: 1 fixed, 1 refused, 0 gave up, 0 stopped');
+    expect(log).toContain("2 files: 1 fixed, 1 refused, 0 waiting for a person's approval, 0 gave up, 0 stopped");
 
     // One Omega run from start to end, under one thread.
     const events = readEvents(join(dir, 'runs', 'practice', 'events.jsonl'));

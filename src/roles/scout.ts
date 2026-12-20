@@ -25,7 +25,7 @@ import { CREW_BRANCH_PREFIX, type OpenPullRequest, filesInCrewPullRequests, file
 import { isTestFile } from '../guards/diff-guard.ts';
 import { type SonarIssue, issueFile, issueRange } from '../tools/issues.ts';
 import type { FileMeasures } from '../tools/sonarqube.ts';
-import type { PlanFile } from '../workflow/file-job.ts';
+import { type PlanFile, waitingForApprovalText } from '../workflow/file-job.ts';
 import { PLAN_FILE, fileIdFor } from '../workflow/practice-scout.ts';
 import { SURVEY_PLAN_FILE, type SurveyFile, rankSurvey, surveyCandidates, writeSurveyPlan } from '../workflow/survey.ts';
 
@@ -49,6 +49,11 @@ export interface ScoutSources {
   readonly openIssues: (projectKey: string) => Promise<SonarIssue[]>;
   readonly fileMeasures: (projectKey: string) => Promise<Map<string, FileMeasures>>;
   readonly openPullRequests: (repo: string) => Promise<OpenPullRequest[]>;
+  /**
+   * How many mutants of each file (relative to the package folder) wait in the approval inbox. Such a file waits for a
+   * person, like one with the crew's own open pull request: it is not planned again until they decide.
+   */
+  readonly pendingApprovals?: (repo: string) => Promise<ReadonlyMap<string, number>>;
   /** Asks the model for the reason lines; returns its raw answer. */
   readonly writeReasons: (request: ReasonRequest) => Promise<string>;
 }
@@ -421,6 +426,28 @@ export function keepOnly(byFile: Map<string, SonarIssue[]>, only: string, config
   return kept;
 }
 
+/**
+ * Leaves out the files whose mutants wait in the approval inbox: "waiting for you: approve N mutants". Planning one
+ * again only repeats task A's work and gives up the same way (P10c: months.ts, 36 minutes and about $0.48 a time).
+ */
+export async function leaveOutApprovals(filtered: FilteredIssues, target: ScoutTarget, sources: ScoutSources, log: NightLog): Promise<void> {
+  if (sources.pendingApprovals === undefined) return;
+  const { config } = target;
+  const pending = await sources.pendingApprovals(config.repo);
+  const prefix = folderPrefix(config.package_path);
+  for (const [file, issues] of [...filtered.byFile]) {
+    const count = pending.get(file) ?? 0;
+    if (count === 0) continue;
+    const why = waitingForApprovalText(count);
+    filtered.byFile.delete(file);
+    for (const issue of issues) filtered.skipped.push({ repo: config.repo, key: issue.key, file: `${prefix}${file}`, why });
+    log.say('scout', `${file} (${config.repo}): ${why}: not planned again until a person decides`, {
+      type: 'scout.waiting_approval',
+      data: { repo: config.repo, file, mutants: count },
+    });
+  }
+}
+
 async function scoutRepo(target: ScoutTarget, sources: ScoutSources, log: NightLog, only?: string): Promise<RepoResult> {
   const { config } = target;
   const base = { repo: config.repo, project: config.sonarqube_project, configPath: target.configPath };
@@ -437,6 +464,7 @@ async function scoutRepo(target: ScoutTarget, sources: ScoutSources, log: NightL
       });
     }
     const filtered = filterIssues(issues, config, touched, filesInCrewPullRequests(prs));
+    if (!config.survey_only) await leaveOutApprovals(filtered, target, sources, log);
     const measures = await sources.fileMeasures(config.sonarqube_project);
     const issueCounts = new Map<string, number>();
     for (const issue of issues) {

@@ -103,7 +103,7 @@ describe('a practice night', () => {
     expect(log).not.toContain('refused: refused');
     expect(log).toContain('practice mode is not a night: it ends when its files are done (no survey, no 6-hour wait); runs from graveyard-shift abc1234');
     expect(log).toContain('practice mode: no pull requests to watch');
-    expect(log).toContain('2 files: 1 fixed, 1 refused, 0 gave up, 0 stopped');
+    expect(log).toContain("2 files: 1 fixed, 1 refused, 0 waiting for a person's approval, 0 gave up, 0 stopped");
     expect(log).toMatch(/night finished: run \S+ succeeded/);
     expect(log).not.toContain('picked up again');
 
@@ -123,9 +123,14 @@ describe('a practice night', () => {
       'writer:b-1:src/pricing.ts': 1,
       'prove:B:mutants-b-1:src/pricing.ts': 1,
       'break:mutants-1:src/text.ts': 1,
+      report: 1,
     });
     const runDir = join(s.dir, 'runs', 'practice');
     expect(existsSync(join(runDir, 'plan.json'))).toBe(true);
+    // The morning report comes after the night's own last lines, from the same records.
+    const report = readFileSync(join(runDir, 'morning-report.md'), 'utf8');
+    expect(report).toMatch(/^# Morning report: practice\n\n> Good morning\. I planted \d+ bugs in your code, fixed 3 SonarQube issues, and refused to touch 1 file\./);
+    expect(log).toMatch(/reporter +morning report written: \S+morning-report\.md \(facts-only wording \(the Reporter agent was not asked \(--no-model\)\)\); not posted: posting is off/);
     expect(existsSync(join(runDir, 'files', 'practice-src-pricing', 'task-a.diff'))).toBe(true);
     expect(existsSync(join(runDir, 'files', 'practice-src-pricing', 'task-b.diff'))).toBe(true);
     expect(existsSync(join(runDir, 'files', 'practice-src-pricing', 'writer-a-1', 'task.md'))).toBe(true);
@@ -145,7 +150,7 @@ describe('a practice night', () => {
     const log = readFileSync(s.logPath, 'utf8');
     expect(log).toContain('hand-back, resuming sess_fake');
     expect(log).toMatch(/src\/pricing\.ts: gave_up: task B not proven: fake prover: task B not proven/);
-    expect(log).toContain('2 files: 0 fixed, 1 refused, 1 gave up, 0 stopped');
+    expect(log).toContain("2 files: 0 fixed, 1 refused, 0 waiting for a person's approval, 1 gave up, 0 stopped");
     // The unproven fix is thrown away; the proven tests stay committed.
     expect(gitLog(s.workDir, 'graveyard/practice-src-pricing')).toEqual(['test(src/pricing.ts): catch 2 surviving mutants', 'Graveyard Shift: base']);
     expect(execFileSync('git', ['-C', s.workDir, 'status', '--porcelain'], { encoding: 'utf8' })).toBe('');
@@ -167,7 +172,7 @@ describe('a practice night', () => {
     expect(outcome.exitCode).toBe(EXIT.ok);
     const log = readFileSync(s.logPath, 'utf8');
     expect(log).toContain('src/pricing.ts: gave_up: unexpected error: Stryker blew up');
-    expect(log).toContain('2 files: 0 fixed, 1 refused, 1 gave up, 0 stopped');
+    expect(log).toContain("2 files: 0 fixed, 1 refused, 0 waiting for a person's approval, 1 gave up, 0 stopped");
   });
 
   it('pauses with a countdown after each saved step in a drill', async () => {
@@ -299,7 +304,7 @@ describe('the night stops on purpose', () => {
     expect(outcome.exitCode).toBe(EXIT.ok);
     const log = readFileSync(s.logPath, 'utf8');
     expect(log).toMatch(/src\/pricing\.ts: stopped: time is up: the night ended at/);
-    expect(log).toContain('2 files: 0 fixed, 0 refused, 0 gave up, 2 stopped');
+    expect(log).toContain("2 files: 0 fixed, 0 refused, 0 waiting for a person's approval, 0 gave up, 2 stopped");
   });
 
   it('lists every deliberate exit code for the supervisor', () => {
@@ -433,7 +438,7 @@ describe('a real night', () => {
     expect(log).toContain('pull request #7 for src/pricing.ts: https://github.com/YashSoni998265/cron-parser/pull/7');
     expect(log).toContain('pull request #7 is green and labelled graveyard:ready');
     expect(log).toContain('src/pricing.ts: pr_ready');
-    expect(log).toContain('1 file: 1 pull request ready, 0 gate pending, 0 refused, 0 gave up, 0 stopped; pull requests #7 (cron-parser-src-pricing, pr_ready)');
+    expect(log).toContain("1 file: 1 pull request ready, 0 gate pending, 0 refused, 0 waiting for a person's approval, 0 gave up, 0 stopped; pull requests #7 (cron-parser-src-pricing, pr_ready)");
     expect(log).toContain('a short test run (--only), not a night: it ends when its files are done, with no survey and no 6-hour wait; runs from graveyard-shift abc1234');
     expect(log).toContain('watch check 1: 1 pull request from tonight and 1 base branch upstream');
     expect(log).toMatch(/watch +#7 \(src\/pricing\.ts\) at [0-9a-f]{7}: PASSED \(2 of 2 checks passed; SonarQube gate OK; 0 open issues\); 0 comments by people; labelled graveyard:ready/);

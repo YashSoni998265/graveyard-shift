@@ -5,6 +5,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { NightDeps } from '../../src/night.ts';
+import { writeMorningReport } from '../../src/report/morning-report.ts';
 import { type BreakFileOptions, breakFile } from '../../src/roles/breaker.ts';
 import { type GatekeeperInput, gatekeep } from '../../src/roles/gatekeeper.ts';
 import type { ProveTaskAInput, ProveTaskBInput, ProverVerdict } from '../../src/roles/prover.ts';
@@ -160,6 +161,11 @@ export function fakeNightDeps(effectsPath: string, behaviour: FakeBehaviour = {}
     sleep: () => Promise.resolve(),
     readNightSwitch: () => Promise.resolve(undefined),
     tracing: NO_TRACING,
+    // The morning report in its facts-only wording: no Reporter model, no Discord post, no voice note.
+    writeReport: (options) => {
+      record(effectsPath, 'report');
+      return writeMorningReport({ ...options, useModel: false, post: false });
+    },
     crewCommit: () => Promise.resolve({ sha: 'abc1234', dirty: false }),
     runCommand: (command) => {
       const words = command.join(' ');

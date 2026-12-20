@@ -1,5 +1,6 @@
-// `npm run approve`: the morning's approvals. Lists the possibly-harmless mutants the night filed in Omega's approval
-// inbox (state/approvals.json), and approves the ones a person names (by request id or mutant key) or all of them.
+// `npm run approve`: the morning's approvals. Lists the mutants no test catches that the night filed in Omega's approval
+// inbox (state/approvals.json), each with the Prover's reason, and approves the ones a person names (by request id or
+// mutant key) or all of them, always with the person's own reason (--reason).
 // An approval lasts until revoked: on later nights the start-fix gate counts that mutant as approved.
 //
 //   npm run approve                              list what waits
@@ -56,7 +57,7 @@ export async function approveMain(argv: readonly string[], io: ApproveIo): Promi
   const inbox = new ApprovalInbox(io.inboxPath ?? join(CONFIG_ROOT, 'state', APPROVALS_FILE));
   const pending = await inbox.pending();
   if (values.all !== true && positionals.length === 0) {
-    io.out(pending.length === 0 ? 'nothing waits for approval' : `${String(pending.length)} possibly harmless mutant(s) wait for a person:`);
+    io.out(pending.length === 0 ? 'nothing waits for approval' : `${String(pending.length)} mutant(s) no test catches wait for a person:`);
     for (const item of pending) io.out(line(item));
     return 0;
   }
@@ -65,14 +66,19 @@ export async function approveMain(argv: readonly string[], io: ApproveIo): Promi
   for (const name of unknown) io.err(`${name}: no pending request has this id or mutant key`);
   const dryRun = values['dry-run'] === true;
   const reviewer = values.reviewer ?? io.reviewer ?? defaultReviewer();
-  const reason = values.reason ?? 'approved as harmless in the morning review';
+  // The person's own reason goes with the approval: the morning report shows it, never a blanket "harmless".
+  const reason = values.reason?.trim() ?? '';
+  if (!dryRun && chosen.length > 0 && reason === '') {
+    io.err(`say why with --reason: the morning report shows your reason next to each mutant you approve\n${APPROVE_USAGE}`);
+    return 2;
+  }
   for (const item of chosen) {
     if (dryRun) {
       io.out(`dry run: would approve ${line(item)}`);
       continue;
     }
     await inbox.approve(item.id, reviewer, reason);
-    io.out(`approved ${item.id} (mutant ${item.mutantKey}) as ${reviewer}: ${reason}`);
+    io.out(`approved ${item.id} (mutant ${item.mutantKey}) by ${reviewer}: ${reason}`);
   }
   if (chosen.length === 0 && unknown.length === 0) io.out('nothing waits for approval');
   return unknown.length > 0 ? 1 : 0;

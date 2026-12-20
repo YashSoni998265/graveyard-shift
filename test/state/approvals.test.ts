@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { APPROVE_USAGE, approveMain } from '../../src/approve.ts';
-import { ApprovalInbox } from '../../src/state/approvals.ts';
+import { ApprovalInbox, reasonFile } from '../../src/state/approvals.ts';
 
 let dir: string;
 
@@ -36,7 +36,7 @@ describe('the approval inbox', () => {
     expect(again[0]?.requestId).toBe(first[0]?.requestId);
     const pending = await inbox.pending();
     expect(pending.map((item) => item.mutantKey)).toEqual([M1.key, M2.key]);
-    expect(pending[0]?.reason).toBe(`possibly harmless mutant in github.com/o/n: ${M1.description}`);
+    expect(pending[0]?.reason).toBe(`mutant no test catches in github.com/o/n: ${M1.description}`);
     expect(await inbox.approvedKeys([M1.key, M2.key])).toEqual(new Set());
     expect(readFileSync(path, 'utf8')).toMatch(/^omega-encrypted-store /);
   });
@@ -51,6 +51,26 @@ describe('the approval inbox', () => {
     expect((await night2.ask([M1]))[0]?.status).toBe('approved');
     expect((await night2.pending()).map((item) => item.mutantKey)).toEqual([M2.key]);
   });
+
+  it("files the Prover's reason with each mutant, finds the files that wait, and says who decided and why", async () => {
+    const path = join(dir, 'decisions.json');
+    const inbox = new ApprovalInbox(path);
+    const months = { key: 'bbbb000000000001', description: 'src/shared/months.ts:147:7 currentWeek ConditionalExpression: global.IS_TESTING || Platform.isPlaywright → true', repo: 'github.com/o/actual', why: 'reachable only by switching IS_TESTING; the real app would always show the week of 2017-01-01' };
+    const [asked] = await inbox.ask([months, M2]);
+    const [pending] = await inbox.pending();
+    expect(pending?.reason).toBe(`mutant no test catches in github.com/o/actual: ${months.description} — the Prover: ${months.why}`);
+    expect(reasonFile(pending?.reason ?? '')).toEqual({ repo: 'github.com/o/actual', file: 'src/shared/months.ts' });
+    expect(reasonFile('possibly harmless mutant in github.com/o/n: src/a.ts:3:9 f X: a → b')).toEqual({ repo: 'github.com/o/n', file: 'src/a.ts' });
+    expect([...(await inbox.pendingByFile('github.com/o/actual')).keys()]).toEqual(['src/shared/months.ts']);
+    expect([...(await inbox.pendingByFile('github.com/o/n')).keys()]).toEqual(['src/a.ts']);
+
+    await inbox.approve(asked?.requestId ?? '', 'yash', 'out of the tests\u2019 reach, not equivalent');
+    const decisions = await inbox.decisions([months.key, M2.key, 'never-asked']);
+    expect(decisions.get(months.key)).toMatchObject({ status: 'approved', reviewer: 'yash', reason: 'out of the tests\u2019 reach, not equivalent' });
+    expect(decisions.get(M2.key)?.status).toBe('pending');
+    expect(decisions.has('never-asked')).toBe(false);
+    expect((await inbox.pendingByFile('github.com/o/actual')).size).toBe(0);
+  });
 });
 
 describe('npm run approve', () => {
@@ -61,7 +81,7 @@ describe('npm run approve', () => {
 
     const list = io(path);
     expect(await approveMain([], list.io)).toBe(0);
-    expect(list.out[0]).toBe('2 possibly harmless mutant(s) wait for a person:');
+    expect(list.out[0]).toBe('2 mutant(s) no test catches wait for a person:');
     expect(list.out[1]).toContain(`${a1?.requestId ?? ''}  ${M1.key}`);
 
     const dry = io(path);
@@ -71,12 +91,18 @@ describe('npm run approve', () => {
 
     const one = io(path);
     expect(await approveMain([M2.key, '--reason', 'unreachable branch'], one.io)).toBe(0);
-    expect(one.out).toEqual([`approved ${a2?.requestId ?? ''} (mutant ${M2.key}) as yash: unreachable branch`]);
+    expect(one.out).toEqual([`approved ${a2?.requestId ?? ''} (mutant ${M2.key}) by yash: unreachable branch`]);
     expect(await new ApprovalInbox(path).approvedKeys([M1.key, M2.key])).toEqual(new Set([M2.key]));
 
+    // An approval always carries the person's own reason: the morning report shows it, never a blanket "harmless".
+    const noReason = io(path);
+    expect(await approveMain(['--all'], noReason.io)).toBe(2);
+    expect(noReason.err[0]).toMatch(/^say why with --reason/);
+    expect(await new ApprovalInbox(path).approvedKeys([M1.key])).toEqual(new Set());
+
     const all = io(path);
-    expect(await approveMain(['--all'], all.io)).toBe(0);
-    expect(all.out).toEqual([`approved ${a1?.requestId ?? ''} (mutant ${M1.key}) as yash: approved as harmless in the morning review`]);
+    expect(await approveMain(['--all', '--reason', 'only reachable by switching test mode'], all.io)).toBe(0);
+    expect(all.out).toEqual([`approved ${a1?.requestId ?? ''} (mutant ${M1.key}) by yash: only reachable by switching test mode`]);
     const empty = io(path);
     expect(await approveMain([], empty.io)).toBe(0);
     expect(empty.out).toEqual(['nothing waits for approval']);

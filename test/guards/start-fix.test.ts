@@ -65,7 +65,7 @@ describe('checkStartFix', () => {
     expect(decision).toMatchObject({ allowed: false, reason: 'not_caught' });
   });
 
-  it('allows mutants a person approved as harmless', async () => {
+  it('allows mutants a person approved, and says a person approved them, never "harmless"', async () => {
     const survivor = mutant({ line: 4, status: 'Survived' });
     const decision = await checkStartFix({
       file: 'src/a.ts',
@@ -78,7 +78,8 @@ describe('checkStartFix', () => {
     expect(decision.allowed).toBe(true);
     if (!decision.allowed) throw new Error('expected allowed');
     expect(decision.approved).toEqual([survivor]);
-    expect(decision.message).toContain('(1 approved as harmless)');
+    expect(decision.message).toBe('task B may start on src/a.ts: 1 of 2 mutants on line 4 caught, and 1 the tests miss approved by a person');
+    expect(decision.message).not.toContain('harmless');
   });
 
   it('ignores mutants of other files and lines outside the ranges', async () => {
@@ -156,7 +157,7 @@ describe('checkStartFix', () => {
       expect(asked).toEqual([[approvedOne.key, other.key]]);
       if (decision.allowed || decision.reason !== 'not_caught') throw new Error('expected a not_caught refusal');
       expect(decision.notCaught).toEqual([other]);
-      expect(decision.message).toMatch(/^the tests miss 1 of 3 planted bugs \(mutants\) on line 2-8 of src\/a\.ts \(1 approved as harmless\): /);
+      expect(decision.message).toMatch(/^the tests miss 1 of 3 planted bugs \(mutants\) on line 2-8 of src\/a\.ts \(1 approved by a person\): /);
       expect(decision.message).not.toContain('y = 1');
 
       // Once the other one is caught (after task A), task B may start: the approved one does not stop it.

@@ -1,5 +1,5 @@
 // The start-fix gate (enforced in code, not in prompts): task B may start only when every mutant in the issues'
-// ranges is caught, apart from mutants a person approved as harmless.
+// ranges is caught, apart from mutants a person approved (with a reason of their own).
 //
 // Decision 1: a range with no mutants is widened to its enclosing function and broken again; if it still has no
 // mutants, or lies outside every function, the file is refused ("nothing to prove"). An empty range never counts
@@ -21,7 +21,7 @@ export interface StartFixInput {
   readonly ranges: readonly LineRange[];
   /** The mutants of the latest break of these ranges. */
   readonly mutants: readonly Mutant[];
-  /** Keys of mutants a person approved as harmless. */
+  /** Keys of mutants a person approved. */
   readonly approvedKeys?: ReadonlySet<string>;
   /**
    * Looks up which of these not-caught mutants a person approved (the approval inbox). It is asked once, after widening,
@@ -158,7 +158,8 @@ export async function checkStartFix(input: StartFixInput): Promise<StartFixDecis
   const isApproved = (mutant: Mutant): boolean => approvedKeys.has(mutant.key) || looked.has(mutant.key);
   const notCaught = missed.filter((mutant) => !isApproved(mutant));
   const approved = missed.filter(isApproved);
-  const approvedText = approved.length > 0 ? ` (${String(approved.length)} approved as harmless)` : '';
+  // Approved means a person accepted the mutant, with a reason of their own: never "harmless" on the crew's word.
+  const approvedText = approved.length > 0 ? ` (${String(approved.length)} approved by a person)` : '';
   if (notCaught.length > 0) {
     return {
       ...base,
@@ -175,6 +176,10 @@ export async function checkStartFix(input: StartFixInput): Promise<StartFixDecis
     ...base,
     allowed: true,
     approved,
-    message: `task B may start on ${input.file}: all ${String(inScope.length)} mutants on line ${rangesText(effective)} caught${approvedText}`,
+    message:
+      approved.length === 0
+        ? `task B may start on ${input.file}: all ${String(inScope.length)} mutants on line ${rangesText(effective)} caught`
+        : `task B may start on ${input.file}: ${String(inScope.length - approved.length)} of ${String(inScope.length)} mutants on line ${rangesText(effective)} caught, ` +
+          `and ${String(approved.length)} the tests miss approved by a person`,
   };
 }
