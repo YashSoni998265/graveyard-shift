@@ -133,6 +133,8 @@ describe('a practice night', () => {
     expect(report).toMatch(/^# Morning report: practice\n\n> I fixed 3 SonarQube issues, and nothing needs you\.\n/);
     expect(report).toContain('- Fixed 3 SonarQube issues, with no pull requests (practice mode opens none).');
     expect(log).toMatch(/reporter +morning report written: \S+morning-report\.md \(facts-only wording \(the Reporter agent was not asked \(--no-model\)\)\); not posted: posting is off/);
+    // A fallback to the facts-only wording is said in its own line, with why.
+    expect(log).toMatch(/reporter +the report uses its facts-only wording: the Reporter agent was not asked \(--no-model\)\n/);
     expect(readFileSync(join(runDir, 'morning-report-short.md'), 'utf8')).toMatch(/^\*\*Morning report practice\*\* /);
     expect(existsSync(join(runDir, 'files', 'practice-src-pricing', 'task-a.diff'))).toBe(true);
     expect(existsSync(join(runDir, 'files', 'practice-src-pricing', 'task-b.diff'))).toBe(true);

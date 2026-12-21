@@ -2,14 +2,25 @@
 // that writes the words around the morning report's facts, in the crew's voice. It never computes anything: every
 // number comes from src/report/facts.ts, and a checker rejects its words when they hold a number (or a commit SHA)
 // that is not in the facts. Then, or when the model cannot be used (no key, the budget spent, an error), the report
-// keeps its plain facts-only wording.
-import { type ModelProvider, runAgent } from '@future-agi/omega-core';
+// keeps its plain facts-only wording. An answer that cannot be read (cut off at its output limit, or with no headline)
+// is asked for once more first; a call that fails because the network is down waits for it and is asked again.
+import { type ModelProvider, type RunOutput, runAgent } from '@future-agi/omega-core';
 import type { Secrets } from '../env.ts';
 import { type NightBudget, anthropicModel } from '../state/budget.ts';
 import { NO_TRACING, type Tracing } from '../tracing.ts';
 import type { RunFacts } from '../report/facts.ts';
 import { COMIC_PANELS, type ComicPanels, type ReporterWords, factsOnlyWords } from '../report/render.ts';
 import { contentText } from './scout.ts';
+import { type NetworkWait, networkError } from '../workflow/network.ts';
+
+/**
+ * The room the Reporter's answer has, in output tokens, thinking included. Its JSON (headline, what went wrong,
+ * suggestions, sign-off and the comic strip) took 1,264 and 1,301 of the 1,500 it had, and was sometimes cut off
+ * there; a night's budget reserve would have given it only Omega's default of 1,024.
+ */
+export const REPORTER_MAX_OUTPUT_TOKENS = 8_192;
+/** How many times the Reporter is asked when its answer cannot be read: once more after the first. */
+export const REPORTER_TRIES = 2;
 
 export const REPORTER_INSTRUCTIONS = [
   'You are the Reporter of Graveyard Shift, a crew of agents that fixes SonarQube issues overnight, but only where planted',
@@ -147,6 +158,8 @@ export interface ReporterOptions {
   /** Tests pass a scripted model. */
   readonly provider?: ModelProvider;
   readonly fetch?: typeof fetch;
+  /** Waits for the network when a call fails because it is down; then the Reporter is asked again. */
+  readonly network?: NetworkWait;
 }
 
 export interface ReporterResult {
@@ -155,34 +168,93 @@ export interface ReporterResult {
   readonly by: 'agent' | 'facts';
   /** Why the facts-only wording was used. */
   readonly why?: string;
+  /** The provider's stop reason, when the last answer was cut off at its output limit (`max_tokens`). */
+  readonly stopReason?: string;
+  /** How many times the agent was asked. */
+  readonly tries?: number;
+}
+
+/** One ask: the answer's text and, when it was cut off, the provider's stop reason. */
+interface Ask {
+  readonly text: string;
+  readonly stopReason?: string;
+}
+
+/** The provider's stop reason when the answer was cut off at its output limit, else undefined. */
+export function cutOffReason(result: Pick<RunOutput, 'truncation' | 'outputTruncation'>): string | undefined {
+  if (result.truncation?.kind === 'max_tokens') return result.truncation.providerReason;
+  return result.outputTruncation?.reason === 'output_limit' ? result.outputTruncation.providerStopReason : result.outputTruncation?.providerStopReason;
+}
+
+/** The first line of an error, in its own words. */
+function firstLine(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  return message.split('\n')[0] ?? message;
+}
+
+/** Asks the agent once; a call that fails because the network is down waits for it and asks again. */
+async function ask(facts: RunFacts, factsText: string, options: ReporterOptions): Promise<Ask> {
+  for (;;) {
+    try {
+      const base =
+        options.provider ??
+        anthropicModel({ secrets: options.secrets, model: options.model, agent: 'reporter', maxTokens: REPORTER_MAX_OUTPUT_TOKENS, ...(options.fetch === undefined ? {} : { fetch: options.fetch }) });
+      const provider = options.budget === undefined ? base : options.budget.budgeted(base, 'reporter', { reserveOutputTokens: REPORTER_MAX_OUTPUT_TOKENS });
+      const result = await runAgent(
+        { id: 'reporter', name: 'Reporter', instructions: REPORTER_INSTRUCTIONS, model: provider.id },
+        `The facts of run ${facts.run}, as JSON:\n${JSON.stringify(facts)}\n\nThe report in its plain facts-only wording:\n${factsText}\n\nWrite the words, as JSON.`,
+        { providers: [provider], ...(options.tracing ?? NO_TRACING).options, run: { userId: 'night', workspaceId: 'graveyard-shift' } },
+      );
+      const stopReason = cutOffReason(result);
+      return { text: contentText(result.content), ...(stopReason === undefined ? {} : { stopReason }) };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const network = networkError(message);
+      if (network !== undefined && options.network !== undefined && (await options.network.waitForNetwork('the Reporter agent', network))) continue;
+      // Cut off with nothing to show ("no user-visible content … max_tokens"): an answer that could not be read.
+      if (/max_tokens/.test(message)) return { text: '', stopReason: 'max_tokens' };
+      throw error;
+    }
+  }
+}
+
+/** Why an answer could not be read, in a few words. */
+function unreadable(answer: Ask): string {
+  return answer.stopReason === undefined ? 'it gave no headline' : `it was cut off at its output limit (stop reason: ${answer.stopReason})`;
 }
 
 /**
  * The Reporter agent's words for the report, checked: words with a number (or SHA) not in the facts are rejected, and
- * the facts-only wording is used instead.
+ * the facts-only wording is used instead. An answer that cannot be read is asked for once more first.
  */
 export async function reporterWords(facts: RunFacts, factsText: string, options: ReporterOptions): Promise<ReporterResult> {
   const plain = factsOnlyWords(facts);
   const budgetCheck = options.budget?.check();
   if (budgetCheck !== undefined && !budgetCheck.ok) return { words: plain, by: 'facts', why: budgetCheck.message };
-  let answer: string;
-  try {
-    const base =
-      options.provider ??
-      anthropicModel({ secrets: options.secrets, model: options.model, agent: 'reporter', maxTokens: 1_500, ...(options.fetch === undefined ? {} : { fetch: options.fetch }) });
-    const provider = options.budget === undefined ? base : options.budget.budgeted(base, 'reporter');
-    const result = await runAgent(
-      { id: 'reporter', name: 'Reporter', instructions: REPORTER_INSTRUCTIONS, model: provider.id },
-      `The facts of run ${facts.run}, as JSON:\n${JSON.stringify(facts)}\n\nThe report in its plain facts-only wording:\n${factsText}\n\nWrite the words, as JSON.`,
-      { providers: [provider], ...(options.tracing ?? NO_TRACING).options, run: { userId: 'night', workspaceId: 'graveyard-shift' } },
-    );
-    answer = contentText(result.content);
-  } catch (error) {
-    return { words: plain, by: 'facts', why: `the Reporter agent could not run: ${error instanceof Error ? (error.message.split('\n')[0] ?? error.message) : String(error)}` };
+  const reasons: string[] = [];
+  let last: Ask | undefined;
+  for (let tries = 1; tries <= REPORTER_TRIES; tries += 1) {
+    try {
+      last = await ask(facts, factsText, options);
+    } catch (error) {
+      const earlier = reasons.length === 0 ? '' : ` (after an answer that could not be read: ${reasons.join('; ')})`;
+      return { words: plain, by: 'facts', why: `the Reporter agent could not run: ${firstLine(error)}${earlier}`, tries };
+    }
+    const words = last.stopReason === undefined ? parseWords(last.text) : undefined;
+    if (words === undefined) {
+      reasons.push(unreadable(last));
+      continue;
+    }
+    const unknown = unknownNumbers(words, allowedFacts(facts, factsText));
+    if (unknown.length > 0) return { words: plain, by: 'facts', why: `the Reporter's words hold numbers that are not in the facts: ${unknown.join(', ')}`, tries };
+    return { words: { ...words, suggestions: words.suggestions ?? plain.suggestions ?? [] }, by: 'agent', tries };
   }
-  const words = parseWords(answer);
-  if (words === undefined) return { words: plain, by: 'facts', why: 'the Reporter agent gave no headline' };
-  const unknown = unknownNumbers(words, allowedFacts(facts, factsText));
-  if (unknown.length > 0) return { words: plain, by: 'facts', why: `the Reporter's words hold numbers that are not in the facts: ${unknown.join(', ')}` };
-  return { words: { ...words, suggestions: words.suggestions ?? plain.suggestions ?? [] }, by: 'agent' };
+  const stop = last?.stopReason;
+  return {
+    words: plain,
+    by: 'facts',
+    why: `the Reporter agent's answer could not be read ${String(REPORTER_TRIES)} times: ${reasons.join('; ')}`,
+    tries: REPORTER_TRIES,
+    ...(stop === undefined ? {} : { stopReason: stop }),
+  };
 }

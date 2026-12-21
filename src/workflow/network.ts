@@ -6,7 +6,7 @@
 //
 // What counts as a network error is the morning report's own rule (src/report/facts.ts, `networkError`): the same words
 // ("host not found", "fetch failed", ENOTFOUND, ...) make the night wait and the report say the network was down.
-import type { NightLog } from '../log.ts';
+import type { Role, SayDetails } from '../log.ts';
 import { networkError } from '../report/facts.ts';
 import { durationText, hhmm } from './clock.ts';
 
@@ -14,6 +14,13 @@ import { durationText, hhmm } from './clock.ts';
 export const NETWORK_CHECK_EVERY_MS = 60_000;
 /** The longest one wait lasts. */
 export const NETWORK_WAIT_MAX_MS = 60 * 60_000;
+/** The longest the morning report waits for the network, before each of the Reporter, Discord and the email. */
+export const REPORT_NETWORK_WAIT_MAX_MS = 15 * 60_000;
+
+/** What a part of the night needs to wait for the network: true when it is back, false when it is still down. */
+export interface NetworkWait {
+  waitForNetwork(what: string, error: string): Promise<boolean>;
+}
 /** The hosts the night needs: SonarQube (its API and Tirion's MCP server), GitHub and the agents' model. */
 export const NETWORK_PROBE_URLS: readonly string[] = ['https://sonarcloud.io', 'https://api.sonarcloud.io', 'https://api.github.com', 'https://api.anthropic.com'];
 const PROBE_TIMEOUT_MS = 10_000;
@@ -42,7 +49,8 @@ export function httpProbe(urls: readonly string[] = NETWORK_PROBE_URLS, fetcher:
 }
 
 export interface NetworkGuardOptions {
-  readonly log: NightLog;
+  /** Where the wait's lines go: the night's log, or `npm run report`'s own output. */
+  readonly log: { say(role: Role, message: string, details?: SayDetails): unknown };
   readonly now: () => Date;
   readonly sleep: (ms: number) => Promise<void>;
   readonly probe?: NetworkProbe;
@@ -53,7 +61,7 @@ export interface NetworkGuardOptions {
 }
 
 /** The night's one network wait. */
-export class NetworkGuard {
+export class NetworkGuard implements NetworkWait {
   private readonly options: NetworkGuardOptions;
   private readonly probe: NetworkProbe;
   private current: Promise<boolean> | undefined;

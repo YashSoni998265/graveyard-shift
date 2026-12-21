@@ -13,6 +13,7 @@ import { type ReporterResult, numbersIn, reporterWords } from '../roles/reporter
 import type { ApprovalInbox, MutantDecision } from '../state/approvals.ts';
 import type { NightBudget } from '../state/budget.ts';
 import { type DiscordResult, postToDiscord } from '../tools/discord.ts';
+import { type NetworkWait, networkError } from '../workflow/network.ts';
 import { type EmailResult, sendEmail } from '../tools/email.ts';
 import { VOICE_FILE, type VoiceResult, makeVoiceNote } from '../tools/voice.ts';
 import type { Tracing } from '../tracing.ts';
@@ -54,6 +55,11 @@ export interface MorningReportOptions {
   readonly postToDiscord?: typeof postToDiscord;
   readonly makeVoiceNote?: typeof makeVoiceNote;
   readonly sendEmail?: typeof sendEmail;
+  /**
+   * Waits for the network when the Reporter, the Discord post or the email fails because it is down (up to 15 minutes
+   * in the night), then tries again. Without it, a failure is said and the report stands.
+   */
+  readonly network?: NetworkWait;
 }
 
 export interface MorningReportResult {
@@ -65,6 +71,8 @@ export interface MorningReportResult {
   readonly discord: string;
   readonly wordsBy: 'agent' | 'facts';
   readonly wordsWhy?: string;
+  /** The provider's stop reason, when the Reporter's last answer was cut off at its output limit. */
+  readonly wordsStopReason?: string;
   /** Undefined when nothing was posted (no webhook, or posting is off). */
   readonly posted?: DiscordResult;
   /** The voice note, made every time (or why not, on a machine without macOS say). */
@@ -138,7 +146,8 @@ export async function writeMorningReport(options: MorningReportOptions): Promise
 async function wordsOf(options: MorningReportOptions, facts: RunFacts, factsText: string): Promise<ReporterResult> {
   if (options.useModel === false) return { words: factsOnlyWords(facts), by: 'facts', why: 'the Reporter agent was not asked (--no-model)' };
   try {
-    return await (options.words ?? ((f, text) => reporterWords(f, text, { model: options.model, secrets: options.secrets, ...budgetAndTracing(options) })))(facts, factsText);
+    const network = options.network === undefined ? {} : { network: options.network };
+    return await (options.words ?? ((f, text) => reporterWords(f, text, { model: options.model, secrets: options.secrets, ...budgetAndTracing(options), ...network })))(facts, factsText);
   } catch (error) {
     return { words: factsOnlyWords(facts), by: 'facts', why: `the Reporter agent could not run: ${whyOf(error)}` };
   }
@@ -188,6 +197,7 @@ async function writeAll(options: MorningReportOptions, onWritten: () => void): P
     voiceLines: read,
     wordsBy: chosen.by,
     ...(chosen.why === undefined ? {} : { wordsWhy: chosen.why }),
+    ...(chosen.stopReason === undefined ? {} : { wordsStopReason: chosen.stopReason }),
     ...(inboxWhy === undefined ? {} : { inboxWhy }),
   };
   if (options.post === false) return { ...base, notPosted: 'posting is off (--no-post)', notEmailed: 'posting is off (--no-post)' };
@@ -218,7 +228,20 @@ export function spokenLines(facts: RunFacts, short: string): VoiceLine[] {
 async function discordPost(options: MorningReportOptions, discord: string, voice: VoiceResult): Promise<Pick<MorningReportResult, 'posted' | 'notPosted'>> {
   const webhook = options.secrets.get(options.webhookEnv);
   if (webhook === undefined) return { notPosted: `${options.webhookEnv} is not set` };
-  return { posted: await (options.postToDiscord ?? postToDiscord)({ webhookUrl: webhook, content: discord, ...(voice.made ? { attachmentPath: voice.path } : {}) }) };
+  const post = (): Promise<DiscordResult> => (options.postToDiscord ?? postToDiscord)({ webhookUrl: webhook, content: discord, ...(voice.made ? { attachmentPath: voice.path } : {}) });
+  return { posted: await afterNetwork(options.network, 'the Discord post', post) };
+}
+
+/**
+ * Sends once; when it failed because the network is down, waits for the network (up to 15 minutes in the night) and
+ * sends again. It never throws: a failure that is not the network's, or a network that stays down, is returned as it is.
+ */
+export async function afterNetwork<T extends { readonly ok: boolean; readonly error?: string }>(network: NetworkWait | undefined, what: string, send: () => Promise<T>): Promise<T> {
+  for (;;) {
+    const result = await send();
+    const down = result.ok ? undefined : networkError(result.error ?? '');
+    if (down === undefined || network === undefined || !(await network.waitForNetwork(what, down))) return result;
+  }
 }
 
 /** The email digest through Resend, when its key and address are set. It never throws: a failure is only said. */
@@ -227,12 +250,15 @@ async function emailDigest(options: MorningReportOptions, digest: ReturnType<typ
   const to = options.secrets.get(EMAIL_TO_ENV);
   if (apiKey === undefined || to === undefined) return { notEmailed: `${EMAIL_KEY_ENV} and ${EMAIL_TO_ENV} are not both set` };
   const from = options.secrets.get(EMAIL_FROM_ENV);
-  try {
-    return { emailed: await (options.sendEmail ?? sendEmail)({ apiKey, to, ...(from === undefined ? {} : { from }), ...digest }) };
-  } catch (error) {
-    // Even a sender that throws must not fail the report; its words are kept clear of the key and the address.
-    return { emailed: { ok: false, error: whyOf(error).replaceAll(apiKey, '<hidden>').replaceAll(to, '<hidden>') } };
-  }
+  const send = async (): Promise<EmailResult> => {
+    try {
+      return await (options.sendEmail ?? sendEmail)({ apiKey, to, ...(from === undefined ? {} : { from }), ...digest });
+    } catch (error) {
+      // Even a sender that throws must not fail the report; its words are kept clear of the key and the address.
+      return { ok: false, error: whyOf(error).replaceAll(apiKey, '<hidden>').replaceAll(to, '<hidden>') };
+    }
+  };
+  return { emailed: await afterNetwork(options.network, 'the email digest', send) };
 }
 
 function budgetAndTracing(options: MorningReportOptions): { budget?: NightBudget; tracing?: Tracing } {

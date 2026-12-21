@@ -86,6 +86,8 @@ The sections always come in this order. "What went wrong" is second, before the 
 
 - **Every number comes from the run's own records.** `src/report/facts.ts` computes every number from `events.jsonl`. The Reporter, an Omega agent, only writes the words around the facts.
 - **No invented number is ever sent.** A checker rejects the Reporter's text if it contains a number that is not in the facts. The report then uses its plain facts-only wording instead.
+- **The agent's words arrive.** The Reporter has room for its whole answer (8,192 output tokens, thinking included, also as its budget reserve in the night). An answer that cannot be read (cut off at its output limit, or with no headline) is asked for once more; only then does the report fall back to the facts-only wording, and night.log says why in its own line, with the provider's stop reason when the answer was cut off.
+- **The network does not lose the report.** When the Reporter, the Discord post or the email fails because the network is down, the report waits for it as the crew does (looking every minute), up to 15 minutes, then tries again; if it is still down, the failure is said and the report stands. `npm run report` waits the same way.
 - **Short and honest beats impressive.** If the run went badly, the headline says so.
 - **One line per repeated finding.** A finding that turns up on several watch checks, or on several runs, gets one line with the first and last time it was seen. Planted bugs that share one reason get the reason once.
 - **Plain words.** No raw SonarQube issue keys (rule names with counts instead), no Stryker mutator names outside the `<details>` blocks ("planted bugs" instead), no check counts ("the Prover's checks all passed").
