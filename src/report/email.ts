@@ -13,20 +13,51 @@ function escape(text: string): string {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
-/** One line of the short version's markdown (links, bold, code) as HTML; everything else escaped. */
+/** A web address a link may point to: http(s), with no space, bracket or parenthesis in it. */
+const WEB_URL = /^https?:\/\/[^\s<>()]+$/;
+
+/** The text between `open` at `at` and the next `close`, and where it ends; undefined when it is not there or empty. */
+function between(line: string, at: number, open: string, close: string): { inner: string; end: number } | undefined {
+  if (!line.startsWith(open, at)) return undefined;
+  const stop = line.indexOf(close, at + open.length);
+  return stop <= at + open.length ? undefined : { inner: line.slice(at + open.length, stop), end: stop + close.length };
+}
+
+/** `[label](<url>)` or `[label](url)` at `at`, as an HTML link. */
+function linkAt(line: string, at: number): { html: string; end: number } | undefined {
+  const label = between(line, at, '[', '](');
+  if (label === undefined || label.inner.includes('[')) return undefined;
+  const target = line.startsWith('<', label.end) ? between(line, label.end, '<', '>)') : between(line, label.end - 1, '(', ')');
+  if (target === undefined || !WEB_URL.test(target.inner)) return undefined;
+  return { html: `<a href="${escape(target.inner)}">${escape(label.inner)}</a>`, end: target.end };
+}
+
+/** The markdown token at `at` (a link, `**bold**` or `` `code` ``) as HTML, or undefined. */
+function tokenAt(line: string, at: number): { html: string; end: number } | undefined {
+  const link = linkAt(line, at);
+  if (link !== undefined) return link;
+  const bold = between(line, at, '**', '**');
+  if (bold !== undefined) return { html: `<strong>${escape(bold.inner)}</strong>`, end: bold.end };
+  const code = between(line, at, '`', '`');
+  return code === undefined ? undefined : { html: `<code>${escape(code.inner)}</code>`, end: code.end };
+}
+
+/** One line of the short version's markdown (links, bold, code) as HTML; everything else escaped. Read in one pass. */
 export function inlineHtml(line: string): string {
-  const token = /\[([^\]]+)\]\(<?(https?:\/\/[^\s<>()]+)>?\)|\*\*([^*]+)\*\*|`([^`]+)`/g;
   let html = '';
+  let plain = 0;
   let at = 0;
-  for (const match of line.matchAll(token)) {
-    html += escape(line.slice(at, match.index));
-    const [whole, label, url, bold, code] = match;
-    if (label !== undefined && url !== undefined) html += `<a href="${escape(url)}">${escape(label)}</a>`;
-    else if (bold !== undefined) html += `<strong>${escape(bold)}</strong>`;
-    else html += `<code>${escape(code ?? '')}</code>`;
-    at = match.index + whole.length;
+  while (at < line.length) {
+    const token = '[*`'.includes(line.charAt(at)) ? tokenAt(line, at) : undefined;
+    if (token === undefined) {
+      at += 1;
+      continue;
+    }
+    html += escape(line.slice(plain, at)) + token.html;
+    at = token.end;
+    plain = at;
   }
-  return html + escape(line.slice(at));
+  return html + escape(line.slice(plain));
 }
 
 /** The subject: the run, what was fixed and what needs a person, from the facts. */

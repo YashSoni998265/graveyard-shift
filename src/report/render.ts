@@ -245,7 +245,27 @@ function hardestPanel(facts: RunFacts): string {
     return `${spanOf(network.from, network.to)}: ${what}${network.cameBack ? '; it came back' : ', and it was still down at the end'}.`;
   }
   const when = cause.timed ? `${spanOf(cause.first, cause.last)}: ` : '';
-  return `${when}${capital(cause.text.replace(/ \([^()]*\)/g, ''))}.`;
+  return `${when}${capital(withoutAsides(cause.text))}.`;
+}
+
+/** The text without its ` (…)` asides, as the comic strip and the voice say it. Read in one pass, no regex. */
+export function withoutAsides(text: string): string {
+  let kept = '';
+  let at = 0;
+  for (;;) {
+    const open = text.indexOf(' (', at);
+    const close = open < 0 ? -1 : text.indexOf(')', open);
+    const nested = close < 0 ? -1 : text.indexOf('(', open + 2);
+    if (open < 0 || close < 0) return kept + text.slice(at);
+    // An aside holding another `(` is kept whole: only the plain ones go.
+    if (nested >= 0 && nested < close) {
+      kept += text.slice(at, open + 2);
+      at = open + 2;
+      continue;
+    }
+    kept += text.slice(at, open);
+    at = close + 1;
+  }
 }
 
 /** The green pull request whose tests gained the most, then the one that fixed the most issues. */
@@ -852,7 +872,7 @@ function reporterSay(facts: RunFacts, withHardest: boolean): string {
   const hard =
     cause.kind === 'network' && network !== undefined && span >= 60_000
       ? `the network was down for ${durationText(span)}${network.lostFiles.length === 0 ? '' : ` and cost ${plural(network.lostFiles.length, 'file')}`}`
-      : cause.text.replace(/ \([^()]*\)/g, '').replace(/:.*$/, '');
+      : (withoutAsides(cause.text).split(':')[0] ?? '');
   return `The hard part: ${hard}. ${needs}`;
 }
 

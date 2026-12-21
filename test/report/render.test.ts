@@ -23,6 +23,7 @@ import {
   summaryLines,
   voiceLines,
   voiceScript,
+  withoutAsides,
 } from '../../src/report/render.ts';
 import { numbersIn } from '../../src/roles/reporter.ts';
 import { writeProblemRun, writeRun } from '../helpers/run-fixture.ts';
@@ -261,6 +262,13 @@ describe('the morning report', () => {
     expect(factsOnlyWords(none).headline).toBe('Good morning. Not my best night: I fixed no SonarQube issues this night, and 1 thing needs you, about 10 minutes.');
     expect(factsOnlyWords({ ...none, needsYouItems: 0 }).headline).toMatch(/, and nothing needs you\.$/);
     expect(summaryLines({ ...none, needsYouItems: 0 })).toContain('Needs you: nothing.');
+  });
+
+  it('drops the plain ` (…)` asides of a cause for the comic strip and the voice, in one pass', () => {
+    expect(withoutAsides('Stryker failed on 3 files (no test reaches 2 of them)')).toBe('Stryker failed on 3 files');
+    expect(withoutAsides('a (b (c) d) e (f)')).toBe('a (b d) e');
+    expect(withoutAsides('open (never closed')).toBe('open (never closed');
+    expect(withoutAsides(' ('.repeat(5000))).toBe(' ('.repeat(5000));
   });
 
   it('says a planted bug in plain words, without its mutator name', () => {

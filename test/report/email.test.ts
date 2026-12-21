@@ -38,6 +38,9 @@ describe('the email digest', () => {
       'a &lt;b&gt; &amp; &quot;c&quot; <a href="https://x.example/4">#4</a> <strong>d</strong> <code>e&lt;f&gt;</code>',
     );
     expect(inlineHtml('[x](javascript:alert(1))')).toBe('[x](javascript:alert(1))');
+    expect(inlineHtml('[[#4](https://x.example/4) **open `a` [b] *')).toBe('[<a href="https://x.example/4">#4</a> **open <code>a</code> [b] *');
+    expect(inlineHtml('[a](<https://x.example/a b>) ``')).toBe('[a](&lt;https://x.example/a b&gt;) ``');
+    expect(inlineHtml('[ '.repeat(5000)).length).toBe(10_000);
   });
 
   it('says in the subject what was fixed and what needs you, or only the run when the files are unknown', () => {
