@@ -82,10 +82,11 @@ function fakeStryker(options: RunStrykerOptions): Promise<StrykerRun> {
 /** Tirion: task A adds a test file, task B (and a gate hand-back, `g`) adds a line to the file it fixes. */
 function fakeTirion(file: string): (options: RunTirionOptions) => Promise<TirionRunResult> {
   return (options) => {
-    const run = /writer-([abgr])(\d?)-(\d+)/.exec(options.promptFile);
+    const run = /writer-([abgrt])(\d?)-(\d+)/.exec(options.promptFile);
     const task = run?.[1] ?? 'a';
     const label = `${task}${run?.[2] ?? ''}-${run?.[3] ?? '1'}`;
-    if (task === 'a' || task === 'r') {
+    // a: task A, r: the replacement of tests, t: tests for the surviving mutants a failed gate named.
+    if (task === 'a' || task === 'r' || task === 't') {
       mkdirSync(join(options.workDir, 'test'), { recursive: true });
       writeFileSync(join(options.workDir, 'test', `graveyard-${label}.test.ts`), `// task A run ${label}\n`);
     } else {
@@ -161,6 +162,9 @@ export function fakeNightDeps(effectsPath: string, behaviour: FakeBehaviour = {}
     reap: () => Promise.resolve([]),
     sleep: () => Promise.resolve(),
     readNightSwitch: () => Promise.resolve(undefined),
+    // The network is up: a wait (none in these fakes) would end at its first look.
+    networkProbe: () => Promise.resolve(undefined),
+    intervals: {},
     tracing: NO_TRACING,
     // The morning report in its facts-only wording: no Reporter model, no Discord post, no real voice note.
     writeReport: (options) => {

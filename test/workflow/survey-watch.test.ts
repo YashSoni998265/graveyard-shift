@@ -400,9 +400,10 @@ describe('watch mode', () => {
     });
     expect(findings[0]).toMatchObject({ state: 'failed', headSha: 'abcdef1234', labelled: false, reviewComments: 2 });
     expect(readEvents(log.eventsPath).map((event) => event.message)).toEqual([
-      'watch check 3: 1 pull request from tonight and 1 base branch upstream (every 15 min, no model calls)',
+      'watch check 3: 1 pull request from tonight, 1 base branch upstream and 1 main-branch quality gate in SonarQube (every 15 min, no model calls)',
       '#7 (src/a.ts) at abcdef1: FAILED (1 of 2 checks passed; "SonarCloud Code Analysis" failure; SonarQube gate ERROR; 1 open issue); 2 comments by people',
       'github.com/o/n master upstream: unchanged at base since the night began',
+      'github.com/o/n main branch in SonarQube: quality gate ERROR (new_reliability_rating is 3 (fails when above 1)); 1 open issue (the first look tonight)',
     ]);
   });
 
@@ -413,7 +414,7 @@ describe('watch mode', () => {
     const target = { repo: 'github.com/o/n', baseBranch: 'master', baseSha: 'b', sonarProject: 'o_n', github, sonar: fakeSonar(github) };
     const findings = await watchCheck({ prs: [{ fileId: 'n-src-old', file: 'src/old.ts', repo: 'github.com/o/n', prNumber: 4, status: 'waiting' }], targets: [target], log, number: 1 });
     expect(findings[0]).toMatchObject({ state: 'passed', labelled: false, pr: { status: 'waiting' } });
-    expect(readEvents(log.eventsPath)[0]?.message).toBe('watch check 1: 0 pull requests from tonight, 1 pull request from earlier runs and 1 base branch upstream (every 15 min, no model calls)');
+    expect(readEvents(log.eventsPath)[0]?.message).toBe('watch check 1: 0 pull requests from tonight, 1 pull request from earlier runs, 1 base branch upstream and 1 main-branch quality gate in SonarQube (every 15 min, no model calls)');
   });
 
   it('says when a pull request was merged, or cannot be read', async () => {

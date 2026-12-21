@@ -23,6 +23,14 @@ import type { FileChange } from '../guards/diff-guard.ts';
 import { GLOBALS_RULE } from '../guards/behaviour-tests.ts';
 import { type ProveTaskAInput, type ProveTaskBInput, type ProverCheck, type ProverVerdict, changedTestFiles, proveTaskA, proveTaskB } from './prover.ts';
 import { contentText } from './scout.ts';
+import { type NetworkGuard, networkError } from '../workflow/network.ts';
+
+/**
+ * The room the agent's answer has, in output tokens, per call. Run 2's answers were cut off 13 times at Omega's default
+ * budget reserve of 1,024 ("no user-visible content during turn 4 … max_tokens"): the reasons, the review and a reason
+ * per surviving mutant need more.
+ */
+export const PROVER_MAX_OUTPUT_TOKENS = 8_192;
 
 /** The most of the new test lines the agent is shown. */
 const MAX_TEST_CHARS = 16_000;
@@ -68,6 +76,8 @@ export interface ProverAgentOptions {
   readonly fetch?: typeof fetch;
   /** The deterministic checks; tests pass fakes. */
   readonly checks?: { readonly proveTaskA?: typeof proveTaskA; readonly proveTaskB?: typeof proveTaskB };
+  /** The night's network wait: a call that fails because the network is down waits for it and is asked again. */
+  readonly network?: NetworkGuard;
 }
 
 interface AgentAnswer {
@@ -216,18 +226,25 @@ export function proverAgent(options: ProverAgentOptions): {
           ]
         : []),
     ];
-    try {
-      const base =
-        options.provider ?? anthropicModel({ secrets: options.secrets, model: options.model, agent: 'prover', ...(options.fetch === undefined ? {} : { fetch: options.fetch }) });
-      const provider = options.budget === undefined ? base : options.budget.budgeted(base, 'prover');
-      const result = await runAgent(
-        { id: 'prover', name: 'Prover', instructions: PROVER_INSTRUCTIONS, model: provider.id, tools },
-        `Task ${task} on ${file}. Run the checks${task === 'A' ? ', read the test changes and review them (and any removal)' : ''}, then answer.`,
-        { providers: [provider], ...(options.tracing ?? NO_TRACING).options, run: { userId: 'night', workspaceId: 'graveyard-shift' } },
-      );
-      return { verdict: await ensure(), answer: parseProverAnswer(contentText(result.content)) };
-    } catch (error) {
-      return { verdict: await ensure(), why: error instanceof Error ? (error.message.split('\n')[0] ?? error.message) : String(error) };
+    for (;;) {
+      try {
+        const base =
+          options.provider ??
+          anthropicModel({ secrets: options.secrets, model: options.model, agent: 'prover', maxTokens: PROVER_MAX_OUTPUT_TOKENS, ...(options.fetch === undefined ? {} : { fetch: options.fetch }) });
+        const provider = options.budget === undefined ? base : options.budget.budgeted(base, 'prover', { reserveOutputTokens: PROVER_MAX_OUTPUT_TOKENS });
+        const result = await runAgent(
+          { id: 'prover', name: 'Prover', instructions: PROVER_INSTRUCTIONS, model: provider.id, tools },
+          `Task ${task} on ${file}. Run the checks${task === 'A' ? ', read the test changes and review them (and any removal)' : ''}, then answer.`,
+          { providers: [provider], ...(options.tracing ?? NO_TRACING).options, run: { userId: 'night', workspaceId: 'graveyard-shift' } },
+        );
+        return { verdict: await ensure(), answer: parseProverAnswer(contentText(result.content)) };
+      } catch (error) {
+        const why = error instanceof Error ? (error.message.split('\n')[0] ?? error.message) : String(error);
+        // The network is down ("fetch failed"): wait for it and ask again; the checks already run are not run again.
+        const network = networkError(error instanceof Error ? error.message : String(error));
+        if (network !== undefined && options.network !== undefined && (await options.network.waitForNetwork(`the Prover agent on ${file} (task ${task})`, network))) continue;
+        return { verdict: await ensure(), why };
+      }
     }
   }
 

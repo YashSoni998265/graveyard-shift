@@ -1,7 +1,7 @@
 // The parts of the night around the workflow: the drill's countdown, preflight's Tirion checks, the practice Scout
 // and fileJob's edge cases.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -22,6 +22,8 @@ import { type FileJobInput, type GateContext, fileJob } from '../../src/workflow
 import { fileIdFor, planFiles, readPlan, scoutPractice } from '../../src/workflow/practice-scout.ts';
 import { PreflightError, permissionDecision, tirionChecks, tirionErrorText } from '../../src/workflow/preflight.ts';
 import { FakeGitHub, fakeSonar } from '../helpers/fake-github.ts';
+import { SURVIVING_MUTANT_RULE } from '../../src/roles/gatekeeper.ts';
+import { NetworkGuard } from '../../src/workflow/network.ts';
 import { type FakeBehaviour, effectCounts, fakeNightDeps } from '../helpers/night-fakes.ts';
 
 const PRACTICE = join(import.meta.dirname, '..', '..', 'practice');
@@ -556,7 +558,7 @@ describe('fileJob', () => {
     expect(github.prs[0]?.body).toContain('### Check it yourself in 30 seconds');
     const text = readFileSync(log.logPath, 'utf8');
     expect(text).toContain('hand-back, resuming sess_fake');
-    expect(text).toContain('pull request #7: the gate failed; handing 3 findings back to the Writer (hand-back 1)');
+    expect(text).toContain('pull request #7: the gate failed; handing 3 findings back to Writer B (hand-back 1)');
     const prompt = readFileSync(join(input.runDir, 'files', 'practice-src-pricing', 'writer-g-1', 'handback.md'), 'utf8');
     expect(prompt).toContain('# Hand-back 1 of 2: task B on `src/pricing.ts` is not done yet');
     expect(prompt).toContain('Call `get_project_quality_gate_status` with `projectKey: "p"` and `pullRequest: "7"`');
@@ -576,6 +578,84 @@ describe('fileJob', () => {
     expect(outcome.reason).toMatch(/^pull request #7: the gate still fails and the file has no hand-backs left: the check "SonarCloud Code Analysis" ended failure/);
     expect(effectCounts(effects)['writer:g-1:src/pricing.ts']).toBeUndefined();
     expect(effectCounts(effects)['gh:label-add:7:graveyard:ready']).toBeUndefined();
+  });
+
+  it('hands surviving mutants a failed gate found to Writer A, whose fix is a test, not to Writer B (Run 2: pull request #3)', async () => {
+    const { input, effects, log, origin, github } = await realJob({ gate: ['failure', 'success'] });
+    const plain = fakeSonar(github);
+    // As Actual's CI files them: an external Stryker issue on the line the fix changed, and the gate it fails.
+    const sonar = {
+      qualityGate: plain.qualityGate,
+      openIssues: async (project: string, scope?: { pullRequest?: string }) =>
+        (await plain.openIssues(project, scope)).map((issue) => ({ ...issue, key: 'AaKUg2', rule: SURVIVING_MUTANT_RULE, message: 'The tests miss a planted bug: changing `a >= b` to `a > b` fails no test. Add a test that catches it.' })),
+    };
+    const outcome = await fileJob({ ...input, gate: { ...(input.gate as GateContext), sonar } });
+    expect(outcome).toEqual({ fileId: 'practice-src-pricing', status: 'pr_ready', prNumber: 7 });
+    const counts = effectCounts(effects);
+    expect(counts).toMatchObject({ 'break:mutants-t-1-before:src/pricing.ts': 1, 'writer:t-1:src/pricing.ts': 1, 'prove:A:mutants-t-1:src/pricing.ts': 1 });
+    expect(counts['writer:g-1:src/pricing.ts']).toBeUndefined();
+    const subjects = execFileSync('git', ['-C', origin, 'log', '--format=%s', 'graveyard/practice-src-pricing'], { encoding: 'utf8' }).trim().split('\n');
+    expect(subjects[0]).toBe('test(src/pricing.ts): catch the surviving mutants SonarQube found on pull request #7');
+    const text = readFileSync(log.logPath, 'utf8');
+    expect(text).toContain('pull request #7: the gate failed; handing 3 findings back to Writer A (surviving mutants: the fix is a test) (hand-back 1)');
+    // Writer A resumes its own task A session, with the gate's findings.
+    const prompt = readFileSync(join(input.runDir, 'files', 'practice-src-pricing', 'writer-t-1', 'handback.md'), 'utf8');
+    expect(prompt).toContain('# Hand-back 1 of 2: task A on `src/pricing.ts` is not done yet');
+    expect(prompt).toContain('SonarQube issue AaKUg2 (external_stryker:surviving-mutant) on line 3 of src/pricing.ts');
+  });
+
+  it('waits for the network when Tirion cannot start (“host not found”), then runs the same Writer run again without using a try', async () => {
+    const { input, effects, log } = await jobInput();
+    const deps = fakeNightDeps(effects);
+    let offline = 1;
+    const runWriter: typeof deps.runWriter = async (options) => {
+      if (offline > 0) {
+        offline -= 1;
+        mkdirSync(join(options.outDir, `writer-${options.label}`), { recursive: true });
+        return {
+          status: 'failed',
+          exitCode: 1,
+          attempts: [{ status: 'failed', exitCode: 1, durationMs: 1, transcriptPath: '', stream: { sonarCalls: [], toolCalls: 0, malformedLines: 0 }, stderrTail: "error: Couldn't start the turn · the required MCP server sonarqube isn't ready · couldn't connect to https://api.sonarcloud.io/mcp · host not found" }],
+          savingsSource: 'not_reported',
+          sonarCalls: [],
+          task: options.task,
+          label: options.label,
+          promptPath: '',
+          resultPath: '',
+        };
+      }
+      return deps.runWriter(options);
+    };
+    let looks = 0;
+    const network = new NetworkGuard({ log, now: () => new Date(), sleep: () => Promise.resolve(), probe: () => Promise.resolve((looks += 1) < 3 ? 'https://api.sonarcloud.io: fetch failed' : undefined) });
+    const outcome = await fileJob({ ...input, network, deps: { ...deps, runWriter } });
+    expect(outcome.status).toBe('fixed');
+    // Task A's first run failed offline; once the network was back (the third look), the same run a-1 ran again and
+    // passed: no hand-back was used, and the failed run's folder was kept beside it.
+    expect(existsSync(join(input.runDir, 'files', 'practice-src-pricing', 'writer-a-1.offline-1'))).toBe(true);
+    expect(effectCounts(effects)['writer:a-2:src/pricing.ts']).toBeUndefined();
+    const text = readFileSync(log.logPath, 'utf8');
+    expect(text.match(/network: src\/pricing\.ts: Writer A \(a-1\) failed \(“host not found”\): the network is down; waiting for it/g)).toHaveLength(1);
+    expect(text).toContain('network: back after');
+    expect(network.waits).toBe(1);
+  });
+
+  it('runs a stage again once the network is back when GitHub could not be reached (“fetch failed”)', async () => {
+    const { input, effects, log } = await realJob({ gate: ['success'] });
+    const deps = input.deps ?? {};
+    let failures = 1;
+    const gatekeep: NonNullable<typeof deps.gatekeep> = (gateInput) => {
+      if (failures > 0) {
+        failures -= 1;
+        return Promise.reject(new Error('gh pr create failed: error connecting to api.github.com: fetch failed'));
+      }
+      return (deps.gatekeep as NonNullable<typeof deps.gatekeep>)(gateInput);
+    };
+    const network = new NetworkGuard({ log, now: () => new Date(), sleep: () => Promise.resolve(), probe: () => Promise.resolve(undefined) });
+    const outcome = await fileJob({ ...input, network, deps: { ...deps, gatekeep } });
+    expect(outcome).toEqual({ fileId: 'practice-src-pricing', status: 'pr_ready', prNumber: 7 });
+    expect(effectCounts(effects)['gh:pr-create:graveyard/practice-src-pricing']).toBe(1);
+    expect(readFileSync(log.logPath, 'utf8')).toContain('network: src/pricing.ts gatekeeper failed (“fetch failed”): the network is down');
   });
 
   it("formats what each Writer run changed with the target's own formatter before the Prover checks it, and commits it formatted", async () => {

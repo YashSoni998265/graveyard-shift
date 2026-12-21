@@ -445,7 +445,7 @@ describe('a real night', () => {
     expect(log).toContain('src/pricing.ts: pr_ready');
     expect(log).toContain("1 file: 1 pull request ready, 0 gate pending, 0 refused, 0 waiting for a person's approval, 0 gave up, 0 stopped; pull requests #7 (cron-parser-src-pricing, pr_ready)");
     expect(log).toContain('a short test run (--only), not a night: it ends when its files are done, with no survey and no 6-hour wait; runs from graveyard-shift abc1234');
-    expect(log).toContain('watch check 1: 1 pull request from tonight and 1 base branch upstream');
+    expect(log).toContain('watch check 1: 1 pull request from tonight, 1 base branch upstream and 1 main-branch quality gate in SonarQube');
     expect(log).toMatch(/watch +#7 \(src\/pricing\.ts\) at [0-9a-f]{7}: PASSED \(2 of 2 checks passed; SonarQube gate OK; 0 open issues\); 0 comments by people; labelled graveyard:ready/);
     expect(log).toContain('test run (--only): not a night, so it ends now that its files are done');
     expect(log).toMatch(/reporter +ran \d+ min unattended \(\d\d:\d\d to \d\d:\d\d\); active \d+ min; longest quiet gap \d+ min/);

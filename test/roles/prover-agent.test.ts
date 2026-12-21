@@ -8,7 +8,8 @@ import { scriptedModel } from '@future-agi/omega-core/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Secrets } from '../../src/env.ts';
 import { NightLog, readEvents } from '../../src/log.ts';
-import { PROVER_INSTRUCTIONS, parseProverAnswer, proverAgent } from '../../src/roles/prover-agent.ts';
+import { PROVER_INSTRUCTIONS, PROVER_MAX_OUTPUT_TOKENS, parseProverAnswer, proverAgent } from '../../src/roles/prover-agent.ts';
+import { NetworkGuard } from '../../src/workflow/network.ts';
 import { GLOBALS_RULE } from '../../src/guards/behaviour-tests.ts';
 import type { ProveTaskAInput, ProverVerdict } from '../../src/roles/prover.ts';
 import { NightBudget } from '../../src/state/budget.ts';
@@ -253,6 +254,82 @@ describe('the Prover agent', () => {
     expect(verdict.passed).toBe(true);
     expect(verdict.checks.at(-1)).toEqual({ id: 'tests_review', outcome: 'skipped', detail: 'the Prover agent was not used' });
     expect(readEvents(night.eventsPath).at(-1)?.message).toContain('budget spent: $20.00 of $15.00');
+  });
+
+  it('waits for the network when a call fails with \u201cfetch failed\u201d, and asks again; the checks run once', async () => {
+    const night = log();
+    // Offline until the network wait looks and finds it back; Omega's own quick retries of the call fail too.
+    let offline = true;
+    const provider = scriptedModel({
+      id: 'claude-sonnet-5-5',
+      turns: Array.from({ length: 20 }, () => () => {
+        if (offline) throw new TypeError('fetch failed');
+        return { content: '{"reasons": ["src/a.ts: the whole suite fails: expected 15 to be 16; keep 100 at 15%."]}' };
+      }),
+    });
+    const waits: string[] = [];
+    const network = new NetworkGuard({
+      log: night,
+      now: () => new Date(),
+      sleep: () => Promise.resolve(),
+      probe: () => {
+        offline = false;
+        return Promise.resolve(undefined);
+      },
+    });
+    const original = network.waitForNetwork.bind(network);
+    network.waitForNetwork = (what, error) => {
+      waits.push(`${what}: ${error}`);
+      return original(what, error);
+    };
+    let checks = 0;
+    const agent = proverAgent({
+      model: 'claude-sonnet-5-5',
+      secrets: new Secrets({ ANTHROPIC_API_KEY: 'k' }),
+      provider,
+      log: night,
+      network,
+      checks: {
+        proveTaskB: () => {
+          checks += 1;
+          return Promise.resolve(FAILED_B);
+        },
+      },
+    });
+    const verdict = await agent.proveTaskB({ ...INPUT_A });
+    expect(waits).toEqual(['the Prover agent on src/a.ts (task B): fetch failed']);
+    expect(verdict.reasons).toEqual(['src/a.ts: the whole suite fails: expected 15 to be 16; keep 100 at 15%.']);
+    expect(checks).toBe(1);
+    const messages = readEvents(night.eventsPath).map((event) => event.message ?? '');
+    expect(messages.some((message) => message.startsWith('network: the Prover agent on src/a.ts (task B) failed (\u201cfetch failed\u201d): the network is down'))).toBe(true);
+    expect(messages.some((message) => message.startsWith('network: back after'))).toBe(true);
+    expect(messages.some((message) => message.includes('was not used'))).toBe(false);
+    // Omega retries a failed call a few times itself (about 3.5 s) before the error reaches the agent's code.
+  }, 30_000);
+
+  it("gives each answer room to finish: max_tokens is PROVER_MAX_OUTPUT_TOKENS, not the budget's default 1,024", async () => {
+    const night = log();
+    const bodies: { max_tokens?: number }[] = [];
+    const sse = (events: readonly object[]): string => events.map((event) => `event: ${(event as { type: string }).type}\ndata: ${JSON.stringify(event)}\n\n`).join('');
+    const answer = '{"reasons": ["src/a.ts: keep 100 at 15%."]}';
+    const fakeFetch = ((_url: unknown, init?: { body?: unknown }) => {
+      bodies.push(JSON.parse(String(init?.body)) as { max_tokens?: number });
+      const body = sse([
+        { type: 'message_start', message: { id: 'm', type: 'message', role: 'assistant', model: 'claude-sonnet-5-5', content: [], stop_reason: null, usage: { input_tokens: 100, output_tokens: 1 } } },
+        { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+        { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: answer } },
+        { type: 'content_block_stop', index: 0 },
+        { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 20 } },
+        { type: 'message_stop' },
+      ]);
+      return Promise.resolve(new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } }));
+    }) as typeof fetch;
+    const budget = new NightBudget({ budgetUsd: 15, eventsPath: night.eventsPath, since: '2000-01-01T00:00:00.000Z', id: 'n' });
+    const agent = proverAgent({ model: 'claude-sonnet-5-5', secrets: new Secrets({ ANTHROPIC_API_KEY: 'k' }), budget, log: night, fetch: fakeFetch, checks: { proveTaskB: () => Promise.resolve(FAILED_B) } });
+    const verdict = await agent.proveTaskB({ ...INPUT_A });
+    expect(verdict.reasons).toEqual(['src/a.ts: keep 100 at 15%.']);
+    expect(bodies[0]?.max_tokens).toBe(PROVER_MAX_OUTPUT_TOKENS);
+    expect(PROVER_MAX_OUTPUT_TOKENS).toBeGreaterThanOrEqual(8_000);
   });
 
   it('reads only what it can use from the answer', () => {

@@ -13,7 +13,11 @@ import {
   type Proof,
   READY_LABEL,
   diffStats,
+  SURVIVING_MUTANT_RULE,
+  describeFindings,
   gateReasons,
+  splitFindings,
+  withProverReasons,
   gatekeep,
   judgeChecks,
   locate,
@@ -113,6 +117,61 @@ describe('gateReasons', () => {
       "SonarQube's quality gate: new_coverage is 61.5 (fails when below 80)",
       'SonarQube issue AX-1 (typescript:S3358) on line 3 of src/pricing.ts: Extract this nested ternary operation into an independent statement.',
     ]);
+  });
+});
+
+describe('splitFindings', () => {
+  const failed = judgeChecks(
+    [
+      { name: 'Tests, mutants and SonarQube Cloud', status: 'completed', conclusion: 'failure' },
+      { name: 'SonarCloud Code Analysis', status: 'completed', conclusion: 'failure', summary: 'Quality Gate failed' },
+    ],
+    ['Tests, mutants and SonarQube Cloud', 'SonarCloud Code Analysis'],
+  );
+  const gate = { status: 'ERROR', conditions: [{ status: 'ERROR', metricKey: 'new_reliability_rating', comparator: 'GT', errorThreshold: '1', actualValue: '3' }] };
+  // Actual's pull request #3 in Run 2: one external Stryker issue on line 506 of ynab5.ts.
+  const MUTANT: SonarIssue = {
+    key: 'AX-506',
+    rule: SURVIVING_MUTANT_RULE,
+    component: 'YashSoni998265_actual:packages/loot-core/src/server/importers/ynab5.ts',
+    message: 'The tests miss a planted bug: changing `Number.isNaN(latitude) || Number.isNaN(longitude)` to `Number.isNaN(latitude) && Number.isNaN(longitude)` (LogicalOperator) fails no test. Add a test that catches it.',
+    line: 506,
+    textRange: { startLine: 506, endLine: 506, startOffset: 4, endOffset: 60 },
+    impacts: [{ softwareQuality: 'RELIABILITY', severity: 'HIGH' }],
+  };
+
+  it('hands surviving mutants, and the checks they fail, to Writer A: the fix is a test (Run 2, pull request #3)', () => {
+    expect(SURVIVING_MUTANT_RULE).toBe('external_stryker:surviving-mutant');
+    const findings = splitFindings({ round: 1, sha: 'abc', state: 'failed', checks: failed, gate, issues: [MUTANT] });
+    expect(findings.fix).toEqual([]);
+    expect(findings.tests.ranges).toEqual([{ startLine: 506, endLine: 506 }]);
+    expect(findings.tests.reasons).toEqual([
+      'the check "Tests, mutants and SonarQube Cloud" ended failure',
+      'the check "SonarCloud Code Analysis" ended failure: Quality Gate failed',
+      "SonarQube's quality gate: new_reliability_rating is 3 (fails when above 1)",
+      `SonarQube issue AX-506 (external_stryker:surviving-mutant) on line 506 of packages/loot-core/src/server/importers/ynab5.ts: ${MUTANT.message}`,
+    ]);
+    expect(describeFindings(findings)).toBe('4 findings back to Writer A (surviving mutants: the fix is a test)');
+  });
+
+  it('hands every other finding to Writer B, and the mutants alone to Writer A when both are there', () => {
+    const onlyFix = splitFindings({ round: 1, sha: 'abc', state: 'failed', checks: failed, gate, issues: [ISSUE] });
+    expect(onlyFix.tests).toEqual({ reasons: [], ranges: [] });
+    expect(onlyFix.fix).toHaveLength(4);
+    const both = splitFindings({ round: 1, sha: 'abc', state: 'failed', checks: failed, gate, issues: [MUTANT, ISSUE] });
+    expect(both.tests.reasons).toEqual([expect.stringContaining('AX-506')]);
+    expect(both.fix).toEqual([
+      'the check "Tests, mutants and SonarQube Cloud" ended failure',
+      'the check "SonarCloud Code Analysis" ended failure: Quality Gate failed',
+      "SonarQube's quality gate: new_reliability_rating is 3 (fails when above 1)",
+      'SonarQube issue AX-1 (typescript:S3358) on line 3 of src/pricing.ts: Extract this nested ternary operation into an independent statement.',
+    ]);
+    expect(describeFindings(both)).toBe('1 finding back to Writer A (surviving mutants: the fix is a test) and 4 findings back to Writer B');
+    // A part that was not proven gets the Prover's reasons on the next try; the other part is as it was.
+    const again = withProverReasons(both, { passed: false, task: 'A', reasons: ['a test still misses line 506'] });
+    expect(again.tests.reasons[0]).toBe('a test still misses line 506');
+    expect(again.fix).toEqual(both.fix);
+    expect(withProverReasons(both, { passed: false, reasons: ['the diff guard failed'] }).fix[0]).toBe('the diff guard failed');
   });
 });
 
@@ -317,17 +376,13 @@ describe('gatekeep', () => {
       }),
     );
     expect(result).toMatchObject({ status: 'pr_ready', handbacks: 1 });
-    expect(requests).toEqual([
-      {
-        attempt: 1,
-        prNumber: 7,
-        reasons: [
-          'the check "SonarCloud Code Analysis" ended failure: Quality Gate failed',
-          "SonarQube's quality gate: new_reliability_rating is 3 (fails when above 1)",
-          'SonarQube issue AX1 (graveyard-shift:surviving-mutant) on line 3 of src/pricing.ts: A planted bug survived',
-        ],
-      },
-    ]);
+    const reasons = [
+      'the check "SonarCloud Code Analysis" ended failure: Quality Gate failed',
+      "SonarQube's quality gate: new_reliability_rating is 3 (fails when above 1)",
+      'SonarQube issue AX1 (graveyard-shift:surviving-mutant) on line 3 of src/pricing.ts: A planted bug survived',
+    ];
+    // Not the Stryker rule the target's CI files (external_stryker:surviving-mutant): all of it goes to Writer B.
+    expect(requests).toEqual([{ attempt: 1, prNumber: 7, reasons, findings: { tests: { reasons: [], ranges: [] }, fix: reasons } }]);
     expect(originSha(folder.origin, 'graveyard/n-src-pricing')).toBe(result.headSha);
     expect(execFileSync('git', ['-C', folder.origin, 'log', '--format=%s', 'graveyard/n-src-pricing'], { encoding: 'utf8' }).split('\n')[0]).toBe('fix: address SonarQube findings');
     expect(github.prs).toHaveLength(1);

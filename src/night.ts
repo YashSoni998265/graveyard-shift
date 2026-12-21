@@ -20,11 +20,17 @@
 //
 // A real night (no --only) never ends before its end time, `max(stop_at, first start + min_hours)`, saved in
 // current-night.json by its first start (decision 17): after the fix files, the survey_watch step runs the mutation
-// survey and watch mode until then (src/workflow/until-end.ts), and only then the report. The Reporter's morning
+// survey and watch mode until then (src/workflow/until-end.ts), and only then the report. The watch check (each pull
+// request, and each target's quality gate on main with its new issues) runs every 15 minutes the whole night: beside the
+// file jobs too, read only (src/workflow/watch.ts, NightWatch). When Tirion, SonarQube, GitHub or an agent fails because
+// the network is down, the night waits for it, looking every minute for up to an hour, without using up any tries
+// (src/workflow/network.ts). Omega's durable tool journal (state/nights/<threadId>/tool-journal.sqlite) keeps a finished
+// step from running again after a restart. The Reporter's morning
 // report comes in docs/plan.md §5 step 11.
 import { existsSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
+  SqliteOmegaDurableTaskJournalStore,
   SqliteWorkflowRunStore,
   type WorkflowThreadStateSnapshot,
   createOmega,
@@ -42,7 +48,7 @@ import { Secrets } from './env.ts';
 import { PauseSwitch, type SwitchIssue, readNightSwitch, slugFromRemote, waitWhilePaused } from './guards/pause.ts';
 import { type JsonObject, NightLog, nightRunDir, readEvents } from './log.ts';
 import { describeNightTimes, nightTimes } from './report/night-time.ts';
-import { type GitHubPort, type SonarPort, labelReady } from './roles/gatekeeper.ts';
+import { type GitHubPort, type SonarPort, describeFindings, gateReasons, labelReady, splitFindings } from './roles/gatekeeper.ts';
 import { proverAgent } from './roles/prover-agent.ts';
 import { type ScoutPlan, type ScoutPlanFile, type ScoutSources, type ScoutTarget, omegaReasonWriter, scout } from './roles/scout.ts';
 import { APPROVALS_FILE, ApprovalInbox } from './state/approvals.ts';
@@ -82,7 +88,9 @@ import { type CommandRunner, type PreflightCheck, PreflightError, tirionChecks }
 import { SURVEY_PLAN_FILE, Survey, mutationScore } from './workflow/survey.ts';
 import { SURVEY_HISTORY_FILE } from './state/survey-history.ts';
 import { untilEnd } from './workflow/until-end.ts';
-import { type WatchFinding, type WatchTarget, type WatchedPullRequest, watchCheck } from './workflow/watch.ts';
+import { NightWatch, type WatchFinding, type WatchTarget, type WatchedPullRequest, watchCheck } from './workflow/watch.ts';
+import { NetworkGuard, type NetworkProbe, networkError } from './workflow/network.ts';
+import { readRunRecords } from './state/run-records.ts';
 
 /** The process's exit codes; `npm run shift` restarts the night only after a crash (any other code or a signal). */
 export const EXIT = {
@@ -102,6 +110,8 @@ export const FINAL_EXIT_CODES: readonly number[] = Object.values(EXIT);
 
 export const REPO_ROOT = resolve(import.meta.dirname, '..');
 export const RUN_STORE_FILE = 'runs.sqlite';
+/** Omega's durable tool journal, in the night's journal folder (state/nights/<threadId>/). */
+export const TOOL_JOURNAL_FILE = 'tool-journal.sqlite';
 /** Practice mode's settings for practice/ (its own package, Vitest runner and test command). */
 export const PRACTICE_TEST_COMMAND = 'npx vitest run';
 const STRYKER_TIMEOUT_MS = 10 * 60_000;
@@ -138,6 +148,10 @@ export interface NightDeps extends FileJobDeps {
   readonly surveyCommitOf: (workDir: string) => Promise<string>;
   /** Writes the morning report (the Reporter agent, Discord, the voice note); tests keep it to the facts. */
   readonly writeReport: (options: MorningReportOptions) => Promise<MorningReportResult>;
+  /** Whether the network is back, during a wait for it; a HEAD request to SonarQube, GitHub and Anthropic by default. */
+  readonly networkProbe: NetworkProbe;
+  /** How often the watch checks run (15 min) and the network wait looks (1 min); tests shorten them. */
+  readonly intervals: { readonly watchEveryMs?: number; readonly watchTickMs?: number; readonly networkEveryMs?: number; readonly networkMaxMs?: number };
 }
 
 /** The secrets a dry run needs: SonarQube's Web API and the Scout's model. A real night needs the same; GITHUB_TOKEN
@@ -266,6 +280,14 @@ interface NightContext {
   survey?: Survey;
   /** Gate-wait survey work is off while one runs. */
   surveyBusy?: boolean;
+  /** The network wait every part of the night shares. */
+  readonly network: NetworkGuard;
+  /** The watch checks beside the file jobs (a real night only), started by the first file. */
+  watch?: NightWatch;
+  /** Each target's open issue keys on its main branch at the last watch check. */
+  readonly seenIssues: Map<string, ReadonlySet<string>>;
+  /** runs/ and the survey history: what earlier runs learned, for the Scout. */
+  readonly records: { readonly runsRoot: string; readonly historyPath: string };
 }
 
 /** The settings practice mode runs practice/ with: graveyard.yml's caps and models, practice/'s own commands. */
@@ -489,10 +511,12 @@ function workReposArg(args: Readonly<Record<string, unknown>>): WorkRepo[] {
 /** The real Scout's sources: SonarQube's Web API, gh and the Scout's model, with the secrets from .env. */
 function realScoutSources(ctx: NightContext): ScoutSources {
   const sonar = new SonarQubeClient({ token: ctx.secrets.require('SONARQUBE_TOKEN') });
+  // A read that fails because the network is down waits for it, so a drop at the start does not lose a repo for the night.
+  const net = ctx.network;
   return {
-    openIssues: (project) => sonar.openIssues(project),
-    fileMeasures: (project) => sonar.fileMeasures(project),
-    openPullRequests: (repo) => openPullRequests(repo),
+    openIssues: (project) => net.retry(`the Scout's read of ${project}'s issues`, () => sonar.openIssues(project)),
+    fileMeasures: (project) => net.retry(`the Scout's read of ${project}'s measures`, () => sonar.fileMeasures(project)),
+    openPullRequests: (repo) => net.retry(`the Scout's read of ${repo}'s pull requests`, () => openPullRequests(repo)),
     ...(ctx.approvals === undefined ? {} : { pendingApprovals: (repo: string) => pendingCounts(ctx.approvals as ApprovalInbox, repo) }),
     writeReasons: omegaReasonWriter(ctx.secrets, { budget: ctx.budget, tracing: ctx.tracing }),
   };
@@ -525,6 +549,7 @@ async function scoutStep(ctx: NightContext, args: Readonly<Record<string, unknow
       dryRun,
       survey: plansSurvey(ctx),
       ...(ctx.only === undefined ? {} : { only: ctx.only }),
+      records: readRunRecords({ runsRoot: ctx.records.runsRoot, historyPath: ctx.records.historyPath, exclude: ctx.runDir }),
     });
     ctx.steps.finish('scout', { planPath, files: plan.files.length });
     ctx.lastSaved = 'scout';
@@ -580,7 +605,7 @@ async function pauseBeforeStep(ctx: NightContext, step: string): Promise<void> {
 /** The model work of a file: the Prover as an Omega agent on models.prover, unless tests pass their own Prover. */
 function fileDeps(ctx: NightContext, config: GraveyardConfig): Partial<FileJobDeps> {
   if (ctx.deps.proveTaskA !== undefined && ctx.deps.proveTaskB !== undefined) return ctx.deps;
-  const agent = proverAgent({ model: config.models.prover, secrets: ctx.secrets, budget: ctx.budget, tracing: ctx.tracing, log: ctx.log });
+  const agent = proverAgent({ model: config.models.prover, secrets: ctx.secrets, budget: ctx.budget, tracing: ctx.tracing, log: ctx.log, network: ctx.network });
   return { proveTaskA: agent.proveTaskA, proveTaskB: agent.proveTaskB, ...ctx.deps };
 }
 
@@ -605,6 +630,7 @@ function fileJobInput(ctx: NightContext, item: PlanFile, workDir: string, baseSh
     repo: target?.config.repo ?? 'practice',
     now: ctx.now,
     deps: fileDeps(ctx, target?.config ?? ctx.config),
+    network: ctx.network,
   };
 }
 
@@ -612,6 +638,7 @@ async function fileStep(ctx: NightContext, args: Readonly<Record<string, unknown
   const fileId = typeof args.fileId === 'string' ? args.fileId : '(unknown)';
   try {
     await pauseForLastSaved(ctx);
+    startWatching(ctx);
     ctx.steps.begin(`file:${fileId}`);
     const plan = readPlan(stringArg(args, 'planPath'));
     const item = plan.files.find((candidate) => candidate.fileId === fileId);
@@ -800,9 +827,13 @@ async function handleFindings(ctx: NightContext, findings: readonly WatchFinding
       if (item === undefined) continue;
       input = fileJobInput(ctx, item, repo.workDir, repo.baseSha);
     }
-    const reasons = gateReasonsOf(finding);
-    ctx.log.say('watch', `pull request #${String(pr.prNumber)}: the gate failed on ${finding.headSha.slice(0, 7)}; handing ${String(reasons.length)} finding(s) back to Writer B`, { type: 'watch.handback', data: { prNumber: pr.prNumber, reasons } });
-    const answer = await watchHandback(input, { prNumber: pr.prNumber, reasons, ...(pr.status === 'waiting' ? { headSha: finding.headSha } : {}) });
+    const reasons = gateReasons(finding.reading);
+    const findings = splitFindings(finding.reading);
+    ctx.log.say('watch', `pull request #${String(pr.prNumber)}: the gate failed on ${finding.headSha.slice(0, 7)}; handing ${describeFindings(findings)}`, {
+      type: 'watch.handback',
+      data: { prNumber: pr.prNumber, reasons, tests: [...findings.tests.reasons], fix: [...findings.fix] },
+    });
+    const answer = await watchHandback(input, { prNumber: pr.prNumber, reasons: reasons.length === 0 ? ['the gate failed'] : reasons, findings, ...(pr.status === 'waiting' ? { headSha: finding.headSha } : {}) });
     if (answer.status !== 'pushed') {
       ctx.log.say('watch', `pull request #${String(pr.prNumber)}: no new commit (${answer.status === 'no_handbacks' ? 'no hand-backs left' : 'not proven'}: ${answer.reason ?? ''}); it waits for a person`, {
         type: 'watch.handback_failed',
@@ -812,15 +843,46 @@ async function handleFindings(ctx: NightContext, findings: readonly WatchFinding
   }
 }
 
-function gateReasonsOf(finding: WatchFinding): string[] {
-  const reading = finding.reading;
-  if (reading === undefined) return [];
-  const reasons = [
-    ...reading.checks.failed.map((check) => `the check "${check.name}" ended ${check.conclusion ?? 'without a conclusion'}${check.summary === undefined ? '' : `: ${check.summary}`}`),
-    ...(reading.gate?.conditions ?? []).filter((condition) => condition.status === 'ERROR').map((condition) => `SonarQube's quality gate: ${condition.metricKey} is ${condition.actualValue ?? '?'}`),
-    ...reading.issues.map((issue) => `SonarQube issue ${issue.key} (${issue.rule}): ${issue.message}`),
-  ];
-  return reasons.length === 0 ? ['the gate failed'] : reasons;
+/** The night's pull requests so far, for the watch checks beside the file jobs: those the Gatekeeper opened tonight and the crew's open ones from earlier runs. */
+function pullRequestsSoFar(ctx: NightContext): WatchedPullRequest[] {
+  const planPath = join(ctx.runDir, PLAN_FILE);
+  const plan = existsSync(planPath) ? (readPlan(planPath) as Partial<ScoutPlan>) : undefined;
+  const opened = new Map<number, WatchedPullRequest>();
+  for (const event of readEvents(ctx.log.eventsPath)) {
+    if (event.type !== 'gatekeeper.pr' || event.at < ctx.night.startedAt) continue;
+    const prNumber = event.data?.prNumber;
+    const item = plan?.files?.find((candidate) => candidate.fileId === event.data?.fileId);
+    if (typeof prNumber !== 'number' || item === undefined) continue;
+    opened.set(prNumber, { fileId: item.fileId, file: item.file, repo: item.repo, prNumber, status: 'gate_pending' });
+  }
+  const earlier = (plan?.waiting ?? []).map((pr) => ({ fileId: pr.fileId, file: pr.file, repo: pr.repo, prNumber: pr.prNumber, status: 'waiting' as const }));
+  return [...opened.values(), ...earlier.filter((pr) => ![...opened.values()].some((own) => own.repo === pr.repo && own.prNumber === pr.prNumber))];
+}
+
+/**
+ * The watch checks beside the file jobs, every 15 minutes from the first file on: read only. A real night only (not a
+ * test run, a dry run or practice mode). Started once; after a restart, by the first file job of the new process.
+ */
+function startWatching(ctx: NightContext): void {
+  if (!ctx.isNight || ctx.watch?.started === true) return;
+  const intervals = ctx.deps.intervals ?? {};
+  ctx.watch ??= new NightWatch({
+    now: ctx.now,
+    ...(intervals.watchEveryMs === undefined ? {} : { everyMs: intervals.watchEveryMs }),
+    ...(intervals.watchTickMs === undefined ? {} : { tickMs: intervals.watchTickMs }),
+    check: (number) => watchCheck({ prs: pullRequestsSoFar(ctx), targets: watchTargets(ctx, workReposOf(ctx)), log: ctx.log, number, seen: ctx.seenIssues }),
+  });
+  ctx.watch.start();
+}
+
+/** One watch check after the files; when a read failed because the network is down, waits for it and checks again. */
+async function watchAfterFiles(ctx: NightContext, prs: readonly WatchedPullRequest[], targets: readonly WatchTarget[], number: number): Promise<WatchFinding[]> {
+  for (;;) {
+    const errors: string[] = [];
+    const findings = await watchCheck({ prs, targets, log: ctx.log, number, seen: ctx.seenIssues, errors });
+    const network = errors.map((error) => networkError(error)).find((words) => words !== undefined);
+    if (network === undefined || !(await ctx.network.waitForNetwork(`watch check ${String(number)}`, network))) return findings;
+  }
 }
 
 /** A test run on a survey-only target surveys its one file; nothing else runs after the files. */
@@ -844,6 +906,10 @@ async function surveyWatchStep(ctx: NightContext, args: Readonly<Record<string, 
     const prs = watchedPullRequests(ctx, files, planPath);
     const targets = watchTargets(ctx, repos);
     const tried = new Set<string>();
+    // The checks beside the file jobs set the rhythm; one that saw something to act on is followed by a check at once.
+    const beside = ctx.watch;
+    await beside?.stop();
+    const intervals = ctx.deps.intervals ?? {};
     const done = await untilEnd({
       log: ctx.log,
       now: ctx.now,
@@ -851,7 +917,9 @@ async function surveyWatchStep(ctx: NightContext, args: Readonly<Record<string, 
       endAt: ctx.window.end,
       pause: ctx.pauseSwitch,
       ...(surveyOf(ctx) === undefined ? {} : { survey: surveyOf(ctx) as Survey }),
-      watch: (number) => watchCheck({ prs, targets, log: ctx.log, number }),
+      ...(intervals.watchEveryMs === undefined ? {} : { watchEveryMs: intervals.watchEveryMs }),
+      ...(beside === undefined ? {} : { checksSoFar: beside.checks, firstWatchAt: beside.needsAction ? ctx.now().getTime() : beside.nextDue }),
+      watch: (number) => watchAfterFiles(ctx, prs, targets, number),
       handle: (findings) => handleFindings(ctx, findings, planPath, repos, tried),
     });
     output = { checks: done.checks, surveyed: done.surveyed, ...(done.noWorkSince === undefined ? {} : { noWorkSince: done.noWorkSince }) };
@@ -1002,6 +1070,12 @@ async function finishReport(ctx: NightContext, output: StepOutput): Promise<Step
   return output;
 }
 
+/**
+ * Every step of the night picks up its own work after a crash (the step journal, the file journal, the intent journal),
+ * so Omega's tool journal may run a call that a crash cut off again; one that finished replays its saved output.
+ */
+const RESUMABLE_STEP = { idempotent: true } as const;
+
 const FILE_ITEM_SCHEMA = { fileId: 'string', planPath: 'string', workDir: 'string', baseSha: 'string' } as const;
 
 /**
@@ -1014,30 +1088,35 @@ function nightWorkflow(ctx: NightContext): OmegaWorkflow {
     description: 'Prepares the work folders and checks what the night needs before any model call.',
     inputSchema: {},
     execute: () => preflightStep(ctx),
+    annotations: RESUMABLE_STEP,
   });
   const scout = tool({
     name: 'scout',
     description: "Picks tonight's files and saves the plan; returns only ids.",
     inputSchema: { repos: { type: 'array' } },
     execute: (args: JsonObject) => scoutStep(ctx, args),
+    annotations: RESUMABLE_STEP,
   });
   const job = tool({
     name: 'file_job',
     description: 'Runs the whole pipeline for one file. Never fails: returns gave_up instead.',
     inputSchema: FILE_ITEM_SCHEMA,
     execute: (args: JsonObject) => fileStep(ctx, args),
+    annotations: RESUMABLE_STEP,
   });
   const surveyWatch = tool({
     name: 'survey_watch',
     description: "Until the night ends: the mutation survey and watch mode over the night's pull requests, with no new file.",
     inputSchema: { files: { type: 'array' }, scout: { type: 'object' } },
     execute: (args: JsonObject) => surveyWatchStep(ctx, args),
+    annotations: RESUMABLE_STEP,
   });
   const report = tool({
     name: 'report',
     description: 'Writes the morning report from the files the night did.',
     inputSchema: { files: { type: 'array' } },
     execute: (args: JsonObject) => reportStep(ctx, args),
+    annotations: RESUMABLE_STEP,
   });
   const item = defineWorkflow({
     id: 'file-job',
@@ -1282,12 +1361,27 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
       ...(deps.readNightSwitch !== undefined ? { readSwitch: deps.readNightSwitch } : defaultSwitchReader(mode, secrets)),
     }),
     ...(mode === 'real' ? { approvals: deps.approvals ?? new ApprovalInbox(join(options.stateRoot ?? join(REPO_ROOT, 'state'), APPROVALS_FILE)) } : {}),
+    network: new NetworkGuard({
+      log,
+      now,
+      sleep: deps.sleep ?? defaultSleep,
+      endAt: window.end,
+      ...(deps.networkProbe === undefined ? {} : { probe: deps.networkProbe }),
+      ...(deps.intervals?.networkEveryMs === undefined ? {} : { everyMs: deps.intervals.networkEveryMs }),
+      ...(deps.intervals?.networkMaxMs === undefined ? {} : { maxMs: deps.intervals.networkMaxMs }),
+    }),
+    seenIssues: new Map(),
+    records: { runsRoot, historyPath: join(options.stateRoot ?? join(REPO_ROOT, 'state'), SURVEY_HISTORY_FILE) },
   };
 
   const store = await SqliteWorkflowRunStore.open(join(stateDir, RUN_STORE_FILE));
+  // Omega's durable tool journal: each tool step's call is journaled under the night's thread, so after a restart a
+  // step that finished replays its saved output instead of running again (and Omega no longer warns "tool calls re-run
+  // on resume: no durable tool journal"). The crew's own stage journal still covers the work inside a file.
+  const toolJournal = await SqliteOmegaDurableTaskJournalStore.open(join(dir, TOOL_JOURNAL_FILE));
   try {
     const checkpointer = createWorkflowCheckpointer({ store });
-    const app = createOmega({ ...tracing.options });
+    const app = createOmega({ ...tracing.options, journal: { store: toolJournal, runId: night.threadId } });
     const snapshot = await app.getWorkflowState(night.threadId, { checkpointer });
     const resumed = snapshot?.status === 'running' || snapshot?.status === 'waiting';
     const commit = await (deps.crewCommit ?? (() => crewCommit(REPO_ROOT)))();
@@ -1339,7 +1433,9 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
     log.say('night', `night crashed: ${errorText(error)}`, { type: 'night.crashed' });
     throw error;
   } finally {
+    await ctx.watch?.stop();
     store.close();
+    toolJournal.close();
     intents?.close();
     await tracing.flush();
   }

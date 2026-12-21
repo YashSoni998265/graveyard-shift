@@ -26,6 +26,10 @@ export interface UntilEndOptions {
   /** Acts on a check's findings: labels, hand-backs. */
   readonly handle: (findings: readonly WatchFinding[]) => Promise<void>;
   readonly watchEveryMs?: number;
+  /** When the first watch check is due (ms since the epoch): the checks beside the file jobs set the rhythm. Default: now. */
+  readonly firstWatchAt?: number;
+  /** Watch checks run beside the file jobs, so the numbering carries on. */
+  readonly checksSoFar?: number;
 }
 
 export interface UntilEndResult {
@@ -39,8 +43,8 @@ export interface UntilEndResult {
 export async function untilEnd(options: UntilEndOptions): Promise<UntilEndResult> {
   const { log, now, endAt } = options;
   const every = options.watchEveryMs ?? WATCH_EVERY_MS;
-  let nextWatch = now().getTime();
-  let checks = 0;
+  let nextWatch = options.firstWatchAt ?? now().getTime();
+  let checks = options.checksSoFar ?? 0;
   let surveyed = 0;
   let noWorkSince: string | undefined;
   let waiting: WatchFinding[] = [];
@@ -65,11 +69,26 @@ export async function untilEnd(options: UntilEndOptions): Promise<UntilEndResult
     await watching;
   };
 
+  if (left() <= 0) {
+    // Run 2's file jobs ran to 07:05, past its 06:55 end, and the log still said "until 06:55 the crew runs the mutation
+    // survey": nothing of the kind ran. Say what does.
+    log.say('night', `the fixes are done at ${hhmm(now())}, ${durationText(-left())} after the night's end (${hhmm(endAt)}): no survey and no more watch checks tonight; the morning report comes now`, {
+      type: 'night.until_end',
+      data: { endAt: endAt.toISOString(), over: true },
+    });
+    return { checks, surveyed: 0 };
+  }
   // Which ranked files a commit left unchanged is known once their blobs are loaded.
   await options.survey?.ready();
-  log.say('night', `the fixes are done: until ${hhmm(endAt)} the crew runs the mutation survey${options.survey === undefined ? ' (no files to survey)' : ` (${String(options.survey.remaining().length)} of ${String(options.survey.size)} ranked files left)`} and watch mode every ${durationText(every)}`, {
+  const firstCheck = nextWatch <= now().getTime() ? 'the first now' : `the next at ${hhmm(new Date(nextWatch))}`;
+  const watchWords = `a watch check every ${durationText(every)} (${firstCheck})`;
+  const work =
+    options.survey === undefined
+      ? `${watchWords}; there are no files to survey`
+      : `the mutation survey (${String(options.survey.remaining().length)} of ${String(options.survey.size)} ranked files left) and ${watchWords}`;
+  log.say('night', `the fixes are done at ${hhmm(now())}: until the night ends at ${hhmm(endAt)} (${durationText(left())} left) the crew runs ${work}`, {
     type: 'night.until_end',
-    data: { endAt: endAt.toISOString() },
+    data: { endAt: endAt.toISOString(), over: false },
   });
 
   while (left() > 0) {

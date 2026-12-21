@@ -57,9 +57,10 @@ describe('npm run plug-test', () => {
     expect(await first.exited).toBe(CTRL_C_EXIT);
     expect(first.output()).toContain('plug pulled (Ctrl+C)');
     expect(first.output()).not.toContain('night finished');
-    // Omega's warning is shown, with the line that explains it right after it.
-    expect(first.output()).toContain(`[${JOURNAL_WARNING_CODE}] Warning: tool calls re-run on resume: no durable tool journal`);
-    expect(first.output()).toMatch(new RegExp(String.raw`no durable tool journal[^\n]*\n${JOURNAL_WARNING_NOTE.replaceAll(/[.()'?:]/g, String.raw`\$&`)}\n`));
+    // The runner has Omega's durable tool journal: Omega no longer warns that tool calls re-run on resume.
+    expect(first.output()).not.toContain(JOURNAL_WARNING_CODE);
+    expect(first.output()).not.toContain('no durable tool journal');
+    expect(first.output()).not.toContain(JOURNAL_WARNING_NOTE);
 
     const second = start();
     expect(await second.exited).toBe(0);
