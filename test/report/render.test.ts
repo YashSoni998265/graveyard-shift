@@ -12,14 +12,20 @@ import {
   PLANTED_BUGS,
   SUMMARY_MAX_LINES,
   VOICE_MAX_WORDS,
+  ROLE_VOICES,
   causeLine,
+  comicTitle,
+  factsOnlyComic,
   factsOnlyWords,
   plainMutant,
   renderDiscord,
   renderReport,
   summaryLines,
+  voiceLines,
   voiceScript,
+  withoutAsides,
 } from '../../src/report/render.ts';
+import { numbersIn } from '../../src/roles/reporter.ts';
 import { writeProblemRun, writeRun } from '../helpers/run-fixture.ts';
 
 let root: string;
@@ -247,13 +253,22 @@ describe('the morning report', () => {
     expect(renderDiscord(rough).split('\n').length).toBeLessThanOrEqual(DISCORD_MAX_LINES);
     expect(renderDiscord(rough)).toContain('\u274c [#7](<https://github.com/o/p/pull/7>) src/p.ts: gate failed at def5678');
     expect(renderDiscord(rough)).not.toContain('\u2705');
-    expect(voiceScript(rough)).toMatch(/ Needs you: pull request 7, whose gate fails, to close or finish\.$/);
-    expect(voiceScript({ ...rough, files: [] })).toMatch(/ Nothing needs you\.$/);
+    expect(voiceScript(rough)).toContain(' Gatekeeper here. Beep boop. The quality gate passed on 0 of 1 pull request; it failed on number 7. ');
+    expect(voiceScript(rough)).toMatch(/ Reporter here\. .*1 thing needs you, about 10 minutes\./);
+    expect(voiceScript({ ...rough, needsYouItems: 0 })).toContain(' Nothing needs you. Have a coffee.');
+    expect(factsOnlyComic(rough)).toMatchObject({ bestFix: 'No fix made it through the gate this night.', handover: expect.stringMatching(/1 thing needs you, about 10 minutes\.$/) as unknown });
     // Nothing fixed and a file refused: the headline says so.
     const none: RunFacts = { ...rough, fixedIssues: 0, pullRequests: 0 };
     expect(factsOnlyWords(none).headline).toBe('Good morning. Not my best night: I fixed no SonarQube issues this night, and 1 thing needs you, about 10 minutes.');
     expect(factsOnlyWords({ ...none, needsYouItems: 0 }).headline).toMatch(/, and nothing needs you\.$/);
     expect(summaryLines({ ...none, needsYouItems: 0 })).toContain('Needs you: nothing.');
+  });
+
+  it('drops the plain ` (…)` asides of a cause for the comic strip and the voice, in one pass', () => {
+    expect(withoutAsides('Stryker failed on 3 files (no test reaches 2 of them)')).toBe('Stryker failed on 3 files');
+    expect(withoutAsides('a (b (c) d) e (f)')).toBe('a (b d) e');
+    expect(withoutAsides('open (never closed')).toBe('open (never closed');
+    expect(withoutAsides(' ('.repeat(5000))).toBe(' ('.repeat(5000));
   });
 
   it('says a planted bug in plain words, without its mutator name', () => {
@@ -283,16 +298,24 @@ describe('the morning report', () => {
     expect(report).toMatch(/## \ud83d\ude4b Needs you\n\nCould not work out the files the crew worked on/);
     expect(report).toContain('**Bug of the run:**');
     expect(factsOnlyWords(partial).headline).toBe('I could not work out what this run fixed or what needs you: the report says why below.');
-    expect(voiceScript(partial)).toMatch(/What needs you could not be worked out: the written report says why\.$/);
+    expect(voiceScript(partial)).toMatch(/ Reporter here\. I could not work out the files the crew worked on: the written report says why\.$/);
+    expect(factsOnlyComic(partial)).toMatchObject({ bestFix: 'Could not work out the best fix: the report says why below.' });
     expect(renderDiscord(partial)).toContain('\u2022 Could not work out the files the crew worked on');
   });
 });
 
 describe('the short versions', () => {
-  it('fits the Discord message in 15 lines', () => {
+  it('fits the Discord message in 20 lines, the comic strip under the headline', () => {
     const message = renderDiscord(facts);
     expect(message.split('\n').length).toBeLessThanOrEqual(DISCORD_MAX_LINES);
     expect(message.split('\n')[1]).toBe(factsOnlyWords(facts).headline);
+    expect(message.split('\n').slice(2, 7)).toEqual([
+      '**The run in 4 panels**',
+      '\ud83c\udf19 **The start:** 07:03: I clocked in on cron with 2 files on the list.',
+      "\u26c8\ufe0f **The hardest moment:** The Prover agent could not run 2 times, because its model has no price in the budget's price table.",
+      '\ud83d\udee0\ufe0f **The best fix:** #4: 2 SonarQube issues fixed in `a.ts`; the tests went from catching 6 of 7 planted bugs to 7, and the gate passed.',
+      '\u2615 **The handover:** 10:05: 2 things need you, about 12 minutes; I never merge, so the pull requests wait for you.',
+    ]);
     expect(message).toContain('\u2022 Needs you: 2 things, about 12 minutes.');
     expect(message).toContain('\u2705 Gate passed: [#4](<https://github.com/o/cron/pull/4>) (cron)');
     expect(message).toContain('\ud83d\ude4b 1 planted bug in 1 file waits for your decision (npm run approve)');
@@ -304,9 +327,31 @@ describe('the short versions', () => {
     expect(cut.at(-1)).toMatch(/^\u2026 and \d+ more lines in morning-report\.md$/);
   });
 
-  it('reads the headline and what needs a person in about 30 seconds', () => {
-    const script = voiceScript(facts);
-    expect(script).toBe(`${factsOnlyWords(facts).headline} Needs you: 1 pull request to review and 1 planted bug in 1 file to decide on.`);
-    expect(voiceScript(facts, { headline: 'word '.repeat(200) }).split(' ').length).toBeLessThanOrEqual(VOICE_MAX_WORDS);
+  it('has each role say its own line in its own voice, in about 30 seconds, with the numbers of the short version', () => {
+    const lines = voiceLines(facts);
+    expect(lines.map((line) => [line.role, line.voice])).toEqual(ROLE_VOICES.map((role) => [role.role, role.voice]));
+    expect(lines.map((line) => line.text)).toEqual([
+      'Scout here. I clocked in at 07:03 on cron.',
+      'Writer here. I fixed 2 SonarQube issues in 1 pull request.',
+      'Prover here. The tests caught 6 of 7 planted bugs before, 7 after.',
+      'Gatekeeper here. Beep boop. The quality gate passed on 1 of 1 pull request.',
+      "Reporter here. The hard part: the Prover agent could not run 2 times, because its model has no price in the budget's price table. 2 things need you, about 12 minutes.",
+    ]);
+    const short = new Set(numbersIn(renderDiscord(facts)));
+    for (const line of lines) for (const number of numbersIn(line.text)) expect(short).toContain(number);
+    expect(voiceScript(facts).split(' ').length).toBeLessThanOrEqual(VOICE_MAX_WORDS);
+    // Too many words: the Reporter keeps to what needs you, and then the lines are cut at 85 words.
+    const wordy: RunFacts = { ...facts, repos: Array.from({ length: 40 }, (_, index) => `github.com/o/repo${String(index)}`) };
+    expect(voiceScript(wordy).split(' ').length).toBe(VOICE_MAX_WORDS);
+  });
+
+  it("puts the comic strip under the headline of the full report, and uses the Reporter's panels when given", () => {
+    const comic = { start: 'We clocked in.', hardest: 'The Prover agent could not run 2 times.', bestFix: '#4 got its fix.', handover: 'Coffee, then 2 things.' };
+    const report = renderReport(facts, { headline: 'Hi.', comic });
+    expect(report).toContain(
+      '> Hi.\n\n**The run in 4 panels**\n\n1. \ud83c\udf19 **The start:** We clocked in.\n2. \u26c8\ufe0f **The hardest moment:** The Prover agent could not run 2 times.\n3. \ud83d\udee0\ufe0f **The best fix:** #4 got its fix.\n4. \u2615 **The handover:** Coffee, then 2 things.\n\n- Fixed 2 SonarQube issues',
+    );
+    expect(renderDiscord(facts, { headline: 'Hi.', comic })).toContain('\u2615 **The handover:** Coffee, then 2 things.');
+    expect(comicTitle(facts)).toBe('The run in 4 panels');
   });
 });

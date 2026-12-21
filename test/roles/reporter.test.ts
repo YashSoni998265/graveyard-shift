@@ -50,6 +50,22 @@ describe('the number checker', () => {
     expect(parseWords('{"wentWrong": "x"}')).toBeUndefined();
     expect(parseWords('no json')).toBeUndefined();
   });
+
+  it('reads the comic strip only when all 4 panels are there, each one short line', () => {
+    const comic = { start: ' We\nclocked in. ', hardest: 'Rain.', bestFix: 'x'.repeat(300), handover: 'Coffee.' };
+    const words = parseWords(JSON.stringify({ headline: 'Hi', comic }));
+    expect(words?.comic).toMatchObject({ start: 'We clocked in.', hardest: 'Rain.', handover: 'Coffee.' });
+    expect(words?.comic?.bestFix).toHaveLength(200);
+    expect(parseWords(JSON.stringify({ headline: 'Hi', comic: { start: 'a', hardest: 'b', bestFix: 'c' } }))?.comic).toBeUndefined();
+    expect(parseWords(JSON.stringify({ headline: 'Hi', comic: 'four panels' }))?.comic).toBeUndefined();
+  });
+
+  it('checks the comic strip number by number like the rest', () => {
+    const allowed = allowedFacts(facts, factsText);
+    const comic = { start: '07:03: clocked in.', hardest: 'The Prover could not run 2 times.', bestFix: '#4 fixed 2 issues.', handover: '2 things, about 12 minutes.' };
+    expect(unknownNumbers({ headline: 'Hi', comic }, allowed)).toEqual([]);
+    expect(unknownNumbers({ headline: 'Hi', comic: { ...comic, bestFix: '#4 fixed 99 issues.' } }, allowed)).toEqual(['99']);
+  });
 });
 
 describe('reporterWords', () => {
@@ -58,6 +74,15 @@ describe('reporterWords', () => {
     const result = await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, provider: answering(answer) });
     // "Needs you" says its count and time once, in the report's own line: a sentence of the agent's there is dropped.
     expect(result).toEqual({ by: 'agent', words: { headline: 'Morning! I planted 12 bugs, fixed 2 SonarQube issues and refused 1 file, in 3 h 2 min.', suggestions: ['Give the Prover a price.'] } });
+  });
+
+  it("uses the Reporter's comic strip when it passes the check, and drops all its words when a panel invents a number", async () => {
+    const comic = { start: 'Clocked in at 07:03.', hardest: 'The Prover could not run 2 times.', bestFix: '#4 went green.', handover: '2 things for you.' };
+    const good = await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, provider: answering(JSON.stringify({ headline: 'Hi', comic })) });
+    expect(good).toMatchObject({ by: 'agent', words: { headline: 'Hi', comic } });
+    const invented = JSON.stringify({ headline: 'Hi', comic: { ...comic, hardest: 'It rained 400 times.' } });
+    const bad = await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, provider: answering(invented) });
+    expect(bad).toEqual({ by: 'facts', words: factsOnlyWords(facts), why: "the Reporter's words hold numbers that are not in the facts: 400" });
   });
 
   it('keeps the facts-only wording when the words hold an invented number', async () => {

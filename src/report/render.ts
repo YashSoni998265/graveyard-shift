@@ -1,6 +1,7 @@
 // The morning report in its three formats, all from one set of facts (docs/morning-report.md): the full markdown
-// report (runs/<run>/morning-report.md), the short Discord message (at most 15 lines, also saved as
-// morning-report-short.md) and the voice note's script (at most about 30 seconds). Every number comes from the facts;
+// report (runs/<run>/morning-report.md), the short Discord message (the comic strip under the headline, at most 20
+// lines, also saved as morning-report-short.md and sent as the email digest) and the voice note's lines, one per role in
+// its own voice (under 30 seconds). Every number comes from the facts;
 // the Reporter agent's words (src/roles/reporter.ts), when they pass the number check, replace only the plain
 // facts-only sentences. The page is for a busy person: the headline and a summary of at most 6 lines come first, plain
 // words throughout, and the long lists (each planted bug, each raw message, each issue) wait inside <details> blocks.
@@ -21,10 +22,28 @@ import {
 } from './facts.ts';
 import { spanText } from './when.ts';
 
+/** The comic-strip recap, "The night in 4 panels": one line each, from the facts. */
+export interface ComicPanels {
+  readonly start: string;
+  readonly hardest: string;
+  readonly bestFix: string;
+  readonly handover: string;
+}
+
+/** The panels in order, each with its emoji and its name. */
+export const COMIC_PANELS: readonly { readonly key: keyof ComicPanels; readonly emoji: string; readonly label: string }[] = [
+  { key: 'start', emoji: '\ud83c\udf19', label: 'The start' },
+  { key: 'hardest', emoji: '\u26c8\ufe0f', label: 'The hardest moment' },
+  { key: 'bestFix', emoji: '\ud83d\udee0\ufe0f', label: 'The best fix' },
+  { key: 'handover', emoji: '\u2615', label: 'The handover' },
+];
+
 /** The words the Reporter writes around the facts. Every number in them must be one of the facts. */
 export interface ReporterWords {
   /** One sentence in the crew's voice: what was fixed and what needs a person. */
   readonly headline: string;
+  /** The comic strip; the facts-only panels when the Reporter gave none. */
+  readonly comic?: ComicPanels;
   /** One sentence before the list of what went wrong. */
   readonly wentWrong?: string;
   readonly suggestions?: readonly string[];
@@ -32,11 +51,12 @@ export interface ReporterWords {
   readonly signoff?: string;
 }
 
-export const DISCORD_MAX_LINES = 15;
+/** 15 lines for a phone screen, and the comic strip's title and 4 panels. */
+export const DISCORD_MAX_LINES = 20;
 /** The causes of what went wrong the Discord message names, the costliest first. */
 const DISCORD_CAUSES = 2;
-/** About 30 seconds at macOS `say`'s pace. */
-export const VOICE_MAX_WORDS = 75;
+/** About 28 seconds at 185 words a minute with a pause between speakers; the voice note itself checks it is under 30. */
+export const VOICE_MAX_WORDS = 85;
 export const SUMMARY_MAX_LINES = 6;
 /** "Planted bugs", explained once in plain words. */
 export const PLANTED_BUGS = 'Planted bugs are small deliberate bugs Stryker plants in a copy of the code, to see whether the tests notice.';
@@ -190,11 +210,125 @@ export function suggestionsOf(facts: RunFacts): string[] {
     found.push("Get the Prover agent running again: without it the hand-backs carry only the code's own check results (its error is under What went wrong).");
   }
   const stryker = cause('stryker_failed');
-  if (stryker !== undefined) found.push(`Look at why Stryker failed on ${plural(stryker.files.length, 'file')}: each error is in the details under What went wrong.`);
+  if (stryker !== undefined && stryker.files.length > 0 && stryker.unreached === stryker.files.length) {
+    const one = stryker.files.length === 1;
+    found.push(`Write a first test for ${one ? 'the file' : `the ${String(stryker.files.length)} files`} Stryker failed on: no test reaches ${one ? 'it' : 'them'} yet, so nothing there can be proven.`);
+  } else if (stryker !== undefined) {
+    found.push(`Look at why Stryker failed on ${plural(stryker.files.length, 'file')}: each error is in the details under What went wrong.`);
+  }
   const spot = facts.survey?.weakest[0];
   if (spot !== undefined) found.push(`Write tests for ${spot.functionName} in ${spot.file}: ${plural(spot.notCaught, 'planted bug')} there went unnoticed.`);
   if ((facts.survey?.failed ?? 0) > 0) found.push('Look at why Stryker failed on some survey files: survey.md keeps the last lines of each failure.');
   return found;
+}
+
+// ---- the comic strip -----------------------------------------------------------------------------------------------
+
+/** The cause the hardest moment is about: the first one with a time (a network drop, a restart), else the costliest. */
+function hardestCause(facts: RunFacts): CauseFact | undefined {
+  return facts.causes.find((cause) => cause.timed) ?? facts.causes.find((cause) => cause.kind !== 'waiting') ?? facts.causes[0];
+}
+
+/** `05:31–06:06` for a cause with a time span, `05:31` for a moment. */
+function spanOf(from: string, to: string): string {
+  return time(from) === time(to) ? time(from) : `${time(from)}\u2013${time(to)}`;
+}
+
+function hardestPanel(facts: RunFacts): string {
+  const cause = hardestCause(facts);
+  if (cause === undefined) return 'Nothing went wrong that the records show.';
+  const network = facts.network;
+  if (cause.kind === 'network' && network !== undefined) {
+    const span = Date.parse(network.to) - Date.parse(network.from);
+    const lost = network.lostFiles.length === 0 ? '' : ` and took ${plural(network.lostFiles.length, 'file')} with it`;
+    const what = span < 60_000 ? 'the network dropped for a moment' : `the network went dark for ${durationText(span)}${lost}`;
+    return `${spanOf(network.from, network.to)}: ${what}${network.cameBack ? '; it came back' : ', and it was still down at the end'}.`;
+  }
+  const when = cause.timed ? `${spanOf(cause.first, cause.last)}: ` : '';
+  return `${when}${capital(withoutAsides(cause.text))}.`;
+}
+
+/** The text without its ` (…)` asides, as the comic strip and the voice say it. Read in one pass, no regex. */
+export function withoutAsides(text: string): string {
+  let kept = '';
+  let at = 0;
+  for (;;) {
+    const open = text.indexOf(' (', at);
+    const close = open < 0 ? -1 : text.indexOf(')', open);
+    const nested = close < 0 ? -1 : text.indexOf('(', open + 2);
+    if (open < 0 || close < 0) return kept + text.slice(at);
+    // An aside holding another `(` is kept whole: only the plain ones go.
+    if (nested >= 0 && nested < close) {
+      kept += text.slice(at, open + 2);
+      at = open + 2;
+      continue;
+    }
+    kept += text.slice(at, open);
+    at = close + 1;
+  }
+}
+
+/** The green pull request whose tests gained the most, then the one that fixed the most issues. */
+function bestFixOf(facts: RunFacts): FileFact | undefined {
+  const green = facts.files.filter((file) => file.prNumber !== undefined && file.gate?.state === 'passed' && fileCause(file) === undefined);
+  const gain = (file: FileFact): number => (file.afterTests?.caught ?? file.before?.caught ?? 0) - (file.before?.caught ?? 0);
+  const issues = (file: FileFact): number => Math.max(file.issueKeys.length - file.notFixed, 0);
+  return [...green].sort((a, b) => gain(b) - gain(a) || issues(b) - issues(a) || (a.prNumber ?? 0) - (b.prNumber ?? 0))[0];
+}
+
+function bestFixPanel(facts: RunFacts): string {
+  if (facts.unknown?.files !== undefined) return 'Could not work out the best fix: the report says why below.';
+  const file = bestFixOf(facts);
+  if (file === undefined) return `No fix made it through the gate this ${facts.runWord}.`;
+  const issues = Math.max(file.issueKeys.length - file.notFixed, 0);
+  const where = facts.repos.length > 1 && file.repo !== '' ? ` in ${shortRepo(file.repo)}` : '';
+  const name = file.file.split('/').at(-1) ?? file.file;
+  const { before, afterTests } = file;
+  let tests = '';
+  if (before !== undefined && afterTests !== undefined && afterTests.caught > before.caught) {
+    tests = `; the tests went from catching ${String(before.caught)} of ${String(before.total)} planted bugs to ${String(afterTests.caught)}`;
+  } else if (before !== undefined && before.total > 0 && before.caught === before.total) {
+    tests = `; the tests already caught all ${plural(before.total, 'planted bug')}`;
+  }
+  return `#${String(file.prNumber)}${where}: ${plural(issues, 'SonarQube issue')} fixed in \`${name}\`${tests}, and the gate passed.`;
+}
+
+function handoverPanel(facts: RunFacts): string {
+  const at = `${time(facts.endedAt)}: `;
+  if (facts.unknown?.files !== undefined) return `${at}what needs you could not be worked out: the report says why below.`;
+  if (facts.needsYouItems === 0) return `${at}nothing needs you. Have a coffee.`;
+  const merge = reviewable(facts).length > 0 ? '; I never merge, so the pull requests wait for you' : '';
+  return `${at}${plural(facts.needsYouItems, 'thing')} ${facts.needsYouItems === 1 ? 'needs' : 'need'} you, about ${String(facts.needsYouMinutes)} minutes${merge}.`;
+}
+
+/** The comic strip in plain words from the facts alone: the Reporter's own panels replace it when they pass the check. */
+export function factsOnlyComic(facts: RunFacts): ComicPanels {
+  const panel = (render: () => string): string => {
+    try {
+      return render();
+    } catch (error) {
+      return `Could not draw this panel: ${whyOf(error)}.`;
+    }
+  };
+  const repos = listText(facts.repos.map(shortRepo)) || 'no repo';
+  const list = facts.unknown?.files === undefined ? ` with ${plural(facts.files.length, 'file')} on the list` : '';
+  return {
+    start: panel(() => `${time(facts.startedAt)}: I clocked in on ${repos}${list}.`),
+    hardest: panel(() => hardestPanel(facts)),
+    bestFix: panel(() => bestFixPanel(facts)),
+    handover: panel(() => handoverPanel(facts)),
+  };
+}
+
+/** `The night in 4 panels` (or `The run in 4 panels`). */
+export function comicTitle(facts: RunFacts): string {
+  return `The ${facts.runWord} in ${String(COMIC_PANELS.length)} panels`;
+}
+
+/** The 4 panels, each one line: its emoji, its name and its words. */
+export function comicPanels(facts: RunFacts, words: ReporterWords): string[] {
+  const comic = words.comic ?? factsOnlyComic(facts);
+  return COMIC_PANELS.map((panel) => `${panel.emoji} **${panel.label}:** ${comic[panel.key]}`);
 }
 
 // ---- the summary ---------------------------------------------------------------------------------------------------
@@ -577,6 +711,11 @@ export function renderReport(facts: RunFacts, words: ReporterWords = factsOnlyWo
     '',
     `> ${words.headline}`,
     '',
+    `**${comicTitle(facts)}**`,
+    '',
+    // Numbered: the panels' list stays apart from the summary's list below it.
+    ...comicPanels(facts, words).map((line, index) => `${String(index + 1)}. ${line}`),
+    '',
     ...section(facts, ['files', 'hours', 'restarts'], () => summaryLines(facts)).map((line) => `- ${line}`),
     '',
     ...section(facts, [], () => [whereLine(facts)]),
@@ -623,14 +762,12 @@ export function renderReport(facts: RunFacts, words: ReporterWords = factsOnlyWo
 /** The Discord message (also saved as morning-report-short.md): the headline, the summary, the pull requests. */
 export function renderDiscord(facts: RunFacts, words: ReporterWords = factsOnlyWords(facts)): string {
   const lines: string[] = [...section(facts, [], () => [`**Morning report ${facts.run}** \u00b7 ${spanText(new Date(facts.startedAt), new Date(facts.endedAt), facts.zone)}`]), words.headline];
+  lines.push(`**${comicTitle(facts)}**`, ...comicPanels(facts, words));
   lines.push(...section(facts, ['files', 'hours', 'restarts'], () => summaryLines(facts)).map((line) => `\u2022 ${line}`));
   // The costliest causes the lines below do not already say (the planted bugs and the failed gates are under 🙋 and ❌).
   lines.push(
     ...section(facts, ['problems'], () =>
-      facts.causes
-        .filter((cause) => cause.kind !== 'waiting' && cause.kind !== 'gate_failed')
-        .slice(0, DISCORD_CAUSES)
-        .map((cause) => `\u26a0\ufe0f ${causeLine(cause).slice(2).replace(/; [^;]*\.$/, '.')}`),
+      discordCauses(facts).map((cause) => `\u26a0\ufe0f ${causeLine(cause).slice(2).replace(/; [^;]*\.$/, '.')}`),
     ),
   );
   lines.push(...section(facts, ['files'], () => discordPullRequests(facts)));
@@ -643,6 +780,11 @@ export function renderDiscord(facts: RunFacts, words: ReporterWords = factsOnlyW
     return kept.join('\n');
   }
   return lines.join('\n');
+}
+
+/** The costliest causes the Discord message names: the planted bugs and the failed gates have their own lines. */
+function discordCauses(facts: RunFacts): CauseFact[] {
+  return facts.causes.filter((cause) => cause.kind !== 'waiting' && cause.kind !== 'gate_failed').slice(0, DISCORD_CAUSES);
 }
 
 /** The pull requests by their gate: the passed ones on one line, each failed or unfinished one on its own. */
@@ -663,26 +805,117 @@ function discordPullRequests(facts: RunFacts): string[] {
   return lines;
 }
 
-/** The same things as the report's "Needs you", or that they could not be worked out. */
-function voiceNeeds(facts: RunFacts): string {
-  const unknown = 'What needs you could not be worked out: the written report says why.';
-  if (facts.unknown?.files !== undefined) return unknown;
-  try {
-    const prs = reviewable(facts).length;
-    const gates = failedGates(facts).map((file) => `pull request ${String(file.prNumber ?? '')}`);
-    const needs: string[] = [];
-    if (prs > 0) needs.push(`${plural(prs, 'pull request')} to review`);
-    if (facts.waitingMutants > 0) needs.push(`${plural(facts.waitingMutants, 'planted bug')} in ${plural(facts.waitingFiles, 'file')} to decide on`);
-    if (gates.length > 0) needs.push(`${listText(gates)}, whose gate fails, to close or finish`);
-    return needs.length === 0 ? 'Nothing needs you.' : `Needs you: ${listText(needs)}.`;
-  } catch {
-    return unknown;
-  }
+// ---- the voice note ------------------------------------------------------------------------------------------------
+
+/** The crew's roles in the order they speak, each in its own macOS voice. */
+export const ROLE_VOICES: readonly { readonly role: string; readonly voice: string }[] = [
+  { role: 'Scout', voice: 'Samantha' },
+  { role: 'Writer', voice: 'Daniel' },
+  { role: 'Prover', voice: 'Karen' },
+  { role: 'Gatekeeper', voice: 'Fred' },
+  { role: 'Reporter', voice: 'Moira' },
+];
+
+/** One role's line in the voice note. */
+export interface VoiceLine {
+  readonly role: string;
+  /** The macOS voice it speaks in. */
+  readonly voice: string;
+  readonly text: string;
 }
 
-/** The voice note's script: the headline and "Needs you", short enough for about 30 seconds. */
-export function voiceScript(facts: RunFacts, words: ReporterWords = factsOnlyWords(facts)): string {
-  const tail = voiceNeeds(facts);
-  const spoken = `${words.headline.replaceAll(/[`*_]/g, '')} ${tail}`.split(/\s+/);
-  return spoken.length <= VOICE_MAX_WORDS ? spoken.join(' ') : `${spoken.slice(0, VOICE_MAX_WORDS).join(' ')}\u2026`;
+/** Spoken, not read: no markdown, `min` said in full, `#3` said as a number. */
+function spoken(text: string): string {
+  return text
+    .replaceAll(/[`*_]/g, '')
+    .replaceAll(/(\d) min\b/g, '$1 minutes')
+    .replaceAll(/#(\d+)/g, 'number $1')
+    .replaceAll(/\s+/g, ' ')
+    .trim();
+}
+
+/** What a role says when the part of the facts its line needs could not be worked out. */
+function unknownSay(facts: RunFacts, part: FactPart): string | undefined {
+  return facts.unknown?.[part] === undefined ? undefined : `I could not work out ${FACT_PART_WORDS[part]}: the written report says why.`;
+}
+
+function writerSay(facts: RunFacts): string {
+  if (facts.fixedIssues === 0) return `Nothing I fixed this ${facts.runWord} can be merged yet.`;
+  return facts.pullRequests === 0
+    ? `I fixed ${plural(facts.fixedIssues, 'SonarQube issue')}.`
+    : `I fixed ${plural(facts.fixedIssues, 'SonarQube issue')} in ${plural(facts.pullRequests, 'pull request')}.`;
+}
+
+function proverSay(facts: RunFacts): string {
+  const { testsBefore: before, testsAfter: after } = facts;
+  if (before === undefined || after === undefined) return `No planted bugs to count on a fix this ${facts.runWord}.`;
+  const afterText = after.total === before.total ? String(after.caught) : `${String(after.caught)} of ${String(after.total)}`;
+  return `The tests caught ${String(before.caught)} of ${String(before.total)} planted bugs before, ${afterText} after.`;
+}
+
+function gatekeeperSay(facts: RunFacts): string {
+  if (facts.openedPullRequests === 0) return `Beep boop. No pull request reached my gate this ${facts.runWord}.`;
+  const failed = facts.gatesFailed.length === 0 ? '' : `; it failed on ${listText(facts.gatesFailed.map((number) => `number ${String(number)}`))}`;
+  return `Beep boop. The quality gate passed on ${String(facts.gatesPassed)} of ${plural(facts.openedPullRequests, 'pull request')}${failed}.`;
+}
+
+/** The hardest part, as the comic strip's panel says it, then what needs a person. */
+function reporterSay(facts: RunFacts, withHardest: boolean): string {
+  const needs =
+    facts.needsYouItems === 0
+      ? 'Nothing needs you. Have a coffee.'
+      : `${capital(plural(facts.needsYouItems, 'thing'))} ${facts.needsYouItems === 1 ? 'needs' : 'need'} you, about ${String(facts.needsYouMinutes)} minutes.`;
+  const cause = hardestCause(facts);
+  if (!withHardest || cause === undefined) return `${needs} The written report has the rest.`;
+  const network = facts.network;
+  const span = network === undefined ? 0 : Date.parse(network.to) - Date.parse(network.from);
+  const hard =
+    cause.kind === 'network' && network !== undefined && span >= 60_000
+      ? `the network was down for ${durationText(span)}${network.lostFiles.length === 0 ? '' : ` and cost ${plural(network.lostFiles.length, 'file')}`}`
+      : (withoutAsides(cause.text).split(':')[0] ?? '');
+  return `The hard part: ${hard}. ${needs}`;
+}
+
+/**
+ * The voice note's lines: each role says its own, in its own voice, with the numbers of the short version, in about 30
+ * seconds (at most 85 words: the Reporter drops the hardest part first, then the lines are cut).
+ */
+export function voiceLines(facts: RunFacts): VoiceLine[] {
+  const say = (part: FactPart | undefined, render: () => string): string => {
+    const unknown = part === undefined ? undefined : unknownSay(facts, part);
+    if (unknown !== undefined) return unknown;
+    try {
+      return render();
+    } catch (error) {
+      return `My line could not be worked out: ${whyOf(error)}.`;
+    }
+  };
+  const build = (withHardest: boolean): VoiceLine[] => {
+    const texts: Record<string, string> = {
+      Scout: `I clocked in at ${time(facts.startedAt)} on ${listText(facts.repos.map(shortRepo)) || 'no repo'}.`,
+      Writer: say('files', () => writerSay(facts)),
+      Prover: say('files', () => proverSay(facts)),
+      Gatekeeper: say('files', () => gatekeeperSay(facts)),
+      Reporter: say('files', () => reporterSay(facts, withHardest && facts.unknown?.problems === undefined)),
+    };
+    return ROLE_VOICES.map(({ role, voice }) => ({ role, voice, text: spoken(`${role} here. ${texts[role] ?? ''}`) }));
+  };
+  const words = (lines: readonly VoiceLine[]): number => lines.reduce((sum, line) => sum + line.text.split(' ').length, 0);
+  const full = build(true);
+  if (words(full) <= VOICE_MAX_WORDS) return full;
+  const short = build(false);
+  if (words(short) <= VOICE_MAX_WORDS) return short;
+  let left = VOICE_MAX_WORDS;
+  return short.flatMap((line) => {
+    const kept = line.text.split(' ').slice(0, Math.max(left, 0));
+    left -= kept.length;
+    return kept.length === 0 ? [] : [{ ...line, text: kept.join(' ') }];
+  });
+}
+
+/** The voice note's script as one text: each role's line, in order. */
+export function voiceScript(facts: RunFacts): string {
+  return voiceLines(facts)
+    .map((line) => line.text)
+    .join(' ');
 }

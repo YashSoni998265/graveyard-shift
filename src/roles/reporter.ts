@@ -8,7 +8,7 @@ import type { Secrets } from '../env.ts';
 import { type NightBudget, anthropicModel } from '../state/budget.ts';
 import { NO_TRACING, type Tracing } from '../tracing.ts';
 import type { RunFacts } from '../report/facts.ts';
-import { type ReporterWords, factsOnlyWords } from '../report/render.ts';
+import { COMIC_PANELS, type ComicPanels, type ReporterWords, factsOnlyWords } from '../report/render.ts';
 import { contentText } from './scout.ts';
 
 export const REPORTER_INSTRUCTIONS = [
@@ -24,11 +24,16 @@ export const REPORTER_INSTRUCTIONS = [
   'The reader is a busy senior engineer with 60 seconds: plain words, no SonarQube issue keys, no Stryker mutator names',
   '(say "planted bugs"), no check counts (say "the Prover\'s checks all passed"). Call the run what the facts\' runWord',
   'says: a daytime run is a "run", never a "night", and only a night opens with "Good morning".',
+  'Also draw the comic strip, "The night in 4 panels": one line each for the start, the hardest moment, the best fix and',
+  'the handover, each told from the facts (the report\'s facts-only panels show which ones). Be light and friendly, the',
+  'funniest true line wins; but no jokes about people, and what went wrong is still said plainly in its panel. Start no',
+  'panel with an emoji or its name: the report adds both.',
   'Answer with JSON only, no code fence:',
   '{"headline": "one sentence that leads with what was fixed (SonarQube issues, pull requests) and what needs a person (how many things, about how many minutes); never lead with the number of planted bugs",',
   '"wentWrong": "one sentence before the list of what went wrong",',
   '"suggestions": ["at most 3 repair suggestions, from the facts"],',
-  '"signoff": "one short closing line"}.',
+  '"signoff": "one short closing line",',
+  '"comic": {"start": "one line", "hardest": "one line", "bestFix": "one line", "handover": "one line"}}.',
 ].join(' ');
 
 /** A number as the checker compares it: `1,234` is `1234`, `0.480` is `0.48`; times like `07:03` stay as written. */
@@ -66,7 +71,8 @@ export function allowedFacts(facts: RunFacts, factsText: string): AllowedFacts {
 }
 
 function wordTexts(words: ReporterWords): string[] {
-  return [words.headline, words.wentWrong, words.signoff, ...(words.suggestions ?? [])].filter((text): text is string => text !== undefined);
+  const comic = words.comic === undefined ? [] : COMIC_PANELS.map((panel) => words.comic?.[panel.key]);
+  return [words.headline, words.wentWrong, words.signoff, ...(words.suggestions ?? []), ...comic].filter((text): text is string => text !== undefined);
 }
 
 /** The numbers and SHAs in the Reporter's words that are not in the facts; empty when the words may be sent. */
@@ -80,6 +86,21 @@ export function unknownNumbers(words: ReporterWords, allowed: AllowedFacts): str
 }
 
 const MAX_LINE_CHARS = 400;
+/** A comic panel is one short line. */
+const MAX_PANEL_CHARS = 200;
+
+/** The four panels, each one line; undefined unless all four are there. */
+function comicOf(value: unknown): ComicPanels | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const record = value as Record<string, unknown>;
+  const panels: Partial<Record<keyof ComicPanels, string>> = {};
+  for (const { key } of COMIC_PANELS) {
+    const text = line(record[key]);
+    if (text === undefined) return undefined;
+    panels[key] = text.length > MAX_PANEL_CHARS ? `${text.slice(0, MAX_PANEL_CHARS - 1)}\u2026` : text;
+  }
+  return panels as ComicPanels;
+}
 
 function line(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
@@ -107,8 +128,10 @@ export function parseWords(text: string): ReporterWords | undefined {
     const value = line(record[key]);
     return value === undefined ? {} : { [key]: value };
   };
+  const comic = comicOf(record.comic);
   return {
     headline,
+    ...(comic === undefined ? {} : { comic }),
     ...optional('wentWrong'),
     ...optional('signoff'),
     ...(suggestions === undefined || suggestions.length === 0 ? {} : { suggestions }),
