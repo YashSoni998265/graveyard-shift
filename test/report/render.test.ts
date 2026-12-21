@@ -240,6 +240,32 @@ describe('the morning report', () => {
     expect(plainMutant('src/b.ts:3:1 b EqualityOperator: x >= 1 \u2192 x > 1')).toBe('in `b` (src/b.ts, line 3), turning `x >= 1` into `x > 1`');
     expect(plainMutant('not a mutant')).toBeUndefined();
   });
+
+  it('says in one line which section could not be written and why, and writes the rest', () => {
+    // A file whose rules are missing makes "What was done" throw.
+    const broken: RunFacts = { ...facts, files: facts.files.map((file, index) => (index === 0 ? ({ ...file, rules: undefined } as unknown as RunFacts['files'][number]) : file)) };
+    const report = renderReport(broken);
+    const done = report.slice(report.indexOf('## \u2705 What was done'), report.indexOf('## \ud83d\udd50'));
+    expect(done.trim().split('\n')).toEqual(['## \u2705 What was done', '', expect.stringMatching(/^Could not write this section: .+\.$/) as unknown]);
+    for (const title of SECTIONS) expect(report).toContain(title);
+    expect(report).toContain('Needs you: 2 things, about 12 minutes.');
+    expect(report).toContain('The weakest spot: `c` in src/c.ts');
+    expect(report).toContain(`- ${NEXT_RUN}`);
+  });
+
+  it('says in one line which part of the facts could not be worked out, in each section that needs it', () => {
+    const partial: RunFacts = { ...facts, hours: [], files: [], unknown: { hours: 'boom: no clock', files: 'plan.json is not JSON' } };
+    const report = renderReport(partial);
+    const hours = report.slice(report.indexOf('## \ud83d\udd50'), report.indexOf('## \ud83e\uddea'));
+    expect(hours.trim().split('\n')).toEqual(['## \ud83d\udd50 The run, hour by hour', '', "Could not work out the hours (boom: no clock); [night.log](night.log) has the run's own lines."]);
+    expect(report).toContain('- Could not work out the files the crew worked on (plan.json is not JSON) and the hours (boom: no clock);');
+    expect(report).toMatch(/## \u2705 What was done\n\nCould not work out the files the crew worked on \(plan\.json is not JSON\);/);
+    expect(report).toMatch(/## \ud83d\ude4b Needs you\n\nCould not work out the files the crew worked on/);
+    expect(report).toContain('The weakest spot: `c` in src/c.ts');
+    expect(factsOnlyWords(partial).headline).toBe('I could not work out what this run fixed or what needs you: the report says why below.');
+    expect(voiceScript(partial)).toMatch(/What needs you could not be worked out: the written report says why\.$/);
+    expect(renderDiscord(partial)).toContain('\u2022 Could not work out the files the crew worked on');
+  });
 });
 
 describe('the short versions', () => {

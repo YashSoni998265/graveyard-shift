@@ -5,7 +5,7 @@
 // facts-only sentences. The page is for a busy person: the headline and a summary of at most 6 lines come first, plain
 // words throughout, and the long lists (each planted bug, each raw message, each issue) wait inside <details> blocks.
 import { durationText, hhmm } from '../workflow/clock.ts';
-import type { FileFact, HourFact, MutantNote, Problem, RestartFact, RunFacts } from './facts.ts';
+import { FACT_PART_WORDS, type FactPart, type FileFact, type HourFact, type MutantNote, type Problem, type RestartFact, type RunFacts, whyOf } from './facts.ts';
 import { spanText } from './when.ts';
 
 /** The words the Reporter writes around the facts. Every number in them must be one of the facts. */
@@ -84,6 +84,29 @@ function details(summary: string, lines: readonly string[]): string[] {
   return lines.length === 0 ? [] : ['', `<details><summary>${summary}</summary>`, '', ...lines, '', '</details>'];
 }
 
+/** The parts among `parts` the facts could not work out, said in one line with why; undefined when there are none. */
+function unknownLine(facts: RunFacts, parts: readonly FactPart[]): string | undefined {
+  const missing = parts.flatMap((part) => {
+    const why = facts.unknown?.[part];
+    return why === undefined ? [] : [`${FACT_PART_WORDS[part]} (${escapeRaw(why)})`];
+  });
+  return missing.length === 0 ? undefined : `Could not work out ${listText(missing)}; [night.log](night.log) has the run's own lines.`;
+}
+
+/**
+ * One section's lines: one line instead when a part of the facts it needs could not be worked out, or when writing it
+ * throws, so the rest of the report still stands.
+ */
+function section(facts: RunFacts, parts: readonly FactPart[], lines: () => string[]): string[] {
+  const unknown = unknownLine(facts, parts);
+  if (unknown !== undefined) return [unknown];
+  try {
+    return lines();
+  } catch (error) {
+    return [`Could not write this section: ${escapeRaw(whyOf(error))}.`];
+  }
+}
+
 function prRef(file: FileFact): string {
   const number = `#${String(file.prNumber ?? '?')}`;
   return file.prUrl === undefined ? number : `[${number}](${file.prUrl})`;
@@ -103,6 +126,10 @@ function runTitle(facts: RunFacts): string {
 /** The headline in plain words: what was fixed and what needs a person. */
 export function factsOnlyWords(facts: RunFacts): ReporterWords {
   const opening = facts.runWord === 'night' ? 'Good morning. ' : '';
+  if (facts.unknown?.files !== undefined) {
+    // No counts from files that could not be read: they would say "nothing fixed" when that is not known.
+    return { headline: `${opening}I could not work out what this ${facts.runWord} fixed or what needs you: the report says why below.`, suggestions: safeSuggestions(facts) };
+  }
   const rough = facts.fixedIssues === 0 && facts.refusedFiles > 0 ? `Not my best ${facts.runWord}: ` : '';
   const prs = facts.pullRequests === 0 ? '' : ` in ${plural(facts.pullRequests, 'pull request')}`;
   const fixed = facts.fixedIssues === 0 ? `I fixed no SonarQube issues this ${facts.runWord}` : `I fixed ${plural(facts.fixedIssues, 'SonarQube issue')}${prs}`;
@@ -110,7 +137,16 @@ export function factsOnlyWords(facts: RunFacts): ReporterWords {
     facts.needsYouItems === 0
       ? 'nothing needs you'
       : `${plural(facts.needsYouItems, 'thing')} ${facts.needsYouItems === 1 ? 'needs' : 'need'} you, about ${String(facts.needsYouMinutes)} minutes`;
-  return { headline: `${opening}${rough}${fixed}, and ${needs}.`, suggestions: suggestionsOf(facts) };
+  return { headline: `${opening}${rough}${fixed}, and ${needs}.`, suggestions: safeSuggestions(facts) };
+}
+
+/** The suggestions, or none when working them out throws (the sections say what could not be worked out). */
+function safeSuggestions(facts: RunFacts): string[] {
+  try {
+    return suggestionsOf(facts);
+  } catch {
+    return [];
+  }
 }
 
 /** Repair suggestions, in their own section, from the facts alone. */
@@ -380,17 +416,23 @@ function needsYouLines(facts: RunFacts): string[] {
 
 // ---- the footer ----------------------------------------------------------------------------------------------------
 
-function footerLines(facts: RunFacts): string[] {
+function costLines(facts: RunFacts): string[] {
   const { cost } = facts;
   const agents = Object.entries(cost.agentUsd).map(([agent, value]) => `${agent} ${money(value)} (${plural(cost.agentCalls[agent] ?? 0, 'call')})`);
+  return [
+    `Cost: ${money(cost.totalUsd)} in all: Tirion ${money(cost.tirionUsd)} for ${plural(cost.writerRuns, 'Writer run')} (its own reported cost); Omega agents: ${agents.length === 0 ? 'no model calls' : agents.join(', ')}.`,
+    `Tirion's own savings: ${cost.savingsUsd === undefined ? 'not reported' : money(cost.savingsUsd)}.`,
+  ];
+}
+
+function timeLine(facts: RunFacts): string {
   const gapFrom = facts.longestGapFrom === undefined || facts.longestGapMs < 60_000 ? '' : ` (from ${time(facts.longestGapFrom)})`;
   const down = facts.downMs >= 60_000 ? `; down ${durationText(facts.downMs)} between a stop and the pick-up` : '';
-  return [
-    `- Cost: ${money(cost.totalUsd)} in all: Tirion ${money(cost.tirionUsd)} for ${plural(cost.writerRuns, 'Writer run')} (its own reported cost); Omega agents: ${agents.length === 0 ? 'no model calls' : agents.join(', ')}.`,
-    `- Tirion's own savings: ${cost.savingsUsd === undefined ? 'not reported' : money(cost.savingsUsd)}.`,
-    `- Ran ${durationText(facts.ranMs)} unattended; active ${durationText(facts.activeMs)}; longest quiet gap ${durationText(facts.longestGapMs)}${gapFrom}${down}. Taken from the log's own timestamps.`,
-    `- ${NEXT_RUN}`,
-  ];
+  return `Ran ${durationText(facts.ranMs)} unattended; active ${durationText(facts.activeMs)}; longest quiet gap ${durationText(facts.longestGapMs)}${gapFrom}${down}. Taken from the log's own timestamps.`;
+}
+
+function footerLines(facts: RunFacts): string[] {
+  return [...section(facts, ['cost'], () => costLines(facts)), ...section(facts, [], () => [timeLine(facts)]), NEXT_RUN].map((line) => `- ${line}`);
 }
 
 function intro(text: string | undefined): string[] {
@@ -406,37 +448,37 @@ function whereLine(facts: RunFacts): string {
 
 /** The full morning report. */
 export function renderReport(facts: RunFacts, words: ReporterWords = factsOnlyWords(facts)): string {
-  const suggestions = words.suggestions ?? suggestionsOf(facts);
+  const suggestions = words.suggestions ?? safeSuggestions(facts);
   const lines = [
     `# Morning report: ${facts.run}`,
     '',
     `> ${words.headline}`,
     '',
-    ...summaryLines(facts).map((line) => `- ${line}`),
+    ...section(facts, ['files', 'hours', 'restarts'], () => summaryLines(facts)).map((line) => `- ${line}`),
     '',
-    whereLine(facts),
+    ...section(facts, [], () => [whereLine(facts)]),
     '',
     `_${PLANTED_BUGS}_`,
     '',
     '## \u26a0\ufe0f What went wrong',
     '',
-    ...wentWrongLines(facts, words),
+    ...section(facts, ['problems'], () => wentWrongLines(facts, words)),
     '',
     '## \u2705 What was done',
     '',
-    ...doneLines(facts),
+    ...section(facts, ['files'], () => doneLines(facts)),
     '',
     `## \ud83d\udd50 The ${facts.runWord}, hour by hour`,
     '',
-    ...hourLines(facts),
+    ...section(facts, ['hours'], () => hourLines(facts)),
     '',
     '## \ud83e\uddea The test-strength map',
     '',
-    ...surveyLines(facts),
+    ...section(facts, ['survey'], () => surveyLines(facts)),
     '',
     '## \ud83d\ude4b Needs you',
     '',
-    ...needsYouLines(facts),
+    ...section(facts, ['files'], () => needsYouLines(facts)),
     '',
     '## \ud83d\udca1 Suggestions',
     '',
@@ -453,18 +495,28 @@ export function renderReport(facts: RunFacts, words: ReporterWords = factsOnlyWo
 
 /** The Discord message (also saved as morning-report-short.md): the headline, the summary, the pull requests. */
 export function renderDiscord(facts: RunFacts, words: ReporterWords = factsOnlyWords(facts)): string {
-  const lines: string[] = [`**Morning report ${facts.run}** \u00b7 ${spanText(new Date(facts.startedAt), new Date(facts.endedAt), facts.zone)}`, words.headline];
-  lines.push(...summaryLines(facts).map((line) => `\u2022 ${line}`));
-  const [first] = facts.problems;
-  if (first !== undefined) lines.push(`\u26a0\ufe0f ${plural(facts.problems.length, 'thing')} went wrong; first: ${capital(first.text)} (${first.outcome})`);
-  for (const file of facts.files.filter((item) => item.prNumber !== undefined)) {
-    const gate = file.gate === undefined ? 'gate not read' : `gate ${file.gate.state} at ${sha(file.gate.sha)}`;
-    lines.push(`\u2705 #${String(file.prNumber)} ${file.file}: ${gate} ${file.prUrl ?? ''}`.trim());
-  }
-  for (const file of facts.files) {
-    const open = openWaiting(file).length;
-    if (open > 0) lines.push(`\ud83d\ude4b ${file.file}: waiting for you: approve ${plural(open, 'planted bug')} (npm run approve)`);
-  }
+  const lines: string[] = [...section(facts, [], () => [`**Morning report ${facts.run}** \u00b7 ${spanText(new Date(facts.startedAt), new Date(facts.endedAt), facts.zone)}`]), words.headline];
+  lines.push(...section(facts, ['files', 'hours', 'restarts'], () => summaryLines(facts)).map((line) => `\u2022 ${line}`));
+  lines.push(
+    ...section(facts, [], () => {
+      const [first] = facts.problems;
+      return first === undefined ? [] : [`\u26a0\ufe0f ${plural(facts.problems.length, 'thing')} went wrong; first: ${capital(first.text)} (${first.outcome})`];
+    }),
+  );
+  lines.push(
+    ...section(facts, [], () => {
+      const found: string[] = [];
+      for (const file of facts.files.filter((item) => item.prNumber !== undefined)) {
+        const gate = file.gate === undefined ? 'gate not read' : `gate ${file.gate.state} at ${sha(file.gate.sha)}`;
+        found.push(`\u2705 #${String(file.prNumber)} ${file.file}: ${gate} ${file.prUrl ?? ''}`.trim());
+      }
+      for (const file of facts.files) {
+        const open = openWaiting(file).length;
+        if (open > 0) found.push(`\ud83d\ude4b ${file.file}: waiting for you: approve ${plural(open, 'planted bug')} (npm run approve)`);
+      }
+      return found;
+    }),
+  );
   if (lines.length > DISCORD_MAX_LINES) {
     const kept = lines.slice(0, DISCORD_MAX_LINES - 1);
     kept.push(`\u2026 and ${plural(lines.length - kept.length, 'more line')} in morning-report.md`);
@@ -473,17 +525,27 @@ export function renderDiscord(facts: RunFacts, words: ReporterWords = factsOnlyW
   return lines.join('\n');
 }
 
+/** The same things as the report's "Needs you", or that they could not be worked out. */
+function voiceNeeds(facts: RunFacts): string {
+  const unknown = 'What needs you could not be worked out: the written report says why.';
+  if (facts.unknown?.files !== undefined) return unknown;
+  try {
+    const prs = reviewable(facts).length;
+    const mutants = facts.files.reduce((sum, file) => sum + openWaiting(file).length, 0);
+    const others = toLookAt(facts).length;
+    const needs: string[] = [];
+    if (prs > 0) needs.push(`${plural(prs, 'pull request')} to review`);
+    if (mutants > 0) needs.push(`${plural(mutants, 'planted bug')} to decide on`);
+    if (others > 0) needs.push(`${plural(others, 'file')} to look at`);
+    return needs.length === 0 ? 'Nothing needs you.' : `Needs you: ${listText(needs)}.`;
+  } catch {
+    return unknown;
+  }
+}
+
 /** The voice note's script: the headline and "Needs you", short enough for about 30 seconds. */
 export function voiceScript(facts: RunFacts, words: ReporterWords = factsOnlyWords(facts)): string {
-  // The same things as the report's "Needs you".
-  const prs = reviewable(facts).length;
-  const mutants = facts.files.reduce((sum, file) => sum + openWaiting(file).length, 0);
-  const others = toLookAt(facts).length;
-  const needs: string[] = [];
-  if (prs > 0) needs.push(`${plural(prs, 'pull request')} to review`);
-  if (mutants > 0) needs.push(`${plural(mutants, 'planted bug')} to decide on`);
-  if (others > 0) needs.push(`${plural(others, 'file')} to look at`);
-  const tail = needs.length === 0 ? 'Nothing needs you.' : `Needs you: ${listText(needs)}.`;
+  const tail = voiceNeeds(facts);
   const spoken = `${words.headline.replaceAll(/[`*_]/g, '')} ${tail}`.split(/\s+/);
   return spoken.length <= VOICE_MAX_WORDS ? spoken.join(' ') : `${spoken.slice(0, VOICE_MAX_WORDS).join(' ')}\u2026`;
 }

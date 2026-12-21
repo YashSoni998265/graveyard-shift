@@ -77,7 +77,7 @@ import {
   watchHandback,
 } from './workflow/file-job.ts';
 import { withHeartbeat } from './workflow/heartbeat.ts';
-import { PLAN_FILE, readPlan, scoutPractice } from './workflow/practice-scout.ts';
+import { PLAN_FILE, idPrefixFor, readPlan, scoutPractice } from './workflow/practice-scout.ts';
 import { type CommandRunner, type PreflightCheck, PreflightError, tirionChecks } from './workflow/preflight.ts';
 import { SURVEY_PLAN_FILE, Survey, mutationScore } from './workflow/survey.ts';
 import { SURVEY_HISTORY_FILE } from './state/survey-history.ts';
@@ -310,12 +310,8 @@ export function scoutTargets(configs: readonly { readonly config: GraveyardConfi
     if (earlier !== undefined) throw new ConfigError(path, [`repo: ${config.repo} is already in ${earlier}`]);
     seen.set(config.repo, path);
   }
-  const names = configs.map(({ config }) => (repoSlug(config.repo).split('/')[1] ?? '').toLowerCase());
-  return configs.map(({ config, path }, index) => {
-    const name = names[index] ?? '';
-    const shared = names.filter((other) => other === name).length > 1;
-    return { config, configPath: path, idPrefix: (shared ? repoSlug(config.repo).replace('/', '-') : name).toLowerCase() };
-  });
+  const repos = configs.map(({ config }) => config.repo);
+  return configs.map(({ config, path }) => ({ config, configPath: path, idPrefix: idPrefixFor(config.repo, repos) }));
 }
 
 /** Dollars spent since the night started: what the Writer's runs reported plus every agent call (src/state/budget.ts). */

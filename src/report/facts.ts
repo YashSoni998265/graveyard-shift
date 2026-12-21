@@ -13,6 +13,8 @@ import type { MutantDecision } from '../state/approvals.ts';
 import { SONARCLOUD_URL } from '../tools/sonarqube.ts';
 import { type Mutant, describeMutant } from '../tools/stryker.ts';
 import { durationText, hhmm } from '../workflow/clock.ts';
+import { idPrefixFor } from '../workflow/practice-scout.ts';
+import { surveyFileId } from '../workflow/survey.ts';
 import { nightTimes } from './night-time.ts';
 import { zoneName } from './when.ts';
 
@@ -231,6 +233,27 @@ export interface RunFacts {
   readonly needsYouItems: number;
   /** About how long "Needs you" takes a person. */
   readonly needsYouMinutes: number;
+  /** The parts of the facts that could not be worked out, with why; absent when every part was. */
+  readonly unknown?: Readonly<Partial<Record<FactPart, string>>>;
+}
+
+/** The parts of the facts worked out one by one: one that throws leaves the others, and the report says why. */
+export type FactPart = 'files' | 'restarts' | 'problems' | 'hours' | 'survey' | 'cost';
+
+/** Each part in the words the report says it could not be worked out in. */
+export const FACT_PART_WORDS: Readonly<Record<FactPart, string>> = {
+  files: 'the files the crew worked on',
+  restarts: 'the stops and restarts',
+  problems: 'what went wrong',
+  hours: 'the hours',
+  survey: 'the test-strength map',
+  cost: 'the cost',
+};
+
+/** An error's first line. */
+export function whyOf(error: unknown): string {
+  const text = error instanceof Error ? error.message : String(error);
+  return text.split('\n')[0] ?? text;
 }
 
 export interface FactsOptions {
@@ -1166,8 +1189,8 @@ function problemsOf(events: readonly NightEvent[], files: readonly FileFact[], r
 
 // ---- the test-strength map ---------------------------------------------------------------------------------------
 
+/** One file of survey.json as the survey writes it (`SurveyResult`): no file id, and shared across runs. */
 interface SurveyJsonFile {
-  readonly fileId: string;
   readonly repo: string;
   readonly file: string;
   readonly status: string;
@@ -1176,6 +1199,9 @@ interface SurveyJsonFile {
   readonly notCaught: number;
   readonly score: number | null;
   readonly weakest?: readonly { readonly functionName: string; readonly notCaught: number; readonly example: string }[];
+  /** The runs whose parts measured it: their folders keep the parts. */
+  readonly runs?: readonly string[];
+  readonly measuredBy?: readonly { readonly run: string }[];
 }
 
 function score(caught: number, notCaught: number): number | null {
@@ -1183,20 +1209,43 @@ function score(caught: number, notCaught: number): number | null {
   return total === 0 ? null : Math.round((caught / total) * 1000) / 10;
 }
 
-/** A function's own score from the survey parts the run folder kept for its file (`survey/<fileId>/*.json`). */
-function spotScore(runDir: string, fileId: string, functionName: string): number | undefined {
-  const mutants = [...mutantsOf(join(runDir, 'survey', fileId)).values()].filter((mutant) => mutant.functionName === functionName);
+/**
+ * The folders that keep a survey file's parts: `survey/<fileId>` in each run that measured it, beside this run (a part
+ * may be in an earlier run's folder), with the file id the survey names the folder with.
+ */
+function partFolders(runDir: string, file: SurveyJsonFile, repos: readonly string[]): string[] {
+  const fileId = surveyFileId(idPrefixFor(file.repo, repos), file.file);
+  const runs = file.measuredBy?.map((entry) => entry.run) ?? file.runs ?? [basename(runDir)];
+  return [...new Set(runs)].map((run) => join(dirname(runDir), run, 'survey', fileId));
+}
+
+/** A function's own score from its file's survey parts; undefined when they cannot be found. */
+function spotScore(runDir: string, file: SurveyJsonFile, repos: readonly string[], functionName: string): number | undefined {
+  let folders: string[];
+  try {
+    folders = partFolders(runDir, file, repos);
+  } catch {
+    // A repo the file-id rule cannot name (not github.com/OWNER/NAME): no parts to find, the line stays without it.
+    return undefined;
+  }
+  const found = new Map<string, Mutant>();
+  for (const folder of folders) for (const [key, mutant] of mutantsOf(folder)) found.set(key, mutant);
+  const mutants = [...found.values()].filter((mutant) => mutant.functionName === functionName);
   const caught = mutants.filter((mutant) => mutant.verdict === 'caught').length;
   const notCaught = mutants.filter((mutant) => mutant.verdict === 'not_caught').length;
   return score(caught, notCaught) ?? undefined;
 }
 
-/** The test-strength map from the run's survey.json: the five weakest spots and the bug of the night. */
-export function surveyOf(runDir: string): SurveyFact | undefined {
+/**
+ * The test-strength map from the run's survey.json: the five weakest spots and the bug of the night. `repos` are the
+ * run's targets (the file ids depend on them all); the survey's own repos count too.
+ */
+export function surveyOf(runDir: string, repos: readonly string[] = []): SurveyFact | undefined {
   const path = join(runDir, 'survey.json');
   if (!existsSync(path)) return undefined;
   const survey = JSON.parse(readFileSync(path, 'utf8')) as { files?: SurveyJsonFile[]; notSurveyed?: number | unknown[] };
   const files = survey.files ?? [];
+  const targets = [...new Set([...repos, ...files.map((file) => file.repo)])];
   const done = files.filter((file) => file.status === 'done' && file.score !== null);
   const caught = done.reduce((sum, file) => sum + file.caught, 0);
   const mutants = done.reduce((sum, file) => sum + file.caught + file.notCaught, 0);
@@ -1205,7 +1254,7 @@ export function surveyOf(runDir: string): SurveyFact | undefined {
     .sort((a, b) => b.spot.notCaught - a.spot.notCaught)
     .slice(0, 5)
     .map(({ file, spot }): WeakSpot => {
-      const own = spotScore(runDir, file.fileId, spot.functionName);
+      const own = spotScore(runDir, file, targets, spot.functionName);
       return {
         repo: file.repo,
         file: file.file,
@@ -1276,14 +1325,26 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
   const startAt = Date.parse(started?.at ?? events[0]?.at ?? '');
   const endAt = Math.max(...events.map((event) => Date.parse(event.at)));
   const times = nightTimes(events, new Date(startAt), new Date(endAt));
-  const projects = new Map<string, string>();
-  for (const event of events.filter((item) => item.type === 'scout.repo')) {
-    const repo = str(event.data, 'repo');
-    const project = str(event.data, 'project');
-    if (repo !== undefined && project !== undefined) projects.set(repo, project);
-  }
-  const sonar: SonarContext = { issues: planIssues(runDir), ruleNames: ruleNamesOf(events), projects };
-  const files = buildFiles(events).map((build) => fileFact(build, runDir, options.decisions, sonar));
+  const unknown: Partial<Record<FactPart, string>> = {};
+  // One part that throws is left out with why; the rest of the facts, and of the report, stand.
+  const part = <T>(name: FactPart, fallback: T, work: () => T): T => {
+    try {
+      return work();
+    } catch (error) {
+      unknown[name] = whyOf(error);
+      return fallback;
+    }
+  };
+  const files = part<FileFact[]>('files', [], () => {
+    const projects = new Map<string, string>();
+    for (const event of events.filter((item) => item.type === 'scout.repo')) {
+      const repo = str(event.data, 'repo');
+      const project = str(event.data, 'project');
+      if (repo !== undefined && project !== undefined) projects.set(repo, project);
+    }
+    const sonar: SonarContext = { issues: planIssues(runDir), ruleNames: ruleNamesOf(events), projects };
+    return buildFiles(events).map((build) => fileFact(build, runDir, options.decisions, sonar));
+  });
   // A pull request whose gate is still pending holds its fix too: the report counts it, and says the gate is pending.
   const fixed = files.filter((file) => FIXED_STATUSES.has(file.status));
   const repos = [...new Set([...events.filter((event) => event.type === 'scout.repo').map((event) => str(event.data, 'repo') ?? ''), ...files.map((file) => file.repo)])].filter(
@@ -1292,11 +1353,13 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
   const waitingMutants = files.reduce((sum, file) => sum + file.waiting.filter((note) => note.decision?.status !== 'approved').length, 0);
   const notFixedFiles = files.filter((file) => !FIXED_STATUSES.has(file.status));
   const prs = files.filter((file) => file.prNumber !== undefined && FIXED_STATUSES.has(file.status));
-  const survey = surveyOf(runDir);
+  const survey = part('survey', undefined, () => surveyOf(runDir, repos));
   const crewCommit = str(started?.data, 'commit');
   const kind = runKind(started, basename(runDir), events);
-  const restarts = restartsOf(events);
-  const hours = hoursOf(events, startAt, endAt);
+  const restarts = part<RestartFact[]>('restarts', [], () => restartsOf(events));
+  const hours = part<HourFact[]>('hours', [], () => hoursOf(events, startAt, endAt));
+  const problems = part<Problem[]>('problems', [], () => problemsOf(events, files, restarts));
+  const cost = part<CostFact>('cost', { tirionUsd: 0, writerRuns: 0, agentUsd: {}, agentCalls: {}, totalUsd: 0 }, () => costOf(events));
   const proven = prs.filter((file) => file.before !== undefined && file.afterTests !== undefined);
   const sum = (counts: (BreakCount | undefined)[]): BreakCount => ({
     caught: counts.reduce((total, count) => total + (count?.caught ?? 0), 0),
@@ -1325,13 +1388,14 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
     ...(proven.length === 0 ? {} : { testsBefore: sum(proven.map((file) => file.before)), testsAfter: sum(proven.map((file) => file.afterTests)) }),
     refusedFiles: notFixedFiles.length,
     files,
-    problems: problemsOf(events, files, restarts),
+    problems,
     hours,
     hoursAllWorked: hours.filter(allWorked).length,
     ...(survey === undefined ? {} : { survey }),
-    cost: costOf(events),
+    cost,
     needsYouItems: prs.length + files.filter((file) => file.waiting.some((note) => note.decision?.status !== 'approved')).length + otherFiles,
     needsYouMinutes: prs.length * REVIEW_MINUTES.pullRequest + waitingMutants * REVIEW_MINUTES.mutant + otherFiles * REVIEW_MINUTES.file,
+    ...(Object.keys(unknown).length === 0 ? {} : { unknown }),
   };
 }
 

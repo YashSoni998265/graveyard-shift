@@ -1,6 +1,6 @@
 // Writing a run's morning report: the file, the Discord post with the voice note when the webhook is set (and quietly
 // nothing when it is not), and `npm run report` for any finished run.
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -62,6 +62,39 @@ describe('writeMorningReport', () => {
     expect(describeReport(result, 'DISCORD_WEBHOOK_URL')).toMatch(
       /; not posted: posting is off \(--no-post\); saved morning-report-short\.md beside it; no voice note \(the voice note needs macOS say and afconvert\)$/,
     );
+  });
+
+  it('writes the rest of the report, the short version and the voice note when one part of the facts cannot be worked out', async () => {
+    const runDir = writeRun(join(root, 'bad-survey'));
+    writeFileSync(join(runDir, 'survey.json'), '{ "files": [');
+    const voices: VoiceOptions[] = [];
+    const result = await writeMorningReport(options(runDir, { makeVoiceNote: fakeVoice(voices) }));
+    const report = readFileSync(join(runDir, 'morning-report.md'), 'utf8');
+    expect(report).toMatch(/## \ud83e\uddea The test-strength map\n\nCould not work out the test-strength map \(.*JSON.*\); \[night\.log\]\(night\.log\) has the run's own lines\.\n\n## /);
+    expect(report).toContain('Fixed 2 SonarQube issues in 1 pull request.');
+    expect(readFileSync(join(runDir, 'morning-report-short.md'), 'utf8')).toContain('Needs you: 2 things');
+    expect(existsSync(join(runDir, 'morning-report.m4a'))).toBe(true);
+    expect(voices).toHaveLength(1);
+    expect(describeReport(result, 'DISCORD_WEBHOOK_URL')).toMatch(/; could not work out the test-strength map \(.*\), and the report says so where they go$/);
+  });
+
+  it('falls back to the facts-only words when the Reporter throws', async () => {
+    const runDir = writeRun(join(root, 'reporter-throws'));
+    const result = await writeMorningReport(options(runDir, { useModel: true, words: () => Promise.reject(new Error('model gone')) }));
+    expect(result.wordsBy).toBe('facts');
+    expect(result.wordsWhy).toBe('the Reporter agent could not run: model gone');
+    expect(existsSync(join(runDir, 'morning-report-short.md'))).toBe(true);
+  });
+
+  it('writes a bare report that says it failed, why, and links night.log when even the facts fail', async () => {
+    const runDir = join(root, 'no-events');
+    mkdirSync(runDir);
+    writeFileSync(join(runDir, 'events.jsonl'), '');
+    await expect(writeMorningReport(options(runDir))).rejects.toThrow(/has no events: is this a run folder\? \(a bare morning-report\.md says so\)$/);
+    const bare = readFileSync(join(runDir, 'morning-report.md'), 'utf8');
+    expect(bare).toMatch(/^# Morning report: no-events\n\n> The morning report failed: \S+ has no events: is this a run folder\?\n/);
+    expect(bare).toContain('[night.log](night.log)');
+    expect(bare).not.toContain(homedir());
   });
 
   it("posts the short version with the voice note, the Reporter's words, and where each mutant stands in the inbox", async () => {
