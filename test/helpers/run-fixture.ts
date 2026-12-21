@@ -70,6 +70,149 @@ export function writeProblemRun(dir: string): string {
   return dir;
 }
 
+/** Tirion's stderr when the network was down (Run 2, 05:31 to 06:06) and in its short drop at 02:23. */
+export const HOST_NOT_FOUND =
+  "tirion: session sess_1\nerror: Couldn't start the turn \u00b7 the required MCP server sonarqube isn't ready \u00b7 your prompt is kept \u00b7 check it in /mcp: required MCP server(s) not ready: sonarqube: stale after failure: couldn't connect to https://api.sonarcloud.io/mcp \u00b7 host not found\n";
+export const SENDING_REQUEST =
+  "tirion: session sess_2\nerror: Couldn't start the turn \u00b7 the required MCP server sonarqube isn't ready \u00b7 required MCP server(s) not ready: sonarqube: stale after failure: Client error: error sending request for url (https://api.sonarcloud.io/mcp)\n";
+
+/**
+ * A night shaped like Run 2 (runs/2026-12-20-2245): a restart that redid nothing, two green pull requests, #3 whose gate
+ * fails on a planted bug the fix left uncaught, a hand-back that ended in a pass, a short network drop at 02:23 and the
+ * internet down from 05:31 to 06:06 (Tirion could not start: "host not found"; the Prover agent: "fetch failed"), which
+ * lost two files the Prover then logged as "only allowed files changed", Prover answers cut off at max_tokens, planted
+ * bugs waiting for a person, files Stryker failed on, refused with nothing to prove and stopped by the clock, a survey
+ * file no test reaches said three times, and survey parts measured again. Returns `dir`.
+ */
+export function writeNetworkRun(dir: string): string {
+  let now = new Date(2026, 11, 20, 22, 46);
+  const log = new NightLog({ dir, now: () => now });
+  const say = (hours: number, minutes: number, role: Role, type: string, message: string, data?: JsonObject): void => {
+    now = new Date(2026, 11, hours < 12 ? 21 : 20, hours, minutes);
+    log.say(role, message, { type, ...(data === undefined ? {} : { data }) });
+  };
+  const start = (hours: number, minutes: number, fileId: string, repo: string, file: string, issues: string[]): void => {
+    say(hours, minutes, 'scout', 'scout.file', file, { fileId, repo: `github.com/o/${repo}`, file, issues });
+    say(hours, minutes, 'night', 'file.started', `${file}: started`, { fileId, file });
+  };
+  const finish = (hours: number, minutes: number, fileId: string, file: string, status: string, reason = ''): void => {
+    say(hours, minutes, 'night', 'file.finished', `${file}: ${status}${reason === '' ? '' : `: ${reason}`}`, { fileId, file, status });
+  };
+  const writer = (hours: number, minutes: number, fileId: string, task: string, label: string, stderr?: string): void => {
+    say(hours, minutes, 'writer', 'writer.started', `task ${task} run ${label}`, { task, label });
+    if (stderr !== undefined) {
+      const folder = join(dir, 'files', fileId, `writer-${label}`);
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(join(folder, 'tirion-1.stderr.txt'), stderr);
+      writeFileSync(join(folder, 'result.json'), JSON.stringify({ status: 'failed', exitCode: 1, attempts: [{ status: 'failed', exitCode: 1, stderrTail: stderr }] }));
+    }
+    const ok = stderr === undefined;
+    say(hours, minutes, 'writer', 'writer.finished', `task ${task} run ${label}: Tirion ${ok ? 'finished (exit 0)' : 'failed (exit 1)'}`, {
+      task,
+      label,
+      status: ok ? 'succeeded' : 'failed',
+      exitCode: ok ? 0 : 1,
+      costUsdMicros: ok ? 100_000 : null,
+    });
+  };
+  const verdict = (hours: number, minutes: number, task: string, file: string, passed: boolean, reasons: string[] = []): void => {
+    say(hours, minutes, 'prover', 'prover.verdict', `task ${task} on ${file}: ${passed ? 'PASSED' : 'FAILED'} (3 passed, ${passed ? '0' : '1'} failed, 0 skipped)`, { task, file, passed, reasons });
+  };
+  const agentDown = (hours: number, minutes: number, file: string, why: string): void => {
+    say(hours, minutes, 'prover', 'prover.agent_unavailable', `the Prover agent (claude-sonnet-5-5) was not used for task A on ${file}: ${why}; the code's reasons stand`, { task: 'A', file });
+  };
+  const gate = (hours: number, minutes: number, fileId: string, file: string, prNumber: number, repo: string, state: string): void => {
+    say(hours, minutes, 'gatekeeper', 'gatekeeper.pr', `pull request #${String(prNumber)}`, { fileId, file, prNumber, url: `https://github.com/o/${repo}/pull/${String(prNumber)}` });
+    say(hours, minutes, 'gatekeeper', 'gatekeeper.gate', `pull request #${String(prNumber)}: ${state}`, { fileId, file, prNumber, sha: `${String(prNumber)}abcdef0123`, state, gate: state === 'passed' ? 'OK' : 'ERROR', issues: [] });
+  };
+  const MAX_TOKENS = 'The model returned no user-visible content during turn 4. The provider ended it with "max_tokens".';
+
+  say(22, 46, 'night', 'night.started', 'night started (real night)', { night: true, commit: 'd6d8ea1' });
+  say(22, 46, 'night', 'heartbeat', 'still working');
+  say(22, 48, 'night', 'lock.taken_over', 'took over the lock of pid 1294, which is gone', { pid: 1294 });
+  say(22, 48, 'night', 'night.picked_up', 'picked up again: next: preflight', { next: ['preflight'] });
+  say(22, 49, 'scout', 'scout.repo', 'github.com/o/actual: 40 open issues', { repo: 'github.com/o/actual', project: 'o_actual', openIssues: 40 });
+  say(22, 49, 'scout', 'scout.repo', 'github.com/o/hono: 10 open issues', { repo: 'github.com/o/hono', project: 'o_hono', openIssues: 10 });
+  say(22, 55, 'breaker', 'survey.no_tests', 'survey: src/fs.legacy.ts: no tests reach it', { fileId: 'actual-survey-src-fs-legacy', file: 'src/fs.legacy.ts' });
+  say(22, 56, 'breaker', 'survey.no_tests', 'survey: src/fs.legacy.ts: no tests reach it', { fileId: 'actual-survey-src-fs-legacy', file: 'src/fs.legacy.ts' });
+  say(22, 57, 'breaker', 'survey.no_tests', 'survey: src/opfs.ts: no tests reach it', { fileId: 'actual-survey-src-opfs', file: 'src/opfs.ts' });
+  say(22, 58, 'breaker', 'survey.redone', 'survey: redoing src/opfs.ts lines 1-40: a crash cut it off', { fileId: 'actual-survey-src-opfs' });
+  say(22, 59, 'breaker', 'survey.redone', 'survey: redoing src/opfs.ts lines 41-80: a crash cut it off', { fileId: 'actual-survey-src-opfs' });
+
+  // #3: its gate fails on a planted bug the fix left uncaught, after both hand-backs.
+  start(23, 0, 'actual-ynab5', 'actual', 'src/server/importers/ynab5.ts', ['Y1', 'Y2']);
+  writer(23, 1, 'actual-ynab5', 'B', 'b-1');
+  gate(23, 5, 'actual-ynab5', 'src/server/importers/ynab5.ts', 3, 'actual', 'failed');
+  say(23, 15, 'gatekeeper', 'gatekeeper.handback', 'pull request #3: the gate failed; handing 3 findings back to the Writer (hand-back 2)', {
+    fileId: 'actual-ynab5',
+    prNumber: 3,
+    reasons: [
+      'the check "SonarCloud Code Analysis" ended failure: Quality Gate failed',
+      "SonarQube's quality gate: new_reliability_rating is 3 (fails when above 1)",
+      'SonarQube issue AaKUju8QRcO1fDCArrM_ (external_stryker:surviving-mutant) on line 506 of packages/loot-core/src/server/importers/ynab5.ts: The tests miss a planted bug: changing `[latitude, longitude]` to `[]` (ArrayDeclaration) fails no test. Add a test that catches it.',
+    ],
+  });
+  finish(23, 16, 'actual-ynab5', 'src/server/importers/ynab5.ts', 'gave_up', 'pull request #3: the gate still fails and the file has no hand-backs left');
+  // Two green pull requests, one with a hand-back that ended in a pass.
+  start(23, 20, 'actual-compiler', 'actual', 'src/server/aql/compiler.ts', ['C1']);
+  writer(23, 21, 'actual-compiler', 'A', 'a-1');
+  verdict(23, 22, 'A', 'src/server/aql/compiler.ts', false, ['the new tests need a revision: test 3 asserts nothing']);
+  writer(23, 23, 'actual-compiler', 'A', 'a-2');
+  verdict(23, 24, 'A', 'src/server/aql/compiler.ts', true);
+  writer(23, 25, 'actual-compiler', 'B', 'b-1');
+  verdict(23, 26, 'B', 'src/server/aql/compiler.ts', true);
+  gate(23, 30, 'actual-compiler', 'src/server/aql/compiler.ts', 4, 'actual', 'passed');
+  finish(23, 31, 'actual-compiler', 'src/server/aql/compiler.ts', 'pr_ready');
+  start(23, 40, 'hono-base', 'hono', 'src/jsx/base.ts', ['H1', 'H2']);
+  writer(23, 41, 'hono-base', 'B', 'b-1');
+  verdict(23, 42, 'B', 'src/jsx/base.ts', true);
+  gate(23, 50, 'hono-base', 'src/jsx/base.ts', 4, 'hono', 'passed');
+  finish(23, 51, 'hono-base', 'src/jsx/base.ts', 'pr_ready');
+  // Planted bugs the tests cannot catch: the Prover agent's answers were cut off at max_tokens.
+  start(0, 0, 'actual-util', 'actual', 'src/shared/util.ts', ['U1']);
+  writer(0, 1, 'actual-util', 'A', 'a-1');
+  agentDown(0, 2, 'src/shared/util.ts', MAX_TOKENS);
+  verdict(0, 2, 'A', 'src/shared/util.ts', false, ['every surviving mutant is killed by a new test: still not caught']);
+  agentDown(0, 3, 'src/shared/util.ts', MAX_TOKENS);
+  say(0, 4, 'night', 'approvals.queued', 'src/shared/util.ts: 2 mutants went to the inbox', { fileId: 'actual-util', file: 'src/shared/util.ts', keys: ['u1', 'u2'], requests: ['r1', 'r2'] });
+  finish(0, 4, 'actual-util', 'src/shared/util.ts', 'gave_up', 'task A not proven: still not caught');
+  start(0, 10, 'actual-fs', 'actual', 'src/platform/fs.ts', ['F1']);
+  finish(0, 11, 'actual-fs', 'src/platform/fs.ts', 'gave_up', 'unexpected error: Stryker failed on src/platform/fs.ts:1-1 (exit 1) WARN VitestTestRunner Vitest failed to find test files related to mutated files.');
+  start(0, 20, 'actual-main', 'actual', 'src/server/main.ts', ['M1']);
+  finish(0, 21, 'actual-main', 'src/server/main.ts', 'refused', 'nothing to prove on line 53 (no mutants, outside every function)');
+  // 02:23: a short network drop; the next try passed, but the file gave up for its own reason.
+  start(2, 20, 'actual-prefs', 'actual', 'src/server/preferences/app.ts', ['P1']);
+  writer(2, 23, 'actual-prefs', 'B', 'b-1', SENDING_REQUEST);
+  verdict(2, 23, 'B', 'src/server/preferences/app.ts', false, ['only allowed files changed: task B changed nothing']);
+  writer(2, 25, 'actual-prefs', 'B', 'b-2');
+  verdict(2, 26, 'B', 'src/server/preferences/app.ts', true);
+  finish(2, 28, 'actual-prefs', 'src/server/preferences/app.ts', 'gave_up', "task B not proven: the fix changed none of the issues' lines");
+  // 05:31 to 06:06: the internet is down.
+  start(5, 30, 'hono-render', 'hono', 'src/jsx/dom/render.ts', ['R1']);
+  agentDown(5, 31, 'src/jsx/dom/render.ts', 'fetch failed');
+  say(5, 44, 'night', 'pause.unreadable', 'pause switch: GitHub could not be read (gh api graphql failed: check your internet connection or https://githubstatus.com)');
+  writer(5, 45, 'hono-render', 'B', 'b-1', HOST_NOT_FOUND);
+  agentDown(5, 45, 'src/jsx/dom/render.ts', 'fetch failed');
+  writer(5, 45, 'hono-render', 'B', 'b-2', HOST_NOT_FOUND);
+  writer(5, 46, 'hono-render', 'B', 'b-3', HOST_NOT_FOUND);
+  verdict(5, 46, 'B', 'src/jsx/dom/render.ts', false, ['only allowed files changed: task B changed nothing']);
+  finish(5, 46, 'hono-render', 'src/jsx/dom/render.ts', 'gave_up', 'task B not proven: only allowed files changed: task B changed nothing');
+  start(5, 57, 'actual-base', 'actual', 'src/server/budget/base.ts', ['B1']);
+  writer(5, 58, 'actual-base', 'B', 'b-1', HOST_NOT_FOUND);
+  agentDown(6, 2, 'src/server/budget/base.ts', 'fetch failed');
+  writer(6, 6, 'actual-base', 'B', 'b-2', HOST_NOT_FOUND);
+  verdict(6, 6, 'B', 'src/server/budget/base.ts', false, ['only allowed files changed: task B changed nothing']);
+  finish(6, 6, 'actual-base', 'src/server/budget/base.ts', 'gave_up', 'task B not proven: only allowed files changed: task B changed nothing');
+  // The network is back; the clock stops the last file.
+  start(6, 30, 'hono-utils', 'hono', 'src/jsx/utils.ts', ['J1']);
+  writer(6, 31, 'hono-utils', 'A', 'a-1');
+  say(6, 32, 'prover', 'budget.charge', 'budget: charged', { provider: 'prover-claude-sonnet-5-5', usdMicros: 3_000 });
+  finish(7, 5, 'hono-utils', 'src/jsx/utils.ts', 'stopped', 'time is up: the night ended at 06:55');
+  say(7, 5, 'night', 'night.redone', 'finished steps redone: 0', { count: 0, stages: [] });
+  say(7, 5, 'night', 'night.finished', 'night finished');
+  return dir;
+}
+
 /** Writes the run into `dir` (created) and returns it. */
 export function writeRun(dir: string): string {
   mkdirSync(join(dir, 'files', 'cron-field'), { recursive: true });

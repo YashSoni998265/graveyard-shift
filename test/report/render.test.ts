@@ -12,9 +12,9 @@ import {
   PLANTED_BUGS,
   SUMMARY_MAX_LINES,
   VOICE_MAX_WORDS,
+  causeLine,
   factsOnlyWords,
   plainMutant,
-  problemLine,
   renderDiscord,
   renderReport,
   summaryLines,
@@ -42,6 +42,7 @@ function visible(report: string): string {
 const MUTATOR_NAMES = /ConditionalExpression|ObjectLiteral|EqualityOperator|BlockStatement|LogicalOperator|StringLiteral/;
 const SECTIONS = [
   '## \u26a0\ufe0f What went wrong',
+  '## \ud83d\udd01 Working as designed',
   '## \u2705 What was done',
   '## \ud83d\udd50 The run, hour by hour',
   '## \ud83e\uddea The test-strength map',
@@ -72,56 +73,70 @@ describe('the morning report', () => {
     const report = renderReport(facts);
     expect(report.split('\n')[2]).not.toMatch(/planted/);
     expect(report.split(PLANTED_BUGS)).toHaveLength(2);
-    expect(report).toMatch(/\nA run on o\/cron \u00b7 Sat 19 Dec 2026, 07:03\u201310:05 \S+ \u00b7 \[night\.log\]\(night\.log\) \u00b7 graveyard-shift abc1234\n/);
+    expect(report).toMatch(/\nA run on cron \u00b7 Sat 19 Dec 2026, 07:03\u201310:05 \S+ \u00b7 \[night\.log\]\(night\.log\) \u00b7 graveyard-shift abc1234\n/);
     expect(report).not.toMatch(/\bnight\b(?!\.log)/i);
     const night: RunFacts = { ...facts, runWord: 'night' };
     expect(factsOnlyWords(night).headline).toMatch(/^Good morning\. I fixed/);
-    expect(renderReport(night)).toMatch(/\nA night on o\/cron/);
+    expect(renderReport(night)).toMatch(/\nA night on cron/);
   });
 
   it('says it in plain words: rule names with counts, no issue keys, no mutator names, no check counts outside the details', () => {
     const report = renderReport(facts);
     const seen = visible(report);
-    expect(seen).toContain(
-      '- [#4](https://github.com/o/cron/pull/4) `src/a.ts` (o/cron): fixed 2 SonarQube issues: \u201cNumber static methods and properties should be preferred over global equivalents\u201d \u00d72.',
-    );
-    expect(seen).toContain("  - Proof: the tests caught 6 of 7 planted bugs before; 7 of 7 after the Writer's tests; 5 of 5 on the changed lines after the fix; the Prover's checks all passed.");
-    expect(seen).toContain(
+    // One line per pull request on the page; its rules, proof, gate, issues and commits one click away.
+    expect(seen).toContain('- \u2705 [#4](https://github.com/o/cron/pull/4) `src/a.ts`: 2 issues fixed.');
+    expect(report).toContain('- **#4** `src/a.ts`: \u201cNumber static methods and properties should be preferred over global equivalents\u201d \u00d72');
+    expect(report).toContain("  - Proof: the tests caught 6 of 7 planted bugs before; 7 of 7 after the Writer's tests; 5 of 5 on the changed lines after the fix; the Prover's checks all passed.");
+    expect(report).toContain(
       '  - SonarQube quality gate: Passed at `88a2a4e`, 0 open issues ([SonarQube](https://sonarcloud.io/summary/new_code?id=o_cron&pullRequest=4), [checks](https://github.com/o/cron/pull/4/checks)).',
     );
+    expect(seen).not.toContain('Proof:');
     expect(report).not.toMatch(/\bI[123]\b/);
     expect(seen).not.toMatch(MUTATOR_NAMES);
     expect(seen).not.toMatch(/checks passed, \d+ failed/);
     // The issues themselves wait in the details, as SonarQube words them.
-    expect(report).toContain('<details><summary>The 2 issues and 2 commits of #4</summary>\n\n- line 12: Prefer \\`Number.parseInt\\` over \\`parseInt\\`.');
+    expect(report).toContain('  - line 12: Prefer \\`Number.parseInt\\` over \\`parseInt\\`.\n  - line 30: Prefer \\`Number.isNaN\\` over \\`isNaN\\`.\n  - Commits: tests `26da161`, fix `88a2a4e`.');
   });
 
-  it('says each thing that went wrong in one sentence (what, what it cost, fixed or not) and keeps the raw messages in the details', () => {
+  it('says what went wrong one line per cause (what, what it cost, fixed or not), and keeps the file-by-file lines in the details', () => {
     const report = renderReport(facts);
     const wrong = report.slice(report.indexOf(SECTIONS[0] ?? ''), report.indexOf(SECTIONS[1] ?? ''));
-    const lines = wrong.split('\n').filter((line) => line.startsWith('- **'));
-    expect(lines).toEqual(facts.problems.map(problemLine));
-    for (const line of lines) expect(line).toMatch(/^- \*\*[\d:\u2013]+\*\* [A-Z][^\n]*; it cost [^\n]+; (?:fixed|not fixed|nothing to fix)[^\n]*\.$/);
-    expect(lines).toContain(
-      "- **07:16\u201307:50** The Prover agent could not run 2 times, because its model has no price in the budget's price table; it cost the hand-backs the agent's reasons (they carried the code's own check results only); not fixed in this run.",
-    );
+    const lines = visible(wrong)
+      .split('\n')
+      .filter((line) => line.startsWith('- '));
+    expect(lines).toEqual(facts.causes.map(causeLine));
+    for (const line of lines) expect(line).toMatch(/^- (?:\*\*[\d:\u2013]+\*\* )?[A-Z#\d][^\n]*\. Cost: [^\n]+; [^\n]+\.$/);
+    expect(lines).toEqual([
+      '- The tests could not catch 1 planted bug in 1 file. Cost: 1 pull request; it waits for you.',
+      "- The Prover agent could not run 2 times, because its model has no price in the budget's price table. Cost: the agent's reasons on those hand-backs; not fixed in this run.",
+    ]);
     expect(wrong).toContain(
-      "<details><summary>The raw messages</summary>\n\n- The Prover agent could not run 2 times, because its model has no price in the budget's price table:\n  - 07:16 the Prover agent was not used for task A on src/a.ts: no price for prover; the code's reasons stand",
+      "<details><summary>File by file</summary>\n\n- **The tests could not catch 1 planted bug in 1 file**\n  - 07:51 The tests cannot catch 1 planted bug in src/fields/CronField.ts; not fixed: they wait for you (Needs you).",
     );
+    expect(wrong).toContain("    - 07:16 the Prover agent was not used for task A on src/a.ts: no price for prover; the code's reasons stand\n    - \u2026 and 1 more like it in [night.log](night.log)");
   });
 
-  it('keeps at most 3 raw messages per finding, and points to night.log for the rest', () => {
-    const [first] = facts.problems;
-    if (first === undefined) throw new Error('the fixture has problems');
-    const many = { ...first, details: Array.from({ length: 12 }, (_, index) => `07:${String(10 + index)} the same error again`) };
+  it('keeps one raw message per finding in the details, and points to night.log for the rest', () => {
+    const problem = facts.problems.find((item) => item.cause === 'prover_agent');
+    if (problem === undefined) throw new Error('the fixture has a Prover agent problem');
+    const many = { ...problem, details: Array.from({ length: 12 }, (_, index) => `07:${String(10 + index)} the same error again`) };
     const report = renderReport({ ...facts, problems: [many] });
-    expect(report.match(/the same error again/g)).toHaveLength(3);
-    expect(report).toContain('  - \u2026 and 9 more like these ([night.log](night.log) has every line)');
+    expect(report.match(/the same error again/g)).toHaveLength(1);
+    expect(report).toContain('    - \u2026 and 11 more like it in [night.log](night.log)');
+  });
+
+  it('shows at most 8 causes, the rest in the details', () => {
+    const [cause] = facts.causes;
+    if (cause === undefined) throw new Error('the fixture has causes');
+    const many = Array.from({ length: 11 }, (_, index) => ({ ...cause, kind: `kind_${String(index)}`, text: `cause number ${String(index)}` }));
+    const seen = visible(renderReport({ ...facts, causes: many }));
+    expect(seen.match(/^- Cause number/gm)).toHaveLength(8);
+    expect(seen).toContain('- \u2026 and 3 smaller causes, in the details below.');
   });
 
   it('shows the run hour by hour in the details, an idle hour plainly', () => {
     const report = renderReport(facts);
-    expect(report).toContain('Tirion, SonarQube and the Omega agents all worked in 1 of 4 hours; nothing ran in 2 hours.');
+    expect(report).toContain('\n\nNothing ran in 2 hours: the table has each one.\n');
     expect(report).toContain('| 07:00 | 2 | 13 | 3 | 1 | 1 | 1 | 0 \u00b7 1 \u00b7 0 | 12 |  |');
     expect(report).toContain('| 08:00 | 0 | 0 | 0 | 0 | 0 | 0 | 0 \u00b7 0 \u00b7 0 | 0 | **idle: nothing ran** |');
     expect(visible(report)).not.toContain('| 07:00 |');
@@ -129,14 +144,15 @@ describe('the morning report', () => {
 
   it('says what needs a person once, with the time given once and no "each" for one pull request', () => {
     const report = renderReport(facts);
-    const needs = report.slice(report.indexOf(SECTIONS[4] ?? ''), report.indexOf(SECTIONS[5] ?? ''));
+    const needs = report.slice(report.indexOf(SECTIONS[5] ?? ''), report.indexOf(SECTIONS[6] ?? ''));
     expect(needs).toContain('2 things, about 12 minutes in all:\n\n- Review and merge [#4](https://github.com/o/cron/pull/4); the crew never merges.\n');
     expect(needs).not.toMatch(/each|about 10 min/);
     expect(needs.match(/minutes/g)).toHaveLength(1);
+    expect(needs).toContain("- Decide on 1 planted bug in 1 file that the tests cannot catch (`npm run approve`); the details below give the Prover's reason for every one.");
     expect(needs).toContain(
-      '- `src/fields/CronField.ts` (o/cron): approve or reject 1 planted bug the tests cannot catch (`npm run approve`). The Prover agent could not run for this file',
+      "<details><summary>The 1 planted bug waiting for you, with the Prover's reasons</summary>\n\n- **`src/fields/CronField.ts`** (o/cron): 1 planted bug; the Prover agent gave no reason: its model has no price in the budget's price table; " +
+        `its check only says the tests still miss it\n  - \`src/fields/CronField.ts:95:3 CronField.constructor ObjectLiteral: { rawValue: '' } \u2192 {}\``,
     );
-    expect(needs).toContain(`<details><summary>The 1 planted bug waiting in src/fields/CronField.ts</summary>\n\n- \`src/fields/CronField.ts:95:3 CronField.constructor ObjectLiteral: { rawValue: '' } \u2192 {}\``);
     expect(needs).not.toMatch(/CronField\.ts.*gave up/);
   });
 
@@ -169,10 +185,10 @@ describe('the morning report', () => {
     if (fixed === undefined) throw new Error('the fixture has a fixed file');
     const report = renderReport({ ...facts, files: [{ ...fixed, approved: notes }] });
     const seen = visible(report);
-    expect(seen.split('the real-date branch only runs when IS_TESTING is false')).toHaveLength(2);
-    expect(seen).toContain('  - 4 planted bugs the tests cannot reach count as caught, because a person approved them: approved by a person (yash, 2026-12-19 ');
+    expect(seen).toContain('- \u2705 [#4](https://github.com/o/cron/pull/4) `src/a.ts`: 2 issues fixed; 4 planted bugs approved by a person.');
+    expect(report.split('the real-date branch only runs when IS_TESTING is false')).toHaveLength(2);
+    expect(report).toContain('    - 4 planted bugs the tests cannot reach count as caught, because a person approved them: approved by a person (yash, 2026-12-19 ');
     expect(seen).not.toMatch(MUTATOR_NAMES);
-    expect(report).toContain('<details><summary>The 4 approved planted bugs in src/a.ts</summary>');
     expect(report.match(/currentWeek StringLiteral/g)).toHaveLength(4);
   });
 
@@ -180,9 +196,8 @@ describe('the morning report', () => {
     const report = renderReport(facts);
     expect(report).toContain("- Get the Prover agent running again: without it the hand-backs carry only the code's own check results (its error is under What went wrong).");
     expect(report).toContain('- Write tests for c in src/c.ts: 40 planted bugs there went unnoticed.');
-    expect(report).toContain('- Cost: $0.50 in all: Tirion $0.50 for 2 Writer runs (its own reported cost); Omega agents: prover $0.00 (1 call).');
-    expect(report).toContain("- Tirion's own savings: $0.30.");
-    expect(report).toContain('- Ran 3 h 2 min unattended; active 3 h 2 min; longest quiet gap 1 h 19 min (from 07:51).');
+    expect(report).toContain("- Cost: $0.50 in all: Tirion $0.50 (2 Writer runs), the Prover agent $0.00 (1 call). Tirion's own savings: $0.30.");
+    expect(report).toContain('- Active 3 h 2 min of the 3 h 2 min it ran unattended; longest quiet gap 1 h 19 min (from 07:51).');
     expect(report.trimEnd().endsWith(`- ${NEXT_RUN}`)).toBe(true);
     expect(report).toContain('**Bug of the run:** in `b` (src/b.ts, line 3), turning `x >= 1` into `x > 1` went unnoticed, in the best-tested file of the map (90%).');
   });
@@ -205,7 +220,7 @@ describe('the morning report', () => {
     const lines = summaryLines(restarted);
     expect(lines.length).toBeLessThanOrEqual(SUMMARY_MAX_LINES);
     expect(lines.at(-1)).toBe('Restarts: 03:12 stopped, 03:13 picked up again from step 4 of 6; 04:00 started over (an earlier start had left nothing to pick up).');
-    const untested: RunFacts = { ...facts, pullRequests: 0, fixedIssues: 0 };
+    const untested: RunFacts = { ...facts, pullRequests: 0, openedPullRequests: 0, fixedIssues: 0 };
     delete (untested as { testsBefore?: unknown }).testsBefore;
     expect(summaryLines(untested)[0]).toBe('Fixed: nothing this run, so no pull requests.');
     expect(summaryLines(untested).some((line) => line.startsWith('Tests:'))).toBe(false);
@@ -215,23 +230,28 @@ describe('the morning report', () => {
     const rough = computeFacts(writeProblemRun(join(root, 'rough')));
     const report = renderReport(rough);
     expect(rough.runWord).toBe('night');
-    expect(report).toMatch(/^# Morning report: rough\n\n> Good morning\. I fixed 1 SonarQube issue in 1 pull request, and 5 things need you, about 30 minutes\.\n/);
-    expect(report).toContain('- Fixed 1 SonarQube issue in 1 pull request.\n- SonarQube quality gate: Passed on 0 of 1 pull request.');
-    expect(report).toContain('- [#7](https://github.com/o/p/pull/7) `src/p.ts` (o/p) (gate pending): fixed 1 SonarQube issue: \u201cFix this\u201d \u00d71.');
+    // Its one pull request's gate failed at the last read: nothing can be merged, and a person closes it or adds the test.
+    expect(report).toMatch(/^# Morning report: rough\n\n> Good morning\. Not my best night: I fixed no SonarQube issues this night, and 1 thing needs you, about 10 minutes\.\n/);
+    expect(report).toContain('- Fixed: nothing this night that can be merged.\n- SonarQube quality gate: Passed on 0 of 1 pull request; failed on #7.');
+    expect(report).toContain('- \u274c [#7](https://github.com/o/p/pull/7) `src/p.ts`: 1 issue fixed; gate failed (Needs you).');
     expect(report).toContain('  - Proof: no planted bugs recorded.');
     expect(report).toContain('  - SonarQube quality gate: Failed at `def5678`, 0 open issues ([checks](https://github.com/o/p/pull/7/checks)).');
-    expect(report).toContain('- `src/g.ts` gave up: look at why; the reason is in the details below.');
-    expect(report).toContain('<details><summary>Why those files stopped</summary>\n\n- src/g.ts: why g');
+    expect(report).toContain('- Close [#7](https://github.com/o/p/pull/7) (`src/p.ts`), or add the test: its SonarQube gate fails.');
+    // The files it stopped on are no to-do: one line says what the crew does with them next run.
+    expect(report).toContain('Not for you: of the 4 files left unfinished, the Scout can retry the 1 it gave up on and the 3 others.');
+    expect(visible(report)).not.toContain('src/g.ts');
+    expect(report).toContain('  - 22:24 The crew gave up on src/g.ts; not fixed: the Scout can plan it again next run.\n    - 22:24 why g');
     expect(report).toContain('No survey ran in this night, so there is no new test-strength map.');
     expect(report).toContain('None this night.');
-    expect(report).toContain("- Tirion's own savings: not reported.");
+    expect(report).toContain("Tirion's own savings: not reported.");
     expect(renderDiscord(rough).split('\n').length).toBeLessThanOrEqual(DISCORD_MAX_LINES);
-    expect(renderDiscord(rough)).toContain('\u2705 #7 src/p.ts: gate failed at def5678 https://github.com/o/p/pull/7');
-    expect(voiceScript(rough)).toMatch(/ Needs you: 1 pull request to review and 4 files to look at\.$/);
+    expect(renderDiscord(rough)).toContain('\u274c [#7](<https://github.com/o/p/pull/7>) src/p.ts: gate failed at def5678');
+    expect(renderDiscord(rough)).not.toContain('\u2705');
+    expect(voiceScript(rough)).toMatch(/ Needs you: pull request 7, whose gate fails, to close or finish\.$/);
     expect(voiceScript({ ...rough, files: [] })).toMatch(/ Nothing needs you\.$/);
     // Nothing fixed and a file refused: the headline says so.
     const none: RunFacts = { ...rough, fixedIssues: 0, pullRequests: 0 };
-    expect(factsOnlyWords(none).headline).toBe('Good morning. Not my best night: I fixed no SonarQube issues this night, and 5 things need you, about 30 minutes.');
+    expect(factsOnlyWords(none).headline).toBe('Good morning. Not my best night: I fixed no SonarQube issues this night, and 1 thing needs you, about 10 minutes.');
     expect(factsOnlyWords({ ...none, needsYouItems: 0 }).headline).toMatch(/, and nothing needs you\.$/);
     expect(summaryLines({ ...none, needsYouItems: 0 })).toContain('Needs you: nothing.');
   });
@@ -249,7 +269,7 @@ describe('the morning report', () => {
     expect(done.trim().split('\n')).toEqual(['## \u2705 What was done', '', expect.stringMatching(/^Could not write this section: .+\.$/) as unknown]);
     for (const title of SECTIONS) expect(report).toContain(title);
     expect(report).toContain('Needs you: 2 things, about 12 minutes.');
-    expect(report).toContain('The weakest spot: `c` in src/c.ts');
+    expect(report).toContain('**Bug of the run:**');
     expect(report).toContain(`- ${NEXT_RUN}`);
   });
 
@@ -261,7 +281,7 @@ describe('the morning report', () => {
     expect(report).toContain('- Could not work out the files the crew worked on (plan.json is not JSON) and the hours (boom: no clock);');
     expect(report).toMatch(/## \u2705 What was done\n\nCould not work out the files the crew worked on \(plan\.json is not JSON\);/);
     expect(report).toMatch(/## \ud83d\ude4b Needs you\n\nCould not work out the files the crew worked on/);
-    expect(report).toContain('The weakest spot: `c` in src/c.ts');
+    expect(report).toContain('**Bug of the run:**');
     expect(factsOnlyWords(partial).headline).toBe('I could not work out what this run fixed or what needs you: the report says why below.');
     expect(voiceScript(partial)).toMatch(/What needs you could not be worked out: the written report says why\.$/);
     expect(renderDiscord(partial)).toContain('\u2022 Could not work out the files the crew worked on');
@@ -274,9 +294,11 @@ describe('the short versions', () => {
     expect(message.split('\n').length).toBeLessThanOrEqual(DISCORD_MAX_LINES);
     expect(message.split('\n')[1]).toBe(factsOnlyWords(facts).headline);
     expect(message).toContain('\u2022 Needs you: 2 things, about 12 minutes.');
-    expect(message).toContain('\u2705 #4 src/a.ts: gate passed at 88a2a4e https://github.com/o/cron/pull/4');
-    expect(message).toContain('\ud83d\ude4b src/fields/CronField.ts: waiting for you: approve 1 planted bug (npm run approve)');
-    const many: RunFacts = { ...facts, files: Array.from({ length: 30 }, (_, index) => ({ ...facts.files[0], prNumber: index }) as RunFacts['files'][number]) };
+    expect(message).toContain('\u2705 Gate passed: [#4](<https://github.com/o/cron/pull/4>) (cron)');
+    expect(message).toContain('\ud83d\ude4b 1 planted bug in 1 file waits for your decision (npm run approve)');
+    expect(message).toContain("\u26a0\ufe0f The Prover agent could not run 2 times, because its model has no price in the budget's price table. Cost: the agent's reasons on those hand-backs.");
+    const failed = { ...facts.files[0], gate: { state: 'failed', gate: 'ERROR', sha: 'abc', issues: 1, at: '' } };
+    const many: RunFacts = { ...facts, files: Array.from({ length: 30 }, (_, index) => ({ ...failed, prNumber: index }) as RunFacts['files'][number]) };
     const cut = renderDiscord(many).split('\n');
     expect(cut).toHaveLength(DISCORD_MAX_LINES);
     expect(cut.at(-1)).toMatch(/^\u2026 and \d+ more lines in morning-report\.md$/);
@@ -284,7 +306,7 @@ describe('the short versions', () => {
 
   it('reads the headline and what needs a person in about 30 seconds', () => {
     const script = voiceScript(facts);
-    expect(script).toBe(`${factsOnlyWords(facts).headline} Needs you: 1 pull request to review and 1 planted bug to decide on.`);
+    expect(script).toBe(`${factsOnlyWords(facts).headline} Needs you: 1 pull request to review and 1 planted bug in 1 file to decide on.`);
     expect(voiceScript(facts, { headline: 'word '.repeat(200) }).split(' ').length).toBeLessThanOrEqual(VOICE_MAX_WORDS);
   });
 });

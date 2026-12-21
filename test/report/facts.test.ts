@@ -56,7 +56,7 @@ describe('computeFacts', () => {
     expect(waiting?.status).toBe('awaiting_approval');
     expect(waiting?.waiting).toHaveLength(1);
     expect(waiting?.waiting[0]).toMatchObject({ key: WAITING.key, description: describeMutant(WAITING) });
-    expect(waiting?.waiting[0]?.noReason).toMatch(/^the Prover agent could not run for this file, so it gave no reason/);
+    expect(waiting?.waiting[0]?.noReason).toMatch(/^the Prover agent gave no reason: its model has no price in the budget's price table/);
     expect(approvalKeys(join(root, 'run-a'))).toEqual([WAITING.key]);
   });
 
@@ -85,8 +85,10 @@ describe('computeFacts', () => {
     expect(problems).toContainEqual({
       kind: 'prover_agent',
       text: "the Prover agent could not run 2 times, because its model has no price in the budget's price table",
-      cost: "the hand-backs the agent's reasons (they carried the code's own check results only)",
+      cost: "the agent's reasons on those hand-backs",
       outcome: 'not fixed in this run',
+      cause: 'prover_agent',
+      routine: false,
       count: 2,
       first: at(7, 16).toISOString(),
       last: at(7, 50).toISOString(),
@@ -97,7 +99,9 @@ describe('computeFacts', () => {
     });
     expect(problems).toContainEqual(
       expect.objectContaining({
-        kind: 'handback',
+        // A hand-back that ended in a pass is the crew working as designed.
+        kind: 'handback_passed',
+        routine: true,
         text: 'the Prover sent task A on src/a.ts back to the Writer once, because its check \u201ca mutant still survives on line 3\u201d failed',
         cost: '1 more Writer run ($0.10)',
         outcome: 'fixed: the last try passed',
@@ -105,7 +109,7 @@ describe('computeFacts', () => {
       }),
     );
     expect(problems).toContainEqual(
-      expect.objectContaining({ kind: 'file', text: 'the file src/fields/CronField.ts waits for a person: the tests cannot catch 1 planted bug in it', details: ['07:51 task A not proven: still not caught'] }),
+      expect.objectContaining({ kind: 'file', cause: 'waiting', text: 'the tests cannot catch 1 planted bug in src/fields/CronField.ts', outcome: 'not fixed: they wait for you (Needs you)' }),
     );
     // In the order they happened.
     expect(problems.map((problem) => problem.first)).toEqual([...problems.map((problem) => problem.first)].sort());
@@ -183,7 +187,7 @@ describe('computeFacts', () => {
     expect(byKind('scout_reasons')).toEqual([expect.objectContaining({ text: 'the Scout agent could not write its reason lines, because of an error (its message is in the details)' })]);
     expect(byKind('pause')).toEqual([expect.objectContaining({ text: 'the pause switch could not be read 2 times', count: 2 })]);
     expect(byKind('survey_cut_off')).toEqual([expect.objectContaining({ text: 'the survey cut src/big.ts off part-way', outcome: 'fixed: it was measured in full later' })]);
-    expect(byKind('survey_redone')).toEqual([expect.objectContaining({ text: 'the survey measured part of src/x.ts again, because the earlier try was interrupted', outcome: 'not fixed in this run' })]);
+    expect(byKind('survey_redone')).toEqual([expect.objectContaining({ text: 'the survey measured a part of src/x.ts again, because the earlier try was interrupted', routine: true })]);
     expect(byKind('survey_no_tests')).toEqual([expect.objectContaining({ text: 'no test reaches 2 survey files', cost: 'their places on the test-strength map' })]);
     expect(byKind('survey_error')).toEqual([expect.objectContaining({ text: 'the survey hit an error once' })]);
     expect(byKind('survey_failed')).toEqual([expect.objectContaining({ text: 'Stryker failed on the survey file src/fs.ts', cost: 'its score on the test-strength map' })]);
@@ -193,6 +197,7 @@ describe('computeFacts', () => {
       expect.objectContaining({ text: 'the checks of pull request #8 had not finished within the wait', outcome: 'not fixed: its gate is still unread' }),
     ]);
     expect(byKind('file').map((problem) => problem.text)).toEqual([
+      'pull request #7 on src/p.ts fails its SonarQube gate',
       'the crew gave up on src/g.ts',
       'the crew refused src/r.ts',
       'the file src/s.ts was stopped part-way',
@@ -202,8 +207,19 @@ describe('computeFacts', () => {
     const pending = facts.files.find((file) => file.file === 'src/p.ts');
     expect(pending).toMatchObject({ notFixed: 1, rules: [{ rule: 'typescript:S1', name: 'Fix this', count: 1 }], gate: { state: 'failed' } });
     expect(facts.gatesPassed).toBe(0);
-    expect(facts.fixedIssues).toBe(1);
-    expect(facts.needsYouItems).toBe(5);
+    // Its gate failed at the last read: no fix to merge, and a person closes it or adds the test.
+    expect(facts).toMatchObject({ fixedIssues: 0, pullRequests: 0, openedPullRequests: 1, gatesFailed: [7], needsYouItems: 1, needsYouMinutes: 10 });
+    // The other files the crew stopped on are no to-do for a person.
+    expect(facts.causes.map((cause) => [cause.kind, cause.files.length])).toEqual(
+      expect.arrayContaining([
+        ['gate_failed', 1],
+        ['gave_up', 1],
+        ['refused', 1],
+        ['stopped', 1],
+        ['unfinished', 1],
+      ]),
+    );
+    expect(facts.routine.map((item) => item.kind)).toEqual(['survey_redone', 'reaper']);
   });
 
   it('knows a test run that began by starting its thread over, and calls a daytime run a run', () => {

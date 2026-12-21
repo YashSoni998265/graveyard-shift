@@ -106,6 +106,20 @@ export interface FileFact {
   readonly waiting: readonly MutantNote[];
   /** Mutants the start-fix gate counted as approved by a person in this run. */
   readonly approved: readonly MutantNote[];
+  /** Its Writer runs that failed on a network error; absent when none did. */
+  readonly network?: NetworkTrace;
+  /** Why its pull request's gate fails, in plain words, when it does. */
+  readonly gateFinding?: string;
+}
+
+/** A file's Writer runs that could not reach the network (their stderr names a network error). */
+export interface NetworkTrace {
+  /** Each of those runs: when it ended (ISO-8601), its task, and its error in its own words (`host not found`). */
+  readonly runs: readonly { readonly at: string; readonly task: string; readonly error: string }[];
+  /** The most common error. */
+  readonly error: string;
+  /** The file ended with nothing, and its last Writer run was one of them. */
+  readonly lost: boolean;
 }
 
 export interface HourFact {
@@ -142,6 +156,56 @@ export interface Problem {
   readonly last: string;
   /** The raw messages behind it, for the report's details. */
   readonly details: readonly string[];
+  /** The cause it belongs to (`CauseFact.kind`): the report groups the lines by it. */
+  readonly cause: string;
+  /** The crew working as designed (a hand-back that ended in a pass, a restart that redid nothing), not a problem. */
+  readonly routine: boolean;
+}
+
+/** One cause of what went wrong: one line in the report, with how many files and what it cost. */
+export interface CauseFact {
+  readonly kind: string;
+  /** What happened, in plain words. */
+  readonly text: string;
+  /** What it cost. */
+  readonly cost: string;
+  /** Whether it is fixed, or what happens next. */
+  readonly outcome: string;
+  /** The files it cost their pull request this run. */
+  readonly files: readonly string[];
+  /** What the Writer runs of those files cost. */
+  readonly costUsd: number;
+  readonly count: number;
+  readonly first: string;
+  readonly last: string;
+  /** The report shows its time span (a network drop, a restart). */
+  readonly timed: boolean;
+}
+
+/** One kind of the crew working as designed, counted. */
+export interface RoutineFact {
+  readonly kind: string;
+  readonly text: string;
+  readonly count: number;
+}
+
+/** When the network was down, and what it cost: from the Writer runs' stderr and the agents' errors. */
+export interface NetworkFact {
+  /** The longest drop. */
+  readonly from: string;
+  readonly to: string;
+  /** The other, shorter drops: when each began, and its error. */
+  readonly blips: readonly { readonly at: string; readonly error: string }[];
+  readonly writerRuns: number;
+  readonly writerError?: string;
+  readonly agentErrors: number;
+  readonly agentError?: string;
+  /** Other things it stopped, said plainly with how often (`the pause switch could not be read once`). */
+  readonly others: readonly string[];
+  /** The files it cost their pull request. */
+  readonly lostFiles: readonly string[];
+  /** A Writer run after the longest drop reached the network again. */
+  readonly cameBack: boolean;
 }
 
 /** A stop and the start that picked the run up again. */
@@ -212,10 +276,17 @@ export interface RunFacts {
   readonly planted: number;
   /** SonarQube issues fixed in the crew's pull requests (green, or with the gate still pending). */
   readonly fixedIssues: number;
-  /** The pull requests of the files the crew fixed. */
+  /** The pull requests of the files the crew fixed (green, or with the gate still pending). */
   readonly pullRequests: number;
+  /** Every pull request the crew opened, a failed gate's too. */
+  readonly openedPullRequests: number;
   /** Of those, the ones whose SonarQube quality gate passed at the last read. */
   readonly gatesPassed: number;
+  /** The pull requests whose gate failed at the last read. */
+  readonly gatesFailed: readonly number[];
+  /** The planted bugs that wait for a person's decision, and in how many files. */
+  readonly waitingMutants: number;
+  readonly waitingFiles: number;
   /** The planted bugs the tests caught before the Writer's tests, over the fixed files. */
   readonly testsBefore?: BreakCount;
   /** And after them. */
@@ -223,13 +294,20 @@ export interface RunFacts {
   /** Files the crew did not fix: refused, waiting for a person, gave up or stopped. */
   readonly refusedFiles: number;
   readonly files: readonly FileFact[];
+  /** Every finding, file by file: the details under "What went wrong". */
   readonly problems: readonly Problem[];
+  /** What went wrong, one line per cause, the costliest first. */
+  readonly causes: readonly CauseFact[];
+  /** The crew working as designed, counted. */
+  readonly routine: readonly RoutineFact[];
+  /** When the network was down; absent when it never was. */
+  readonly network?: NetworkFact;
   readonly hours: readonly HourFact[];
   /** The clock hours in which Tirion, SonarQube and the Omega agents all worked. */
   readonly hoursAllWorked: number;
   readonly survey?: SurveyFact;
   readonly cost: CostFact;
-  /** The things in "Needs you": pull requests to review, files with mutants to decide on, files to look at. */
+  /** The things in "Needs you": pull requests to review, files with mutants to decide on, pull requests whose gate fails. */
   readonly needsYouItems: number;
   /** About how long "Needs you" takes a person. */
   readonly needsYouMinutes: number;
@@ -264,7 +342,7 @@ export interface FactsOptions {
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
 /** A person's minutes for each item of "Needs you". */
-export const REVIEW_MINUTES = { pullRequest: 10, mutant: 2, file: 5 } as const;
+export const REVIEW_MINUTES = { pullRequest: 10, mutant: 2, failedGate: 10 } as const;
 const FIXED_STATUSES = new Set(['pr_ready', 'gate_pending', 'fixed']);
 const AGENTS = ['scout', 'prover', 'reporter'] as const;
 
@@ -350,6 +428,12 @@ interface FileBuild {
   queuedWhy: Map<string, string>;
   /** The Prover agent could not run for this file. */
   agentDown: boolean;
+  /** Why it could not, the last time, in its own words. */
+  agentDownWhy?: string;
+  /** Each finished Writer run, in order, and whether it failed. */
+  writerEnds: { task: string; label: string; at: number; failed: boolean }[];
+  /** The findings the gate handed back last (`gatekeeper.handback`). */
+  gateReasons: string[];
 }
 
 const VERDICT_COUNTS = /\((\d+) passed, (\d+) failed, (\d+) skipped\)/;
@@ -373,6 +457,8 @@ function newFile(fileId: string, file = '', repo = ''): FileBuild {
     mutantReasons: new Map(),
     queuedWhy: new Map(),
     agentDown: false,
+    writerEnds: [],
+    gateReasons: [],
   };
 }
 
@@ -445,8 +531,12 @@ const FILE_HANDLERS: Readonly<Record<string, FileHandler>> = {
   'prover.agent_reasons': (file, event) => {
     file.agentReasons = strings(event.data, 'reasons');
   },
-  'prover.agent_unavailable': (file) => {
+  'prover.agent_unavailable': (file, event) => {
     file.agentDown = true;
+    file.agentDownWhy = event.message ?? '';
+  },
+  'gatekeeper.handback': (file, event) => {
+    file.gateReasons = strings(event.data, 'reasons');
   },
   'prover.mutant_reasons': (file, event) => {
     for (const item of objects(event.data, 'mutants')) {
@@ -458,7 +548,10 @@ const FILE_HANDLERS: Readonly<Record<string, FileHandler>> = {
   'writer.started': (file, event, at) => {
     file.writerLabels.push({ task: str(event.data, 'task') ?? '?', label: str(event.data, 'label') ?? '', at });
   },
-  'writer.finished': (file, event) => {
+  'writer.finished': (file, event, at) => {
+    const status = str(event.data, 'status');
+    const failed = status === undefined ? (num(event.data, 'exitCode') ?? 0) !== 0 : status !== 'succeeded';
+    file.writerEnds.push({ task: str(event.data, 'task') ?? '?', label: str(event.data, 'label') ?? '', at, failed });
     const cost = num(event.data, 'costUsdMicros') ?? 0;
     file.costMicros += cost;
     const label = `${str(event.data, 'task') ?? '?'}:${str(event.data, 'label') ?? ''}`;
@@ -557,7 +650,7 @@ function noteFor(key: string, build: FileBuild, mutants: ReadonlyMap<string, Mut
     fromRequest ??
     (mutant === undefined ? undefined : agentWordsAbout(build.agentReasons, mutant));
   const noReason = build.agentDown
-    ? 'the Prover agent could not run for this file, so it gave no reason; its check only says the tests still miss it'
+    ? `the Prover agent gave no reason: ${agentDownWords(build.agentDownWhy ?? '')}; its check only says the tests still miss it`
     : 'the Prover agent gave no reason for this mutant in these records';
   return {
     key,
@@ -574,6 +667,76 @@ function noteFor(key: string, build: FileBuild, mutants: ReadonlyMap<string, Mut
           },
         }),
   };
+}
+
+/** Why the Prover agent could not run, in plain words. */
+function agentDownWords(message: string): string {
+  const network = networkError(message);
+  if (network !== undefined) return `it could not be reached (“${network}”: the network was down)`;
+  if (/max_tokens/.test(message)) return 'its answer was cut off at max_tokens';
+  return /price-table entry|no price for/.test(message) ? "its model has no price in the budget's price table" : 'it could not run for this file';
+}
+
+const NETWORK_ERROR =
+  /host not found|error sending request|fetch failed|getaddrinfo|ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENETUNREACH|socket hang up|network is unreachable|could not resolve host|check your internet connection/i;
+
+/** The words that name a network error in an agent's or a tool's own message (`host not found`); undefined for any other error. */
+export function networkError(text: string): string | undefined {
+  return NETWORK_ERROR.exec(text)?.[0];
+}
+
+/** What a Writer run wrote to stderr: its result.json's stderr tails and its stderr files. */
+function writerStderr(runDir: string, fileId: string, label: string): string {
+  const dir = join(runDir, 'files', fileId, `writer-${label}`);
+  if (!existsSync(dir)) return '';
+  const texts: string[] = [];
+  for (const name of readdirSync(dir)) {
+    try {
+      if (name.endsWith('.stderr.txt')) texts.push(readFileSync(join(dir, name), 'utf8'));
+      if (name !== 'result.json') continue;
+      const result = JSON.parse(readFileSync(join(dir, name), 'utf8')) as { attempts?: { stderrTail?: unknown }[] };
+      for (const attempt of result.attempts ?? []) if (typeof attempt.stderrTail === 'string') texts.push(attempt.stderrTail);
+    } catch {
+      // A file this code cannot read says nothing about the network.
+    }
+  }
+  return texts.join('\n');
+}
+
+function mostCommon(items: readonly string[]): string {
+  const counts = new Map<string, number>();
+  for (const item of items) counts.set(item, (counts.get(item) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '';
+}
+
+/** The Writer runs of a file that failed on a network error (their stderr says so), and whether the file was lost to it. */
+function networkOf(build: FileBuild, runDir: string): NetworkTrace | undefined {
+  const failed = build.writerEnds.flatMap((run) => {
+    const error = run.failed ? networkError(writerStderr(runDir, build.fileId, run.label)) : undefined;
+    return error === undefined ? [] : [{ run, error }];
+  });
+  if (failed.length === 0) return undefined;
+  const last = build.writerEnds.at(-1);
+  // Lost: it ended with nothing, and its last Writer run could not reach the network.
+  const lost = statusOf(build) === 'gave_up' && build.prNumber === undefined && failed.some((item) => item.run === last);
+  return {
+    runs: failed.map((item) => ({ at: new Date(item.run.at).toISOString(), task: item.run.task, error: item.error })),
+    error: mostCommon(failed.map((item) => item.error)),
+    lost,
+  };
+}
+
+const SURVIVOR_FINDING = /surviving-mutant\) on line (\d+)\b.*?changing `(.+?)` to `(.+?)`/;
+
+/** Why a pull request's gate fails, in plain words (no issue keys), from the findings the gate handed back. */
+function gateFindingOf(build: FileBuild): string | undefined {
+  if (build.gate?.state !== 'failed') return undefined;
+  for (const reason of build.gateReasons) {
+    const survivor = SURVIVOR_FINDING.exec(reason);
+    if (survivor !== null) return `a planted bug the fix left uncaught (line ${survivor[1] ?? '?'}: \`${short(survivor[2] ?? '', 40)}\` → \`${short(survivor[3] ?? '', 40)}\`)`;
+  }
+  const first = build.gateReasons.find((reason) => !reason.startsWith('the check '));
+  return first === undefined ? undefined : short(first.replaceAll(/\bissue \S+ /g, 'issue '), 160);
 }
 
 const FIRST_RUN = /-1$/;
@@ -736,6 +899,8 @@ function fileFact(build: FileBuild, runDir: string, decisions: ReadonlyMap<strin
   const afterTests = readDecision(join(dir, 'startfix-after-task-a.json'));
   const approvedKeys = new Set([...build.approvedKeys, ...first.approved.map((mutant) => mutant.key), ...afterTests.approved.map((mutant) => mutant.key)]);
   const minutes = build.startedAt === undefined || build.finishedAt === undefined ? 0 : Math.round((build.finishedAt - build.startedAt) / MINUTE_MS);
+  const network = networkOf(build, runDir);
+  const gateFinding = gateFindingOf(build);
   return {
     fileId: build.fileId,
     file: build.file,
@@ -762,6 +927,8 @@ function fileFact(build: FileBuild, runDir: string, decisions: ReadonlyMap<strin
     costUsd: usd(build.costMicros),
     waiting: [...new Set(build.queued)].map((key) => noteFor(key, build, mutants, decisions)),
     approved: [...approvedKeys].map((key) => filedElsewhere(runDir, noteFor(key, build, mutants, decisions))),
+    ...(network === undefined ? {} : { network }),
+    ...(gateFinding === undefined ? {} : { gateFinding }),
   };
 }
 
@@ -894,32 +1061,58 @@ interface ProblemWords {
   readonly kind: string;
   /** The line's subject within its kind (a file, a pull request): one line per kind and subject. */
   readonly subject?: string;
-  readonly text: (count: number) => string;
-  readonly cost: (count: number) => string;
+  /** What the line counts (a survey file): `text` gets how many different ones, so repeats of one count once. */
+  readonly item?: string;
+  readonly text: (count: number, items: number) => string;
+  readonly cost: (count: number, items: number) => string;
   readonly outcome: string;
+  /** The cause it belongs to; its kind when absent. */
+  readonly cause?: string;
+  readonly routine?: boolean;
   /** The raw message; the line gets the problem's time. */
   readonly detail?: string;
   /** Raw messages that carry their own time already. */
   readonly detailLines?: readonly string[];
 }
 
+interface ProblemEntry {
+  words: ProblemWords;
+  count: number;
+  items: Set<string>;
+  first: string;
+  last: string;
+  details: string[];
+}
+
 /** Problems grouped by kind and subject: a repeated one is one line with how often, and the first and last time. */
 class Problems {
-  private readonly byKey = new Map<string, { words: ProblemWords; count: number; first: string; last: string; details: string[] }>();
+  private readonly byKey = new Map<string, ProblemEntry>();
 
   add(words: ProblemWords, at: string, last = at): void {
-    const key = `${words.kind}\u0000${words.subject ?? ''}`;
+    const key = `${words.cause ?? words.kind}\u0000${words.kind}\u0000${words.subject ?? ''}`;
     const known = this.byKey.get(key);
     const own = words.detail === undefined || words.detail.trim() === '' ? [] : [`${localTime(at)} ${short(words.detail, MAX_DETAIL_CHARS)}`];
     const details = [...own, ...(words.detailLines ?? []).map((line) => short(line, MAX_DETAIL_CHARS))];
-    if (known === undefined) this.byKey.set(key, { words, count: 1, first: at, last, details });
+    const items = new Set([...(known?.items ?? []), ...(words.item === undefined ? [] : [words.item])]);
+    if (known === undefined) this.byKey.set(key, { words, count: 1, items, first: at, last, details });
     // The latest outcome stands: a later event may have fixed it.
-    else this.byKey.set(key, { words: { ...known.words, outcome: words.outcome }, count: known.count + 1, first: known.first, last, details: [...known.details, ...details] });
+    else this.byKey.set(key, { words: { ...known.words, outcome: words.outcome }, count: known.count + 1, items, first: known.first, last, details: [...known.details, ...details] });
   }
 
   list(): Problem[] {
     return [...this.byKey.values()]
-      .map(({ words, count, first, last, details }) => ({ kind: words.kind, text: words.text(count), cost: words.cost(count), outcome: words.outcome, count, first, last, details }))
+      .map(({ words, count, items, first, last, details }) => ({
+        kind: words.kind,
+        text: words.text(count, items.size),
+        cost: words.cost(count, items.size),
+        outcome: words.outcome,
+        count,
+        first,
+        last,
+        details,
+        cause: words.cause ?? words.kind,
+        routine: words.routine === true,
+      }))
       .sort((a, b) => Date.parse(a.first) - Date.parse(b.first));
   }
 }
@@ -977,14 +1170,37 @@ type WordsOf = (event: NightEvent, after: () => readonly NightEvent[]) => Proble
 const NOT_FIXED = 'not fixed in this run';
 
 const PROBLEM_WORDS: Readonly<Record<string, WordsOf>> = {
-  'reaper.killed': (event) => ({ kind: 'reaper', text: () => 'the run killed processes an earlier run had left behind', cost: () => 'nothing', outcome: 'fixed: they are gone', ...detail(event) }),
-  'prover.agent_unavailable': (event) => ({
-    kind: 'prover_agent',
-    text: (count) => `the Prover agent could not run ${times(count)}, because ${plainCause(event.message ?? '')}`,
-    cost: () => "the hand-backs the agent's reasons (they carried the code's own check results only)",
-    outcome: NOT_FIXED,
+  'reaper.killed': (event) => ({
+    kind: 'reaper',
+    routine: true,
+    text: () => 'the run killed processes an earlier run had left behind',
+    cost: () => 'nothing',
+    outcome: 'fixed: they are gone',
     ...detail(event),
   }),
+  'prover.agent_unavailable': (event) => {
+    const message = event.message ?? '';
+    const file = str(event.data, 'file');
+    const item = file === undefined ? {} : { item: file };
+    if (/max_tokens/.test(message)) {
+      return {
+        kind: 'prover_cut_off',
+        ...item,
+        text: (count, files) => `the Prover agent's answer was cut off at max_tokens ${times(count)}${files > 1 ? `, on ${plural(files, 'file')}` : ''}`,
+        cost: () => "the agent's reasons on those hand-backs",
+        outcome: NOT_FIXED,
+        ...detail(event),
+      };
+    }
+    return {
+      kind: 'prover_agent',
+      ...item,
+      text: (count) => `the Prover agent could not run ${times(count)}, because ${plainCause(message)}`,
+      cost: () => "the agent's reasons on those hand-backs",
+      outcome: NOT_FIXED,
+      ...detail(event),
+    };
+  },
   'scout.reasons_failed': (event) => ({
     kind: 'scout_reasons',
     text: () => `the Scout agent could not write its reason lines, because ${plainCause(event.message ?? '')}`,
@@ -1003,6 +1219,7 @@ const PROBLEM_WORDS: Readonly<Record<string, WordsOf>> = {
   'pause.unreadable': (event) => ({ kind: 'pause', text: (count) => `the pause switch could not be read ${times(count)}`, cost: () => 'nothing, though a pause asked for then went unseen', outcome: NOT_FIXED, ...detail(event) }),
   'breaker.invalid_mutant': (event) => ({
     kind: 'invalid_mutants',
+    routine: true,
     text: (count) => `Stryker planted ${plural(count, 'bug')} that would not compile or run`,
     cost: () => 'nothing: they count neither way',
     outcome: 'nothing to fix',
@@ -1018,16 +1235,19 @@ const PROBLEM_WORDS: Readonly<Record<string, WordsOf>> = {
   }),
   'survey.redone': (event, after) => ({
     kind: 'survey_redone',
+    routine: true,
     subject: surveyFile(event),
-    text: () => `the survey measured part of ${surveyFile(event)} again, because the earlier try was interrupted`,
+    text: (count) => `the survey measured ${count === 1 ? 'a part' : `${String(count)} parts`} of ${surveyFile(event)} again, because the earlier try was interrupted`,
     cost: () => 'the time of the interrupted try',
     outcome: measuredLater(event, after) ? 'fixed: the second try finished' : NOT_FIXED,
     ...detail(event),
   }),
   'survey.no_tests': (event) => ({
     kind: 'survey_no_tests',
-    text: (count) => (count === 1 ? `no test reaches ${surveyFile(event)}` : `no test reaches ${String(count)} survey files`),
-    cost: (count) => (count === 1 ? 'its place on the test-strength map' : 'their places on the test-strength map'),
+    // One file can be said several times (each part, each start): it counts once.
+    item: surveyFile(event),
+    text: (_count, files) => (files === 1 ? `no test reaches ${surveyFile(event)}` : `no test reaches ${String(files)} survey files`),
+    cost: (_count, files) => (files === 1 ? 'its place on the test-strength map' : 'their places on the test-strength map'),
     outcome: 'not fixed: they need tests first',
     detail: `${surveyFile(event)}: ${event.message ?? ''}`,
   }),
@@ -1036,8 +1256,9 @@ const PROBLEM_WORDS: Readonly<Record<string, WordsOf>> = {
     str(event.data, 'status') === 'failed'
       ? {
           kind: 'survey_failed',
-          text: (count) => (count === 1 ? `Stryker failed on the survey file ${surveyFile(event)}` : `Stryker failed on ${String(count)} survey files`),
-          cost: (count) => (count === 1 ? 'its score on the test-strength map' : 'their scores on the test-strength map'),
+          item: surveyFile(event),
+          text: (_count, files) => (files === 1 ? `Stryker failed on the survey file ${surveyFile(event)}` : `Stryker failed on ${String(files)} survey files`),
+          cost: (_count, files) => (files === 1 ? 'its score on the test-strength map' : 'their scores on the test-strength map'),
           outcome: 'not fixed: survey.md keeps each failure',
           detail: `${surveyFile(event)}: ${event.message ?? ''}`,
         }
@@ -1060,7 +1281,7 @@ const PROBLEM_WORDS: Readonly<Record<string, WordsOf>> = {
       kind: 'gate_pending',
       subject: String(num(event.data, 'prNumber') ?? '?'),
       text: () => `the checks of pull request #${String(num(event.data, 'prNumber') ?? '?')} had not finished within the wait`,
-      cost: () => 'its gate status at the time',
+      cost: () => 'the gate status at the time',
       outcome: later === undefined ? 'not fixed: its gate is still unread' : `fixed: a later read found its gate ${later}`,
       ...detail(event),
     };
@@ -1132,8 +1353,11 @@ function restartWords(restart: RestartFact, events: readonly NightEvent[]): Prob
   const from = restart.step === undefined ? 'from the beginning' : `from step ${String(restart.step)} of ${String(restart.steps)} (${restart.stepName ?? ''})`;
   const down = durationText(Math.max(0, Date.parse(restart.pickedUpAt) - Date.parse(restart.stoppedAt)));
   const stages = restart.redoneStages.length === 0 ? '' : `, and ${restart.redoneStages.join(', ')} started over`;
+  // A restart that redid nothing is the crew working as designed.
+  const clean = count === 0 && restart.redoneStages.length === 0;
   return {
     kind: 'restart',
+    routine: clean,
     subject: restart.pickedUpAt,
     text: () => `the run stopped (its last record at ${localTime(restart.stoppedAt ?? '')}) and picked up again ${from}`,
     cost: () => `${down} down${stages}`,
@@ -1142,41 +1366,118 @@ function restartWords(restart: RestartFact, events: readonly NightEvent[]): Prob
   };
 }
 
+/** The task's Writer runs failed on a network error: its hand-back is the network's, not the Writer's. */
+function networkTask(file: FileFact, task: string): boolean {
+  return file.network?.runs.some((run) => run.task === task) === true;
+}
+
 function handbackWords(file: FileFact, handback: HandbackFact): ProblemWords {
+  const network = networkTask(file, handback.task);
+  const passed = handback.fixed && !network;
+  const runs = file.network?.runs.filter((run) => run.task === handback.task).length ?? 0;
   return {
-    kind: 'handback',
+    kind: passed ? 'handback_passed' : 'handback',
+    routine: passed,
+    cause: network ? 'network' : passed ? 'handback_passed' : (fileCause(file) ?? 'handback'),
     subject: `${file.file} ${handback.task}`,
-    text: () => `the Prover sent task ${handback.task} on ${file.file} back to the Writer ${times(handback.count)}, because its check \u201c${handback.check}\u201d failed`,
+    text: () =>
+      network
+        ? `task ${handback.task} on ${file.file}: Tirion could not start ${times(runs)} (\u201c${file.network?.error ?? ''}\u201d), so the Prover's check \u201c${handback.check}\u201d failed`
+        : `the Prover sent task ${handback.task} on ${file.file} back to the Writer ${times(handback.count)}, because its check \u201c${handback.check}\u201d failed`,
     cost: () => `${plural(handback.count, 'more Writer run')}${handback.costUsd > 0 ? ` ($${handback.costUsd.toFixed(2)})` : ''}`,
+    // The reason is the file's own line, or its planted bugs': it is not said twice.
     outcome: handback.fixed ? 'fixed: the last try passed' : NOT_FIXED,
-    detail: handback.reason,
   };
 }
 
-function fileProblems(file: FileFact): ProblemWords[] {
-  const found: ProblemWords[] = [];
+/** What the crew does with a file it did not finish, next run. */
+const PLANNED_AGAIN = 'not fixed: the Scout can plan it again next run';
+
+/**
+ * Why a file ended without a pull request to merge, as the kind of its cause; undefined when it has one. A pull
+ * request whose gate fails counts here too: a person must close it or add the test.
+ */
+export function fileCause(file: FileFact): string | undefined {
+  if (file.prNumber !== undefined && file.gate?.state === 'failed') return 'gate_failed';
+  if (FIXED_STATUSES.has(file.status)) return undefined;
+  if (file.status === 'awaiting_approval') return 'waiting';
+  if (file.network?.lost === true) return 'network';
+  const reason = file.reason ?? '';
+  if (file.status === 'stopped' && /time is up/.test(reason)) return 'clock';
+  if (file.status === 'refused') return /nothing to prove/.test(reason) ? 'nothing_to_prove' : 'refused';
+  if (file.status === 'gave_up') {
+    if (/Stryker failed/.test(reason)) return 'stryker_failed';
+    return /not proven/.test(reason) ? 'not_proven' : 'gave_up';
+  }
+  return file.status;
+}
+
+function afterColon(reason: string, marker: string): string {
+  const cut = reason.indexOf(marker);
+  return cut < 0 ? reason : reason.slice(cut + marker.length);
+}
+
+/** One file's line in the details, by its cause. */
+function fileWords(file: FileFact, cause: string): Pick<ProblemWords, 'text' | 'outcome'> & { detail?: string } {
   const reason = file.reason ?? 'no reason recorded';
   const open = file.waiting.filter((note) => note.decision?.status !== 'approved').length;
-  const status: Readonly<Record<string, Omit<ProblemWords, 'kind' | 'cost' | 'detail'>>> = {
-    awaiting_approval: {
-      text: () => `the file ${file.file} waits for a person: the tests cannot catch ${plural(file.waiting.length, 'planted bug')} in it`,
-      outcome: open === 0 && file.waiting.length > 0 ? 'fixed since: a person decided on them' : 'not fixed: it waits for you (Needs you)',
-    },
-    gave_up: { text: () => `the crew gave up on ${file.file}`, outcome: 'not fixed (Needs you)' },
-    refused: { text: () => `the crew refused ${file.file}`, outcome: 'not fixed (Needs you)' },
-    stopped: { text: () => `the file ${file.file} was stopped part-way`, outcome: 'not fixed (Needs you)' },
-    unfinished: { text: () => `the file ${file.file} never finished`, outcome: 'not fixed (Needs you)' },
-  };
-  const words = status[file.status];
-  if (words !== undefined) found.push({ ...words, kind: 'file', subject: file.file, cost: () => 'its pull request this run', detail: reason });
-  return found;
+  switch (cause) {
+    case 'gate_failed':
+      return {
+        text: () => `pull request #${String(file.prNumber ?? '?')} on ${file.file} fails its SonarQube gate${file.gateFinding === undefined ? '' : ` on ${file.gateFinding}`}`,
+        outcome: 'not fixed: close it, or add the test (Needs you)',
+      };
+    case 'waiting':
+      return {
+        text: () => `the tests cannot catch ${plural(file.waiting.length, 'planted bug')} in ${file.file}`,
+        outcome: open === 0 && file.waiting.length > 0 ? 'fixed since: a person decided on them' : 'not fixed: they wait for you (Needs you)',
+      };
+    case 'network':
+      return { text: () => `lost to the network: ${file.file} (Tirion could not start ${times(file.network?.runs.length ?? 0)}, \u201c${file.network?.error ?? ''}\u201d)`, outcome: PLANNED_AGAIN };
+    case 'clock':
+      return { text: () => `stopped part-way: ${file.file} (${reason})`, outcome: PLANNED_AGAIN };
+    case 'nothing_to_prove':
+      return { text: () => `the crew refused ${file.file}: ${reason}`, outcome: 'refused again next run unless its code changes' };
+    case 'stryker_failed':
+      return { text: () => `Stryker failed on ${file.file}`, outcome: PLANNED_AGAIN, detail: reason };
+    case 'not_proven':
+      return { text: () => `the Prover could not prove ${afterColon(reason, 'not proven: ')} (${file.file})`, outcome: PLANNED_AGAIN };
+    case 'refused':
+      return { text: () => `the crew refused ${file.file}`, outcome: PLANNED_AGAIN, detail: reason };
+    case 'stopped':
+      return { text: () => `the file ${file.file} was stopped part-way`, outcome: PLANNED_AGAIN, detail: reason };
+    case 'unfinished':
+      return { text: () => `the file ${file.file} never finished`, outcome: PLANNED_AGAIN, detail: reason };
+    default:
+      return { text: () => `the crew gave up on ${file.file}`, outcome: PLANNED_AGAIN, detail: reason };
+  }
 }
+
+function fileProblems(file: FileFact): ProblemWords[] {
+  const cause = fileCause(file);
+  if (cause === undefined) return [];
+  return [{ ...fileWords(file, cause), kind: 'file', cause, subject: file.file, cost: () => 'its pull request this run' }];
+}
+
+/** The events whose message may name a network error, and what they stopped, in plain words. */
+const NETWORK_PRONE: Readonly<Record<string, string>> = {
+  'pause.unreadable': 'the pause switch could not be read',
+  'scout.repo_failed': 'the Scout could not read a repo',
+  'scout.reasons_failed': 'the Scout agent could not write its reasons',
+  'watch.pr': 'watch mode could not read a pull request',
+  'survey.error': 'the survey hit an error',
+};
 
 function problemsOf(events: readonly NightEvent[], files: readonly FileFact[], restarts: readonly RestartFact[]): Problem[] {
   const problems = new Problems();
   events.forEach((event, index) => {
     const words = PROBLEM_WORDS[event.type]?.(event, () => events.slice(index + 1));
-    if (words !== undefined) problems.add(words, event.at);
+    if (words === undefined) return;
+    const network = networkError(event.message ?? '');
+    if (network === undefined) problems.add(words, event.at);
+    else if (event.type === 'prover.agent_unavailable') {
+      problems.add({ ...words, kind: 'prover_network', cause: 'network', text: (count) => `the Prover agent's calls failed ${times(count)} (\u201c${network}\u201d)` }, event.at);
+    } else problems.add({ ...words, cause: 'network' }, event.at);
   });
   for (const restart of restarts) problems.add(restartWords(restart, events), restart.stoppedAt ?? restart.pickedUpAt, restart.pickedUpAt);
   const at = (file: FileFact): string => file.finishedAt ?? events.findLast((event) => str(event.data, 'fileId') === file.fileId)?.at ?? '';
@@ -1185,6 +1486,281 @@ function problemsOf(events: readonly NightEvent[], files: readonly FileFact[], r
     for (const words of fileProblems(file)) problems.add(words, at(file));
   }
   return problems.list();
+}
+
+// ---- the network ---------------------------------------------------------------------------------------------------
+
+/** Network errors further apart than this are separate drops. */
+const DROP_GAP_MS = 15 * MINUTE_MS;
+
+interface Drop {
+  readonly at: number;
+  readonly source: 'writer' | 'agent' | 'other';
+  readonly error: string;
+  readonly what?: string;
+}
+
+/** The drops, as runs of network errors no more than 15 minutes apart. */
+function dropsOf(errors: readonly Drop[]): Drop[][] {
+  const drops: Drop[][] = [];
+  for (const error of [...errors].sort((a, b) => a.at - b.at)) {
+    const last = drops.at(-1);
+    const previous = last?.at(-1);
+    if (last !== undefined && previous !== undefined && error.at - previous.at <= DROP_GAP_MS) last.push(error);
+    else drops.push([error]);
+  }
+  return drops;
+}
+
+function spanOf(drop: readonly Drop[]): number {
+  return (drop.at(-1)?.at ?? 0) - (drop[0]?.at ?? 0);
+}
+
+/**
+ * When the network was down: every Writer run whose stderr names a network error, every Prover agent call that failed
+ * on one, and every other unreadable thing that says so. Undefined when nothing did.
+ */
+function networkFactOf(events: readonly NightEvent[], files: readonly FileFact[]): NetworkFact | undefined {
+  const errors: Drop[] = files.flatMap((file) => (file.network?.runs ?? []).map((run): Drop => ({ at: Date.parse(run.at), source: 'writer', error: run.error })));
+  for (const event of events) {
+    const error = networkError(event.message ?? '');
+    if (error === undefined) continue;
+    if (event.type === 'prover.agent_unavailable') errors.push({ at: Date.parse(event.at), source: 'agent', error });
+    const what = NETWORK_PRONE[event.type];
+    if (what !== undefined) errors.push({ at: Date.parse(event.at), source: 'other', error, what });
+  }
+  if (errors.length === 0) return undefined;
+  const drops = dropsOf(errors);
+  const longest = [...drops].sort((a, b) => spanOf(b) - spanOf(a) || b.length - a.length)[0] ?? [];
+  const from = longest[0]?.at ?? 0;
+  const to = longest.at(-1)?.at ?? from;
+  const of = (source: Drop['source']): Drop[] => errors.filter((error) => error.source === source);
+  const others = new Map<string, number>();
+  for (const error of of('other')) others.set(error.what ?? '', (others.get(error.what ?? '') ?? 0) + 1);
+  const writer = of('writer');
+  const agent = of('agent');
+  // The longest drop's own words: a short drop may have said something else, and says it with its time.
+  const wordsOf = (items: readonly Drop[]): string => mostCommon(items.filter((error) => longest.includes(error)).map((error) => error.error)) || mostCommon(items.map((error) => error.error));
+  // It came back when a later Writer run finished or a later model call was charged.
+  const cameBack = events.some((event) => Date.parse(event.at) > to && ((event.type === 'writer.finished' && str(event.data, 'status') === 'succeeded') || event.type === 'budget.charge'));
+  return {
+    from: new Date(from).toISOString(),
+    to: new Date(to).toISOString(),
+    blips: drops.filter((drop) => drop !== longest).map((drop) => ({ at: new Date(drop[0]?.at ?? 0).toISOString(), error: mostCommon(drop.map((error) => error.error)) })),
+    writerRuns: writer.length,
+    ...(writer.length === 0 ? {} : { writerError: wordsOf(writer) }),
+    agentErrors: agent.length,
+    ...(agent.length === 0 ? {} : { agentError: wordsOf(agent) }),
+    others: [...others].map(([what, count]) => `${what} ${times(count)}`),
+    lostFiles: files.filter((file) => file.network?.lost === true).map((file) => file.file),
+    cameBack,
+  };
+}
+
+// ---- the causes ----------------------------------------------------------------------------------------------------
+
+/** At most this many causes are shown; the rest wait in the details. */
+export const MAX_CAUSES = 8;
+
+const FILE_CAUSES = new Set(['gate_failed', 'waiting', 'network', 'clock', 'nothing_to_prove', 'stryker_failed', 'not_proven', 'refused', 'gave_up', 'stopped', 'unfinished']);
+
+/** How costly each kind of cause is, before its numbers: lost pull requests first, then the agents, then the survey. */
+function tierOf(kind: string): number {
+  if (kind.startsWith('survey_')) return 2;
+  return FILE_CAUSES.has(kind) || kind === 'scout_repo' ? 0 : 1;
+}
+
+function sumUsd(files: readonly FileFact[]): number {
+  return Math.round(files.reduce((sum, file) => sum + file.costUsd, 0) * 100) / 100;
+}
+
+function filesCost(files: readonly FileFact[]): string {
+  const usdText = sumUsd(files) > 0 ? ` ($${sumUsd(files).toFixed(2)} spent)` : '';
+  return `${plural(files.length, 'pull request')}${usdText}`;
+}
+
+function prList(files: readonly FileFact[]): string {
+  return files.map((file) => `#${String(file.prNumber ?? '?')}`).join(', ');
+}
+
+/** What the tasks a file group could not prove were: the tests (task A), the fix (task B), or both. */
+function provenTasks(files: readonly FileFact[]): string {
+  const tasks = new Set(files.map((file) => /task ([AB]) not proven/.exec(file.reason ?? '')?.[1] ?? ''));
+  if (tasks.has('A') && tasks.has('B')) return 'the tests or the fix';
+  return tasks.has('A') ? 'the tests' : 'the fix';
+}
+
+/** One line for the files of one cause: what happened, what it cost, and what happens next. */
+function fileCauseWords(kind: string, group: readonly FileFact[], network: NetworkFact | undefined): Pick<CauseFact, 'text' | 'cost' | 'outcome' | 'timed'> {
+  const n = group.length;
+  const files = plural(n, 'file');
+  // What happens to them next run is said once, under Needs you.
+  const again = 'not fixed';
+  switch (kind) {
+    case 'gate_failed': {
+      const [only] = group;
+      const text =
+        n === 1 && only !== undefined
+          ? `#${String(only.prNumber ?? '?')} fails its SonarQube gate${only.gateFinding?.startsWith('a planted bug the fix left uncaught') === true ? ' on a planted bug the fix left uncaught' : ''}`
+          : `${plural(n, 'pull request')} fail their SonarQube gate (${prList(group)})`;
+      const spent = sumUsd(group) > 0 ? ` ($${sumUsd(group).toFixed(2)} spent)` : '';
+      return { text, cost: `${n === 1 ? 'its merge' : 'their merge'}${spent}`, outcome: `${n === 1 ? 'it waits' : 'they wait'} for you`, timed: false };
+    }
+    case 'waiting': {
+      const mutants = group.reduce((sum, file) => sum + file.waiting.length, 0);
+      const open = group.some((file) => file.waiting.some((note) => note.decision?.status !== 'approved'));
+      return {
+        text: `the tests could not catch ${plural(mutants, 'planted bug')} in ${files}`,
+        cost: filesCost(group),
+        outcome: open ? `${n === 1 ? 'it waits' : 'they wait'} for you` : 'fixed since: a person decided on them',
+        timed: false,
+      };
+    }
+    case 'network':
+      return networkWords(network, group);
+    case 'clock': {
+      const end = /ended at (\d{1,2}:\d{2})/.exec(group[0]?.reason ?? '')?.[1];
+      return { text: `time ran out${end === undefined ? '' : ` at ${end}`} with ${files} part-way`, cost: filesCost(group), outcome: again, timed: false };
+    }
+    case 'nothing_to_prove':
+      return {
+        text: `${files} had nothing to prove: no planted bug lands on ${n === 1 ? 'its' : 'their'} issue lines`,
+        cost: filesCost(group),
+        outcome: `refused again unless the code changes`,
+        timed: false,
+      };
+    case 'stryker_failed': {
+      // The log keeps the start of each error: say only what the kept words show.
+      const related = group.filter((file) => /failed to find test files related/.test(file.reason ?? '')).length;
+      const why = related === 0 ? '' : ` (Vitest found no test for ${related === n ? (n === 1 ? 'it' : 'them') : String(related)})`;
+      return { text: `Stryker failed on ${files}${why}`, cost: filesCost(group), outcome: again, timed: false };
+    }
+    case 'not_proven':
+      return { text: `the Prover could not prove ${provenTasks(group)} on ${files}`, cost: filesCost(group), outcome: again, timed: false };
+    case 'refused':
+      return { text: `the crew refused ${files}`, cost: filesCost(group), outcome: again, timed: false };
+    case 'stopped':
+      return { text: `${files} ${n === 1 ? 'was' : 'were'} stopped part-way`, cost: filesCost(group), outcome: again, timed: false };
+    case 'unfinished':
+      return { text: `${files} never finished`, cost: filesCost(group), outcome: again, timed: false };
+    default:
+      return { text: `the crew gave up on ${files}`, cost: filesCost(group), outcome: again, timed: false };
+  }
+}
+
+/** The network's line: when it dropped, for how long, what it stopped, and which files it cost. */
+function networkWords(network: NetworkFact | undefined, lost: readonly FileFact[]): Pick<CauseFact, 'text' | 'cost' | 'outcome' | 'timed'> {
+  if (network === undefined) return { text: 'the network was down', cost: filesCost(lost), outcome: NOT_FIXED, timed: false };
+  const span = Date.parse(network.to) - Date.parse(network.from);
+  const blips = network.blips.length === 0 ? '' : ` (and briefly at ${network.blips.map((blip) => `${localTime(blip.at)}, \u201c${blip.error}\u201d`).join('; ')})`;
+  const what = [
+    ...(network.writerRuns === 0 ? [] : [`Tirion could not start ${times(network.writerRuns)} (\u201c${network.writerError ?? ''}\u201d)`]),
+    ...(network.agentErrors === 0 ? [] : [`the Prover agent's calls failed ${times(network.agentErrors)} (\u201c${network.agentError ?? ''}\u201d)`]),
+    // The rest it stopped (the pause switch) wait in the details, unless nothing else says the network was down.
+    ...(network.writerRuns + network.agentErrors === 0 ? network.others : []),
+  ];
+  const down = span < MINUTE_MS ? 'the network dropped' : `the network was down for ${durationText(span)}`;
+  const files = lost.map((file) => file.file);
+  return {
+    text: `${down}${blips}: ${listOf(what)}`,
+    cost: files.length === 0 ? 'no file' : `${plural(files.length, 'file')}: ${files.join(', ')}`,
+    outcome: network.cameBack ? 'fixed: it came back' : 'not fixed: it was still down at the end',
+    timed: true,
+  };
+}
+
+/** `a`, `a and b`, `a, b and c`. */
+function listOf(items: readonly string[]): string {
+  return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1) ?? ''}`;
+}
+
+/** Several lines of one event cause, said as one. */
+const MANY_WORDS: Readonly<Record<string, (lines: number) => string>> = {
+  survey_cut_off: (lines) => `the survey cut ${String(lines)} files off part-way`,
+  watch_unreadable: (lines) => `watch mode could not read ${String(lines)} pull requests`,
+  gate_pending: (lines) => `the checks of ${String(lines)} pull requests had not finished within the wait`,
+  scout_repo: (lines) => `the Scout could not read ${String(lines)} repos`,
+  restart: (lines) => `the run stopped and picked up again ${String(lines)} times`,
+};
+
+/** The causes of what went wrong, one each, the costliest first: lost pull requests, then dollars, then how often. */
+function causesOf(problems: readonly Problem[], files: readonly FileFact[], network: NetworkFact | undefined): CauseFact[] {
+  const causes: CauseFact[] = [];
+  const byCause = new Map<string, FileFact[]>();
+  for (const file of files) {
+    const cause = fileCause(file);
+    if (cause !== undefined) byCause.set(cause, [...(byCause.get(cause) ?? []), file]);
+  }
+  if (network !== undefined && !byCause.has('network')) byCause.set('network', []);
+  for (const [kind, group] of byCause) {
+    const finished = group.map((file) => file.finishedAt ?? '').filter((at) => at !== '').sort((a, b) => a.localeCompare(b));
+    const first = kind === 'network' && network !== undefined ? network.from : (finished[0] ?? '');
+    const last = kind === 'network' && network !== undefined ? network.to : (finished.at(-1) ?? first);
+    const count = kind === 'network' && network !== undefined ? network.writerRuns + network.agentErrors + network.others.length : group.length;
+    causes.push({ kind, ...fileCauseWords(kind, group, network), files: group.map((file) => file.file), costUsd: sumUsd(group), count: Math.max(count, 1), first, last });
+  }
+  // The causes no file carries: the agents, the tools, the survey.
+  const lines = problems.filter((problem) => !problem.routine && !byCause.has(problem.cause));
+  for (const kind of [...new Set(lines.map((problem) => problem.cause))]) {
+    const own = lines.filter((problem) => problem.cause === kind);
+    const [head] = own;
+    if (head === undefined) continue;
+    const fixed = own.every((problem) => problem.outcome.startsWith('fixed'));
+    const outcome = (fixed ? head : (own.find((problem) => !problem.outcome.startsWith('fixed')) ?? head)).outcome;
+    const many = MANY_WORDS[kind];
+    const text = own.length === 1 ? head.text : many === undefined ? `${head.text} (and ${plural(own.length - 1, 'more like it')})` : many(own.length);
+    causes.push({
+      kind,
+      text,
+      cost: head.cost,
+      outcome,
+      files: [],
+      costUsd: 0,
+      count: own.reduce((sum, problem) => sum + problem.count, 0),
+      first: head.first,
+      last: own.map((problem) => problem.last).sort((a, b) => a.localeCompare(b)).at(-1) ?? head.last,
+      timed: kind === 'restart',
+    });
+  }
+  // A tie in files goes to the cause that struck more often (the network's every failed call counts).
+  return causes.sort((a, b) => tierOf(a.kind) - tierOf(b.kind) || b.files.length - a.files.length || b.count - a.count || b.costUsd - a.costUsd || a.first.localeCompare(b.first));
+}
+
+/** Plain words for each kind of routine work, from how often and on how many things. */
+const ROUTINE_WORDS: Readonly<Record<string, (count: number, lines: number) => string>> = {
+  survey_redone: (count, lines) => `the survey measured ${plural(count, 'interrupted part')} of ${plural(lines, 'file')} again`,
+  invalid_mutants: (count) => `Stryker planted ${plural(count, 'bug')} that would not compile; ${count === 1 ? 'it counts' : 'they count'} neither way`,
+  reaper: () => 'the run killed processes an earlier run had left behind',
+};
+
+/** The crew working as designed: hand-backs that ended in a pass, restarts that redid nothing, survey parts redone. */
+function routineOf(problems: readonly Problem[], files: readonly FileFact[], restarts: readonly RestartFact[], events: readonly NightEvent[]): RoutineFact[] {
+  const found: RoutineFact[] = [];
+  const passed = files.flatMap((file) => file.handbacks.filter((handback) => handback.fixed && !networkTask(file, handback.task)).map((handback) => ({ file, handback })));
+  if (passed.length > 0) {
+    const runs = passed.reduce((sum, item) => sum + item.handback.count, 0);
+    const usdTotal = passed.reduce((sum, item) => sum + item.handback.costUsd, 0);
+    const onFiles = new Set(passed.map((item) => item.file.file)).size;
+    found.push({
+      kind: 'handback_passed',
+      text: `${plural(passed.length, 'hand-back')} from the Prover${onFiles === passed.length ? '' : ` on ${plural(onFiles, 'file')}`} ended in a pass (${plural(runs, 'more Writer run')}${usdTotal > 0 ? `, $${usdTotal.toFixed(2)}` : ''})`,
+      count: passed.length,
+    });
+  }
+  const redone = num(events.findLast((event) => event.type === 'night.redone')?.data, 'count') ?? 0;
+  for (const restart of restarts) {
+    if (restart.stoppedAt === undefined || redone > 0 || restart.redoneStages.length > 0) continue;
+    const down = durationText(Math.max(0, Date.parse(restart.pickedUpAt) - Date.parse(restart.stoppedAt)));
+    const from = restart.step === undefined ? '' : ` from step ${String(restart.step)} of ${String(restart.steps)}`;
+    found.push({ kind: 'restart', text: `the restart at ${localTime(restart.stoppedAt)} redid nothing (${down} down, picked up${from})`, count: 1 });
+  }
+  for (const kind of Object.keys(ROUTINE_WORDS)) {
+    const own = problems.filter((problem) => problem.routine && problem.kind === kind);
+    if (own.length === 0) continue;
+    const count = own.reduce((sum, problem) => sum + problem.count, 0);
+    found.push({ kind, text: ROUTINE_WORDS[kind]?.(count, own.length) ?? kind, count });
+  }
+  return found;
 }
 
 // ---- the test-strength map ---------------------------------------------------------------------------------------
@@ -1346,26 +1922,34 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
     return buildFiles(events).map((build) => fileFact(build, runDir, options.decisions, sonar));
   });
   // A pull request whose gate is still pending holds its fix too: the report counts it, and says the gate is pending.
-  const fixed = files.filter((file) => FIXED_STATUSES.has(file.status));
+  // One whose gate failed at the last read holds no fix a person can merge: it is counted apart, and named.
+  const fixed = files.filter((file) => FIXED_STATUSES.has(file.status) && file.gate?.state !== 'failed');
+  const opened = files.filter((file) => file.prNumber !== undefined);
+  const failedGates = opened.filter((file) => file.gate?.state === 'failed');
   const repos = [...new Set([...events.filter((event) => event.type === 'scout.repo').map((event) => str(event.data, 'repo') ?? ''), ...files.map((file) => file.repo)])].filter(
     (repo) => repo !== '',
   );
   const waitingMutants = files.reduce((sum, file) => sum + file.waiting.filter((note) => note.decision?.status !== 'approved').length, 0);
   const notFixedFiles = files.filter((file) => !FIXED_STATUSES.has(file.status));
-  const prs = files.filter((file) => file.prNumber !== undefined && FIXED_STATUSES.has(file.status));
+  const prs = fixed.filter((file) => file.prNumber !== undefined);
+  const waitingFiles = files.filter((file) => file.waiting.some((note) => note.decision?.status !== 'approved')).length;
   const survey = part('survey', undefined, () => surveyOf(runDir, repos));
   const crewCommit = str(started?.data, 'commit');
   const kind = runKind(started, basename(runDir), events);
   const restarts = part<RestartFact[]>('restarts', [], () => restartsOf(events));
   const hours = part<HourFact[]>('hours', [], () => hoursOf(events, startAt, endAt));
   const problems = part<Problem[]>('problems', [], () => problemsOf(events, files, restarts));
+  const network = part<NetworkFact | undefined>('problems', undefined, () => networkFactOf(events, files));
+  const causes = part<CauseFact[]>('problems', [], () => causesOf(problems, files, network));
+  const routine = part<RoutineFact[]>('problems', [], () => routineOf(problems, files, restarts, events));
   const cost = part<CostFact>('cost', { tirionUsd: 0, writerRuns: 0, agentUsd: {}, agentCalls: {}, totalUsd: 0 }, () => costOf(events));
-  const proven = prs.filter((file) => file.before !== undefined && file.afterTests !== undefined);
+  // A file whose tests caught every planted bug before needs no new tests: its count after is its count before.
+  const afterOf = (file: FileFact): BreakCount | undefined => file.afterTests ?? (file.before !== undefined && file.before.caught === file.before.total ? file.before : undefined);
+  const proven = prs.filter((file) => file.before !== undefined && afterOf(file) !== undefined);
   const sum = (counts: (BreakCount | undefined)[]): BreakCount => ({
     caught: counts.reduce((total, count) => total + (count?.caught ?? 0), 0),
     total: counts.reduce((total, count) => total + (count?.total ?? 0), 0),
   });
-  const otherFiles = notFixedFiles.filter((file) => file.status !== 'awaiting_approval').length;
   return {
     run: basename(runDir),
     kind,
@@ -1384,17 +1968,25 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
     planted: events.filter((event) => event.type === 'breaker.result').reduce((total, event) => total + (num(event.data, 'total') ?? 0), 0),
     fixedIssues: fixed.reduce((total, file) => total + Math.max(file.issueKeys.length - file.notFixed, 0), 0),
     pullRequests: prs.length,
-    gatesPassed: prs.filter((file) => file.gate?.state === 'passed').length,
-    ...(proven.length === 0 ? {} : { testsBefore: sum(proven.map((file) => file.before)), testsAfter: sum(proven.map((file) => file.afterTests)) }),
+    openedPullRequests: opened.length,
+    gatesPassed: opened.filter((file) => file.gate?.state === 'passed').length,
+    gatesFailed: failedGates.map((file) => file.prNumber ?? 0),
+    waitingMutants,
+    waitingFiles,
+    ...(proven.length === 0 ? {} : { testsBefore: sum(proven.map((file) => file.before)), testsAfter: sum(proven.map(afterOf)) }),
     refusedFiles: notFixedFiles.length,
     files,
     problems,
+    causes,
+    routine,
+    ...(network === undefined ? {} : { network }),
     hours,
     hoursAllWorked: hours.filter(allWorked).length,
     ...(survey === undefined ? {} : { survey }),
     cost,
-    needsYouItems: prs.length + files.filter((file) => file.waiting.some((note) => note.decision?.status !== 'approved')).length + otherFiles,
-    needsYouMinutes: prs.length * REVIEW_MINUTES.pullRequest + waitingMutants * REVIEW_MINUTES.mutant + otherFiles * REVIEW_MINUTES.file,
+    // Only what needs a person: the pull requests to review, the planted bugs to decide on, the gates that fail.
+    needsYouItems: prs.length + waitingFiles + failedGates.length,
+    needsYouMinutes: prs.length * REVIEW_MINUTES.pullRequest + waitingMutants * REVIEW_MINUTES.mutant + failedGates.length * REVIEW_MINUTES.failedGate,
     ...(Object.keys(unknown).length === 0 ? {} : { unknown }),
   };
 }
