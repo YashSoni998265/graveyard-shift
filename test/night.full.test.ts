@@ -325,7 +325,7 @@ describe('watch mode in a night', () => {
     const log = readFileSync(join(s.runDir, 'night.log'), 'utf8');
     expect(log).toContain('src/pricing.ts: gate_pending');
     expect(log).toMatch(/watch +#7 \(src\/pricing\.ts\) at [0-9a-f]{7}: FAILED/);
-    expect(log).toMatch(/watch +pull request #7: the gate failed on [0-9a-f]{7}; handing 1 finding\(s\) back to Writer B/);
+    expect(log).toMatch(/watch +pull request #7: the gate failed on [0-9a-f]{7}; handing 1 finding back to Writer B/);
     expect(log).toMatch(/gatekeeper +pull request #7: hand-back 1 proven and pushed as [0-9a-f]{7}; watch mode reads its gate next/);
     expect(log).toContain('pull request #7 turned green: labelled graveyard:ready for a person to review and merge');
     expect(github.prLabels.get(7)).toEqual(['graveyard:ready']);

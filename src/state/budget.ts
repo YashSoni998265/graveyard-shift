@@ -111,11 +111,15 @@ export class NightBudget {
   }
 
   /** A ledger holding everything spent so far, which writes each call it settles to events.jsonl as `role`'s. */
-  ledger(role: Role = 'night', providerIds: readonly string[] = []): OmegaSpendBudgetLedger {
+  ledger(role: Role = 'night', providerIds: readonly string[] = [], limits: LedgerLimits = {}): OmegaSpendBudgetLedger {
     const usd = this.spentUsd();
     return createSpendBudgetLedger({
       id: this.options.id,
-      policy: { maxRunUsd: this.budgetUsd, priceTable: ledgerPriceTable(this.options.priceTable ?? PRICE_TABLE, providerIds) },
+      policy: {
+        maxRunUsd: this.budgetUsd,
+        priceTable: ledgerPriceTable(this.options.priceTable ?? PRICE_TABLE, providerIds),
+        ...(limits.reserveOutputTokens === undefined ? {} : { reserveOutputTokens: limits.reserveOutputTokens }),
+      },
       initialSpend: { inputTokens: 0, outputTokens: 0, totalTokens: 0, usd },
       onSettle: (settlement) => {
         const spend = settlement.chargedSpend;
@@ -131,9 +135,18 @@ export class NightBudget {
   }
 
   /** `provider`, charged to the night's ledger. */
-  budgeted(provider: ModelProvider, role: Role): ModelProvider {
-    return createSpendBudgetedModelProvider(provider, this.ledger(role, [provider.id]));
+  budgeted(provider: ModelProvider, role: Role, limits: LedgerLimits = {}): ModelProvider {
+    return createSpendBudgetedModelProvider(provider, this.ledger(role, [provider.id], limits));
   }
+}
+
+/** Per-call limits of a ledger. */
+export interface LedgerLimits {
+  /**
+   * The output tokens each call may use, reserved before it is sent and sent as its `max_tokens`. Unset: Omega's default
+   * of 1,024 for a model with no declared output limit, which cut the Prover agent's answers off in Run 2.
+   */
+  readonly reserveOutputTokens?: number;
 }
 
 export interface AgentModelOptions {

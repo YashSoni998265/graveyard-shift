@@ -9,9 +9,12 @@
 //      "waiting for review in #N", the crew never force-pushes, and watch mode looks after those pull requests;
 //   4. groups the rest by file and ranks the files by risk: cognitive complexity times the share of the file the tests
 //      do not cover, so complex, poorly tested code comes first;
-//   5. keeps the repo's first max_prs_per_night files.
-// Then it merges the repos into one ordered list (same ranking) and has the model (models.scout) write one
-// plain-English reason line per file. The model writes only that line; every choice above is made in code. The plan
+//   5. leaves out what earlier runs' records show cannot be proven (src/state/run-records.ts): files no test reaches,
+//      and issues on lines no mutant reaches; plan.md says so;
+//   6. keeps the repo's first max_prs_per_night files.
+// Then it merges the repos into one list in which the repos take turns, each repo's files in its own ranking (Run 2
+// ranked all 39 files together, and Hono's first file was #25 and cron-parser's #39), and has the model (models.scout)
+// write one plain-English reason line per file. The model writes only that line; every choice above is made in code. The plan
 // goes to plan.json (read by the file jobs) and plan.md (for people); the step returns only ids.
 import { writeFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
@@ -23,6 +26,7 @@ import { type NightBudget, anthropicModel } from '../state/budget.ts';
 import { NO_TRACING, type Tracing } from '../tracing.ts';
 import { CREW_BRANCH_PREFIX, type OpenPullRequest, filesInCrewPullRequests, filesTouchedByPeople, isCrewPullRequest } from '../tools/github.ts';
 import { isTestFile } from '../guards/diff-guard.ts';
+import { NO_RECORDS, type NoMutantsRecord, type NoTestsRecord, type RunRecords } from '../state/run-records.ts';
 import { type SonarIssue, issueFile, issueRange } from '../tools/issues.ts';
 import type { FileMeasures } from '../tools/sonarqube.ts';
 import { type PlanFile, waitingForApprovalText } from '../workflow/file-job.ts';
@@ -114,6 +118,16 @@ export interface ScoutPlan {
   readonly skipped: readonly SkippedIssue[];
   /** The crew's open pull requests from earlier runs. */
   readonly waiting?: readonly WaitingPullRequest[];
+  /** What earlier runs' records left out tonight. */
+  readonly fromRecords?: RecordsLeftOut;
+}
+
+/** The files and issues the Scout left out because earlier runs' records show they cannot be proven. */
+export interface RecordsLeftOut {
+  /** Files no test reaches, with the issues they had. */
+  readonly noTests: readonly (NoTestsRecord & { readonly issues: number })[];
+  /** Issues on lines no mutant reaches. */
+  readonly noMutants: readonly (NoMutantsRecord & { readonly key: string })[];
 }
 
 /** A file waiting for its rank and reason line. */
@@ -410,6 +424,7 @@ interface RepoResult {
   readonly waiting: WaitingPullRequest[];
   /** The repo's files for the mutation survey (every measured source file), not ranked yet. */
   readonly survey: Omit<SurveyFile, 'rank'>[];
+  readonly fromRecords: RecordsLeftOut;
 }
 
 /** `src/x.ts` for `./src/x.ts`. */
@@ -454,7 +469,70 @@ export async function leaveOutApprovals(filtered: FilteredIssues, target: ScoutT
   }
 }
 
-async function scoutRepo(target: ScoutTarget, sources: ScoutSources, log: NightLog, only?: string): Promise<RepoResult> {
+function rangeWords(range: { readonly startLine: number; readonly endLine: number }): string {
+  return range.startLine === range.endLine ? `line ${String(range.startLine)}` : `lines ${String(range.startLine)}-${String(range.endLine)}`;
+}
+
+/**
+ * Leaves out what earlier runs' records show cannot be proven: every issue of a file no test reaches (its file job gives
+ * up in seconds: Stryker finds no test), and each issue whose lines no mutant reaches (start-fix refuses the file:
+ * nothing to prove). Returns what it left out, for plan.md.
+ */
+export function leaveOutFromRecords(filtered: FilteredIssues, target: ScoutTarget, records: RunRecords, log: NightLog): RecordsLeftOut {
+  const { config } = target;
+  const prefix = folderPrefix(config.package_path);
+  const noTests: (NoTestsRecord & { issues: number })[] = [];
+  const noMutants: (NoMutantsRecord & { key: string })[] = [];
+  for (const [file, issues] of [...filtered.byFile]) {
+    const unreached = records.noTests.find((item) => item.repo === config.repo && item.file === file);
+    if (unreached !== undefined) {
+      filtered.byFile.delete(file);
+      const why = `no test reaches it (run ${unreached.run}: ${unreached.detail}): its file job would give up at once; a person adds a test first`;
+      for (const issue of issues) filtered.skipped.push({ repo: config.repo, key: issue.key, file: `${prefix}${file}`, why });
+      noTests.push({ ...unreached, issues: issues.length });
+      log.say('scout', `${file} (${config.repo}): ${why}: not planned`, { type: 'scout.no_tests', data: { repo: config.repo, file, run: unreached.run, issues: issues.length } });
+      continue;
+    }
+    const kept = issues.filter((issue) => {
+      const range = issueRange(issue);
+      if (range === undefined) return true;
+      const empty = records.noMutants.find((item) => item.repo === config.repo && item.file === file && item.range.startLine <= range.startLine && item.range.endLine >= range.endLine);
+      if (empty === undefined) return true;
+      const why = `no mutant reaches ${rangeWords(range)} (run ${empty.run}: ${empty.detail}): there is nothing to prove there`;
+      filtered.skipped.push({ repo: config.repo, key: issue.key, file: `${prefix}${file}`, why });
+      noMutants.push({ ...empty, key: issue.key });
+      log.say('scout', `${issue.key} in ${file} (${config.repo}): ${why}: left out`, { type: 'scout.no_mutants', data: { repo: config.repo, file, key: issue.key, run: empty.run } });
+      return false;
+    });
+    if (kept.length === 0) filtered.byFile.delete(file);
+    else filtered.byFile.set(file, kept);
+  }
+  return { noTests, noMutants };
+}
+
+/**
+ * The repos take turns: the first file of each repo (the repos in the order of their own first file), then the second
+ * of each, and so on; each repo's files stay in its own ranking.
+ */
+export function takeTurns<T extends RankedFile>(files: readonly T[]): T[] {
+  const byRepo = new Map<string, T[]>();
+  for (const item of [...files].sort(compareFiles)) {
+    const list = byRepo.get(item.repo) ?? [];
+    list.push(item);
+    byRepo.set(item.repo, list);
+  }
+  const queues = [...byRepo.values()];
+  const order: T[] = [];
+  for (let round = 0; order.length < files.length; round += 1) {
+    for (const queue of queues) {
+      const item = queue[round];
+      if (item !== undefined) order.push(item);
+    }
+  }
+  return order;
+}
+
+async function scoutRepo(target: ScoutTarget, sources: ScoutSources, log: NightLog, only?: string, records: RunRecords = NO_RECORDS): Promise<RepoResult> {
   const { config } = target;
   const base = { repo: config.repo, project: config.sonarqube_project, configPath: target.configPath };
   try {
@@ -471,6 +549,7 @@ async function scoutRepo(target: ScoutTarget, sources: ScoutSources, log: NightL
     }
     const filtered = filterIssues(issues, config, touched, filesInCrewPullRequests(prs));
     if (!config.survey_only) await leaveOutApprovals(filtered, target, sources, log);
+    const fromRecords = config.survey_only ? { noTests: [], noMutants: [] } : leaveOutFromRecords(filtered, target, records, log);
     const measures = await sources.fileMeasures(config.sonarqube_project);
     const issueCounts = new Map<string, number>();
     for (const issue of issues) {
@@ -506,11 +585,19 @@ async function scoutRepo(target: ScoutTarget, sources: ScoutSources, log: NightL
         `${plural(capped.kept.length, 'file')} kept (max_prs_per_night ${String(config.max_prs_per_night)}), ${plural(skipped.length, 'issue')} left out`,
       { type: 'scout.repo', data: { ...summary } },
     );
-    return { target, summary, files: capped.kept, skipped, survey, waiting };
+    return { target, summary, files: capped.kept, skipped, survey, waiting, fromRecords };
   } catch (error) {
     const why = errorText(error);
     log.say('scout', `${config.repo}: left out tonight: ${why}`, { type: 'scout.repo_failed', data: { ...base, error: why } });
-    return { target, summary: { ...base, openIssues: 0, files: 0, skipped: 0, openPrsByPeople: 0, coverageMeasured: false, error: why }, files: [], skipped: [], survey: [], waiting: [] };
+    return {
+      target,
+      summary: { ...base, openIssues: 0, files: 0, skipped: 0, openPrsByPeople: 0, coverageMeasured: false, error: why },
+      files: [],
+      skipped: [],
+      survey: [],
+      waiting: [],
+      fromRecords: { noTests: [], noMutants: [] },
+    };
   }
 }
 
@@ -566,6 +653,23 @@ export function renderPlan(plan: ScoutPlan, title: string): string {
     lines.push('', `## Waiting for review (${plural(waiting.length, 'pull request')} from earlier runs; watch mode checks them every 15 min)`, '');
     for (const pr of waiting) lines.push(`- #${String(pr.prNumber)} ${pr.repo.replace(/^github\.com\//, '')}: ${pr.file} (${pr.branch})`);
   }
+  const records = plan.fromRecords;
+  const repos = new Set(plan.repos.map((repo) => repo.repo));
+  if (records !== undefined && (records.noTests.length > 0 || records.noMutants.length > 0)) {
+    lines.push('', "## Left out from earlier runs' records", '');
+    if (repos.size > 1) lines.push('The files take turns between the repos, each repo\'s files in its own ranking.', '');
+    if (records.noTests.length > 0) {
+      lines.push(`No test reaches these files, so their file jobs would give up at once (a person adds a test first): ${plural(records.noTests.length, 'file')}.`, '');
+      for (const item of records.noTests) lines.push(`- ${item.repo.replace(/^github\.com\//, '')}: ${item.file}: ${plural(item.issues, 'issue')}; run ${item.run}: ${item.detail}`);
+      lines.push('');
+    }
+    if (records.noMutants.length > 0) {
+      lines.push(`No mutant reaches these issues' lines, so there is nothing to prove there: ${plural(records.noMutants.length, 'issue')}.`, '');
+      for (const item of records.noMutants) lines.push(`- ${cell(item.key)} in ${item.repo.replace(/^github\.com\//, '')}: ${item.file} ${rangeWords(item.range)}; run ${item.run}: ${item.detail}`);
+    }
+  } else if (repos.size > 1) {
+    lines.push('', 'The files take turns between the repos, each repo\'s files in its own ranking.');
+  }
   lines.push('', `## Left out (${String(plan.skipped.length)} issues)`, '');
   for (const skip of plan.skipped) lines.push(`- ${cell(skip.key)} in ${skip.repo.replace(/^github\.com\//, '')}: ${skip.file}: ${skip.why}`);
   return `${lines.join('\n')}\n`;
@@ -581,6 +685,8 @@ export interface ScoutOptions {
   readonly only?: string;
   /** Rank the mutation survey's files too (survey-plan.json). */
   readonly survey?: boolean;
+  /** What earlier runs learned: files no test reaches and lines no mutant reaches are left out. */
+  readonly records?: RunRecords;
 }
 
 /** `--only` on the survey: the one file, by its path in the package folder or the repo. */
@@ -593,19 +699,16 @@ function surveyOnly(files: readonly Omit<SurveyFile, 'rank'>[], only: string, pr
 export async function scout(options: ScoutOptions): Promise<{ planPath: string; plan: ScoutPlan; surveyPath?: string; survey?: SurveyFile[] }> {
   const { log } = options;
   const results: RepoResult[] = [];
-  for (const target of options.targets) results.push(await scoutRepo(target, options.sources, log, options.only));
+  for (const target of options.targets) results.push(await scoutRepo(target, options.sources, log, options.only, options.records));
 
   const reasons = new Map<string, string>();
   for (const result of results) {
     for (const [id, line] of await reasonsFor(result, options.sources, log)) reasons.set(id, line);
   }
-  const files: ScoutPlanFile[] = results
-    .flatMap((result) => result.files)
-    .sort(compareFiles)
-    .map((item, index) => {
-      const reason = reasons.get(item.fileId);
-      return { ...item, rank: index + 1, reason: reason ?? fallbackReason(item), reasonBy: reason === undefined ? 'code' : 'model' };
-    });
+  const files: ScoutPlanFile[] = takeTurns(results.flatMap((result) => result.files)).map((item, index) => {
+    const reason = reasons.get(item.fileId);
+    return { ...item, rank: index + 1, reason: reason ?? fallbackReason(item), reasonBy: reason === undefined ? 'code' : 'model' };
+  });
   const plan: ScoutPlan = {
     source: 'sonarqube',
     dryRun: options.dryRun,
@@ -613,6 +716,7 @@ export async function scout(options: ScoutOptions): Promise<{ planPath: string; 
     files,
     skipped: results.flatMap((result) => result.skipped),
     waiting: results.flatMap((result) => result.waiting),
+    fromRecords: { noTests: results.flatMap((result) => result.fromRecords.noTests), noMutants: results.flatMap((result) => result.fromRecords.noMutants) },
   };
   const planPath = join(options.runDir, PLAN_FILE);
   writeFileSync(planPath, `${JSON.stringify(plan, null, 2)}\n`);

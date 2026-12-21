@@ -7,7 +7,8 @@
 //   3. Wait for the checks on the head commit (`commits/<sha>/check-runs`, at most 20 minutes; then "gate pending").
 //      The base branch's protection names the required ones. Then read the PR's quality gate and issues from SonarQube.
 //   4. A failing gate goes back to the Writer with the failed checks, conditions and issues (the file's one budget of
-//      2 hand-backs, shared with the Prover; decision 9). A proven answer is a new commit ("address SonarQube findings"),
+//      2 hand-backs, shared with the Prover; decision 9): surviving mutants to Writer A, whose fix is a test, and
+//      every other finding to Writer B. A proven answer is a new commit ("address SonarQube findings"),
 //      pushed on top. Back to 3.
 //   5. Green: add the label `graveyard:ready`, creating it when the repo lacks it. Never merges.
 //
@@ -26,6 +27,7 @@ import { type QualityGate, type SonarQubeClient, describeCondition } from '../to
 import { type LineRange, formatRange, mergeRanges } from '../tools/source.ts';
 import type { Mutant } from '../tools/stryker.ts';
 import { commandWithEnv } from '../tools/tests.ts';
+import { ENGINE_ID, RULE_ID } from '../tools/stryker-to-sonar.ts';
 
 export const READY_LABEL = 'graveyard:ready';
 export const READY_LABEL_COLOR = '2ea043';
@@ -112,13 +114,62 @@ export function gateReasons(reading: GateReading): string[] {
   for (const condition of reading.gate?.conditions ?? []) {
     if (condition.status === 'ERROR') reasons.push(`SonarQube's quality gate: ${describeCondition(condition)}`);
   }
-  for (const issue of reading.issues) {
+  return capReasons([...reasons, ...issueReasons(reading.issues)]);
+}
+
+function issueReasons(issues: readonly SonarIssue[]): string[] {
+  return issues.map((issue) => {
     const range = issueRange(issue);
     const where = range === undefined ? '' : ` on line ${formatRange(range)}`;
-    reasons.push(`SonarQube issue ${issue.key} (${issue.rule})${where} of ${issue.component.slice(issue.component.indexOf(':') + 1)}: ${issue.message}`);
-  }
+    return `SonarQube issue ${issue.key} (${issue.rule})${where} of ${issue.component.slice(issue.component.indexOf(':') + 1)}: ${issue.message}`;
+  });
+}
+
+function capReasons(reasons: readonly string[]): string[] {
   if (reasons.length > MAX_REASONS) return [...reasons.slice(0, MAX_REASONS), `… and ${String(reasons.length - MAX_REASONS)} more`];
-  return reasons;
+  return [...reasons];
+}
+
+/** The rule of the issues the target's CI files for the mutants a pull request's tests miss (src/tools/stryker-to-sonar.ts). */
+export const SURVIVING_MUTANT_RULE = `external_${ENGINE_ID}:${RULE_ID}`;
+
+/** A planted bug the tests miss, as SonarQube shows it: only a new test fixes it, never a change to the file. */
+export function isSurvivingMutant(issue: Pick<SonarIssue, 'rule'>): boolean {
+  return issue.rule === SURVIVING_MUTANT_RULE;
+}
+
+/** A failing gate's findings, by the Writer that can act on them. */
+export interface GateFindings {
+  /** Surviving mutants (and, when they are all there is, the checks and conditions they fail): Writer A's tests. */
+  readonly tests: { readonly reasons: readonly string[]; readonly ranges: readonly LineRange[] };
+  /** Every other finding: Writer B's fix. */
+  readonly fix: readonly string[];
+}
+
+/**
+ * Splits a failing gate's findings between the Writers. Writer B may change only the file, so a surviving mutant goes to
+ * Writer A, whose fix is a test (Run 2: Actual's pull request #3 failed on one surviving mutant, and Writer B could do
+ * nothing). The failed checks and gate conditions go with the other issues when there are any; when the surviving
+ * mutants are all SonarQube found, they are why the checks failed, and go to Writer A with them.
+ */
+export function splitFindings(reading: GateReading): GateFindings {
+  const mutants = reading.issues.filter(isSurvivingMutant);
+  const others = reading.issues.filter((issue) => !isSurvivingMutant(issue));
+  const general = gateReasons({ ...reading, issues: [] });
+  const ranges = mergeRanges(mutants.flatMap((issue) => issueRange(issue) ?? []));
+  if (mutants.length === 0) return { tests: { reasons: [], ranges: [] }, fix: gateReasons(reading) };
+  const tests = issueReasons(mutants);
+  if (others.length === 0) return { tests: { reasons: capReasons([...general, ...tests]), ranges }, fix: [] };
+  return { tests: { reasons: tests, ranges }, fix: gateReasons({ ...reading, issues: others }) };
+}
+
+/** `Writer A (tests)`, `Writer B` or both, for a log line. */
+export function describeFindings(findings: GateFindings): string {
+  const parts = [
+    ...(findings.tests.reasons.length === 0 ? [] : [`${plural(findings.tests.reasons.length, 'finding')} back to Writer A (surviving mutants: the fix is a test)`]),
+    ...(findings.fix.length === 0 ? [] : [`${plural(findings.fix.length, 'finding')} back to Writer B`]),
+  ];
+  return parts.join(' and ') || 'no findings';
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -430,6 +481,8 @@ export interface GateHandback {
   readonly attempt: number;
   readonly prNumber: number;
   readonly reasons: readonly string[];
+  /** The same findings split by Writer (`splitFindings`); absent: all of `reasons` go to Writer B. */
+  readonly findings?: GateFindings;
 }
 
 export interface HandbackResult {
@@ -438,6 +491,15 @@ export interface HandbackResult {
   readonly commit?: string;
   /** Why it did not pass. */
   readonly reasons?: readonly string[];
+  /** The Writer whose part was not proven. */
+  readonly task?: 'A' | 'B';
+}
+
+/** The findings for the next try after a hand-back was not proven: the Prover's reasons go to the Writer that failed. */
+export function withProverReasons(findings: GateFindings, answer: HandbackResult): GateFindings {
+  const reasons = answer.reasons ?? [];
+  if (answer.task === 'A') return { ...findings, tests: { ...findings.tests, reasons: [...reasons, ...findings.tests.reasons] } };
+  return { ...findings, fix: [...reasons, ...findings.fix] };
 }
 
 export interface GatekeeperInput {
@@ -536,6 +598,7 @@ class Gatekeeper {
         return { ...base, status: 'pr_ready' };
       }
       let reasons = gateReasons(reading);
+      let findings = splitFindings(reading);
       let next: string | undefined;
       while (next === undefined) {
         if (handbacks >= this.input.handbacksLeft) {
@@ -544,14 +607,19 @@ class Gatekeeper {
           return { ...base, handbacks, status: 'gate_failed', reason };
         }
         handbacks += 1;
-        this.say(`pull request #${String(pr.number)}: the gate failed; handing ${plural(reasons.length, 'finding')} back to the Writer (hand-back ${String(handbacks)})`, 'gatekeeper.handback', {
+        this.say(`pull request #${String(pr.number)}: the gate failed; handing ${describeFindings(findings)} (hand-back ${String(handbacks)})`, 'gatekeeper.handback', {
           prNumber: pr.number,
           attempt: handbacks,
           reasons: [...reasons],
+          tests: [...findings.tests.reasons],
+          fix: [...findings.fix],
         });
-        const answer = await this.input.handBack({ attempt: handbacks, prNumber: pr.number, reasons });
+        const answer = await this.input.handBack({ attempt: handbacks, prNumber: pr.number, reasons, findings });
         if (answer.passed && answer.commit !== undefined) next = answer.commit;
-        else reasons = [...(answer.reasons ?? []), ...gateReasons(reading)];
+        else {
+          reasons = [...(answer.reasons ?? []), ...gateReasons(reading)];
+          findings = withProverReasons(splitFindings(reading), answer);
+        }
       }
       head = next;
       await this.push(head);

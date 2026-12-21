@@ -8,9 +8,9 @@
 //
 // Everything goes into state/plug-test/ (git-ignored): the night's state, its log (runs/practice/night.log), its work
 // folder, and effects.jsonl, one line per fake call, which shows that nothing ran twice. A start after a finished plug
-// test starts a new one. Omega's warning that tool calls re-run on resume without a durable tool journal is shown, not
-// hidden: the line after it says that the crew's own journal keeps finished steps from running again, and the last line
-// counts any repeats to show it.
+// test starts a new one. The night runs with Omega's durable tool journal (state/nights/<threadId>/tool-journal.sqlite),
+// so Omega no longer warns that tool calls re-run on resume; should any warning still come, it is shown, not hidden.
+// The last line counts any repeats.
 import { existsSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +30,7 @@ export const PLUG_USAGE = 'usage: npm run plug-test [-- --seconds <countdown, 1-
 export const JOURNAL_WARNING_CODE = 'OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT';
 /** The one line printed right after that warning. */
 export const JOURNAL_WARNING_NOTE =
-  "plug test: that warning is Omega's own, shown on purpose: the crew's own journal keeps finished steps from running again, and the last line counts any repeats.";
+  "plug test: that warning is Omega's own, shown on purpose: the night should run with Omega's tool journal, and the crew's own journal keeps finished steps from running again; the last line counts any repeats.";
 
 /** A process warning as the plug test prints it: Node's own words, then the note after Omega's tool-journal warning. */
 export function warningLines(warning: Error & { readonly code?: string }): string[] {

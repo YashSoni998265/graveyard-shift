@@ -9,7 +9,10 @@
 //   After every Writer run the target's own formatter (format_command) formats the files it changed, before the
 //   Prover's checks and the commit; the Prover fails files it still changes.
 //   5. The Gatekeeper: push, one pull request, the checks and SonarQube's gate on its head commit, hand-backs of a
-//      failing gate to Writer B (each a journaled stage with its own commit), and the label graveyard:ready.
+//      failing gate (each a journaled stage with its own commits: surviving mutants to Writer A, whose fix is a test,
+//      the other findings to Writer B), and the label graveyard:ready.
+//   A Writer run or a stage that fails because the network is down waits for it (src/workflow/network.ts) and runs
+//   again, without using up the file's tries.
 //      Practice mode has no pull request, no push and no gate, and says so.
 //
 // A file has one budget of 2 hand-backs (MAX_HANDBACKS, decision 9), shared by the Prover's tasks A and B and the
@@ -18,7 +21,7 @@
 // Each stage is journaled (decision 3) and saves its details under runs/<date>/files/<fileId>/; the item's return
 // value holds only the status. A resume resets the file's branch to its last journaled commit (decision 20) and
 // skips the stages that finished.
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { type ImplementationTest, crewImplementationTests, titlePattern } from '../guards/behaviour-tests.ts';
 import { checkClaims } from '../guards/claims.ts';
@@ -27,6 +30,7 @@ import { type StartFixDecision, checkStartFix } from '../guards/start-fix.ts';
 import type { JsonObject, NightLog } from '../log.ts';
 import { type BreakFileOptions, type BreakResult, breakFile } from '../roles/breaker.ts';
 import {
+  type GateFindings,
   type GateHandback,
   type GatekeeperInput,
   type GatekeeperResult,
@@ -62,6 +66,7 @@ import { commandWithEnv, runTestsRepeatedly } from '../tools/tests.ts';
 import { type EnvSettings, minimalEnv } from '../tools/process.ts';
 import { type Pause, NO_PAUSE } from './drill.ts';
 import type { StageCheck } from './clock.ts';
+import { type NetworkGuard, networkError } from './network.ts';
 
 /** fixed: proven and committed (practice mode: no pull request); pr_ready: its pull request is green and labelled;
  * gate_pending: its pull request's checks had not finished after 20 minutes; refused: nothing to prove;
@@ -180,9 +185,20 @@ export interface FileJobInput {
   readonly repo?: string;
   readonly now?: () => Date;
   readonly deps?: Partial<FileJobDeps>;
+  /**
+   * The night's network wait: a Writer run or a stage that fails because the network is down waits for it and runs
+   * again, without using up the file's tries. Absent: no wait (a failure stands).
+   */
+  readonly network?: NetworkGuard;
 }
 
 const MAX_REASON_CHARS = 300;
+
+/** The network error a Writer run failed on (Tirion's stderr names it: `host not found`), or undefined. */
+export function writerNetworkError(run: Pick<WriterRun, 'status' | 'attempts'>): string | undefined {
+  if (run.status === 'succeeded') return undefined;
+  return networkError(run.attempts.map((attempt) => attempt.stderrTail).join('\n'));
+}
 
 /** Ends the file early when the clock or the budget says stop. */
 class StopFile extends Error {
@@ -217,6 +233,15 @@ function result(fileId: string, status: FileJobStatus, reason?: string, prNumber
 
 function writeJson(path: string, value: unknown): void {
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
+}
+
+/** Keeps a Writer run that could not reach the network as `writer-<label>.offline-<n>`, so its run again starts clean. */
+function keepOfflineRun(outDir: string, label: string, offline: number): void {
+  const dir = join(outDir, `writer-${label}`);
+  if (!existsSync(dir)) return;
+  let n = offline;
+  while (existsSync(`${dir}.offline-${String(n)}`)) n += 1;
+  renameSync(dir, `${dir}.offline-${String(n)}`);
 }
 
 /** A start-fix decision saved by `decide`. */
@@ -306,6 +331,11 @@ class FileRun {
     }
   }
 
+  /** Back to the file's last journaled commit, with no uncommitted work: where a stage starts after a crash. */
+  private async resetToLastCommit(): Promise<void> {
+    await resetBranch(this.input.workDir, fileBranch(this.fileId), this.journal.lastCommit() ?? this.input.baseSha);
+  }
+
   private finish(outcome: FileJobResult): FileJobResult {
     this.journal.begin('result');
     this.journal.finish('result', outcome);
@@ -325,7 +355,10 @@ class FileRun {
     if (this.journal.begin(name).interrupted) {
       this.say(`redoing ${this.file} ${name}: a crash cut it off before it finished`, 'file.stage_redone', { stage: name });
     }
-    const data = await work();
+    const network = this.input.network;
+    // A stage that throws because the network is down (gh, git push, SonarQube) runs again once it is back, from the
+    // file's last journaled commit, as after a crash.
+    const data = network === undefined ? await work() : await network.retry(`${this.file} ${name}`, work, () => this.resetToLastCommit());
     this.journal.finish(name, data);
     await this.pause(`${this.file} ${name}`);
     return data;
@@ -471,16 +504,35 @@ class FileRun {
     };
   }
 
-  /** One gate hand-back to Writer B, proven by Prover B and committed on top: a journaled stage of its own. */
+  /** The newest Tirion session of Writer A on this file: task A's, the replacement's, or a gate hand-back's tests. */
+  private lastSessionIdA(): string | undefined {
+    let session: string | undefined;
+    for (const stage of this.journal.finishedStages()) session = text(this.journal.finished(stage) ?? {}, 'sessionIdA') ?? session;
+    return session;
+  }
+
+  /**
+   * One gate hand-back, a journaled stage of its own: the surviving mutants SonarQube found go to Writer A, proven by
+   * Prover A (their fix is a test: Writer B may change only the file), and every other finding to Writer B, proven by
+   * Prover B. Each proven part is committed on top.
+   */
   private async gateHandback(context: GateContext, request: GateHandback, number: number): Promise<HandbackResult> {
+    const findings = request.findings ?? { tests: { reasons: [], ranges: [] }, fix: request.reasons };
     const data = await this.stage(`gate-handback-${String(number)}`, async () => {
+      const gate = { sonarProject: context.sonarProject, pullRequest: String(request.prNumber) };
+      let tests: JsonObject = {};
+      if (findings.tests.reasons.length > 0) {
+        tests = await this.gateTests(findings.tests, gate, number);
+        if (tests.passed !== true) return { ...tests, handbacks: 1, task: 'A' };
+        if (findings.fix.length === 0) return { ...tests, handbacks: 1 };
+      }
       const sessionId = this.lastSessionId();
       const prompt = handbackPrompt({
         task: 'B',
         file: this.file,
         attempt: Math.min(this.handbacksUsed() + 1, MAX_HANDBACKS),
-        reasons: request.reasons,
-        gate: { sonarProject: context.sonarProject, pullRequest: String(request.prNumber) },
+        reasons: findings.fix,
+        gate,
       });
       const run = await this.writerRun({
         task: 'B',
@@ -494,13 +546,58 @@ class FileRun {
         ...(sessionId === undefined ? {} : { resumeSessionId: sessionId }),
       });
       const verdict = await this.deps.proveTaskB(this.proverInput(`mutants-g-${String(number)}`));
-      const extra: JsonObject = { handbacks: 1, ...(run.sessionId === undefined ? {} : { sessionId: run.sessionId }) };
+      const extra: JsonObject = {
+        handbacks: 1,
+        task: 'B',
+        ...(run.sessionId === undefined ? {} : { sessionId: run.sessionId }),
+        ...(text(tests, 'sessionIdA') === undefined ? {} : { sessionIdA: text(tests, 'sessionIdA') as string }),
+      };
       const message = `fix(${this.file}): address SonarQube findings on pull request #${String(request.prNumber)}`;
-      return this.settle('B', verdict, message, extra, `gate-handback-${String(number)}.diff`);
+      const settled = await this.settle('B', verdict, message, extra, `gate-handback-${String(number)}.diff`);
+      // Writer A's proven tests stay committed when Writer B's part fails: the journal's last commit says so.
+      const testsCommit = text(tests, 'commit');
+      return settled.passed !== true && testsCommit !== undefined ? { ...settled, commit: testsCommit } : settled;
     });
     const commit = text(data, 'commit');
+    const task = text(data, 'task') === 'A' ? 'A' : 'B';
     if (data.passed === true && commit !== undefined) return { passed: true, commit };
-    return { passed: false, reasons: [text(data, 'reason') ?? 'the hand-back was not proven'] };
+    return { passed: false, task, reasons: [text(data, 'reason') ?? 'the hand-back was not proven'] };
+  }
+
+  /**
+   * Writer A on the surviving mutants a failed gate named: Stryker breaks their lines here first, so Prover A knows the
+   * mutants each new test must catch; Writer A resumes its own session when the file has one (else a new one, with task
+   * A's prompt), and may change only test files.
+   */
+  private async gateTests(tests: GateFindings['tests'], gate: { sonarProject: string; pullRequest: string }, number: number): Promise<JsonObject> {
+    const { settings } = this.input;
+    const ranges = tests.ranges;
+    const before = ranges.length === 0 ? [] : (await this.deps.breakFile({ ...this.breakOptions(), ranges, label: `mutants-t-${String(number)}-before` })).mutants;
+    const survivors = before.filter((mutant) => mutant.verdict === 'not_caught');
+    const sessionId = this.lastSessionIdA();
+    const prompt =
+      sessionId === undefined && survivors.length > 0
+        ? taskAPrompt({ file: this.file, packagePath: settings.packagePath, ranges, mutants: survivors, testCommand: commandWithEnv(settings.testCommand, settings.env), maxTestLines: settings.maxTestLinesPerFile })
+        : handbackPrompt({ task: 'A', file: this.file, attempt: Math.min(this.handbacksUsed() + 1, MAX_HANDBACKS), reasons: tests.reasons, gate });
+    this.say(
+      `${this.file}: SonarQube's gate on pull request #${gate.pullRequest} found surviving mutants on line ${ranges.map(formatRange).join(', ') || '?'}; Writer A writes the tests that catch them (${String(survivors.length)} still survive here)`,
+      'file.gate_tests',
+      { prNumber: Number(gate.pullRequest), survivors: survivors.map((mutant) => mutant.key) },
+    );
+    const run = await this.writerRun({
+      task: 'A',
+      file: this.file,
+      workDir: this.input.workDir,
+      outDir: this.outDir,
+      model: settings.writerModel,
+      log: this.input.log,
+      prompt,
+      label: `t-${String(number)}`,
+      ...(sessionId === undefined ? {} : { resumeSessionId: sessionId }),
+    });
+    const verdict = await this.deps.proveTaskA({ ...this.proverInput(`mutants-t-${String(number)}`), ranges, survivors, ...writerSummary(run) });
+    const message = `test(${this.file}): catch the surviving mutants SonarQube found on pull request #${gate.pullRequest}`;
+    return this.settle('A', verdict, message, run.sessionId === undefined ? {} : { sessionIdA: run.sessionId }, `gate-handback-${String(number)}-tests.diff`);
   }
 
   private breakOptions(): Omit<BreakFileOptions, 'ranges' | 'label'> {
@@ -593,7 +690,17 @@ class FileRun {
    * the code as the project's team would write it. A formatter that fails is logged; the Prover's format check fails it.
    */
   private async writerRun(options: WriterRunOptions): Promise<WriterRun> {
-    const run = await this.deps.runWriter(options);
+    let run = await this.deps.runWriter(options);
+    // Tirion could not start because the network is down: the same run again once it is back, not a hand-back. The
+    // failed run's folder is kept beside it (`writer-<label>.offline-<n>`) for the morning report.
+    for (let offline = 1; ; offline += 1) {
+      const error = writerNetworkError(run);
+      const network = this.input.network;
+      if (error === undefined || network === undefined) break;
+      if (!(await network.waitForNetwork(`${this.file}: Writer ${options.task} (${options.label})`, error))) break;
+      keepOfflineRun(options.outDir, options.label, offline);
+      run = await this.deps.runWriter(options);
+    }
     const command = this.input.settings.formatCommand;
     if (command !== undefined) await this.formatChanges(options, command);
     return run;
@@ -666,7 +773,7 @@ class FileRun {
       testCommand: commandWithEnv(settings.testCommand, settings.env),
       maxTestLines: settings.maxTestLinesPerFile,
     });
-    const { verdict, handbacks } = await this.writerLoop('A', prompt, (attempt, run) =>
+    const { verdict, handbacks, sessionId } = await this.writerLoop('A', prompt, (attempt, run) =>
       this.deps.proveTaskA({ ...this.proverInput(`mutants-${String(attempt + 1)}`), ranges: decision.ranges, survivors: decision.notCaught, ...writerSummary(run) }),
     );
     const waiting = verdict.passed ? 0 : await this.fileForTheMorning(decision.notCaught, verdict.breakResult?.mutants, verdict.mutantReasons);
@@ -677,6 +784,7 @@ class FileRun {
     const count = String(decision.notCaught.length);
     return this.settle('A', verdict, `test(${this.file}): catch ${count} surviving mutants`, {
       handbacks,
+      ...(sessionId === undefined ? {} : { sessionIdA: sessionId }),
       ...(waiting > 0 ? { waiting } : {}),
       ...(mutantsPath === undefined ? {} : { mutantsPath }),
     });
@@ -731,7 +839,11 @@ class FileRun {
     await resetBranch(this.input.workDir, fileBranch(this.fileId), commit);
     const number = this.journal.finishedStages().filter((stage) => stage.startsWith('gate-handback-')).length + 1;
     try {
-      const answer = await this.gateHandback(context, { attempt: number, prNumber: request.prNumber, reasons: request.reasons }, number);
+      const answer = await this.gateHandback(
+        context,
+        { attempt: number, prNumber: request.prNumber, reasons: request.reasons, ...(request.findings === undefined ? {} : { findings: request.findings }) },
+        number,
+      );
       if (!answer.passed || answer.commit === undefined) return { status: 'not_proven', reason: (answer.reasons ?? []).join('; ') || 'not proven' };
       await pushOnce({ workDir: this.input.workDir, branch: fileBranch(this.fileId), fileId: this.fileId, journal: context.journal, ...(context.gitEnv === undefined ? {} : { gitEnv: context.gitEnv }) }, answer.commit);
       this.input.log.say('gatekeeper', `pull request #${String(request.prNumber)}: hand-back ${String(number)} proven and pushed as ${answer.commit.slice(0, 7)}; watch mode reads its gate next`, {
@@ -869,6 +981,8 @@ export interface WatchHandbackResult {
 export interface WatchHandbackRequest {
   readonly prNumber: number;
   readonly reasons: readonly string[];
+  /** The findings split by Writer: surviving mutants to Writer A, the rest to Writer B. Absent: all to Writer B. */
+  readonly findings?: GateFindings;
   /** The pull request's head on GitHub, for one opened by an earlier run: fetched and built on. */
   readonly headSha?: string;
 }

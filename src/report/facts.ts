@@ -1466,6 +1466,8 @@ const NETWORK_PRONE: Readonly<Record<string, string>> = {
   'scout.reasons_failed': 'the Scout agent could not write its reasons',
   'watch.pr': 'watch mode could not read a pull request',
   'survey.error': 'the survey hit an error',
+  'network.wait': 'the crew waited for the network (no tries used)',
+  'network.still_down': 'the network was still down after the wait',
 };
 
 function problemsOf(events: readonly NightEvent[], files: readonly FileFact[], restarts: readonly RestartFact[]): Problem[] {
@@ -1528,6 +1530,8 @@ function networkFactOf(events: readonly NightEvent[], files: readonly FileFact[]
     if (event.type === 'prover.agent_unavailable') errors.push({ at: Date.parse(event.at), source: 'agent', error });
     const what = NETWORK_PRONE[event.type];
     if (what !== undefined) errors.push({ at: Date.parse(event.at), source: 'other', error, what });
+    // The end of a wait: it closes the drop, and is no problem of its own.
+    else if (event.type === 'network.back') errors.push({ at: Date.parse(event.at), source: 'other', error });
   }
   if (errors.length === 0) return undefined;
   const drops = dropsOf(errors);
@@ -1536,7 +1540,7 @@ function networkFactOf(events: readonly NightEvent[], files: readonly FileFact[]
   const to = longest.at(-1)?.at ?? from;
   const of = (source: Drop['source']): Drop[] => errors.filter((error) => error.source === source);
   const others = new Map<string, number>();
-  for (const error of of('other')) others.set(error.what ?? '', (others.get(error.what ?? '') ?? 0) + 1);
+  for (const error of of('other')) if (error.what !== undefined) others.set(error.what, (others.get(error.what) ?? 0) + 1);
   const writer = of('writer');
   const agent = of('agent');
   // The longest drop's own words: a short drop may have said something else, and says it with its time.
