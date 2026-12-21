@@ -129,7 +129,8 @@ describe('a practice night', () => {
     expect(existsSync(join(runDir, 'plan.json'))).toBe(true);
     // The morning report comes after the night's own last lines, from the same records.
     const report = readFileSync(join(runDir, 'morning-report.md'), 'utf8');
-    expect(report).toMatch(/^# Morning report: practice\n\n> I fixed 3 SonarQube issues, and \d+ things? needs? you, about \d+ minutes\.\n/);
+    // The refused file had nothing to prove: no to-do for a person, and practice opens no pull request to review.
+    expect(report).toMatch(/^# Morning report: practice\n\n> I fixed 3 SonarQube issues, and nothing needs you\.\n/);
     expect(report).toContain('- Fixed 3 SonarQube issues, with no pull requests (practice mode opens none).');
     expect(log).toMatch(/reporter +morning report written: \S+morning-report\.md \(facts-only wording \(the Reporter agent was not asked \(--no-model\)\)\); not posted: posting is off/);
     expect(readFileSync(join(runDir, 'morning-report-short.md'), 'utf8')).toMatch(/^\*\*Morning report practice\*\* /);

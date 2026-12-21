@@ -5,7 +5,20 @@
 // facts-only sentences. The page is for a busy person: the headline and a summary of at most 6 lines come first, plain
 // words throughout, and the long lists (each planted bug, each raw message, each issue) wait inside <details> blocks.
 import { durationText, hhmm } from '../workflow/clock.ts';
-import { FACT_PART_WORDS, type FactPart, type FileFact, type HourFact, type MutantNote, type Problem, type RestartFact, type RunFacts, whyOf } from './facts.ts';
+import {
+  type CauseFact,
+  FACT_PART_WORDS,
+  type FactPart,
+  type FileFact,
+  type HourFact,
+  MAX_CAUSES,
+  type MutantNote,
+  type Problem,
+  type RestartFact,
+  type RunFacts,
+  fileCause,
+  whyOf,
+} from './facts.ts';
 import { spanText } from './when.ts';
 
 /** The words the Reporter writes around the facts. Every number in them must be one of the facts. */
@@ -20,6 +33,8 @@ export interface ReporterWords {
 }
 
 export const DISCORD_MAX_LINES = 15;
+/** The causes of what went wrong the Discord message names, the costliest first. */
+const DISCORD_CAUSES = 2;
 /** About 30 seconds at macOS `say`'s pace. */
 export const VOICE_MAX_WORDS = 75;
 export const SUMMARY_MAX_LINES = 6;
@@ -27,8 +42,9 @@ export const SUMMARY_MAX_LINES = 6;
 export const PLANTED_BUGS = 'Planted bugs are small deliberate bugs Stryker plants in a copy of the code, to see whether the tests notice.';
 /** Nothing schedules runs: a person starts each one (docs/design.md, "Commands"). */
 export const NEXT_RUN = 'Next run: none is scheduled; it starts when a person runs `npm run shift`.';
-/** Raw messages shown for one problem; night.log has the rest. */
-const MAX_RAW_PER_PROBLEM = 3;
+/** Raw messages shown for one finding, and how much of each; night.log has the rest. */
+const MAX_RAW_PER_PROBLEM = 1;
+const MAX_RAW_CHARS = 240;
 /** Longest piece of code quoted outside the details. */
 const MAX_CODE_CHARS = 60;
 
@@ -50,6 +66,11 @@ function sha(value: string): string {
 
 function repoName(repo: string): string {
   return repo.replace(/^github\.com\//, '');
+}
+
+/** `repo` for `github.com/owner/repo`. */
+function shortRepo(repo: string): string {
+  return repo.split('/').at(-1) ?? repo;
 }
 
 /** ` (owner/repo)`, or nothing when the records name no repo. */
@@ -137,7 +158,17 @@ export function factsOnlyWords(facts: RunFacts): ReporterWords {
     facts.needsYouItems === 0
       ? 'nothing needs you'
       : `${plural(facts.needsYouItems, 'thing')} ${facts.needsYouItems === 1 ? 'needs' : 'need'} you, about ${String(facts.needsYouMinutes)} minutes`;
-  return { headline: `${opening}${rough}${fixed}, and ${needs}.`, suggestions: safeSuggestions(facts) };
+  return { headline: `${opening}${rough}${fixed}, and ${needs}.${networkSentence(facts)}`, suggestions: safeSuggestions(facts) };
+}
+
+/** ` The network was down for 35 min and cost 5 files.`, or nothing when it never was (or only for a moment). */
+function networkSentence(facts: RunFacts): string {
+  const network = facts.network;
+  if (network === undefined) return '';
+  const span = Date.parse(network.to) - Date.parse(network.from);
+  if (span < 60_000) return '';
+  const lost = network.lostFiles.length === 0 ? '' : ` and cost ${plural(network.lostFiles.length, 'file')}`;
+  return ` The network was down for ${durationText(span)}${lost}.`;
 }
 
 /** The suggestions, or none when working them out throws (the sections say what could not be worked out). */
@@ -152,13 +183,14 @@ function safeSuggestions(facts: RunFacts): string[] {
 /** Repair suggestions, in their own section, from the facts alone. */
 export function suggestionsOf(facts: RunFacts): string[] {
   const found: string[] = [];
-  if (facts.problems.some((problem) => problem.kind === 'prover_agent')) {
+  const cause = (kind: string): CauseFact | undefined => facts.causes.find((item) => item.kind === kind);
+  const cutOff = cause('prover_cut_off');
+  if (cutOff !== undefined) found.push(`Give the Prover agent a larger max_tokens: its answer was cut off ${cutOff.count === 1 ? 'once' : `${String(cutOff.count)} times`}.`);
+  if (cause('prover_agent') !== undefined) {
     found.push("Get the Prover agent running again: without it the hand-backs carry only the code's own check results (its error is under What went wrong).");
   }
-  const waiting = facts.files.filter((file) => openWaiting(file).length > 0);
-  if (waiting.length > 0) {
-    found.push(`Decide on the planted bugs in the approval inbox (npm run approve -- <id> --reason "\u2026"): until then the Scout skips ${waiting.map((file) => file.file).join(', ')}.`);
-  }
+  const stryker = cause('stryker_failed');
+  if (stryker !== undefined) found.push(`Look at why Stryker failed on ${plural(stryker.files.length, 'file')}: each error is in the details under What went wrong.`);
   const spot = facts.survey?.weakest[0];
   if (spot !== undefined) found.push(`Write tests for ${spot.functionName} in ${spot.file}: ${plural(spot.notCaught, 'planted bug')} there went unnoticed.`);
   if ((facts.survey?.failed ?? 0) > 0) found.push('Look at why Stryker failed on some survey files: survey.md keeps the last lines of each failure.');
@@ -176,15 +208,18 @@ function restartText(restart: RestartFact): string {
 /** At most 6 lines under the headline: fixed, the gate, the tests, what needs you, the time worked, the restarts. */
 export function summaryLines(facts: RunFacts): string[] {
   const lines: string[] = [];
-  if (facts.pullRequests === 0 && facts.fixedIssues === 0) lines.push(`Fixed: nothing this ${facts.runWord}, so no pull requests.`);
+  if (facts.pullRequests === 0 && facts.fixedIssues === 0) {
+    lines.push(facts.openedPullRequests > 0 ? `Fixed: nothing this ${facts.runWord} that can be merged.` : `Fixed: nothing this ${facts.runWord}, so no pull requests.`);
+  }
   else if (facts.pullRequests === 0) {
     const why = facts.kind === 'practice' ? 'practice mode opens none' : 'none was opened';
     lines.push(`Fixed ${plural(facts.fixedIssues, 'SonarQube issue')}, with no pull requests (${why}).`);
   } else {
-    lines.push(
-      `Fixed ${plural(facts.fixedIssues, 'SonarQube issue')} in ${plural(facts.pullRequests, 'pull request')}.`,
-      `SonarQube quality gate: Passed on ${String(facts.gatesPassed)} of ${plural(facts.pullRequests, 'pull request')}.`,
-    );
+    lines.push(`Fixed ${plural(facts.fixedIssues, 'SonarQube issue')} in ${plural(facts.pullRequests, 'pull request')}.`);
+  }
+  if (facts.openedPullRequests > 0) {
+    const failed = facts.gatesFailed.length === 0 ? '' : `; failed on ${listText(facts.gatesFailed.map((number) => `#${String(number)}`))}`;
+    lines.push(`SonarQube quality gate: Passed on ${String(facts.gatesPassed)} of ${plural(facts.openedPullRequests, 'pull request')}${failed}.`);
   }
   const before = facts.testsBefore;
   const after = facts.testsAfter;
@@ -201,7 +236,7 @@ export function summaryLines(facts: RunFacts): string[] {
 // ---- what went wrong -----------------------------------------------------------------------------------------------
 
 function whenText(problem: Problem): string {
-  return problem.first === problem.last ? time(problem.first) : `${time(problem.first)}\u2013${time(problem.last)}`;
+  return time(problem.first) === time(problem.last) ? time(problem.first) : `${time(problem.first)}\u2013${time(problem.last)}`;
 }
 
 /** One sentence: what happened, what it cost, whether it is fixed. */
@@ -209,16 +244,37 @@ export function problemLine(problem: Problem): string {
   return `- **${whenText(problem)}** ${capital(problem.text)}; it cost ${problem.cost}; ${problem.outcome}.`;
 }
 
+/** One cause in one sentence: what happened (and when, for a drop or a restart), what it cost, what happens next. */
+export function causeLine(cause: CauseFact): string {
+  const when = cause.timed ? `**${time(cause.first) === time(cause.last) ? time(cause.first) : `${time(cause.first)}\u2013${time(cause.last)}`}** ` : '';
+  return `- ${when}${capital(cause.text)}. Cost: ${cause.cost}; ${cause.outcome}.`;
+}
+
+/** The lines of one cause, file by file, each with its first raw message. */
+function causeDetail(facts: RunFacts, cause: CauseFact): string[] {
+  const own = facts.problems.filter((problem) => !problem.routine && problem.cause === cause.kind);
+  const lines = own.flatMap((problem) => {
+    const raw = problem.details.slice(0, MAX_RAW_PER_PROBLEM).map((line) => `    - ${escapeRaw(clip(line, MAX_RAW_CHARS))}`);
+    const more = problem.details.length - raw.length;
+    const rest = more > 0 ? [`    - \u2026 and ${String(more)} more like it in [night.log](night.log)`] : [];
+    return [`  - ${escapeRaw(`${whenText(problem)} ${capital(problem.text)}; ${problem.outcome}`)}.`, ...raw, ...rest];
+  });
+  return [`- **${escapeRaw(capital(cause.text))}**`, ...lines];
+}
+
 function wentWrongLines(facts: RunFacts, words: ReporterWords): string[] {
-  if (facts.problems.length === 0) return ['Nothing went wrong that the records show.'];
-  const raw = facts.problems
-    .filter((problem) => problem.details.length > 0)
-    .flatMap((problem) => {
-      const shown = problem.details.slice(0, MAX_RAW_PER_PROBLEM).map((line) => `  - ${escapeRaw(line)}`);
-      const more = problem.details.length - shown.length;
-      return [`- ${escapeRaw(capital(problem.text))}:`, ...shown, ...(more > 0 ? [`  - … and ${String(more)} more like these ([night.log](night.log) has every line)`] : [])];
-    });
-  return [...intro(words.wentWrong), ...facts.problems.map(problemLine), ...details('The raw messages', raw)];
+  if (facts.causes.length === 0) return ['Nothing went wrong that the records show.'];
+  const shown = facts.causes.slice(0, MAX_CAUSES).map(causeLine);
+  const rest = facts.causes.length - shown.length;
+  const more = rest > 0 ? [`- \u2026 and ${plural(rest, 'smaller cause')}, in the details below.`] : [];
+  return [...intro(words.wentWrong), ...shown, ...more, ...details('File by file', facts.causes.flatMap((cause) => causeDetail(facts, cause)))];
+}
+
+// ---- working as designed -------------------------------------------------------------------------------------------
+
+function routineLines(facts: RunFacts): string[] {
+  if (facts.routine.length === 0) return [`Nothing to count this ${facts.runWord}.`];
+  return facts.routine.map((item) => `- ${capital(item.text)}.`);
 }
 
 // ---- what was done -------------------------------------------------------------------------------------------------
@@ -287,29 +343,60 @@ function approvedLines(file: FileFact): string[] {
   return [`  - ${head}${why}`];
 }
 
+/** The gate in a word or two, with its mark: ✅ passed, ❌ failed, ⏳ not finished. */
+function gateMark(file: FileFact): string {
+  const state = file.gate?.state;
+  if (state === undefined) return '\u2754';
+  if (state === 'passed') return '\u2705';
+  return state === 'failed' ? '\u274c' : '\u23f3';
+}
+
+/** What a pull request's gate says, when it is not a pass: a pass needs no words beside its ✅. */
+function gateWords(file: FileFact): string {
+  const state = file.gate?.state;
+  if (state === 'passed') return '';
+  if (state === undefined) return '; gate not read';
+  return state === 'failed' ? '; gate failed (Needs you)' : `; gate ${state}`;
+}
+
+/** The rules the fixed pull requests fix, over all of them: `“Name” ×7, “Other” ×2`. */
+function allRules(files: readonly FileFact[]): string {
+  const counts = new Map<string, number>();
+  for (const file of files) for (const rule of file.rules) counts.set(rule.name, (counts.get(rule.name) ?? 0) + rule.count);
+  return [...counts]
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, count]) => `\u201c${name}\u201d \u00d7${String(count)}`)
+    .join(', ');
+}
+
+/** One line per pull request; the proof, the gate, the rules, the issues and the commits of each wait in the details. */
 function doneLines(facts: RunFacts): string[] {
   const prs = facts.files.filter((file) => file.prNumber !== undefined);
   if (prs.length === 0) return [`No pull requests this ${facts.runWord}.`];
   const lines: string[] = [];
-  const lists: string[] = [];
+  const proof: string[] = [];
+  const repoCount = new Set(prs.map((file) => file.repo)).size;
   for (const file of prs) {
     const issues = Math.max(file.issueKeys.length - file.notFixed, 0);
+    const approved = file.approved.length === 0 ? '' : `; ${plural(file.approved.length, 'planted bug')} approved by a person`;
+    lines.push(`- ${gateMark(file)} ${prRef(file)} \`${file.file}\`${repoCount > 1 ? ` (${shortRepo(file.repo)})` : ''}: ${plural(issues, 'issue')} fixed${gateWords(file)}${approved}.`);
     const rules = rulesText(file);
-    const pending = file.status === 'pr_ready' || file.status === 'fixed' ? '' : ` (${file.status.replace('_', ' ')})`;
-    lines.push(
-      `- ${prRef(file)} \`${file.file}\`${inRepo(file.repo)}${pending}: fixed ${plural(issues, 'SonarQube issue')}${rules === '' ? '' : `: ${rules}`}.`,
+    const shared = sharedReason(file.approved) !== undefined;
+    const commits = file.commits.map((commit) => `${commit.task === 'A' ? 'tests' : 'fix'} \`${sha(commit.sha)}\``);
+    const issueLines = file.issues.map((issue) => `  - ${issue.line === undefined ? '' : `line ${String(issue.line)}: `}${escapeRaw(issue.message)}`);
+    proof.push(
+      `- **#${String(file.prNumber)}** \`${file.file}\`${rules === '' ? '' : `: ${rules}`}`,
       `  - Proof: ${proofText(file) || 'no planted bugs recorded'}.`,
       `  - ${gateText(file)}.`,
-      ...approvedLines(file),
+      ...approvedLines(file).map((line) => `  ${line}`),
+      ...file.approved.map((note) => `    ${shared ? `- \`${note.description}\`` : mutantLine(note)}`),
+      ...issueLines,
+      ...(commits.length === 0 ? [] : [`  - Commits: ${commits.join(', ')}.`]),
     );
-    const shared = sharedReason(file.approved) !== undefined;
-    const approved = file.approved.map((note) => (shared ? `- \`${note.description}\`` : mutantLine(note)));
-    lists.push(...details(`The ${plural(file.approved.length, 'approved planted bug')} in ${file.file}`, approved));
-    const commits = file.commits.map((commit) => `- ${commit.task === 'A' ? 'tests' : 'fix'}: \`${sha(commit.sha)}\``);
-    const issueLines = file.issues.map((issue) => `- ${issue.line === undefined ? '' : `line ${String(issue.line)}: `}${escapeRaw(issue.message)}`);
-    lists.push(...details(`The ${plural(issueLines.length, 'issue')} and ${plural(commits.length, 'commit')} of #${String(file.prNumber)}`, [...issueLines, ...commits]));
   }
-  return [...lines, ...lists];
+  const fixedRules = allRules(prs.filter((file) => fileCause(file) === undefined));
+  const rules = fixedRules === '' ? [] : [`The rules the green pull requests fix: ${fixedRules}.`, ''];
+  return [...lines, ...details('The rules, the proof, the gate, the issues and the commits of each pull request', [...rules, ...proof])];
 }
 
 // ---- the run hour by hour ------------------------------------------------------------------------------------------
@@ -335,9 +422,12 @@ function hourLines(facts: RunFacts): string[] {
     );
   }
   return [
-    `Tirion, SonarQube and the Omega agents all worked in ${String(facts.hoursAllWorked)} of ${plural(facts.hours.length, 'hour')}${idle === 0 ? '' : `; nothing ran in ${plural(idle, 'hour')}`}. ` +
+    `${idle === 0 ? 'Every hour had work in it' : `Nothing ran in ${plural(idle, 'hour')}`}: the table has each one.`,
+    ...details('The table', [
+      ...rows,
+      '',
       'From events.jsonl: issues read are SonarQube issue searches (by the Scout, by Tirion and with each gate read), rules read are Tirion\u2019s show_rule calls.',
-    ...details('The table', rows),
+    ]),
   ];
 }
 
@@ -357,11 +447,10 @@ function surveyLines(facts: RunFacts): string[] {
   const survey = facts.survey;
   if (survey === undefined) return [`No survey ran in this ${facts.runWord}, so there is no new test-strength map.`];
   const lines = [
-    `${plural(survey.filesMeasured, 'file')} measured so far: the tests caught ${String(survey.caught)} of ${String(survey.mutants)} planted bugs, a mutation score of ` +
-      `${survey.score === null ? 'n/a' : `${String(survey.score)}%`}; ${String(survey.notSurveyed)} ranked files are not surveyed yet. The whole map is in [survey.md](survey.md).`,
+    `${plural(survey.filesMeasured, 'file')} measured so far: the tests caught ${String(survey.caught)} of ${String(survey.mutants)} planted bugs ` +
+      `(${survey.score === null ? 'no score' : `${String(survey.score)}%`}); ${String(survey.notSurveyed)} ranked files wait. The map: [survey.md](survey.md).`,
   ];
-  const [weakest] = survey.weakest;
-  if (weakest !== undefined) lines.push('', `The weakest spot: \`${weakest.functionName}\` in ${weakest.file}, where ${plural(weakest.notCaught, 'planted bug')} went unnoticed.`);
+  // The weakest spot is under Suggestions; the five weakest wait in the details.
   const bug = survey.bugOfTheNight;
   const plain = bug === undefined ? undefined : plainMutant(bug.example);
   if (bug !== undefined) {
@@ -379,14 +468,48 @@ function surveyLines(facts: RunFacts): string[] {
 
 // ---- needs you -----------------------------------------------------------------------------------------------------
 
-/** The pull requests a person reviews and merges. */
+/** The pull requests a person reviews and merges: fixed, and no gate that failed. */
 function reviewable(facts: RunFacts): FileFact[] {
-  return facts.files.filter((file) => file.prNumber !== undefined && ['pr_ready', 'gate_pending', 'fixed'].includes(file.status));
+  return facts.files.filter((file) => file.prNumber !== undefined && ['pr_ready', 'gate_pending', 'fixed'].includes(file.status) && file.gate?.state !== 'failed');
 }
 
-/** The files the crew stopped on, for a person to look at. */
-function toLookAt(facts: RunFacts): FileFact[] {
-  return facts.files.filter((file) => ['gave_up', 'refused', 'stopped', 'unfinished'].includes(file.status));
+/** The pull requests whose gate fails: a person closes each, or adds the test. */
+function failedGates(facts: RunFacts): FileFact[] {
+  return facts.files.filter((file) => fileCause(file) === 'gate_failed');
+}
+
+/** What the crew does next run with the files it did not finish, by cause: none of them is a to-do for a person. */
+const NEXT_RUN_GROUPS: readonly { readonly causes: readonly string[]; readonly words: (count: number) => string }[] = [
+  { causes: ['clock'], words: (count) => `the ${String(count)} the clock stopped` },
+  { causes: ['network'], words: (count) => `the ${String(count)} lost to the network` },
+  { causes: ['stryker_failed', 'not_proven', 'gave_up'], words: (count) => `the ${String(count)} it gave up on` },
+  { causes: ['stopped', 'unfinished', 'refused'], words: (count) => `the ${String(count)} ${count === 1 ? 'other' : 'others'}` },
+];
+
+/** One short line on what happens next run, without a person, to the files the crew did not finish. */
+function nextRunLine(facts: RunFacts): string[] {
+  const count = (causes: readonly string[]): number => facts.files.filter((file) => causes.includes(fileCause(file) ?? '')).length;
+  const again = NEXT_RUN_GROUPS.map((group) => ({ group, count: count(group.causes) }))
+    .filter((item) => item.count > 0)
+    .map((item) => item.group.words(item.count));
+  const refused = count(['nothing_to_prove']);
+  const parts = [
+    ...(again.length === 0 ? [] : [`the Scout can retry ${listText(again)}`]),
+    ...(refused === 0 ? [] : [`the ${String(refused)} with nothing to prove ${refused === 1 ? 'stays refused unless its' : 'stay refused unless their'} code changes`]),
+  ];
+  const files = facts.files.filter((file) => [...NEXT_RUN_GROUPS.flatMap((group) => group.causes), 'nothing_to_prove'].includes(fileCause(file) ?? '')).length;
+  return parts.length === 0 ? [] : ['', `Not for you: of the ${plural(files, 'file')} left unfinished, ${parts.join('; ')}.`];
+}
+
+/** Each file's planted bugs that wait for a person, each with the Prover's reason (said once when they share it). */
+function waitingDetails(facts: RunFacts): string[] {
+  return facts.files.flatMap((file) => {
+    const open = openWaiting(file);
+    if (open.length === 0) return [];
+    const shared = sharedReason(open);
+    const head = `- **\`${file.file}\`**${inRepo(file.repo)}: ${plural(open.length, 'planted bug')}${shared === undefined ? '' : `; ${escapeRaw(shared.prover)}`}`;
+    return [head, ...open.map((note) => `  ${shared === undefined ? mutantLine(note) : `- \`${note.description}\``}`)];
+  });
 }
 
 function needsYouLines(facts: RunFacts): string[] {
@@ -394,41 +517,41 @@ function needsYouLines(facts: RunFacts): string[] {
   const lists: string[] = [];
   const prs = reviewable(facts);
   if (prs.length > 0) lines.push(`- Review and merge ${listText(prs.map(prRef))}; the crew never merges.`);
-  for (const file of facts.files) {
-    const open = openWaiting(file);
-    if (open.length === 0) continue;
-    const shared = sharedReason(open);
-    const why = shared === undefined ? ' Each one\u2019s reason is in the details below.' : ` ${capital(shared.prover)}`;
-    lines.push(`- \`${file.file}\`${inRepo(file.repo)}: approve or reject ${plural(open.length, 'planted bug')} the tests cannot catch (\`npm run approve\`).${why}`);
-    lists.push(...details(`The ${plural(open.length, 'planted bug')} waiting in ${file.file}`, open.map((note) => (shared === undefined ? mutantLine(note) : `- \`${note.description}\``))));
+  if (facts.waitingMutants > 0) {
+    lines.push(
+      `- Decide on ${plural(facts.waitingMutants, 'planted bug')} in ${plural(facts.waitingFiles, 'file')} that the tests cannot catch (\`npm run approve\`); the details below give the Prover's reason for every one.`,
+    );
+    lists.push(...details(`The ${plural(facts.waitingMutants, 'planted bug')} waiting for you, with the Prover's reasons`, waitingDetails(facts)));
   }
-  const others = toLookAt(facts);
-  for (const file of others) lines.push(`- \`${file.file}\`${inRepo(file.repo)} ${file.status.replace('_', ' ')}: look at why; the reason is in the details below.`);
-  lists.push(...details('Why those files stopped', others.map((file) => `- ${file.file}: ${escapeRaw(file.reason ?? 'no reason recorded')}`)));
+  for (const file of failedGates(facts)) {
+    const why = file.gateFinding === undefined ? 'its SonarQube gate fails' : `its SonarQube gate fails on ${file.gateFinding}`;
+    lines.push(`- Close ${prRef(file)} (\`${file.file}\`), or add the test: ${why}.`);
+  }
   const decided = facts.files.filter((file) => file.waiting.length > 0 && openWaiting(file).length === 0);
   for (const file of decided) {
     lists.push(...details(`Decided since the ${facts.runWord}: ${plural(file.waiting.length, 'planted bug')} in ${file.file}`, file.waiting.map(mutantLine)));
   }
-  if (lines.length === 0) return ['Nothing. Have a coffee.', ...lists];
+  const next = nextRunLine(facts);
+  if (lines.length === 0) return ['Nothing. Have a coffee.', ...next, ...lists];
   // One count and one time, said once: no sentence of the Reporter's before it to say them again.
-  return [`${capital(plural(facts.needsYouItems, 'thing'))}, about ${String(facts.needsYouMinutes)} minutes in all:`, '', ...lines, ...lists];
+  return [`${capital(plural(facts.needsYouItems, 'thing'))}, about ${String(facts.needsYouMinutes)} minutes in all:`, '', ...lines, ...next, ...lists];
 }
 
 // ---- the footer ----------------------------------------------------------------------------------------------------
 
 function costLines(facts: RunFacts): string[] {
   const { cost } = facts;
-  const agents = Object.entries(cost.agentUsd).map(([agent, value]) => `${agent} ${money(value)} (${plural(cost.agentCalls[agent] ?? 0, 'call')})`);
+  const agents = Object.entries(cost.agentUsd).map(([agent, value]) => `the ${capital(agent)} agent ${money(value)} (${plural(cost.agentCalls[agent] ?? 0, 'call')})`);
   return [
-    `Cost: ${money(cost.totalUsd)} in all: Tirion ${money(cost.tirionUsd)} for ${plural(cost.writerRuns, 'Writer run')} (its own reported cost); Omega agents: ${agents.length === 0 ? 'no model calls' : agents.join(', ')}.`,
-    `Tirion's own savings: ${cost.savingsUsd === undefined ? 'not reported' : money(cost.savingsUsd)}.`,
+    `Cost: ${money(cost.totalUsd)} in all: Tirion ${money(cost.tirionUsd)} (${plural(cost.writerRuns, 'Writer run')}), ${agents.length === 0 ? 'no agent calls' : agents.join(', ')}. ` +
+      `Tirion's own savings: ${cost.savingsUsd === undefined ? 'not reported' : money(cost.savingsUsd)}.`,
   ];
 }
 
 function timeLine(facts: RunFacts): string {
   const gapFrom = facts.longestGapFrom === undefined || facts.longestGapMs < 60_000 ? '' : ` (from ${time(facts.longestGapFrom)})`;
   const down = facts.downMs >= 60_000 ? `; down ${durationText(facts.downMs)} between a stop and the pick-up` : '';
-  return `Ran ${durationText(facts.ranMs)} unattended; active ${durationText(facts.activeMs)}; longest quiet gap ${durationText(facts.longestGapMs)}${gapFrom}${down}. Taken from the log's own timestamps.`;
+  return `Active ${durationText(facts.activeMs)} of the ${durationText(facts.ranMs)} it ran unattended; longest quiet gap ${durationText(facts.longestGapMs)}${gapFrom}${down}.`;
 }
 
 function footerLines(facts: RunFacts): string[] {
@@ -441,7 +564,7 @@ function intro(text: string | undefined): string[] {
 
 /** `A run on o/cron and o/actual · Sat 19 Dec 2026, 07:03–13:05 IST · night.log · graveyard-shift abc1234`. */
 function whereLine(facts: RunFacts): string {
-  const repos = facts.repos.map(repoName);
+  const repos = facts.repos.map(shortRepo);
   const commit = facts.crewCommit === undefined ? '' : ` \u00b7 graveyard-shift ${facts.crewCommit}`;
   return `${runTitle(facts)} on ${listText(repos) || 'no repo'} \u00b7 ${spanText(new Date(facts.startedAt), new Date(facts.endedAt), facts.zone)} \u00b7 [night.log](night.log)${commit}`;
 }
@@ -463,6 +586,10 @@ export function renderReport(facts: RunFacts, words: ReporterWords = factsOnlyWo
     '## \u26a0\ufe0f What went wrong',
     '',
     ...section(facts, ['problems'], () => wentWrongLines(facts, words)),
+    '',
+    '## \ud83d\udd01 Working as designed',
+    '',
+    ...section(facts, ['problems'], () => routineLines(facts)),
     '',
     '## \u2705 What was done',
     '',
@@ -497,26 +624,19 @@ export function renderReport(facts: RunFacts, words: ReporterWords = factsOnlyWo
 export function renderDiscord(facts: RunFacts, words: ReporterWords = factsOnlyWords(facts)): string {
   const lines: string[] = [...section(facts, [], () => [`**Morning report ${facts.run}** \u00b7 ${spanText(new Date(facts.startedAt), new Date(facts.endedAt), facts.zone)}`]), words.headline];
   lines.push(...section(facts, ['files', 'hours', 'restarts'], () => summaryLines(facts)).map((line) => `\u2022 ${line}`));
+  // The costliest causes the lines below do not already say (the planted bugs and the failed gates are under 🙋 and ❌).
   lines.push(
-    ...section(facts, [], () => {
-      const [first] = facts.problems;
-      return first === undefined ? [] : [`\u26a0\ufe0f ${plural(facts.problems.length, 'thing')} went wrong; first: ${capital(first.text)} (${first.outcome})`];
-    }),
+    ...section(facts, ['problems'], () =>
+      facts.causes
+        .filter((cause) => cause.kind !== 'waiting' && cause.kind !== 'gate_failed')
+        .slice(0, DISCORD_CAUSES)
+        .map((cause) => `\u26a0\ufe0f ${causeLine(cause).slice(2).replace(/; [^;]*\.$/, '.')}`),
+    ),
   );
-  lines.push(
-    ...section(facts, [], () => {
-      const found: string[] = [];
-      for (const file of facts.files.filter((item) => item.prNumber !== undefined)) {
-        const gate = file.gate === undefined ? 'gate not read' : `gate ${file.gate.state} at ${sha(file.gate.sha)}`;
-        found.push(`\u2705 #${String(file.prNumber)} ${file.file}: ${gate} ${file.prUrl ?? ''}`.trim());
-      }
-      for (const file of facts.files) {
-        const open = openWaiting(file).length;
-        if (open > 0) found.push(`\ud83d\ude4b ${file.file}: waiting for you: approve ${plural(open, 'planted bug')} (npm run approve)`);
-      }
-      return found;
-    }),
-  );
+  lines.push(...section(facts, ['files'], () => discordPullRequests(facts)));
+  if (facts.waitingMutants > 0) {
+    lines.push(`\ud83d\ude4b ${plural(facts.waitingMutants, 'planted bug')} in ${plural(facts.waitingFiles, 'file')} ${facts.waitingMutants === 1 ? 'waits' : 'wait'} for your decision (npm run approve)`);
+  }
   if (lines.length > DISCORD_MAX_LINES) {
     const kept = lines.slice(0, DISCORD_MAX_LINES - 1);
     kept.push(`\u2026 and ${plural(lines.length - kept.length, 'more line')} in morning-report.md`);
@@ -525,18 +645,35 @@ export function renderDiscord(facts: RunFacts, words: ReporterWords = factsOnlyW
   return lines.join('\n');
 }
 
+/** The pull requests by their gate: the passed ones on one line, each failed or unfinished one on its own. */
+function discordPullRequests(facts: RunFacts): string[] {
+  const prs = facts.files.filter((file) => file.prNumber !== undefined);
+  const link = (file: FileFact): string => (file.prUrl === undefined ? `#${String(file.prNumber)}` : `[#${String(file.prNumber)}](<${file.prUrl}>)`);
+  const passed = prs.filter((file) => file.gate?.state === 'passed');
+  const repos = [...new Set(passed.map((file) => file.repo))];
+  const byRepo = repos.map((repo) => `${passed.filter((file) => file.repo === repo).map(link).join(', ')}${repo === '' ? '' : ` (${repo.split('/').at(-1) ?? repo})`}`);
+  const lines = passed.length === 0 ? [] : [`\u2705 Gate passed: ${byRepo.join('; ')}`];
+  for (const file of prs.filter((item) => item.gate?.state !== 'passed')) {
+    const state = file.gate?.state;
+    const mark = state === 'failed' ? '\u274c' : '\u23f3';
+    const gate = file.gate === undefined ? 'gate not read' : `gate ${state === 'failed' ? 'failed' : `not finished (${file.gate.state})`} at ${sha(file.gate.sha)}`;
+    const why = state === 'failed' && file.gateFinding !== undefined ? `, on ${file.gateFinding}: close it, or add the test` : '';
+    lines.push(`${mark} ${link(file)} ${file.file}: ${gate}${why}`);
+  }
+  return lines;
+}
+
 /** The same things as the report's "Needs you", or that they could not be worked out. */
 function voiceNeeds(facts: RunFacts): string {
   const unknown = 'What needs you could not be worked out: the written report says why.';
   if (facts.unknown?.files !== undefined) return unknown;
   try {
     const prs = reviewable(facts).length;
-    const mutants = facts.files.reduce((sum, file) => sum + openWaiting(file).length, 0);
-    const others = toLookAt(facts).length;
+    const gates = failedGates(facts).map((file) => `pull request ${String(file.prNumber ?? '')}`);
     const needs: string[] = [];
     if (prs > 0) needs.push(`${plural(prs, 'pull request')} to review`);
-    if (mutants > 0) needs.push(`${plural(mutants, 'planted bug')} to decide on`);
-    if (others > 0) needs.push(`${plural(others, 'file')} to look at`);
+    if (facts.waitingMutants > 0) needs.push(`${plural(facts.waitingMutants, 'planted bug')} in ${plural(facts.waitingFiles, 'file')} to decide on`);
+    if (gates.length > 0) needs.push(`${listText(gates)}, whose gate fails, to close or finish`);
     return needs.length === 0 ? 'Nothing needs you.' : `Needs you: ${listText(needs)}.`;
   } catch {
     return unknown;
