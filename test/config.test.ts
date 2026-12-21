@@ -75,6 +75,7 @@ describe('loadConfig', () => {
     expect(config.issue_types).toEqual(['MAINTAINABILITY', 'RELIABILITY']);
     expect(config.stop_at).toBe('06:55');
     expect(config.report.discord_webhook_env).toBe('DISCORD_WEBHOOK_URL');
+    expect(config.report.voice).toBe('Samantha');
     expect(config.models.reporter).toBe('claude-opus-5-5');
     expect(config.dry_run).toBe(false);
   });
@@ -269,8 +270,8 @@ describe('parseConfig', () => {
 });
 
 describe('validateConfig', () => {
-  it('returns the settings unchanged when they are valid, with env and excluded_paths defaulting to none', () => {
-    expect(validateConfig(validSettings())).toEqual({ ...validSettings(), env: {}, excluded_paths: [] });
+  it('returns the settings unchanged when they are valid, with env and excluded_paths defaulting to none and the voice to Samantha', () => {
+    expect(validateConfig(validSettings())).toEqual({ ...validSettings(), env: {}, excluded_paths: [], report: { discord_webhook_env: 'DISCORD_WEBHOOK_URL', voice: 'Samantha' } });
   });
 
   it('rejects null at the top level', () => {
@@ -379,6 +380,12 @@ describe('validateConfig', () => {
     expect(problemsFor({ report: { discord_webhook_env: 'https://discord.com/x' } })).toEqual([
       'report.discord_webhook_env: must be an environment variable name, like DISCORD_WEBHOOK_URL',
     ]);
+  });
+
+  it("names the voice note's macOS voice in report.voice: Samantha by default, never empty", () => {
+    expect(validateConfig(validSettings()).report.voice).toBe('Samantha');
+    expect(validateConfig({ ...validSettings(), report: { discord_webhook_env: 'X', voice: ' Daniel ' } }).report.voice).toBe('Daniel');
+    expect(problemsFor({ report: { discord_webhook_env: 'X', voice: ' ' } })).toEqual(['report.voice: must name a macOS voice, like Samantha']);
   });
 
   it('defaults env to none and sonarqube_organization to unset', () => {

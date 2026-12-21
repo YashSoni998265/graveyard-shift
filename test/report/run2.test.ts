@@ -165,10 +165,13 @@ describe('needs you', () => {
     expect(factsOnlyWords(facts).headline).toMatch(/^Good morning\. I fixed 3 SonarQube issues in 2 pull requests, and 4 things need you, about 34 minutes\./);
   });
 
-  it('says the same in the voice note, each role in its own voice, with the numbers of the short version', () => {
+  it('says the same in the voice note, which the Reporter reads in one voice, with the numbers of the short version', () => {
     const script = voiceScript(facts);
-    expect(script).toContain('Gatekeeper here. Beep boop. The quality gate passed on 2 of 3 pull requests; it failed on number 3.');
-    expect(script).toMatch(/ Reporter here\. The hard part: the network was down for 35 minutes and cost 2 files\. 4 things need you, about 34 minutes\.$/);
+    expect(script.startsWith("Good morning, this is the Graveyard Shift's Reporter. The crew clocked in at 22:46 on actual and hono. ")).toBe(true);
+    expect(script).toContain(" SonarQube's quality gate passed on 2 of 3 pull requests, and failed on pull request 3. ");
+    expect(script).toContain(
+      ' The hard part: the network was down for 35 minutes and cost 2 files. 4 things need you, about 34 minutes. That is 2 pull requests to review and merge, 2 planted bugs in 1 file to decide on and pull request 3, whose gate fails, to close or finish. ',
+    );
     expect(script.split(' ').length).toBeLessThanOrEqual(VOICE_MAX_WORDS);
     const short = new Set(numbersIn(renderDiscord(facts)));
     for (const number of numbersIn(script)) expect(short).toContain(number);

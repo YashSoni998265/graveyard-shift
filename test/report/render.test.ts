@@ -1,6 +1,6 @@
 // The morning report's three formats from one set of facts: the full report in its fixed order, short enough for a
 // busy person (a headline, a summary of at most 6 lines, plain words, long lists in <details>), the Discord message
-// (at most 15 lines) and the voice note's script (about 30 seconds).
+// (at most 20 lines) and the voice note's script, which the Reporter reads in one voice (at most 45 seconds).
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,7 +12,8 @@ import {
   PLANTED_BUGS,
   SUMMARY_MAX_LINES,
   VOICE_MAX_WORDS,
-  ROLE_VOICES,
+  VOICE_DROP_ORDER,
+  VOICE_OPENING,
   causeLine,
   comicTitle,
   factsOnlyComic,
@@ -253,9 +254,9 @@ describe('the morning report', () => {
     expect(renderDiscord(rough).split('\n').length).toBeLessThanOrEqual(DISCORD_MAX_LINES);
     expect(renderDiscord(rough)).toContain('\u274c [#7](<https://github.com/o/p/pull/7>) src/p.ts: gate failed at def5678');
     expect(renderDiscord(rough)).not.toContain('\u2705');
-    expect(voiceScript(rough)).toContain(' Gatekeeper here. Beep boop. The quality gate passed on 0 of 1 pull request; it failed on number 7. ');
-    expect(voiceScript(rough)).toMatch(/ Reporter here\. .*1 thing needs you, about 10 minutes\./);
-    expect(voiceScript({ ...rough, needsYouItems: 0 })).toContain(' Nothing needs you. Have a coffee.');
+    expect(voiceScript(rough)).toContain(" SonarQube's quality gate passed on 0 of 1 pull request, and failed on pull request 7. ");
+    expect(voiceScript(rough)).toContain(' 1 thing needs you, about 10 minutes. That is pull request 7, whose gate fails, to close or finish. ');
+    expect(voiceScript({ ...rough, needsYouItems: 0 })).toContain(' Nothing needs you this morning.');
     expect(factsOnlyComic(rough)).toMatchObject({ bestFix: 'No fix made it through the gate this night.', handover: expect.stringMatching(/1 thing needs you, about 10 minutes\.$/) as unknown });
     // Nothing fixed and a file refused: the headline says so.
     const none: RunFacts = { ...rough, fixedIssues: 0, pullRequests: 0 };
@@ -298,7 +299,11 @@ describe('the morning report', () => {
     expect(report).toMatch(/## \ud83d\ude4b Needs you\n\nCould not work out the files the crew worked on/);
     expect(report).toContain('**Bug of the run:**');
     expect(factsOnlyWords(partial).headline).toBe('I could not work out what this run fixed or what needs you: the report says why below.');
-    expect(voiceScript(partial)).toMatch(/ Reporter here\. I could not work out the files the crew worked on: the written report says why\.$/);
+    expect(voiceLines(partial).filter((line) => line.keep).map((line) => line.text)).toEqual([
+      "Hello, this is the Graveyard Shift's Reporter.",
+      'I could not work out the files the crew worked on: the written report says why.',
+      'What needs you could not be worked out either: the written report says why.',
+    ]);
     expect(factsOnlyComic(partial)).toMatchObject({ bestFix: 'Could not work out the best fix: the report says why below.' });
     expect(renderDiscord(partial)).toContain('\u2022 Could not work out the files the crew worked on');
   });
@@ -327,22 +332,32 @@ describe('the short versions', () => {
     expect(cut.at(-1)).toMatch(/^\u2026 and \d+ more lines in morning-report\.md$/);
   });
 
-  it('has each role say its own line in its own voice, in about 30 seconds, with the numbers of the short version', () => {
+  it('has the Reporter read one script, with the numbers of the short version, the fixes and what needs you never left out', () => {
     const lines = voiceLines(facts);
-    expect(lines.map((line) => [line.role, line.voice])).toEqual(ROLE_VOICES.map((role) => [role.role, role.voice]));
     expect(lines.map((line) => line.text)).toEqual([
-      'Scout here. I clocked in at 07:03 on cron.',
-      'Writer here. I fixed 2 SonarQube issues in 1 pull request.',
-      'Prover here. The tests caught 6 of 7 planted bugs before, 7 after.',
-      'Gatekeeper here. Beep boop. The quality gate passed on 1 of 1 pull request.',
-      "Reporter here. The hard part: the Prover agent could not run 2 times, because its model has no price in the budget's price table. 2 things need you, about 12 minutes.",
+      // A daytime run: only a night says good morning.
+      "Hello, this is the Graveyard Shift's Reporter.",
+      'The crew clocked in at 07:03 on cron.',
+      'The crew fixed 2 SonarQube issues in 1 pull request.',
+      "The tests caught 6 of 7 planted bugs before the crew's new tests, and 7 after.",
+      "SonarQube's quality gate passed on 1 of 1 pull request.",
+      "The hard part: the Prover agent could not run 2 times, because its model has no price in the budget's price table.",
+      '2 things need you, about 12 minutes.',
+      'That is 1 pull request to review and merge and 1 planted bug in 1 file to decide on.',
+      'The written report has every detail. Have a good day.',
     ]);
+    expect(lines.filter((line) => line.keep).map((line) => line.topic)).toEqual(['opening', 'fixes', 'needs']);
+    // The sign-off goes first, then when the crew started, then the details of what needs you, the tests, the gates.
+    expect([...lines].sort((a, b) => b.drop - a.drop).map((line) => line.topic).slice(0, 6)).toEqual([...VOICE_DROP_ORDER]);
     const short = new Set(numbersIn(renderDiscord(facts)));
     for (const line of lines) for (const number of numbersIn(line.text)) expect(short).toContain(number);
     expect(voiceScript(facts).split(' ').length).toBeLessThanOrEqual(VOICE_MAX_WORDS);
-    // Too many words: the Reporter keeps to what needs you, and then the lines are cut at 85 words.
-    const wordy: RunFacts = { ...facts, repos: Array.from({ length: 40 }, (_, index) => `github.com/o/repo${String(index)}`) };
-    expect(voiceScript(wordy).split(' ').length).toBe(VOICE_MAX_WORDS);
+    // Too many words: the least important lines go first; the opening, the fixes and what needs you stay.
+    const wordy: RunFacts = { ...facts, repos: Array.from({ length: 60 }, (_, index) => `github.com/o/repo${String(index)}`) };
+    expect(voiceLines(wordy).map((line) => line.topic)).toEqual(['opening', 'fixes', 'tests', 'gates', 'hardest', 'needs', 'needsDetail']);
+    const endless: RunFacts = { ...wordy, needsYouItems: 3, causes: [{ ...(facts.causes[0] as RunFacts['causes'][number]), timed: false, text: 'word '.repeat(200) }] };
+    expect(voiceLines(endless).map((line) => line.topic)).toEqual(['opening', 'fixes', 'needs']);
+    expect(voiceScript({ ...facts, runWord: 'night' })).toMatch(new RegExp(`^${VOICE_OPENING} .* Have a good morning\\.$`));
   });
 
   it("puts the comic strip under the headline of the full report, and uses the Reporter's panels when given", () => {

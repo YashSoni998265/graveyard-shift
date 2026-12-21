@@ -7,7 +7,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Secrets } from '../../src/env.ts';
 import { REPORT_USAGE, reportMain } from '../../src/report.ts';
 import { type MorningReportOptions, describeReport, spokenLines, withoutHome, writeMorningReport } from '../../src/report/morning-report.ts';
-import { ROLE_VOICES } from '../../src/report/render.ts';
 import { ApprovalInbox } from '../../src/state/approvals.ts';
 import type { DiscordPost } from '../../src/tools/discord.ts';
 import type { EmailPost } from '../../src/tools/email.ts';
@@ -49,7 +48,8 @@ describe('writeMorningReport', () => {
     expect(result.shortPath).toBe(join(runDir, 'morning-report-short.md'));
     expect(existsSync(join(runDir, 'morning-report.m4a'))).toBe(true);
     expect(voices.map((voice) => voice.lines)).toEqual([spokenLines(result.facts, result.discord)]);
-    expect(readFileSync(join(runDir, 'morning-report-voice.txt'), 'utf8')).toMatch(/^Scout \(Samantha\): Scout here\. /);
+    expect(readFileSync(join(runDir, 'morning-report-voice.txt'), 'utf8')).toBe(`${result.voiceLines.join('\n')}\n`);
+    expect(result.voiceLines[0]).toBe("Hello, this is the Graveyard Shift's Reporter.");
     expect(readFileSync(join(runDir, 'morning-report-email.html'), 'utf8')).toContain('<a href="https://github.com/o/cron/pull/4">#4</a>');
     expect(result.notPosted).toBe('DISCORD_WEBHOOK_URL is not set');
     expect(posts).toEqual([]);
@@ -111,6 +111,7 @@ describe('writeMorningReport', () => {
       options(runDir, {
         secrets: new Secrets({ DISCORD_WEBHOOK_URL: 'https://discord.example/hook' }),
         inbox,
+        voice: 'Moira',
         useModel: true,
         words: () => Promise.resolve({ by: 'agent', words: { headline: 'Morning! 2 issues fixed, 1 pull request for you.' } }),
         postToDiscord: (post) => (posts.push(post), Promise.resolve({ ok: true, status: 200 })),
@@ -120,11 +121,9 @@ describe('writeMorningReport', () => {
     expect(result.markdown).toContain('> Morning! 2 issues fixed, 1 pull request for you.');
     expect(result.markdown).toContain('approved by a person (yash, ');
     expect(posts).toEqual([{ webhookUrl: 'https://discord.example/hook', content: result.discord, attachmentPath: join(runDir, 'morning-report.m4a') }]);
-    expect(voices[0]?.lines.map((line) => line.voice)).toEqual(ROLE_VOICES.map((role) => role.voice));
-    // A person approved the planted bug since: 1 thing needs you now.
-    expect(voices[0]?.lines.at(-1)?.text).toBe(
-      "Reporter here. The hard part: the Prover agent could not run 2 times, because its model has no price in the budget's price table. 1 thing needs you, about 10 minutes.",
-    );
+    // The voice from graveyard.yml's report.voice; a person approved the planted bug since: 1 thing needs you now.
+    expect(voices[0]?.voice).toBe('Moira');
+    expect(voices[0]?.lines.map((line) => line.text)).toContain('1 thing needs you, about 10 minutes.');
     expect(describeReport(result, 'DISCORD_WEBHOOK_URL')).toMatch(
       /\(words by the Reporter agent, every number checked against the facts\); posted to Discord with the voice note; not emailed: RESEND_API_KEY and REPORT_EMAIL_TO are not both set; saved morning-report-short\.md, morning-report\.m4a, /,
     );
@@ -157,11 +156,34 @@ describe('writeMorningReport', () => {
     expect(thrown.markdown).toBe(refused.markdown);
   });
 
-  it('leaves out of the voice note a line holding a number the short version does not say', async () => {
+  it('leaves out of the voice note a line holding a number the short version does not say, but says the fixes and what needs you in plain words', async () => {
     const runDir = writeRun(join(root, 'voice-numbers'));
     const result = await writeMorningReport(options(runDir));
-    expect(spokenLines(result.facts, result.discord).map((line) => line.role)).toEqual(ROLE_VOICES.map((role) => role.role));
-    expect(spokenLines(result.facts, 'no numbers at all').map((line) => line.role)).toEqual([]);
+    expect(spokenLines(result.facts, result.discord).map((line) => line.topic)).toEqual(['opening', 'start', 'fixes', 'tests', 'gates', 'hardest', 'needs', 'needsDetail', 'signoff']);
+    expect(spokenLines(result.facts, 'no numbers at all').map((line) => line.text)).toEqual([
+      "Hello, this is the Graveyard Shift's Reporter.",
+      'What the crew fixed is in the written report.',
+      'What needs you is in the written report.',
+      'The written report has every detail. Have a good day.',
+    ]);
+  });
+
+  it('saves the script as the voice note read it, without the lines it left out to fit, and says which', async () => {
+    const runDir = writeRun(join(root, 'voice-dropped'));
+    const result = await writeMorningReport(
+      options(runDir, {
+        makeVoiceNote: (voice) => {
+          const path = join(voice.dir, 'morning-report.m4a');
+          writeFileSync(path, 'audio');
+          const spoken = voice.lines.slice(0, -1).map((line) => line.text);
+          return Promise.resolve({ made: true, path, seconds: 44.8, voice: "the Mac's default voice", missingVoice: 'Samantha', spoken, dropped: [voice.lines.at(-1)?.text ?? ''] });
+        },
+      }),
+    );
+    expect(readFileSync(join(runDir, 'morning-report-voice.txt'), 'utf8')).not.toContain('Have a good day.');
+    expect(describeReport(result, 'DISCORD_WEBHOOK_URL')).toContain(
+      "morning-report.m4a (44.8 s, read by the Mac's default voice); Samantha is not installed, so the Mac's default voice read it; left out to fit in 45 s: “The written report has every detail. Have a good day.”, ",
+    );
   });
 
   it('never shows a local home-folder path', () => {
@@ -201,7 +223,7 @@ describe('npm run report', () => {
       },
     });
     expect(code).toBe(0);
-    expect(seen[0]).toMatchObject({ runDir, model: 'claude-opus-5-5', webhookEnv: 'DISCORD_WEBHOOK_URL', useModel: false, post: false });
+    expect(seen[0]).toMatchObject({ runDir, model: 'claude-opus-5-5', webhookEnv: 'DISCORD_WEBHOOK_URL', voice: 'Samantha', useModel: false, post: false });
     expect(out[0]).toMatch(/^morning report written: .*; not posted: posting is off \(--no-post\); not emailed: posting is off \(--no-post\); saved morning-report-short\.md, morning-report\.m4a, /);
   });
 });

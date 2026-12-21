@@ -1,7 +1,7 @@
 // The morning report in its three formats, all from one set of facts (docs/morning-report.md): the full markdown
 // report (runs/<run>/morning-report.md), the short Discord message (the comic strip under the headline, at most 20
-// lines, also saved as morning-report-short.md and sent as the email digest) and the voice note's lines, one per role in
-// its own voice (under 30 seconds). Every number comes from the facts;
+// lines, also saved as morning-report-short.md and sent as the email digest) and the voice note's script, which the
+// Reporter reads in one voice (at most 45 seconds). Every number comes from the facts;
 // the Reporter agent's words (src/roles/reporter.ts), when they pass the number check, replace only the plain
 // facts-only sentences. The page is for a busy person: the headline and a summary of at most 6 lines come first, plain
 // words throughout, and the long lists (each planted bug, each raw message, each issue) wait inside <details> blocks.
@@ -55,8 +55,8 @@ export interface ReporterWords {
 export const DISCORD_MAX_LINES = 20;
 /** The causes of what went wrong the Discord message names, the costliest first. */
 const DISCORD_CAUSES = 2;
-/** About 28 seconds at 185 words a minute with a pause between speakers; the voice note itself checks it is under 30. */
-export const VOICE_MAX_WORDS = 85;
+/** About 44 seconds at 170 words a minute; the recording itself checks it runs at most 45. */
+export const VOICE_MAX_WORDS = 125;
 export const SUMMARY_MAX_LINES = 6;
 /** "Planted bugs", explained once in plain words. */
 export const PLANTED_BUGS = 'Planted bugs are small deliberate bugs Stryker plants in a copy of the code, to see whether the tests notice.';
@@ -807,21 +807,28 @@ function discordPullRequests(facts: RunFacts): string[] {
 
 // ---- the voice note ------------------------------------------------------------------------------------------------
 
-/** The crew's roles in the order they speak, each in its own macOS voice. */
-export const ROLE_VOICES: readonly { readonly role: string; readonly voice: string }[] = [
-  { role: 'Scout', voice: 'Samantha' },
-  { role: 'Writer', voice: 'Daniel' },
-  { role: 'Prover', voice: 'Karen' },
-  { role: 'Gatekeeper', voice: 'Fred' },
-  { role: 'Reporter', voice: 'Moira' },
-];
+/** How the Reporter opens the voice note on a night; a daytime run opens with "Hello" (only a night says good morning). */
+export const VOICE_OPENING = "Good morning, this is the Graveyard Shift's Reporter.";
 
-/** One role's line in the voice note. */
+/** What each line of the voice note is about. */
+export type VoiceTopic = 'opening' | 'start' | 'fixes' | 'tests' | 'gates' | 'hardest' | 'needs' | 'needsDetail' | 'signoff';
+
+/**
+ * The order lines are left out in when the note runs past 45 seconds, the least important first. The opening, the fixes
+ * and what needs you are not in it: they are never left out.
+ */
+export const VOICE_DROP_ORDER: readonly VoiceTopic[] = ['signoff', 'start', 'needsDetail', 'tests', 'gates', 'hardest'];
+
+/** One line of the voice note, which the Reporter reads in one voice. */
 export interface VoiceLine {
-  readonly role: string;
-  /** The macOS voice it speaks in. */
-  readonly voice: string;
+  readonly topic: VoiceTopic;
   readonly text: string;
+  /** Never left out: the opening, the fixes, what needs you. */
+  readonly keep: boolean;
+  /** Of the other lines, the one with the highest rank is left out first. */
+  readonly drop: number;
+  /** For a line that is never left out: what it says, with no number, if its numbers fail the check. */
+  readonly plain?: string;
 }
 
 /** Spoken, not read: no markdown, `min` said in full, `#3` said as a number. */
@@ -834,86 +841,102 @@ function spoken(text: string): string {
     .trim();
 }
 
-/** What a role says when the part of the facts its line needs could not be worked out. */
-function unknownSay(facts: RunFacts, part: FactPart): string | undefined {
-  return facts.unknown?.[part] === undefined ? undefined : `I could not work out ${FACT_PART_WORDS[part]}: the written report says why.`;
-}
-
-function writerSay(facts: RunFacts): string {
-  if (facts.fixedIssues === 0) return `Nothing I fixed this ${facts.runWord} can be merged yet.`;
+function fixesSay(facts: RunFacts): string {
+  if (facts.fixedIssues === 0) return `Nothing the crew fixed this ${facts.runWord} can be merged yet.`;
   return facts.pullRequests === 0
-    ? `I fixed ${plural(facts.fixedIssues, 'SonarQube issue')}.`
-    : `I fixed ${plural(facts.fixedIssues, 'SonarQube issue')} in ${plural(facts.pullRequests, 'pull request')}.`;
+    ? `The crew fixed ${plural(facts.fixedIssues, 'SonarQube issue')}.`
+    : `The crew fixed ${plural(facts.fixedIssues, 'SonarQube issue')} in ${plural(facts.pullRequests, 'pull request')}.`;
 }
 
-function proverSay(facts: RunFacts): string {
+function testsSay(facts: RunFacts): string | undefined {
   const { testsBefore: before, testsAfter: after } = facts;
-  if (before === undefined || after === undefined) return `No planted bugs to count on a fix this ${facts.runWord}.`;
+  if (before === undefined || after === undefined) return undefined;
   const afterText = after.total === before.total ? String(after.caught) : `${String(after.caught)} of ${String(after.total)}`;
-  return `The tests caught ${String(before.caught)} of ${String(before.total)} planted bugs before, ${afterText} after.`;
+  return `The tests caught ${String(before.caught)} of ${String(before.total)} planted bugs before the crew's new tests, and ${afterText} after.`;
 }
 
-function gatekeeperSay(facts: RunFacts): string {
-  if (facts.openedPullRequests === 0) return `Beep boop. No pull request reached my gate this ${facts.runWord}.`;
-  const failed = facts.gatesFailed.length === 0 ? '' : `; it failed on ${listText(facts.gatesFailed.map((number) => `number ${String(number)}`))}`;
-  return `Beep boop. The quality gate passed on ${String(facts.gatesPassed)} of ${plural(facts.openedPullRequests, 'pull request')}${failed}.`;
+function gatesSay(facts: RunFacts): string | undefined {
+  if (facts.openedPullRequests === 0) return undefined;
+  const failed = facts.gatesFailed.length === 0 ? '' : `, and failed on ${listText(facts.gatesFailed.map((number) => `pull request ${String(number)}`))}`;
+  return `SonarQube's quality gate passed on ${String(facts.gatesPassed)} of ${plural(facts.openedPullRequests, 'pull request')}${failed}.`;
 }
 
-/** The hardest part, as the comic strip's panel says it, then what needs a person. */
-function reporterSay(facts: RunFacts, withHardest: boolean): string {
-  const needs =
-    facts.needsYouItems === 0
-      ? 'Nothing needs you. Have a coffee.'
-      : `${capital(plural(facts.needsYouItems, 'thing'))} ${facts.needsYouItems === 1 ? 'needs' : 'need'} you, about ${String(facts.needsYouMinutes)} minutes.`;
+/** The hardest part, as the comic strip's panel says it. */
+function hardestSay(facts: RunFacts): string | undefined {
   const cause = hardestCause(facts);
-  if (!withHardest || cause === undefined) return `${needs} The written report has the rest.`;
+  if (cause === undefined) return undefined;
   const network = facts.network;
   const span = network === undefined ? 0 : Date.parse(network.to) - Date.parse(network.from);
   const hard =
     cause.kind === 'network' && network !== undefined && span >= 60_000
       ? `the network was down for ${durationText(span)}${network.lostFiles.length === 0 ? '' : ` and cost ${plural(network.lostFiles.length, 'file')}`}`
       : (withoutAsides(cause.text).split(':')[0] ?? '');
-  return `The hard part: ${hard}. ${needs}`;
+  return `The hard part: ${hard}.`;
+}
+
+function needsSay(facts: RunFacts): string {
+  if (facts.needsYouItems === 0) return 'Nothing needs you this morning.';
+  return `${capital(plural(facts.needsYouItems, 'thing'))} ${facts.needsYouItems === 1 ? 'needs' : 'need'} you, about ${String(facts.needsYouMinutes)} minutes.`;
+}
+
+/** The things that need you one by one, as the short version names them. */
+function needsDetailSay(facts: RunFacts): string | undefined {
+  const prs = reviewable(facts).length;
+  const gates = failedGates(facts).map((file) => `pull request ${String(file.prNumber ?? '')}`);
+  const items: string[] = [];
+  if (prs > 0) items.push(`${plural(prs, 'pull request')} to review and merge`);
+  if (facts.waitingMutants > 0) items.push(`${plural(facts.waitingMutants, 'planted bug')} in ${plural(facts.waitingFiles, 'file')} to decide on`);
+  if (gates.length > 0) items.push(`${listText(gates)}, whose gate fails, to close or finish`);
+  return items.length === 0 ? undefined : `That is ${listText(items)}.`;
 }
 
 /**
- * The voice note's lines: each role says its own, in its own voice, with the numbers of the short version, in about 30
- * seconds (at most 85 words: the Reporter drops the hardest part first, then the lines are cut).
+ * The voice note's script: the Reporter reads it all in one voice, with the numbers of the short version. It opens
+ * with the greeting, says what was fixed and what needs you (never left out), and in between when the crew started,
+ * the tests, the gates and the hardest part. Over VOICE_MAX_WORDS (about 45 seconds at 170 words a minute), the least
+ * important lines go first; the recording itself leaves out more if it still runs long.
  */
 export function voiceLines(facts: RunFacts): VoiceLine[] {
-  const say = (part: FactPart | undefined, render: () => string): string => {
-    const unknown = part === undefined ? undefined : unknownSay(facts, part);
-    if (unknown !== undefined) return unknown;
+  const rank = (topic: VoiceTopic): number => VOICE_DROP_ORDER.length - VOICE_DROP_ORDER.indexOf(topic);
+  const filesWhy = facts.unknown?.files;
+  const unknown = filesWhy === undefined ? undefined : `I could not work out ${FACT_PART_WORDS.files}: the written report says why.`;
+  const said = (render: () => string | undefined): string | undefined => {
     try {
       return render();
     } catch (error) {
-      return `My line could not be worked out: ${whyOf(error)}.`;
+      return `A line could not be worked out: ${whyOf(error)}.`;
     }
   };
-  const build = (withHardest: boolean): VoiceLine[] => {
-    const texts: Record<string, string> = {
-      Scout: `I clocked in at ${time(facts.startedAt)} on ${listText(facts.repos.map(shortRepo)) || 'no repo'}.`,
-      Writer: say('files', () => writerSay(facts)),
-      Prover: say('files', () => proverSay(facts)),
-      Gatekeeper: say('files', () => gatekeeperSay(facts)),
-      Reporter: say('files', () => reporterSay(facts, withHardest && facts.unknown?.problems === undefined)),
-    };
-    return ROLE_VOICES.map(({ role, voice }) => ({ role, voice, text: spoken(`${role} here. ${texts[role] ?? ''}`) }));
-  };
-  const words = (lines: readonly VoiceLine[]): number => lines.reduce((sum, line) => sum + line.text.split(' ').length, 0);
-  const full = build(true);
-  if (words(full) <= VOICE_MAX_WORDS) return full;
-  const short = build(false);
-  if (words(short) <= VOICE_MAX_WORDS) return short;
-  let left = VOICE_MAX_WORDS;
-  return short.flatMap((line) => {
-    const kept = line.text.split(' ').slice(0, Math.max(left, 0));
-    left -= kept.length;
-    return kept.length === 0 ? [] : [{ ...line, text: kept.join(' ') }];
+  const night = facts.runWord === 'night';
+  const lines: { topic: VoiceTopic; text: string | undefined; plain?: string }[] = [
+    { topic: 'opening', text: night ? VOICE_OPENING : "Hello, this is the Graveyard Shift's Reporter." },
+    { topic: 'start', text: `The crew clocked in at ${time(facts.startedAt)} on ${listText(facts.repos.map(shortRepo)) || 'no repo'}.` },
+    { topic: 'fixes', text: unknown ?? said(() => fixesSay(facts)), plain: 'What the crew fixed is in the written report.' },
+    { topic: 'tests', text: unknown === undefined ? said(() => testsSay(facts)) : undefined },
+    { topic: 'gates', text: unknown === undefined ? said(() => gatesSay(facts)) : undefined },
+    { topic: 'hardest', text: facts.unknown?.problems === undefined ? said(() => hardestSay(facts)) : undefined },
+    {
+      topic: 'needs',
+      text: unknown === undefined ? said(() => needsSay(facts)) : 'What needs you could not be worked out either: the written report says why.',
+      plain: 'What needs you is in the written report.',
+    },
+    { topic: 'needsDetail', text: unknown === undefined ? said(() => needsDetailSay(facts)) : undefined },
+    { topic: 'signoff', text: `The written report has every detail. Have a good ${night ? 'morning' : 'day'}.` },
+  ];
+  let voice: VoiceLine[] = lines.flatMap(({ topic, text, plain }) => {
+    if (text === undefined) return [];
+    const keep = !VOICE_DROP_ORDER.includes(topic);
+    return [{ topic, text: spoken(text), keep, drop: keep ? 0 : rank(topic), ...(plain === undefined ? {} : { plain }) }];
   });
+  const words = (kept: readonly VoiceLine[]): number => kept.reduce((sum, line) => sum + line.text.split(' ').length, 0);
+  for (const topic of VOICE_DROP_ORDER) {
+    if (words(voice) <= VOICE_MAX_WORDS) break;
+    voice = voice.filter((line) => line.topic !== topic);
+  }
+  return voice;
 }
 
-/** The voice note's script as one text: each role's line, in order. */
+/** The voice note's script as one text, in order. */
 export function voiceScript(facts: RunFacts): string {
   return voiceLines(facts)
     .map((line) => line.text)
