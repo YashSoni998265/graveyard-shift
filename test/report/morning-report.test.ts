@@ -186,6 +186,61 @@ describe('writeMorningReport', () => {
     );
   });
 
+  it('waits for the network when the Discord post or the email fails because it is down, then sends again; never fails the report', async () => {
+    const runDir = writeRun(join(root, 'network-down'));
+    const waits: string[][] = [];
+    const network = { waitForNetwork: (what: string, error: string) => (waits.push([what, error]), Promise.resolve(true)) };
+    const posts: DiscordPost[] = [];
+    const emails: EmailPost[] = [];
+    const secrets = new Secrets({ DISCORD_WEBHOOK_URL: 'https://discord.example/hook', RESEND_API_KEY: 're_secret_key', REPORT_EMAIL_TO: 'me@example.com' });
+    const result = await writeMorningReport(
+      options(runDir, {
+        secrets,
+        network,
+        postToDiscord: (post) => (posts.push(post), Promise.resolve(posts.length === 1 ? { ok: false, error: 'fetch failed' } : { ok: true, status: 204 })),
+        sendEmail: (post) => {
+          emails.push(post);
+          return emails.length === 1 ? Promise.reject(new Error('getaddrinfo ENOTFOUND api.resend.com')) : Promise.resolve({ ok: true, status: 200 });
+        },
+      }),
+    );
+    expect(result.posted).toEqual({ ok: true, status: 204 });
+    expect(result.emailed).toEqual({ ok: true, status: 200 });
+    expect(posts).toHaveLength(2);
+    expect(emails).toHaveLength(2);
+    expect(waits.map(([what]) => what)).toEqual(['the Discord post', 'the email digest']);
+
+    // Still down after the wait: the failure is said, and the report stands.
+    const down = { waitForNetwork: () => Promise.resolve(false) };
+    const stillDown = await writeMorningReport(options(runDir, { secrets, network: down, postToDiscord: () => Promise.resolve({ ok: false, error: 'fetch failed' }), sendEmail: () => Promise.resolve({ ok: false, error: 'fetch failed' }) }));
+    expect(stillDown.posted).toEqual({ ok: false, error: 'fetch failed' });
+    expect(describeReport(stillDown, 'DISCORD_WEBHOOK_URL')).toContain('; Discord post failed: fetch failed; email failed (the report stands): fetch failed; ');
+    // A failure that is not the network's is not waited for.
+    const refusedWaits: string[] = [];
+    const counting = { waitForNetwork: (what: string) => (refusedWaits.push(what), Promise.resolve(true)) };
+    await writeMorningReport(options(runDir, { secrets, network: counting, postToDiscord: () => Promise.resolve({ ok: false, status: 404, error: 'Discord answered 404' }), sendEmail: () => Promise.resolve({ ok: true }) }));
+    expect(refusedWaits).toEqual([]);
+  });
+
+  it("asks the Reporter with the report's network wait, and keeps the stop reason when its answer was cut off", async () => {
+    const runDir = writeRun(join(root, 'cut-off'));
+    const network = { waitForNetwork: () => Promise.resolve(true) };
+    const seen: unknown[] = [];
+    const result = await writeMorningReport(
+      options(runDir, {
+        network,
+        useModel: true,
+        words: (facts) => {
+          seen.push(facts.run);
+          return Promise.resolve({ by: 'facts', words: { headline: 'x' }, why: "the Reporter agent's answer could not be read 2 times: it was cut off at its output limit (stop reason: max_tokens)", stopReason: 'max_tokens' });
+        },
+      }),
+    );
+    expect(seen).toEqual(['cut-off']);
+    expect(result).toMatchObject({ wordsBy: 'facts', wordsStopReason: 'max_tokens' });
+    expect(describeReport(result, 'DISCORD_WEBHOOK_URL')).toContain('(stop reason: max_tokens)');
+  });
+
   it('never shows a local home-folder path', () => {
     expect(withoutHome(`${homedir()}/x/runs/a`)).toBe('~/x/runs/a');
     expect(withoutHome('/x', '/')).toBe('/x');

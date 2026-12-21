@@ -89,7 +89,7 @@ import { SURVEY_PLAN_FILE, Survey, mutationScore } from './workflow/survey.ts';
 import { SURVEY_HISTORY_FILE } from './state/survey-history.ts';
 import { untilEnd } from './workflow/until-end.ts';
 import { NightWatch, type WatchFinding, type WatchTarget, type WatchedPullRequest, watchCheck } from './workflow/watch.ts';
-import { NetworkGuard, type NetworkProbe, networkError } from './workflow/network.ts';
+import { NetworkGuard, type NetworkProbe, REPORT_NETWORK_WAIT_MAX_MS, networkError } from './workflow/network.ts';
 import { readRunRecords } from './state/run-records.ts';
 
 /** The process's exit codes; `npm run shift` restarts the night only after a crash (any other code or a signal). */
@@ -1014,6 +1014,15 @@ async function reportStep(ctx: NightContext, args: Readonly<Record<string, unkno
 async function morningReport(ctx: NightContext): Promise<void> {
   if (ctx.mode === 'dry-run') return;
   const webhookEnv = ctx.config.report.discord_webhook_env;
+  // Its own wait, past the night's end: the Reporter, Discord and the email each wait up to 15 minutes for the network.
+  const network = new NetworkGuard({
+    log: ctx.log,
+    now: ctx.now,
+    sleep: ctx.deps.sleep ?? defaultSleep,
+    maxMs: Math.min(ctx.deps.intervals?.networkMaxMs ?? REPORT_NETWORK_WAIT_MAX_MS, REPORT_NETWORK_WAIT_MAX_MS),
+    ...(ctx.deps.networkProbe === undefined ? {} : { probe: ctx.deps.networkProbe }),
+    ...(ctx.deps.intervals?.networkEveryMs === undefined ? {} : { everyMs: ctx.deps.intervals.networkEveryMs }),
+  });
   try {
     const result = await (ctx.deps.writeReport ?? writeMorningReport)({
       runDir: ctx.runDir,
@@ -1025,7 +1034,15 @@ async function morningReport(ctx: NightContext): Promise<void> {
       tracing: ctx.tracing,
       ...(ctx.approvals === undefined ? {} : { inbox: ctx.approvals }),
       post: !ctx.practice,
+      network,
     });
+    if (result.wordsBy === 'facts') {
+      // The why names the stop reason when the answer was cut off at its output limit.
+      ctx.log.say('reporter', `the report uses its facts-only wording: ${result.wordsWhy ?? 'no reason given'}`, {
+        type: 'report.facts_only',
+        data: { why: result.wordsWhy ?? null, stopReason: result.wordsStopReason ?? null },
+      });
+    }
     ctx.log.say('reporter', describeReport(result, webhookEnv), {
       type: 'report.written',
       data: { path: result.path, words: result.wordsBy, posted: result.posted?.ok ?? false, voice: result.voice.made },

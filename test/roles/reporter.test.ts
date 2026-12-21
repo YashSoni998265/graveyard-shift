@@ -9,7 +9,7 @@ import { Secrets } from '../../src/env.ts';
 import { NightLog } from '../../src/log.ts';
 import { type RunFacts, computeFacts } from '../../src/report/facts.ts';
 import { factsOnlyWords, renderReport } from '../../src/report/render.ts';
-import { allowedFacts, numbersIn, parseWords, reporterWords, unknownNumbers } from '../../src/roles/reporter.ts';
+import { REPORTER_MAX_OUTPUT_TOKENS, allowedFacts, cutOffReason, numbersIn, parseWords, reporterWords, unknownNumbers } from '../../src/roles/reporter.ts';
 import { NightBudget } from '../../src/state/budget.ts';
 import { writeRun } from '../helpers/run-fixture.ts';
 
@@ -32,6 +32,13 @@ const SECRETS = new Secrets({});
 function answering(text: string): ReturnType<typeof scriptedModel> {
   return scriptedModel({ id: 'claude-opus-5-5', turns: [{ content: text }] });
 }
+
+/** A model that answers each call with the next of `replies`. */
+function turns(replies: Parameters<typeof scriptedModel>[0]['turns']): ReturnType<typeof scriptedModel> {
+  return scriptedModel({ id: 'claude-opus-5-5', turns: replies });
+}
+
+const GOOD = JSON.stringify({ headline: 'Hi' });
 
 describe('the number checker', () => {
   it('reads numbers as the facts write them, and leaves URLs and commit SHAs out', () => {
@@ -73,7 +80,7 @@ describe('reporterWords', () => {
     const answer = JSON.stringify({ headline: 'Morning! I planted 12 bugs, fixed 2 SonarQube issues and refused 1 file, in 3 h 2 min.', needsYou: 'One pull request and one mutant.', suggestions: ['Give the Prover a price.'] });
     const result = await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, provider: answering(answer) });
     // "Needs you" says its count and time once, in the report's own line: a sentence of the agent's there is dropped.
-    expect(result).toEqual({ by: 'agent', words: { headline: 'Morning! I planted 12 bugs, fixed 2 SonarQube issues and refused 1 file, in 3 h 2 min.', suggestions: ['Give the Prover a price.'] } });
+    expect(result).toEqual({ by: 'agent', tries: 1, words: { headline: 'Morning! I planted 12 bugs, fixed 2 SonarQube issues and refused 1 file, in 3 h 2 min.', suggestions: ['Give the Prover a price.'] } });
   });
 
   it("uses the Reporter's comic strip when it passes the check, and drops all its words when a panel invents a number", async () => {
@@ -82,25 +89,93 @@ describe('reporterWords', () => {
     expect(good).toMatchObject({ by: 'agent', words: { headline: 'Hi', comic } });
     const invented = JSON.stringify({ headline: 'Hi', comic: { ...comic, hardest: 'It rained 400 times.' } });
     const bad = await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, provider: answering(invented) });
-    expect(bad).toEqual({ by: 'facts', words: factsOnlyWords(facts), why: "the Reporter's words hold numbers that are not in the facts: 400" });
+    expect(bad).toEqual({ by: 'facts', tries: 1, words: factsOnlyWords(facts), why: "the Reporter's words hold numbers that are not in the facts: 400" });
   });
 
   it('keeps the facts-only wording when the words hold an invented number', async () => {
     const result = await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, provider: answering('{"headline": "I fixed 977 issues tonight!"}') });
-    expect(result).toEqual({ by: 'facts', words: factsOnlyWords(facts), why: "the Reporter's words hold numbers that are not in the facts: 977" });
+    expect(result).toEqual({ by: 'facts', tries: 1, words: factsOnlyWords(facts), why: "the Reporter's words hold numbers that are not in the facts: 977" });
   });
 
   it('keeps the facts-only wording when the model cannot run or the budget is spent', async () => {
     const noKey = await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS });
     expect(noKey.by).toBe('facts');
     expect(noKey.why).toMatch(/^the Reporter agent could not run: ANTHROPIC_API_KEY is not set/);
-    const silent = await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, provider: answering('nothing useful') });
-    expect(silent).toMatchObject({ by: 'facts', why: 'the Reporter agent gave no headline' });
+    const silent = await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, provider: turns(['nothing useful', 'still nothing']) });
+    expect(silent).toMatchObject({ by: 'facts', tries: 2, why: "the Reporter agent's answer could not be read 2 times: it gave no headline; it gave no headline" });
 
     const night = new NightLog({ dir: join(root, 'budget') });
     night.record('writer', 'writer.finished', { costUsdMicros: 15_000_000 });
     const budget = new NightBudget({ budgetUsd: 15, eventsPath: night.eventsPath, since: '1970-01-01T00:00:00.000Z', id: 'n' });
     const spent = await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, budget, provider: answering('{"headline": "x"}') });
     expect(spent.by).toBe('facts');
+  });
+
+  it('asks once more when the answer cannot be read, and uses the second answer', async () => {
+    const provider = turns(['nothing useful', GOOD]);
+    expect(await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, provider })).toMatchObject({ by: 'agent', tries: 2, words: { headline: 'Hi' } });
+    expect(provider.requests).toHaveLength(2);
+  });
+
+  it('asks once more when the answer was cut off at its output limit, and names the stop reason when it falls back', async () => {
+    // Cut off at the output limit: the provider's own stop reason, as Anthropic's answer carries it.
+    const cut = { content: '{"headline": "Good mor', raw: { stop_reason: 'max_tokens' } };
+    const recovered = await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, provider: turns([cut, GOOD]) });
+    expect(recovered).toMatchObject({ by: 'agent', tries: 2 });
+    const lost = await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, provider: turns([cut, cut]) });
+    expect(lost).toEqual({
+      by: 'facts',
+      words: factsOnlyWords(facts),
+      tries: 2,
+      stopReason: 'max_tokens',
+      why: "the Reporter agent's answer could not be read 2 times: it was cut off at its output limit (stop reason: max_tokens); it was cut off at its output limit (stop reason: max_tokens)",
+    });
+    // Cut off with nothing to show: the runtime throws, and that is an answer that could not be read too.
+    const empty = new Error('The model returned no user-visible content during turn 1. The provider ended it with "max_tokens".');
+    expect(await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, provider: turns([empty, GOOD]) })).toMatchObject({ by: 'agent', tries: 2 });
+  });
+
+  it('waits for the network when the call fails because it is down, and asks again without using up a try', async () => {
+    const waits: string[][] = [];
+    const network = { waitForNetwork: (what: string, error: string) => (waits.push([what, error]), Promise.resolve(true)) };
+    const back = await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, network, provider: turns([new Error('fetch failed'), 'nothing useful', GOOD]) });
+    expect(back).toMatchObject({ by: 'agent', tries: 2 });
+    expect(waits).toEqual([['the Reporter agent', 'fetch failed']]);
+    const down = { waitForNetwork: () => Promise.resolve(false) };
+    const stillDown = await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, network: down, provider: turns([new Error('fetch failed')]) });
+    expect(stillDown).toMatchObject({ by: 'facts', tries: 1 });
+    expect(stillDown.why).toMatch(/^the Reporter agent could not run: .*fetch failed/);
+  });
+
+  it(`gives the agent ${String(REPORTER_MAX_OUTPUT_TOKENS)} output tokens, with a night's budget too`, async () => {
+    const bodies: { max_tokens?: number }[] = [];
+    // Anthropic's streamed answer, as the Prover agent's test fakes it.
+    const sse = (events: readonly object[]): string => events.map((event) => `event: ${(event as { type: string }).type}\ndata: ${JSON.stringify(event)}\n\n`).join('');
+    const anthropic = ((_url: unknown, init?: { body?: unknown }) => {
+      bodies.push(JSON.parse(String(init?.body)) as { max_tokens?: number });
+      const body = sse([
+        { type: 'message_start', message: { id: 'm', type: 'message', role: 'assistant', model: 'claude-opus-5-5', content: [], stop_reason: null, usage: { input_tokens: 100, output_tokens: 1 } } },
+        { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+        { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: GOOD } },
+        { type: 'content_block_stop', index: 0 },
+        { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 20 } },
+        { type: 'message_stop' },
+      ]);
+      return Promise.resolve(new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } }));
+    }) as typeof fetch;
+    const secrets = new Secrets({ ANTHROPIC_API_KEY: 'not-a-real-key' });
+    const night = new NightLog({ dir: join(root, 'room') });
+    const budget = new NightBudget({ budgetUsd: 15, eventsPath: night.eventsPath, since: '1970-01-01T00:00:00.000Z', id: 'room' });
+    expect(await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets, fetch: anthropic })).toMatchObject({ by: 'agent' });
+    expect(await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets, fetch: anthropic, budget })).toMatchObject({ by: 'agent' });
+    expect(bodies.map((body) => body.max_tokens)).toEqual([REPORTER_MAX_OUTPUT_TOKENS, REPORTER_MAX_OUTPUT_TOKENS]);
+    expect(REPORTER_MAX_OUTPUT_TOKENS).toBeGreaterThanOrEqual(8_000);
+  });
+
+  it('reads a cut-off stop reason from the run, wherever Omega puts it', () => {
+    expect(cutOffReason({ truncation: { kind: 'max_tokens', providerReason: 'max_tokens' } })).toBe('max_tokens');
+    expect(cutOffReason({ outputTruncation: { reason: 'output_limit', providerStopReason: 'length' } })).toBe('length');
+    expect(cutOffReason({ outputTruncation: { reason: 'byte_limit', limitBytes: 1, keptBytes: 1, originalBytes: 2 } })).toBeUndefined();
+    expect(cutOffReason({})).toBeUndefined();
   });
 });

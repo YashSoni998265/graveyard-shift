@@ -15,6 +15,7 @@ import { EVENTS_FILE } from './log.ts';
 import { type MorningReportOptions, type MorningReportResult, describeReport, writeMorningReport } from './report/morning-report.ts';
 import { APPROVALS_FILE, ApprovalInbox } from './state/approvals.ts';
 import { futureAgiTracing } from './tracing.ts';
+import { NetworkGuard, type NetworkWait, REPORT_NETWORK_WAIT_MAX_MS } from './workflow/network.ts';
 
 export const REPORT_USAGE = 'usage: npm run report -- <run folder> [--config <graveyard.yml>] [--no-model] [--no-post]';
 
@@ -26,6 +27,22 @@ export interface ReportIo {
   readonly inboxPath?: string;
   /** Tests replace the writer. */
   readonly write?: (options: MorningReportOptions) => Promise<MorningReportResult>;
+  /** The network wait; by default up to 15 minutes, looking every minute, its lines on stderr. */
+  readonly network?: NetworkWait;
+}
+
+/** `npm run report`'s network wait: as the night's report waits, its lines on stderr instead of a run's log. */
+export function reportNetwork(err: (line: string) => void): NetworkWait {
+  return new NetworkGuard({
+    log: {
+      say: (_role, message) => {
+        err(message);
+      },
+    },
+    now: () => new Date(),
+    sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
+    maxMs: REPORT_NETWORK_WAIT_MAX_MS,
+  });
 }
 
 /** Runs the command; returns the exit code. */
@@ -71,6 +88,7 @@ export async function reportMain(argv: readonly string[], io: ReportIo): Promise
       inbox: new ApprovalInbox(io.inboxPath ?? join(CONFIG_ROOT, 'state', APPROVALS_FILE)),
       useModel: values['no-model'] !== true,
       post: values['no-post'] !== true,
+      network: io.network ?? reportNetwork(io.err),
       ...(tracing === undefined ? {} : { tracing }),
     });
     if (result.inboxWhy !== undefined) io.err(`the approval inbox could not be read (${result.inboxWhy}); the report says nothing about decisions since`);
