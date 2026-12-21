@@ -5,9 +5,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type GraveyardConfig, loadConfig } from '../../src/config.ts';
 import { Secrets } from '../../src/env.ts';
 import { NightLog, readEvents } from '../../src/log.ts';
+import { NightBudget } from '../../src/state/budget.ts';
 import {
   NO_COVERAGE,
   type RankedFile,
+  SCOUT_MAX_FILES_PER_REPO,
+  SCOUT_MAX_OUTPUT_TOKENS,
   type ReasonRequest,
   type ScoutSources,
   type ScoutTarget,
@@ -262,6 +265,38 @@ describe('reason lines', () => {
     expect(seen[0]?.body.model).toBe('claude-haiku-5-5');
     expect(JSON.stringify(seen[0]?.body.messages)).toContain('fileId: a');
     expect(JSON.stringify(seen[0]?.body.system)).toContain('You are the Scout of Graveyard Shift');
+  });
+
+  it("gives a full repo's answer room to finish: max_tokens is SCOUT_MAX_OUTPUT_TOKENS, not the budget's default 1,024", async () => {
+    // P15's dry run: Actual's 30 files got 0 of 30 reasons, the answer cut off at the budget's 1,024 output tokens.
+    const fileIds = Array.from({ length: SCOUT_MAX_FILES_PER_REPO }, (_, index) => `actual-packages-loot-core-src-server-budget-${String(index + 1)}`);
+    const sentence = 'Nested branches in the budget sync path are hard to follow, and only part of them is covered by the tests today.';
+    const reasons = Object.fromEntries(fileIds.map((id) => [id, sentence]));
+    const answer = JSON.stringify({ reasons }, null, 2);
+    const bodies: { max_tokens?: number }[] = [];
+    const fetchFake = (_input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+      bodies.push(JSON.parse(typeof init?.body === 'string' ? init.body : '{}') as { max_tokens?: number });
+      const events = [
+        { type: 'message_start', message: { id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', content: [], usage: { input_tokens: 4_000, output_tokens: 1 } } },
+        { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+        { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: answer } },
+        { type: 'content_block_stop', index: 0 },
+        { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 1_900 } },
+        { type: 'message_stop' },
+      ];
+      const body = events.map((event) => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join('');
+      return Promise.resolve(new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } }));
+    };
+    const log = new NightLog({ dir: fresh() });
+    const budget = new NightBudget({ budgetUsd: 15, eventsPath: log.eventsPath, since: '2000-01-01T00:00:00.000Z', id: 'n', log });
+    const write = omegaReasonWriter(new Secrets({ ANTHROPIC_API_KEY: 'sk-ant-fake' }), { budget, fetch: fetchFake });
+    const text = await write({ model: 'claude-haiku-5-5', repo: 'github.com/o/actual', files: fileIds.map((id) => ranked(id)) });
+    expect(parseReasons(text, fileIds).size).toBe(SCOUT_MAX_FILES_PER_REPO);
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]?.max_tokens).toBe(SCOUT_MAX_OUTPUT_TOKENS);
+    // Room for every line: a generous 3 characters per token for the whole 30-line answer, well past 1,024.
+    expect(SCOUT_MAX_OUTPUT_TOKENS).toBeGreaterThanOrEqual(Math.ceil(answer.length / 3));
+    expect(SCOUT_MAX_OUTPUT_TOKENS).toBeGreaterThan(1_024);
   });
 });
 

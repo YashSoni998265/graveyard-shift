@@ -40,6 +40,19 @@ export const NO_COVERAGE = 'SonarQube has no coverage for this project, so files
 export const MAX_REASON_CHARS = 200;
 /** The longest issue message shown to the model. */
 const MAX_MESSAGE_CHARS = 160;
+/** The most files one repo's reason request can hold: max_prs_per_night goes up to 30 (targets/actual.yml). */
+export const SCOUT_MAX_FILES_PER_REPO = 30;
+/**
+ * The output tokens one reason line may take: its fileId key, a sentence of at most 25 words (MAX_REASON_CHARS) and
+ * the JSON around them come to under 100 tokens; 128 leaves room.
+ */
+const TOKENS_PER_REASON_LINE = 128;
+/**
+ * The room the Scout's answer has, in output tokens, per repo. P15's dry run cut Actual's 30 lines off at Omega's
+ * default budget reserve of 1,024 (0 of 30 reasons written), as Run 2 did the Prover's answers: a line per file of the
+ * largest repo, plus the JSON's opening and closing.
+ */
+export const SCOUT_MAX_OUTPUT_TOKENS = SCOUT_MAX_FILES_PER_REPO * TOKENS_PER_REASON_LINE + 256;
 
 /** One repo of the night: its settings and the prefix of its file ids. */
 export interface ScoutTarget {
@@ -401,8 +414,8 @@ export function omegaReasonWriter(
   options: { readonly fetch?: typeof fetch; readonly budget?: NightBudget; readonly tracing?: Tracing } = {},
 ): (request: ReasonRequest) => Promise<string> {
   return async (request) => {
-    const base = anthropicModel({ secrets, model: request.model, agent: 'scout', ...(options.fetch === undefined ? {} : { fetch: options.fetch }) });
-    const provider = options.budget === undefined ? base : options.budget.budgeted(base, 'scout');
+    const base = anthropicModel({ secrets, model: request.model, agent: 'scout', maxTokens: SCOUT_MAX_OUTPUT_TOKENS, ...(options.fetch === undefined ? {} : { fetch: options.fetch }) });
+    const provider = options.budget === undefined ? base : options.budget.budgeted(base, 'scout', { reserveOutputTokens: SCOUT_MAX_OUTPUT_TOKENS });
     const result = await runAgent(
       { id: 'scout', name: 'Scout', instructions: SCOUT_INSTRUCTIONS, model: provider.id },
       reasonPrompt(request),
