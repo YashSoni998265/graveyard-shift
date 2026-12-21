@@ -180,6 +180,8 @@ export interface CauseFact {
   readonly last: string;
   /** The report shows its time span (a network drop, a restart). */
   readonly timed: boolean;
+  /** Of the files Stryker failed on: how many no test reaches (Stryker's own words, or the survey's records). */
+  readonly unreached?: number;
 }
 
 /** One kind of the crew working as designed, counted. */
@@ -1595,7 +1597,12 @@ function provenTasks(files: readonly FileFact[]): string {
 }
 
 /** One line for the files of one cause: what happened, what it cost, and what happens next. */
-function fileCauseWords(kind: string, group: readonly FileFact[], network: NetworkFact | undefined): Pick<CauseFact, 'text' | 'cost' | 'outcome' | 'timed'> {
+function fileCauseWords(
+  kind: string,
+  group: readonly FileFact[],
+  network: NetworkFact | undefined,
+  unreached: (file: FileFact) => boolean = () => false,
+): Pick<CauseFact, 'text' | 'cost' | 'outcome' | 'timed' | 'unreached'> {
   const n = group.length;
   const files = plural(n, 'file');
   // What happens to them next run is said once, under Needs you.
@@ -1634,10 +1641,12 @@ function fileCauseWords(kind: string, group: readonly FileFact[], network: Netwo
         timed: false,
       };
     case 'stryker_failed': {
-      // The log keeps the start of each error: say only what the kept words show.
-      const related = group.filter((file) => /failed to find test files related/.test(file.reason ?? '')).length;
-      const why = related === 0 ? '' : ` (Vitest found no test for ${related === n ? (n === 1 ? 'it' : 'them') : String(related)})`;
-      return { text: `Stryker failed on ${files}${why}`, cost: filesCost(group), outcome: again, timed: false };
+      // The log keeps only the start of each error; the survey's records say it for a file whose message was cut short.
+      const none = group.filter((file) => /failed to find test files related/.test(file.reason ?? '') || unreached(file)).length;
+      let why = '';
+      if (none === n) why = n === 1 ? ': no test reaches it' : `: no test reaches any of the ${String(n)}`;
+      else if (none > 0) why = ` (no test reaches ${String(none)} of them)`;
+      return { text: `Stryker failed on ${files}${why}`, cost: filesCost(group), outcome: again, timed: false, unreached: none };
     }
     case 'not_proven':
       return { text: `the Prover could not prove ${provenTasks(group)} on ${files}`, cost: filesCost(group), outcome: again, timed: false };
@@ -1688,7 +1697,27 @@ const MANY_WORDS: Readonly<Record<string, (lines: number) => string>> = {
 };
 
 /** The causes of what went wrong, one each, the costliest first: lost pull requests, then dollars, then how often. */
-function causesOf(problems: readonly Problem[], files: readonly FileFact[], network: NetworkFact | undefined): CauseFact[] {
+/**
+ * The files the survey found no test reaches (`survey.no_tests`): a survey file's id is its file job's id with `-survey-`
+ * after the repo, so a file is matched by its id, or by its path when the line names no id.
+ */
+export function surveyUnreached(events: readonly NightEvent[]): (file: FileFact) => boolean {
+  const ids = new Set<string>();
+  const paths = new Set<string>();
+  for (const event of events.filter((item) => item.type === 'survey.no_tests')) {
+    const id = str(event.data, 'fileId');
+    if (id === undefined) paths.add(surveyFile(event));
+    else ids.add(id.replace('-survey-', '-'));
+  }
+  return (file) => ids.has(file.fileId) || paths.has(file.file);
+}
+
+function causesOf(
+  problems: readonly Problem[],
+  files: readonly FileFact[],
+  network: NetworkFact | undefined,
+  unreached: (file: FileFact) => boolean = () => false,
+): CauseFact[] {
   const causes: CauseFact[] = [];
   const byCause = new Map<string, FileFact[]>();
   for (const file of files) {
@@ -1701,7 +1730,7 @@ function causesOf(problems: readonly Problem[], files: readonly FileFact[], netw
     const first = kind === 'network' && network !== undefined ? network.from : (finished[0] ?? '');
     const last = kind === 'network' && network !== undefined ? network.to : (finished.at(-1) ?? first);
     const count = kind === 'network' && network !== undefined ? network.writerRuns + network.agentErrors + network.others.length : group.length;
-    causes.push({ kind, ...fileCauseWords(kind, group, network), files: group.map((file) => file.file), costUsd: sumUsd(group), count: Math.max(count, 1), first, last });
+    causes.push({ kind, ...fileCauseWords(kind, group, network, unreached), files: group.map((file) => file.file), costUsd: sumUsd(group), count: Math.max(count, 1), first, last });
   }
   // The causes no file carries: the agents, the tools, the survey.
   const lines = problems.filter((problem) => !problem.routine && !byCause.has(problem.cause));
@@ -1944,7 +1973,7 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
   const hours = part<HourFact[]>('hours', [], () => hoursOf(events, startAt, endAt));
   const problems = part<Problem[]>('problems', [], () => problemsOf(events, files, restarts));
   const network = part<NetworkFact | undefined>('problems', undefined, () => networkFactOf(events, files));
-  const causes = part<CauseFact[]>('problems', [], () => causesOf(problems, files, network));
+  const causes = part<CauseFact[]>('problems', [], () => causesOf(problems, files, network, surveyUnreached(events)));
   const routine = part<RoutineFact[]>('problems', [], () => routineOf(problems, files, restarts, events));
   const cost = part<CostFact>('cost', { tirionUsd: 0, writerRuns: 0, agentUsd: {}, agentCalls: {}, totalUsd: 0 }, () => costOf(events));
   // A file whose tests caught every planted bug before needs no new tests: its count after is its count before.

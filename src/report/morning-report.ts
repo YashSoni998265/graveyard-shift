@@ -1,24 +1,36 @@
 // Writes a run's morning report (docs/morning-report.md): the facts from the run's records, the Reporter agent's words
-// (checked number by number), runs/<run>/morning-report.md, and beside it the short version (morning-report-short.md)
-// and the voice note (morning-report.m4a), saved every time so both can be shown; the short version goes to Discord
-// with the voice note when the webhook is set. The night's report step calls it after the end; `npm run report` calls
-// it for any finished run.
+// and comic strip (checked number by number), runs/<run>/morning-report.md, and beside it the short version
+// (morning-report-short.md), the voice note read out by the crew (morning-report.m4a, its script in
+// morning-report-voice.txt) and the email digest (morning-report-email.html), saved every time so all can be shown.
+// The short version goes to Discord with the voice note when the webhook is set, and by email through Resend when
+// RESEND_API_KEY and REPORT_EMAIL_TO are set; a failed email never fails the report. The night's report step calls
+// it after the end; `npm run report` calls it for any finished run.
 import { writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
 import type { Secrets } from '../env.ts';
-import { type ReporterResult, reporterWords } from '../roles/reporter.ts';
+import { type ReporterResult, numbersIn, reporterWords } from '../roles/reporter.ts';
 import type { ApprovalInbox, MutantDecision } from '../state/approvals.ts';
 import type { NightBudget } from '../state/budget.ts';
 import { type DiscordResult, postToDiscord } from '../tools/discord.ts';
+import { type EmailResult, sendEmail } from '../tools/email.ts';
 import { VOICE_FILE, type VoiceResult, makeVoiceNote } from '../tools/voice.ts';
 import type { Tracing } from '../tracing.ts';
+import { renderEmail } from './email.ts';
 import { FACT_PART_WORDS, type FactPart, type RunFacts, approvalKeys, computeFacts, whyOf } from './facts.ts';
-import { factsOnlyWords, renderDiscord, renderReport, voiceScript } from './render.ts';
+import { type VoiceLine, factsOnlyWords, renderDiscord, renderReport, voiceLines } from './render.ts';
 
 export const REPORT_FILE = 'morning-report.md';
 /** The short version, as Discord gets it. */
 export const SHORT_REPORT_FILE = 'morning-report-short.md';
+/** The voice note's script: each role's line and its voice. */
+export const VOICE_SCRIPT_FILE = 'morning-report-voice.txt';
+/** The email digest, as the email holds it. */
+export const EMAIL_FILE = 'morning-report-email.html';
+/** The .env names of the email digest: Resend's key, the address, and (optional) the sender. */
+export const EMAIL_KEY_ENV = 'RESEND_API_KEY';
+export const EMAIL_TO_ENV = 'REPORT_EMAIL_TO';
+export const EMAIL_FROM_ENV = 'REPORT_EMAIL_FROM';
 
 export interface MorningReportOptions {
   readonly runDir: string;
@@ -39,6 +51,7 @@ export interface MorningReportOptions {
   readonly words?: (facts: RunFacts, factsText: string) => Promise<ReporterResult>;
   readonly postToDiscord?: typeof postToDiscord;
   readonly makeVoiceNote?: typeof makeVoiceNote;
+  readonly sendEmail?: typeof sendEmail;
 }
 
 export interface MorningReportResult {
@@ -54,6 +67,12 @@ export interface MorningReportResult {
   readonly posted?: DiscordResult;
   /** The voice note, made every time (or why not, on a machine without macOS say). */
   readonly voice: VoiceResult;
+  /** What each role says in it, in its voice. */
+  readonly voiceLines: readonly VoiceLine[];
+  /** Undefined when no email was sent (not set up, or posting is off). */
+  readonly emailed?: EmailResult;
+  /** Why no email was sent, when none was. */
+  readonly notEmailed?: string;
   /** Why the approval inbox was not read, when it could not be. */
   readonly inboxWhy?: string;
   /** Why nothing was posted, when nothing was. */
@@ -144,14 +163,17 @@ async function writeAll(options: MorningReportOptions, onWritten: () => void): P
   const discord = withoutHome(orSaid('short version', () => renderDiscord(facts, chosen.words)));
   const shortPath = join(options.runDir, SHORT_REPORT_FILE);
   writeFileSync(shortPath, `${discord}\n`);
-  // The voice note is made every time, posted or not, so the run folder always holds all three formats.
-  const script = orSaid('voice note', () => voiceScript(facts, chosen.words));
+  // The voice note is made every time, posted or not, so the run folder always holds every format.
+  const lines = spokenLines(facts, discord);
+  writeFileSync(join(options.runDir, VOICE_SCRIPT_FILE), withoutHome(lines.map((line) => `${line.role} (${line.voice}): ${line.text}`).join('\n') + '\n'));
   let voice: VoiceResult;
   try {
-    voice = await (options.makeVoiceNote ?? makeVoiceNote)({ script, dir: options.runDir });
+    voice = await (options.makeVoiceNote ?? makeVoiceNote)({ lines, dir: options.runDir });
   } catch (error) {
     voice = { made: false, why: whyOf(error) };
   }
+  const digest = renderEmail(facts, discord);
+  writeFileSync(join(options.runDir, EMAIL_FILE), digest.html);
   const base: MorningReportResult = {
     path,
     shortPath,
@@ -159,16 +181,49 @@ async function writeAll(options: MorningReportOptions, onWritten: () => void): P
     markdown,
     discord,
     voice,
+    voiceLines: lines,
     wordsBy: chosen.by,
     ...(chosen.why === undefined ? {} : { wordsWhy: chosen.why }),
     ...(inboxWhy === undefined ? {} : { inboxWhy }),
   };
+  if (options.post === false) return { ...base, notPosted: 'posting is off (--no-post)', notEmailed: 'posting is off (--no-post)' };
+  const posted = await discordPost(options, discord, voice);
+  const email = await emailDigest(options, digest);
+  return { ...base, ...posted, ...email };
+}
+
+/**
+ * Each role's line, with the numbers of the short version only: a line holding a number the short version does not
+ * say is left out of the note (it would make the two disagree).
+ */
+export function spokenLines(facts: RunFacts, short: string): VoiceLine[] {
+  const allowed = new Set(numbersIn(short));
+  try {
+    return voiceLines(facts).filter((line) => numbersIn(line.text).every((number) => allowed.has(number)));
+  } catch (error) {
+    return [{ role: 'Reporter', voice: 'Moira', text: `Reporter here. The voice note could not be written: ${whyOf(error)}. The written report has it all.` }];
+  }
+}
+
+/** The Discord post; no webhook: nothing is posted, quietly. */
+async function discordPost(options: MorningReportOptions, discord: string, voice: VoiceResult): Promise<Pick<MorningReportResult, 'posted' | 'notPosted'>> {
   const webhook = options.secrets.get(options.webhookEnv);
-  // No webhook: the three formats are saved and nothing is posted, quietly.
-  if (options.post === false) return { ...base, notPosted: 'posting is off (--no-post)' };
-  if (webhook === undefined) return { ...base, notPosted: `${options.webhookEnv} is not set` };
-  const posted = await (options.postToDiscord ?? postToDiscord)({ webhookUrl: webhook, content: discord, ...(voice.made ? { attachmentPath: voice.path } : {}) });
-  return { ...base, posted };
+  if (webhook === undefined) return { notPosted: `${options.webhookEnv} is not set` };
+  return { posted: await (options.postToDiscord ?? postToDiscord)({ webhookUrl: webhook, content: discord, ...(voice.made ? { attachmentPath: voice.path } : {}) }) };
+}
+
+/** The email digest through Resend, when its key and address are set. It never throws: a failure is only said. */
+async function emailDigest(options: MorningReportOptions, digest: ReturnType<typeof renderEmail>): Promise<Pick<MorningReportResult, 'emailed' | 'notEmailed'>> {
+  const apiKey = options.secrets.get(EMAIL_KEY_ENV);
+  const to = options.secrets.get(EMAIL_TO_ENV);
+  if (apiKey === undefined || to === undefined) return { notEmailed: `${EMAIL_KEY_ENV} and ${EMAIL_TO_ENV} are not both set` };
+  const from = options.secrets.get(EMAIL_FROM_ENV);
+  try {
+    return { emailed: await (options.sendEmail ?? sendEmail)({ apiKey, to, ...(from === undefined ? {} : { from }), ...digest }) };
+  } catch (error) {
+    // Even a sender that throws must not fail the report; its words are kept clear of the key and the address.
+    return { emailed: { ok: false, error: whyOf(error).replaceAll(apiKey, '<hidden>').replaceAll(to, '<hidden>') } };
+  }
 }
 
 function budgetAndTracing(options: MorningReportOptions): { budget?: NightBudget; tracing?: Tracing } {
@@ -180,11 +235,18 @@ export function describeReport(result: MorningReportResult, webhookEnv: string):
   const words = result.wordsBy === 'agent' ? 'words by the Reporter agent, every number checked against the facts' : `facts-only wording (${result.wordsWhy ?? 'no reason'})`;
   let posted = `not posted: ${result.notPosted ?? `${webhookEnv} is not set`}`;
   if (result.posted !== undefined) {
-    const voice = result.voice.made ? 'with the voice note' : 'without a voice note';
+    const attached = result.voice.made && result.posted.attachmentSkipped === undefined;
+    const voice = attached ? 'with the voice note' : `without a voice note${result.posted.attachmentSkipped === undefined ? '' : ` (${result.posted.attachmentSkipped})`}`;
     posted = result.posted.ok ? `posted to Discord ${voice}` : `Discord post failed: ${result.posted.error ?? 'unknown error'}`;
   }
-  const saved = result.voice.made ? `saved ${SHORT_REPORT_FILE} and ${VOICE_FILE} beside it` : `saved ${SHORT_REPORT_FILE} beside it; no voice note (${result.voice.why})`;
+  let emailed = `not emailed: ${result.notEmailed ?? 'not set up'}`;
+  if (result.emailed !== undefined) emailed = result.emailed.ok ? 'emailed the digest' : `email failed (the report stands): ${result.emailed.error ?? 'unknown error'}`;
+  const seconds = result.voice.made && result.voice.seconds !== undefined ? ` (${result.voice.seconds.toFixed(1)} s, ${String(result.voiceLines.length)} voices)` : '';
+  const missing = result.voice.made && result.voice.missingVoices !== undefined ? `; not installed, so read in the system voice: ${result.voice.missingVoices.join(', ')}` : '';
+  const saved = result.voice.made
+    ? `saved ${SHORT_REPORT_FILE}, ${VOICE_FILE}${seconds}${missing}, ${VOICE_SCRIPT_FILE} and ${EMAIL_FILE} beside it`
+    : `saved ${SHORT_REPORT_FILE}, ${VOICE_SCRIPT_FILE} and ${EMAIL_FILE} beside it; no voice note (${result.voice.why})`;
   const unknown = Object.entries(result.facts.unknown ?? {}).map(([part, why]) => `${FACT_PART_WORDS[part as FactPart]} (${why})`);
   const gaps = unknown.length === 0 ? '' : `; could not work out ${unknown.join(', ')}, and the report says so where they go`;
-  return `morning report written: ${withoutHome(result.path)} (${words}); ${posted}; ${saved}${gaps}`;
+  return `morning report written: ${withoutHome(result.path)} (${words}); ${posted}; ${emailed}; ${saved}${gaps}`;
 }

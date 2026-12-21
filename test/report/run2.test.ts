@@ -5,7 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type RunFacts, computeFacts, networkError } from '../../src/report/facts.ts';
-import { DISCORD_MAX_LINES, VOICE_MAX_WORDS, factsOnlyWords, renderDiscord, renderReport, summaryLines, voiceScript } from '../../src/report/render.ts';
+import { type JsonObject, NightLog } from '../../src/log.ts';
+import { DISCORD_MAX_LINES, VOICE_MAX_WORDS, factsOnlyComic, factsOnlyWords, renderDiscord, renderReport, summaryLines, voiceScript } from '../../src/report/render.ts';
+import { allowedFacts, numbersIn, unknownNumbers } from '../../src/roles/reporter.ts';
 import { writeNetworkRun } from '../helpers/run-fixture.ts';
 
 let root: string;
@@ -163,9 +165,60 @@ describe('needs you', () => {
     expect(factsOnlyWords(facts).headline).toMatch(/^Good morning\. I fixed 3 SonarQube issues in 2 pull requests, and 4 things need you, about 34 minutes\./);
   });
 
-  it('says the same in the voice note', () => {
+  it('says the same in the voice note, each role in its own voice, with the numbers of the short version', () => {
     const script = voiceScript(facts);
-    expect(script).toMatch(/ Needs you: 2 pull requests to review, 2 planted bugs in 1 file to decide on and pull request 3, whose gate fails, to close or finish\.$/);
+    expect(script).toContain('Gatekeeper here. Beep boop. The quality gate passed on 2 of 3 pull requests; it failed on number 3.');
+    expect(script).toMatch(/ Reporter here\. The hard part: the network was down for 35 minutes and cost 2 files\. 4 things need you, about 34 minutes\.$/);
     expect(script.split(' ').length).toBeLessThanOrEqual(VOICE_MAX_WORDS);
+    const short = new Set(numbersIn(renderDiscord(facts)));
+    for (const number of numbersIn(script)) expect(short).toContain(number);
+  });
+});
+
+describe('the comic strip', () => {
+  it('draws the night in 4 panels from the facts: the start, the network drop, the best green fix, the handover', () => {
+    expect(factsOnlyComic(facts)).toEqual({
+      start: '22:46: I clocked in on actual and hono with 10 files on the list.',
+      hardest: '05:31\u201306:06: the network went dark for 35 min and took 2 files with it; it came back.',
+      // No green pull request's tests gained: the one that fixed the most issues.
+      bestFix: '#4 in hono: 2 SonarQube issues fixed in `base.ts`, and the gate passed.',
+      handover: '07:05: 4 things need you, about 34 minutes; I never merge, so the pull requests wait for you.',
+    });
+    // Every number in the panels is one of the facts, like the Reporter's own panels must be.
+    expect(unknownNumbers({ headline: 'x', comic: factsOnlyComic(facts) }, allowedFacts(facts, report))).toEqual([]);
+  });
+});
+
+describe('Stryker', () => {
+  /** A run whose files Stryker failed on: one Vitest names, one whose message the log cut short, one with neither. */
+  function strykerRun(dir: string, withThird: boolean): RunFacts {
+    let minute = 0;
+    const log = new NightLog({ dir, now: () => new Date(2026, 11, 20, 23, minute) });
+    const say = (type: string, message: string, data: JsonObject): void => {
+      minute += 1;
+      log.say('night', message, { type, data });
+    };
+    say('night.started', 'night started', { night: true });
+    say('survey.no_tests', 'survey: src/opfs.ts: no tests reach it', { fileId: 'actual-survey-src-opfs', file: 'src/opfs.ts' });
+    const files: [string, string, string][] = [
+      ['actual-src-fs', 'src/fs.ts', 'unexpected error: Stryker failed on src/fs.ts:1-1 (exit 1) WARN VitestTestRunner Vitest failed to find test files related to mutated files.'],
+      ['actual-src-opfs', 'src/opfs.ts', 'unexpected error: Stryker failed on src/opfs.ts:129-129,src/opfs.ts:401-401,src/opfs.ts:446-446,src/\u2026'],
+      ...(withThird ? [['actual-src-odd', 'src/odd.ts', 'unexpected error: Stryker failed on src/odd.ts:1-1 (exit 1) out of memory'] as [string, string, string]] : []),
+    ];
+    for (const [fileId, file, reason] of files) {
+      say('scout.file', file, { fileId, repo: 'github.com/o/actual', file, issues: ['I1'] });
+      say('file.started', `${file}: started`, { fileId, file });
+      say('file.finished', `${file}: gave_up: ${reason}`, { fileId, file, status: 'gave_up' });
+    }
+    return computeFacts(dir);
+  }
+
+  it("says no test reaches a file the survey's records say none reaches, even when its own message was cut short", () => {
+    const all = strykerRun(join(root, 'stryker-all'), false);
+    expect(all.causes.find((cause) => cause.kind === 'stryker_failed')).toMatchObject({ text: 'Stryker failed on 2 files: no test reaches any of the 2', unreached: 2 });
+    expect(renderReport(all)).toContain('- Write a first test for the 2 files Stryker failed on: no test reaches them yet, so nothing there can be proven.');
+    const some = strykerRun(join(root, 'stryker-some'), true);
+    expect(some.causes.find((cause) => cause.kind === 'stryker_failed')).toMatchObject({ text: 'Stryker failed on 3 files (no test reaches 2 of them)', unreached: 2 });
+    expect(renderReport(some)).toContain('- Look at why Stryker failed on 3 files: each error is in the details under What went wrong.');
   });
 });
