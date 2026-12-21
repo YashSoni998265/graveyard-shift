@@ -106,6 +106,11 @@ function compareSurvey(a: Omit<SurveyFile, 'rank'>, b: Omit<SurveyFile, 'rank'>)
   );
 }
 
+/** A survey file's id, which names its folder of parts in a run (`survey/<fileId>`): `actual-survey-src-x` for `src/x.ts`. */
+export function surveyFileId(idPrefix: string, file: string): string {
+  return fileIdFor(`${idPrefix}-survey`, file);
+}
+
 /**
  * One target's survey candidates: every source file SonarQube measured inside package_path and allowed_paths and not
  * in excluded_paths, test files, test-support code and type declarations left out, with its risk.
@@ -129,7 +134,7 @@ export function surveyCandidates(
     if (excluded.some((path) => file === path || file.startsWith(folderPrefix(path)))) continue;
     if (!SOURCE.test(file) || file.endsWith('.d.ts') || isTestFile(file) || isTestSupportFile(file)) continue;
     files.push({
-      fileId: fileIdFor(`${target.idPrefix}-survey`, file),
+      fileId: surveyFileId(target.idPrefix, file),
       repo: target.config.repo,
       file,
       projectPath,

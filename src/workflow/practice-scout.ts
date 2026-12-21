@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { NightLog } from '../log.ts';
+import { repoSlug } from '../tools/github.ts';
 import { type SonarIssue, issueFile, issuesByFile, readIssuesFile } from '../tools/issues.ts';
 import type { PlanFile } from './file-job.ts';
 
@@ -22,6 +23,20 @@ export function fileIdFor(prefix: string, file: string): string {
   const stem = file.replace(/\.[^./]+$/, '');
   const words = stem.toLowerCase().split(/[^a-z0-9]+/).filter((word) => word !== '');
   return [prefix, ...words].join('-');
+}
+
+function repoName(repo: string): string {
+  return (repoSlug(repo).split('/')[1] ?? '').toLowerCase();
+}
+
+/**
+ * A target's file-id prefix: the repo's name, or `owner-name` when another of the night's targets (`repos`) shares the
+ * name. The Scout and the survey name their file ids with it; the morning report finds the survey's folders with it.
+ */
+export function idPrefixFor(repo: string, repos: readonly string[]): string {
+  const name = repoName(repo);
+  const shared = [...new Set([...repos, repo])].filter((other) => repoName(other) === name).length > 1;
+  return (shared ? repoSlug(repo).replace('/', '-') : name).toLowerCase();
 }
 
 function hasSecurityImpact(issue: SonarIssue): boolean {

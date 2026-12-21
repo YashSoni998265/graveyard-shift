@@ -5,7 +5,7 @@
 // it for any finished run.
 import { writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import type { Secrets } from '../env.ts';
 import { type ReporterResult, reporterWords } from '../roles/reporter.ts';
 import type { ApprovalInbox, MutantDecision } from '../state/approvals.ts';
@@ -13,7 +13,7 @@ import type { NightBudget } from '../state/budget.ts';
 import { type DiscordResult, postToDiscord } from '../tools/discord.ts';
 import { VOICE_FILE, type VoiceResult, makeVoiceNote } from '../tools/voice.ts';
 import type { Tracing } from '../tracing.ts';
-import { type RunFacts, approvalKeys, computeFacts } from './facts.ts';
+import { FACT_PART_WORDS, type FactPart, type RunFacts, approvalKeys, computeFacts, whyOf } from './facts.ts';
 import { factsOnlyWords, renderDiscord, renderReport, voiceScript } from './render.ts';
 
 export const REPORT_FILE = 'morning-report.md';
@@ -74,22 +74,84 @@ async function decisionsOf(runDir: string, inbox: ApprovalInbox | undefined): Pr
   }
 }
 
+/**
+ * The report when even the facts or the writing failed: it says so, why, and where the run's own lines are, so the run
+ * folder always has a morning-report.md.
+ */
+export function bareReport(run: string, why: string): string {
+  return [
+    `# Morning report: ${run}`,
+    '',
+    `> The morning report failed: ${why}`,
+    '',
+    'Nothing else in it could be worked out. [night.log](night.log) has what the run did, line by line; `npm run report` writes the report again once the cause is fixed.',
+    '',
+  ].join('\n');
+}
+
+/**
+ * Writes the report, its short version and the voice note. A part of the facts or a section that cannot be worked out
+ * says so in one line and the rest is still written; when even that fails, a bare morning-report.md says the report
+ * failed and why, and the error is thrown on.
+ */
 export async function writeMorningReport(options: MorningReportOptions): Promise<MorningReportResult> {
+  const path = join(options.runDir, REPORT_FILE);
+  // Set once the full report is on disk: a later failure must not replace it with the bare one.
+  const progress = { written: false };
+  try {
+    return await writeAll(options, () => {
+      progress.written = true;
+    });
+  } catch (error) {
+    if (progress.written) throw error;
+    const why = whyOf(error);
+    try {
+      writeFileSync(path, withoutHome(bareReport(basename(options.runDir), why)));
+    } catch (bareError) {
+      throw new Error(`${why}; and the bare ${REPORT_FILE} could not be written either: ${whyOf(bareError)}`, { cause: bareError });
+    }
+    throw new Error(`${why} (a bare ${REPORT_FILE} says so)`, { cause: error });
+  }
+}
+
+async function wordsOf(options: MorningReportOptions, facts: RunFacts, factsText: string): Promise<ReporterResult> {
+  if (options.useModel === false) return { words: factsOnlyWords(facts), by: 'facts', why: 'the Reporter agent was not asked (--no-model)' };
+  try {
+    return await (options.words ?? ((f, text) => reporterWords(f, text, { model: options.model, secrets: options.secrets, ...budgetAndTracing(options) })))(facts, factsText);
+  } catch (error) {
+    return { words: factsOnlyWords(facts), by: 'facts', why: `the Reporter agent could not run: ${whyOf(error)}` };
+  }
+}
+
+/** One short format, or a line saying it could not be written and why. */
+function orSaid(what: string, render: () => string): string {
+  try {
+    return render();
+  } catch (error) {
+    return `The ${what} could not be written: ${whyOf(error)}. The full report is in ${REPORT_FILE}.`;
+  }
+}
+
+async function writeAll(options: MorningReportOptions, onWritten: () => void): Promise<MorningReportResult> {
   const { decisions, why: inboxWhy } = await decisionsOf(options.runDir, options.inbox);
   const facts = computeFacts(options.runDir, decisions === undefined ? {} : { decisions });
   const factsText = renderReport(facts);
-  let chosen: ReporterResult = { words: factsOnlyWords(facts), by: 'facts', why: 'the Reporter agent was not asked (--no-model)' };
-  if (options.useModel !== false) {
-    chosen = await (options.words ?? ((f, text) => reporterWords(f, text, { model: options.model, secrets: options.secrets, ...budgetAndTracing(options) })))(facts, factsText);
-  }
+  const chosen = await wordsOf(options, facts, factsText);
   const markdown = withoutHome(renderReport(facts, chosen.words));
   const path = join(options.runDir, REPORT_FILE);
   writeFileSync(path, markdown);
-  const discord = withoutHome(renderDiscord(facts, chosen.words));
+  onWritten();
+  const discord = withoutHome(orSaid('short version', () => renderDiscord(facts, chosen.words)));
   const shortPath = join(options.runDir, SHORT_REPORT_FILE);
   writeFileSync(shortPath, `${discord}\n`);
   // The voice note is made every time, posted or not, so the run folder always holds all three formats.
-  const voice = await (options.makeVoiceNote ?? makeVoiceNote)({ script: voiceScript(facts, chosen.words), dir: options.runDir });
+  const script = orSaid('voice note', () => voiceScript(facts, chosen.words));
+  let voice: VoiceResult;
+  try {
+    voice = await (options.makeVoiceNote ?? makeVoiceNote)({ script, dir: options.runDir });
+  } catch (error) {
+    voice = { made: false, why: whyOf(error) };
+  }
   const base: MorningReportResult = {
     path,
     shortPath,
@@ -122,5 +184,7 @@ export function describeReport(result: MorningReportResult, webhookEnv: string):
     posted = result.posted.ok ? `posted to Discord ${voice}` : `Discord post failed: ${result.posted.error ?? 'unknown error'}`;
   }
   const saved = result.voice.made ? `saved ${SHORT_REPORT_FILE} and ${VOICE_FILE} beside it` : `saved ${SHORT_REPORT_FILE} beside it; no voice note (${result.voice.why})`;
-  return `morning report written: ${withoutHome(result.path)} (${words}); ${posted}; ${saved}`;
+  const unknown = Object.entries(result.facts.unknown ?? {}).map(([part, why]) => `${FACT_PART_WORDS[part as FactPart]} (${why})`);
+  const gaps = unknown.length === 0 ? '' : `; could not work out ${unknown.join(', ')}, and the report says so where they go`;
+  return `morning report written: ${withoutHome(result.path)} (${words}); ${posted}; ${saved}${gaps}`;
 }

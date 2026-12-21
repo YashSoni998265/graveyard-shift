@@ -236,6 +236,55 @@ describe('computeFacts', () => {
     });
   });
 
+  it("finds a weak spot's parts the way the survey names them, in an earlier run's folder, and keeps the line without them", () => {
+    // Shaped like Run 2's survey.json: no fileId, the weakest spots, and parts measured by an earlier run.
+    const runs = join(root, 'survey-runs');
+    const runDir = writeRun(join(runs, '2026-12-20-2245'));
+    const parts = join(runs, '2026-12-19', 'survey', 'cron-survey-src-b');
+    mkdirSync(parts, { recursive: true });
+    const statuses = ['Killed', 'Killed', 'Killed', 'Survived'];
+    writeFileSync(join(parts, 'part-1-40.json'), JSON.stringify({ mutants: [...statuses.map((status, index) => mutant({ line: index + 1, status, file: 'src/b.ts', functionName: 'b' })), mutant({ line: 9, status: 'Survived', file: 'src/b.ts', functionName: 'other' })] }));
+    const row = (file: string, score: number, functionName: string, notCaught: number, run: string): JsonObject => ({
+      repo: 'github.com/o/cron',
+      file,
+      rank: 1,
+      status: 'done',
+      commit: 'c0ffee',
+      fileLines: 40,
+      measuredLines: 40,
+      total: 100,
+      caught: score,
+      notCaught: 100 - score,
+      invalid: 0,
+      score,
+      durationMs: 1000,
+      runs: [run],
+      measuredBy: [{ run, commit: 'c0ffee' }],
+      weakest: [{ functionName, notCaught, lines: [3], example: `${file}:3:1 ${functionName} EqualityOperator: x >= 1 \u2192 x > 1` }],
+    });
+    writeFileSync(
+      join(runDir, 'survey.json'),
+      JSON.stringify({ files: [row('src/b.ts', 90, 'b', 10, '2026-12-19'), row('src/c.ts', 20, 'c', 40, '2026-12-20-2245')], notSurveyed: 0, tonight: { parts: 1, filesFinished: 1, durationMs: 1000 } }),
+    );
+    const facts = computeFacts(runDir);
+    expect(facts.unknown).toBeUndefined();
+    expect(facts.survey?.weakest).toEqual([
+      expect.not.objectContaining({ score: expect.anything() as unknown }),
+      expect.objectContaining({ file: 'src/b.ts', functionName: 'b', notCaught: 10, score: 75, fileScore: 90 }),
+    ]);
+    expect(facts.survey?.weakest[0]).toMatchObject({ file: 'src/c.ts', functionName: 'c', notCaught: 40, fileScore: 20 });
+  });
+
+  it('leaves out one part of the facts that cannot be worked out, says why, and keeps the rest', () => {
+    const runDir = writeRun(join(root, 'run-bad-survey'));
+    writeFileSync(join(runDir, 'survey.json'), '{ "files": [');
+    const facts = computeFacts(runDir);
+    expect(facts.survey).toBeUndefined();
+    expect(facts.unknown).toEqual({ survey: expect.stringMatching(/JSON/) as unknown });
+    expect(facts).toMatchObject({ fixedIssues: 2, pullRequests: 1, planted: 12 });
+    expect(facts.files).toHaveLength(2);
+  });
+
   it("says who approved a mutant and why, from the inbox's decisions; approved mutants need nobody", () => {
     const dir = writeRun(join(root, 'run-decided'));
     const decisions = new Map([[WAITING.key, { key: WAITING.key, requestId: 'perm_req_1', status: 'approved' as const, requestReason: 'x', reviewer: 'Yash Soni', reason: 'equivalent: line 106 turns a missing rawValue into an empty string anyway', decidedAt: '2026-12-19T11:28:33.201Z' }]]);
