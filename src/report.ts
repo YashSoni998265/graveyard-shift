@@ -3,7 +3,7 @@
 //
 //   npm run report -- runs/2026-12-19 [--config <graveyard.yml>] [--no-model] [--no-post]
 //
-// --config names the settings for models.reporter and report.discord_webhook_env (graveyard.yml by default);
+// --config names the settings for models.reporter, report.discord_webhook_env and report.voice (graveyard.yml by default);
 // --no-model keeps the facts-only wording; --no-post writes the report without posting it to Discord.
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -67,6 +67,7 @@ export async function reportMain(argv: readonly string[], io: ReportIo): Promise
       secrets,
       model: config.models.reporter,
       webhookEnv: config.report.discord_webhook_env,
+      voice: config.report.voice,
       inbox: new ApprovalInbox(io.inboxPath ?? join(CONFIG_ROOT, 'state', APPROVALS_FILE)),
       useModel: values['no-model'] !== true,
       post: values['no-post'] !== true,

@@ -1,11 +1,11 @@
-// The Discord post (multipart, with the voice note attached, within Discord's limits) and the voice note read out by
-// the crew (macOS say in each role's voice, joined, + afconvert).
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+// The Discord post (multipart, with the voice note attached, within Discord's limits) and the voice note the Reporter
+// reads in one voice (macOS say at 170 words a minute, at most 45 s, + afconvert at 64 kbps).
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, relative } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DISCORD_MAX_CHARS, DISCORD_MAX_EMBED_CHARS, DISCORD_MAX_FILE_BYTES, discordPayload, postToDiscord } from '../../src/tools/discord.ts';
-import { VOICE_FILE, VOICE_MAX_SECONDS, joinWaves, makeVoiceNote, readWave } from '../../src/tools/voice.ts';
+import { DEFAULT_VOICE, MAC_DEFAULT_VOICE, VOICE_FILE, VOICE_MAX_SECONDS, VOICE_RATE, makeVoiceNote, nextToDrop, readWave, waveSeconds } from '../../src/tools/voice.ts';
 
 let dir: string;
 
@@ -96,15 +96,16 @@ function wave(seconds: number): Buffer {
   return Buffer.concat([header, data]);
 }
 
-/** A fake `say` whose every line runs `secondsPerLine(rate)`, a voice in `missing` not installed; and a fake afconvert. */
-function fakeSay(seen: string[][], secondsPerLine: (rate: number) => number, missing: readonly string[] = []) {
+/** A fake `say` whose every line of the script runs `secondsPerLine` s, a voice in `missing` not installed; and a fake afconvert. */
+function fakeSay(seen: string[][], secondsPerLine: number, missing: readonly string[] = [], scripts: string[] = []) {
   return (command: readonly string[]): Promise<{ exitCode: number; output: string }> => {
     seen.push([...command]);
     if (command[0] === 'say') {
       const voice = command[1] === '-v' ? command[2] : undefined;
       if (voice !== undefined && missing.includes(voice)) return Promise.resolve({ exitCode: 1, output: `Voice \`${voice}' not found.` });
-      const rate = Number(command[command.indexOf('-r') + 1]);
-      writeFileSync(command[command.indexOf('-o') + 1] ?? '', wave(secondsPerLine(rate)));
+      const script = readFileSync(command[command.indexOf('-f') + 1] ?? '', 'utf8');
+      scripts.push(script);
+      writeFileSync(command[command.indexOf('-o') + 1] ?? '', wave(script.trim().split('\n').length * secondsPerLine));
     } else {
       writeFileSync(command.at(-1) ?? '', 'sound');
     }
@@ -113,8 +114,11 @@ function fakeSay(seen: string[][], secondsPerLine: (rate: number) => number, mis
 }
 
 const LINES = [
-  { voice: 'Samantha', text: 'Scout here.' },
-  { voice: 'Fred', text: 'Gatekeeper here. Beep boop.' },
+  { text: 'Good morning.', keep: true },
+  { text: 'We clocked in.', drop: 2 },
+  { text: 'We fixed 2 issues.', keep: true },
+  { text: 'The hard part.', drop: 1 },
+  { text: 'Have a good morning.', drop: 3 },
 ];
 
 describe('makeVoiceNote', () => {
@@ -122,52 +126,63 @@ describe('makeVoiceNote', () => {
     expect(await makeVoiceNote({ lines: LINES, dir, platform: 'linux' })).toEqual({ made: false, why: 'the voice note needs macOS say and afconvert' });
   });
 
-  it('reads each line in its own voice, joins them with a pause, converts it with afconvert, and keeps only the .m4a', async () => {
+  it('reads the whole script in one voice at 170 words a minute, encodes it at 64 kbps, and keeps only the .m4a', async () => {
     const commands: string[][] = [];
-    const run = fakeSay(commands, () => 2);
-    const result = await makeVoiceNote({ lines: LINES, dir, platform: 'darwin', run });
-    expect(result).toEqual({ made: true, path: join(dir, VOICE_FILE), seconds: 4.3 });
-    expect(commands.map((command) => command.slice(0, 3))).toEqual([
-      ['say', '-v', 'Samantha'],
-      ['say', '-v', 'Fred'],
-      ['afconvert', '-f', 'm4af'],
+    const scripts: string[] = [];
+    const result = await makeVoiceNote({ lines: LINES, voice: 'Samantha', dir, platform: 'darwin', run: fakeSay(commands, 2, [], scripts) });
+    expect(result).toEqual({ made: true, path: join(dir, VOICE_FILE), seconds: 10, voice: 'Samantha', spoken: LINES.map((line) => line.text) });
+    expect(commands.map((command) => command.slice(0, 5))).toEqual([
+      ['say', '-v', 'Samantha', '-r', '170'],
+      ['afconvert', '-f', 'm4af', '-d', 'aac'],
     ]);
+    expect(commands[1]?.slice(5, 7)).toEqual(['-b', '64000']);
+    expect(scripts).toEqual([`${LINES.map((line) => line.text).join('\n')}\n`]);
     expect(readdirSync(dir).filter((name) => name.startsWith('morning-report') && name !== VOICE_FILE)).toEqual([]);
+    expect(VOICE_RATE).toBe(170);
 
     const failing = await makeVoiceNote({ lines: LINES, dir, platform: 'darwin', run: () => Promise.resolve({ exitCode: 1, output: 'no voice' }) });
     expect(failing).toEqual({ made: false, why: 'say failed: no voice' });
   });
 
-  it("reads a line in the system's own voice when its voice is not installed, and says which", async () => {
+  it("reads it in Samantha's voice by default, and in the Mac's default voice when the voice is not installed, so the note is never lost", async () => {
     const commands: string[][] = [];
-    const result = await makeVoiceNote({ lines: LINES, dir, platform: 'darwin', run: fakeSay(commands, () => 1, ['Fred']) });
-    expect(result).toMatchObject({ made: true, missingVoices: ['Fred'] });
-    expect(commands.filter((command) => command[0] === 'say').map((command) => command[1])).toEqual(['-v', '-v', '-r']);
+    expect(await makeVoiceNote({ lines: LINES, dir, platform: 'darwin', run: fakeSay(commands, 1) })).toMatchObject({ made: true, voice: DEFAULT_VOICE });
+    expect(commands[0]?.slice(1, 3)).toEqual(['-v', 'Samantha']);
+    const missing: string[][] = [];
+    const result = await makeVoiceNote({ lines: LINES, voice: 'Nobody', dir, platform: 'darwin', run: fakeSay(missing, 1, ['Nobody']) });
+    expect(result).toMatchObject({ made: true, voice: MAC_DEFAULT_VOICE, missingVoice: 'Nobody' });
+    expect(missing.filter((command) => command[0] === 'say').map((command) => command.slice(1, 3))).toEqual([
+      ['-v', 'Nobody'],
+      ['-r', '170'],
+    ]);
   });
 
-  it('reads it again faster when the first take runs past 30 seconds, and gives up when even that is too long', async () => {
+  it('leaves out the least important line, never reading faster, until it fits in 45 seconds; never the lines to keep', async () => {
     const commands: string[][] = [];
-    // 16 s a line at 185 words a minute: 32.3 s in all; aiming at 27 s with the 0.3 s pause kept: 185 \u00d7 32 / 26.7 = 222.
-    const result = await makeVoiceNote({ lines: LINES, dir, platform: 'darwin', run: fakeSay(commands, (rate) => (16 * 185) / rate) });
-    expect(result).toMatchObject({ made: true, seconds: 27 });
-    expect(result.made && (result.seconds ?? 99)).toBeLessThanOrEqual(VOICE_MAX_SECONDS);
-    expect(commands.filter((command) => command[0] === 'say').map((command) => command[command.indexOf('-r') + 1])).toEqual(['185', '185', '222', '222']);
-    // A take just under 28 s is kept as it is.
-    const kept = await makeVoiceNote({ lines: LINES, dir, platform: 'darwin', run: fakeSay([], () => 13.8) });
-    expect(kept).toMatchObject({ made: true, seconds: 27.9 });
-    const slow = await makeVoiceNote({ lines: LINES, dir, platform: 'darwin', run: fakeSay([], () => 40) });
-    expect(slow).toEqual({ made: false, why: 'the script runs 80.3 s even read fast, over 30 s' });
+    // 10 s a line: 50 s, then 40 s without the sign-off (the highest rank).
+    const result = await makeVoiceNote({ lines: LINES, dir, platform: 'darwin', run: fakeSay(commands, 10) });
+    expect(result).toMatchObject({ made: true, seconds: 40, dropped: ['Have a good morning.'], spoken: ['Good morning.', 'We clocked in.', 'We fixed 2 issues.', 'The hard part.'] });
+    expect(commands.filter((command) => command[0] === 'say').map((command) => command[command.indexOf('-r') + 1])).toEqual(['170', '170']);
+    // 25 s a line: only the two lines to keep are left, and they are still read, at 50 s, rather than lost or sped up.
+    const long = await makeVoiceNote({ lines: LINES, dir, platform: 'darwin', run: fakeSay([], 25) });
+    expect(long).toMatchObject({ made: true, seconds: 50, spoken: ['Good morning.', 'We fixed 2 issues.'], dropped: ['Have a good morning.', 'We clocked in.', 'The hard part.'] });
+    expect(VOICE_MAX_SECONDS).toBe(45);
   });
 
-  it('joins only lines recorded in one format', () => {
-    const odd = readWave(wave(1));
-    expect(() => joinWaves([odd, { format: Buffer.from(odd.format).fill(7, 4, 8), data: odd.data }])).toThrow('the lines were recorded in different formats');
+  it('picks the next line to leave out by its rank, the later one on a tie, and none when only lines to keep are left', () => {
+    expect(nextToDrop(LINES)).toBe(4);
+    expect(nextToDrop([{ text: 'a', drop: 1 }, { text: 'b', drop: 1 }])).toBe(1);
+    expect(nextToDrop([{ text: 'a', keep: true }])).toBe(-1);
+  });
+
+  it('measures a WAVE file, and knows one that is not', () => {
+    expect(waveSeconds(wave(1.5))).toBe(1.5);
     expect(() => readWave(Buffer.from('not a wave at all'))).toThrow('not a WAVE file');
   });
 
   it('gives say and afconvert absolute paths when the folder is named relatively, since they run inside it', async () => {
     const seen: { command: string[]; cwd: string }[] = [];
-    const say = fakeSay([], () => 1);
+    const say = fakeSay([], 1);
     const run = (command: readonly string[], cwd: string): Promise<{ exitCode: number; output: string }> => {
       seen.push({ command: [...command], cwd });
       return say(command);

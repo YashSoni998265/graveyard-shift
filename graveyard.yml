@@ -22,7 +22,7 @@ max_test_lines_per_file: 300         # test lines in task A
 budget_usd: 15
 stop_at: "06:55"
 min_hours: 6                         # the night ends at the later of stop_at and start + min_hours
-report: { discord_webhook_env: DISCORD_WEBHOOK_URL }
+report: { discord_webhook_env: DISCORD_WEBHOOK_URL, voice: Samantha }   # voice: the macOS voice of the voice note
 dry_run: false                       # true = only report what it would do
 survey_only: false                   # true = only the mutation survey: no pull requests (a fork without its CI yet)
 # vitest:                            # optional, Vitest only: which of its tests the crew runs, when not all suit it

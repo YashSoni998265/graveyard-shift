@@ -1020,6 +1020,7 @@ async function morningReport(ctx: NightContext): Promise<void> {
       secrets: ctx.secrets,
       model: ctx.config.models.reporter,
       webhookEnv,
+      voice: ctx.config.report.voice,
       budget: ctx.budget,
       tracing: ctx.tracing,
       ...(ctx.approvals === undefined ? {} : { inbox: ctx.approvals }),

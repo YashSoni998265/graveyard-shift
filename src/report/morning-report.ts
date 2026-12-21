@@ -1,6 +1,6 @@
 // Writes a run's morning report (docs/morning-report.md): the facts from the run's records, the Reporter agent's words
 // and comic strip (checked number by number), runs/<run>/morning-report.md, and beside it the short version
-// (morning-report-short.md), the voice note read out by the crew (morning-report.m4a, its script in
+// (morning-report-short.md), the voice note the Reporter reads in one voice (morning-report.m4a, its script in
 // morning-report-voice.txt) and the email digest (morning-report-email.html), saved every time so all can be shown.
 // The short version goes to Discord with the voice note when the webhook is set, and by email through Resend when
 // RESEND_API_KEY and REPORT_EMAIL_TO are set; a failed email never fails the report. The night's report step calls
@@ -23,7 +23,7 @@ import { type VoiceLine, factsOnlyWords, renderDiscord, renderReport, voiceLines
 export const REPORT_FILE = 'morning-report.md';
 /** The short version, as Discord gets it. */
 export const SHORT_REPORT_FILE = 'morning-report-short.md';
-/** The voice note's script: each role's line and its voice. */
+/** The voice note's script, as it was read. */
 export const VOICE_SCRIPT_FILE = 'morning-report-voice.txt';
 /** The email digest, as the email holds it. */
 export const EMAIL_FILE = 'morning-report-email.html';
@@ -47,6 +47,8 @@ export interface MorningReportOptions {
   readonly useModel?: boolean;
   /** False: write the report only, never post. */
   readonly post?: boolean;
+  /** report.voice: the macOS voice that reads the voice note (Samantha by default). */
+  readonly voice?: string;
   /** Tests replace the agent, Discord and the voice note. */
   readonly words?: (facts: RunFacts, factsText: string) => Promise<ReporterResult>;
   readonly postToDiscord?: typeof postToDiscord;
@@ -67,8 +69,8 @@ export interface MorningReportResult {
   readonly posted?: DiscordResult;
   /** The voice note, made every time (or why not, on a machine without macOS say). */
   readonly voice: VoiceResult;
-  /** What each role says in it, in its voice. */
-  readonly voiceLines: readonly VoiceLine[];
+  /** The script's lines, as they were read (or would be, where no note could be made). */
+  readonly voiceLines: readonly string[];
   /** Undefined when no email was sent (not set up, or posting is off). */
   readonly emailed?: EmailResult;
   /** Why no email was sent, when none was. */
@@ -165,13 +167,15 @@ async function writeAll(options: MorningReportOptions, onWritten: () => void): P
   writeFileSync(shortPath, `${discord}\n`);
   // The voice note is made every time, posted or not, so the run folder always holds every format.
   const lines = spokenLines(facts, discord);
-  writeFileSync(join(options.runDir, VOICE_SCRIPT_FILE), withoutHome(lines.map((line) => `${line.role} (${line.voice}): ${line.text}`).join('\n') + '\n'));
   let voice: VoiceResult;
   try {
-    voice = await (options.makeVoiceNote ?? makeVoiceNote)({ lines, dir: options.runDir });
+    voice = await (options.makeVoiceNote ?? makeVoiceNote)({ lines, dir: options.runDir, ...(options.voice === undefined ? {} : { voice: options.voice }) });
   } catch (error) {
     voice = { made: false, why: whyOf(error) };
   }
+  // The script as it was read: without the lines the recording left out to fit.
+  const read = voice.made && voice.spoken !== undefined ? voice.spoken : lines.map((line) => line.text);
+  writeFileSync(join(options.runDir, VOICE_SCRIPT_FILE), withoutHome(`${read.join('\n')}\n`));
   const digest = renderEmail(facts, discord);
   writeFileSync(join(options.runDir, EMAIL_FILE), digest.html);
   const base: MorningReportResult = {
@@ -181,7 +185,7 @@ async function writeAll(options: MorningReportOptions, onWritten: () => void): P
     markdown,
     discord,
     voice,
-    voiceLines: lines,
+    voiceLines: read,
     wordsBy: chosen.by,
     ...(chosen.why === undefined ? {} : { wordsWhy: chosen.why }),
     ...(inboxWhy === undefined ? {} : { inboxWhy }),
@@ -193,15 +197,20 @@ async function writeAll(options: MorningReportOptions, onWritten: () => void): P
 }
 
 /**
- * Each role's line, with the numbers of the short version only: a line holding a number the short version does not
- * say is left out of the note (it would make the two disagree).
+ * The script's lines, with the numbers of the short version only: a line holding a number the short version does not
+ * say is left out of the note (it would make the two disagree); a line that is never left out (the fixes, what needs
+ * you) says its plain words instead, with no number.
  */
 export function spokenLines(facts: RunFacts, short: string): VoiceLine[] {
   const allowed = new Set(numbersIn(short));
+  const checked = (text: string): boolean => numbersIn(text).every((number) => allowed.has(number));
   try {
-    return voiceLines(facts).filter((line) => numbersIn(line.text).every((number) => allowed.has(number)));
+    return voiceLines(facts).flatMap((line) => {
+      if (checked(line.text)) return [line];
+      return line.keep && line.plain !== undefined ? [{ ...line, text: line.plain }] : [];
+    });
   } catch (error) {
-    return [{ role: 'Reporter', voice: 'Moira', text: `Reporter here. The voice note could not be written: ${whyOf(error)}. The written report has it all.` }];
+    return [{ topic: 'opening', text: `This is the Graveyard Shift's Reporter. The voice note could not be written: ${whyOf(error)}. The written report has it all.`, keep: true, drop: 0 }];
   }
 }
 
@@ -241,10 +250,12 @@ export function describeReport(result: MorningReportResult, webhookEnv: string):
   }
   let emailed = `not emailed: ${result.notEmailed ?? 'not set up'}`;
   if (result.emailed !== undefined) emailed = result.emailed.ok ? 'emailed the digest' : `email failed (the report stands): ${result.emailed.error ?? 'unknown error'}`;
-  const seconds = result.voice.made && result.voice.seconds !== undefined ? ` (${result.voice.seconds.toFixed(1)} s, ${String(result.voiceLines.length)} voices)` : '';
-  const missing = result.voice.made && result.voice.missingVoices !== undefined ? `; not installed, so read in the system voice: ${result.voice.missingVoices.join(', ')}` : '';
+  const voice = result.voice;
+  const seconds = voice.made && voice.seconds !== undefined ? ` (${voice.seconds.toFixed(1)} s, read by ${voice.voice ?? 'the Reporter'})` : '';
+  const missing = voice.made && voice.missingVoice !== undefined ? `; ${voice.missingVoice} is not installed, so the Mac's default voice read it` : '';
+  const dropped = voice.made && voice.dropped !== undefined ? `; left out to fit in 45 s: ${voice.dropped.map((line) => `“${line}”`).join(', ')}` : '';
   const saved = result.voice.made
-    ? `saved ${SHORT_REPORT_FILE}, ${VOICE_FILE}${seconds}${missing}, ${VOICE_SCRIPT_FILE} and ${EMAIL_FILE} beside it`
+    ? `saved ${SHORT_REPORT_FILE}, ${VOICE_FILE}${seconds}${missing}${dropped}, ${VOICE_SCRIPT_FILE} and ${EMAIL_FILE} beside it`
     : `saved ${SHORT_REPORT_FILE}, ${VOICE_SCRIPT_FILE} and ${EMAIL_FILE} beside it; no voice note (${result.voice.why})`;
   const unknown = Object.entries(result.facts.unknown ?? {}).map(([part, why]) => `${FACT_PART_WORDS[part as FactPart]} (${why})`);
   const gaps = unknown.length === 0 ? '' : `; could not work out ${unknown.join(', ')}, and the report says so where they go`;

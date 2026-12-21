@@ -166,6 +166,8 @@ const settingsSchema = z.strictObject({
     discord_webhook_env: z
       .string()
       .regex(ENV_NAME, 'must be an environment variable name, like DISCORD_WEBHOOK_URL'),
+    /** The macOS voice (`say -v`) the Reporter reads the voice note in; the Mac's default voice when it is not installed. */
+    voice: z.string().trim().min(1, 'must name a macOS voice, like Samantha').default('Samantha'),
   }),
   dry_run: z.boolean().default(false),
   /** Only the mutation survey for this target: no file jobs and no pull requests (for a fork without its CI yet). */
