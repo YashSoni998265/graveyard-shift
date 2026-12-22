@@ -1,0 +1,304 @@
+// The Night Board (docs/design.md, step 12): the short version on top in the morning report's own words, the night
+// itself worked out from events.jsonl at any moment (live, offline, over), the SonarQube chart, the page in its two
+// modes (the live page and the saved night-board.html), the read-only server, and `npm run board`.
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { BOARD_USAGE, boardMain, liveRun, newestRun, parseBoardArgs } from '../../src/board.ts';
+import { issueChart, scaleTop, spreadLabels } from '../../src/board/chart.ts';
+import { CREW, OFFLINE_AFTER_MS, hasEnded, nightState, withoutPrivate } from '../../src/board/night.ts';
+import { BOARD_FILE, lineHtml, renderBoard, saveNightBoard, statusLine } from '../../src/board/page.ts';
+import { BoardReader } from '../../src/board/read.ts';
+import { byteRange, momentOf, startBoardServer } from '../../src/board/server.ts';
+import { parseTop, tableCells, topOf } from '../../src/board/top.ts';
+import { NightLog, readEvents } from '../../src/log.ts';
+import { computeFacts } from '../../src/report/facts.ts';
+import { writeMorningReport } from '../../src/report/morning-report.ts';
+import { markdownTop, shortReport } from '../../src/report/short.ts';
+import { hhmmIn } from '../../src/report/when.ts';
+import { Secrets } from '../../src/env.ts';
+import { at, writeRun } from '../helpers/run-fixture.ts';
+
+const RUN3 = 'test/fixtures/run3';
+const MINUTE = 60_000;
+
+let root: string;
+/** A finished run with its morning report written (facts-only words, a fake voice note). */
+let reported: string;
+
+beforeAll(async () => {
+  root = mkdtempSync(join(tmpdir(), 'graveyard-board-'));
+  reported = writeRun(join(root, 'reported'));
+  await writeMorningReport({
+    runDir: reported,
+    secrets: new Secrets({}),
+    model: 'claude-opus-5-5',
+    webhookEnv: 'DISCORD_WEBHOOK_URL',
+    useModel: false,
+    post: false,
+    makeVoiceNote: (voice) => {
+      const path = join(voice.dir, 'morning-report.m4a');
+      writeFileSync(path, 'voice-note-bytes');
+      return Promise.resolve({ made: true, path });
+    },
+  });
+});
+
+afterAll(() => {
+  rmSync(root, { recursive: true, force: true });
+});
+
+/** A night still running: the Scout's list, one file at work (the Writer runs on it), and nothing after 00:40. */
+function writeLive(dir: string): string {
+  let now = at(0, 0);
+  const log = new NightLog({ dir, now: () => now });
+  const say = (time: Date, role: Parameters<NightLog['say']>[0], message: string, type: string, data?: Record<string, string | number | boolean | string[]>): void => {
+    now = time;
+    log.say(role, message, { type, ...(data === undefined ? {} : { data }) });
+  };
+  say(at(0, 0), 'night', 'night started (real night)', 'night.started', { night: true, end: at(6, 55).toISOString() });
+  say(at(0, 2), 'scout', 'plan: 2 files', 'scout.plan', { files: ['cron-a', 'cron-b'] });
+  say(at(0, 2), 'scout', '#1 src/a.ts', 'scout.file', { fileId: 'cron-a', repo: 'github.com/o/cron', file: 'src/a.ts' });
+  say(at(0, 3), 'night', 'src/a.ts: started (1 issues)', 'file.started', { fileId: 'cron-a', file: 'src/a.ts' });
+  say(at(0, 4), 'breaker', 'mutants-1: 5 mutants, 4 caught', 'breaker.result', { file: 'src/a.ts', total: 5, caught: 4 });
+  say(at(0, 5), 'writer', 'task A run a-1: Tirion on /Users/someone/work/src/a.ts', 'writer.started', { task: 'A', file: 'src/a.ts' });
+  say(at(0, 20), 'watch', 'github.com/o/cron main branch in SonarQube: quality gate OK; 16 open issues', 'watch.main', { repo: 'github.com/o/cron' });
+  say(at(0, 40), 'night', 'still working: src/a.ts (35 min so far)', 'heartbeat');
+  return dir;
+}
+
+describe('the top: the short version in the morning report’s own words', () => {
+  it('reads morning-report.md’s top back line for line: greeting, Done, What went wrong, Needs you, hours, 4 panels', () => {
+    const report = readFileSync(join(reported, 'morning-report.md'), 'utf8');
+    const source = topOf(reported, undefined);
+    expect(source?.from).toBe('report');
+    const top = source?.top;
+    // The fixture ran by day (07:03 to 10:05): the report says hello, not good morning.
+    expect(top?.greeting).toBe('Hello. Here is what happened during the run.');
+    for (const line of [...(top?.done ?? []), ...(top?.wrong ?? []), ...(top?.needs ?? [])]) expect(report).toContain(`- ${line}\n`);
+    const short = shortReport(computeFacts(reported));
+    expect(top?.done).toEqual(short.done.map((item) => item.md));
+    expect(top?.wrong).toEqual(short.wentWrong.map((item) => item.md));
+    expect(top?.hours.map((row) => row.tool)).toEqual(['Tirion', 'SonarQube', 'Omega agents']);
+    expect(top?.hours[0]?.squares).toMatch(/^[\u{1F7E9}\u2B1C]+$/u);
+    expect(top?.panels.map((panel) => `${panel.emoji} ${panel.label}`)).toEqual(['\ud83c\udf19 The start', '\u26c8\ufe0f The hardest moment', '\ud83d\udee0\ufe0f The best fix', '\u2615 The handover']);
+    expect(top?.panels.map((panel) => panel.text)).toEqual(short.panels.map((panel) => panel.text));
+    expect(top?.footer.join(' ')).toContain('morning-report.m4a');
+  });
+
+  it('while the night runs (no report yet) gives the same lines from the facts so far', () => {
+    const source = topOf(RUN3, computeFacts(RUN3));
+    expect(source?.from).toBe('facts');
+    const short = shortReport(computeFacts(RUN3));
+    expect(source?.top.wrong).toEqual(short.wentWrong.map((item) => item.md));
+    expect(source?.top.panels).toHaveLength(4);
+    expect(topOf(join(root, 'nothing'), undefined)).toBeUndefined();
+  });
+
+  it('parses the panels’ table with an escaped | and a top with no sections', () => {
+    expect(tableCells('| a \\| b | **06:59** c |')).toEqual(['a | b', '**06:59** c']);
+    const facts = computeFacts(RUN3);
+    const top = parseTop(markdownTop(shortReport(facts), 'Morning report \u00b7 Tue 22 Dec 2026').join('\n'));
+    expect(top.title).toBe('Morning report \u00b7 Tue 22 Dec 2026');
+    expect(top.panels[0]?.tag).toMatch(/^\d\d:\d\d$/);
+    expect(parseTop('# x\n\nhello')).toMatchObject({ greeting: 'hello', done: [], panels: [] });
+  });
+});
+
+describe('the night itself, at a moment', () => {
+  it('follows a live night: the role at work, the file at work, counters, the log tail', () => {
+    const dir = writeLive(join(root, 'live'));
+    const events = readEvents(join(dir, 'events.jsonl'));
+    const state = nightState(events, { moment: at(0, 41).getTime(), live: true });
+    expect(state.status).toBe('live');
+    expect(state.roles.map((role) => role.name)).toEqual(['Scout', 'Breaker', 'Writer', 'Prover', 'Gatekeeper', 'Reporter']);
+    // The last crew line came from the Writer (watch mode and the night are not of the six).
+    expect(state.active).toBe('writer');
+    expect(state.current).toMatchObject({ kind: 'fix', file: 'src/a.ts', repo: 'cron' });
+    expect(state.counters.find((counter) => counter.label === 'Files done')?.value).toBe('0 of 2');
+    expect(state.counters.find((counter) => counter.label === 'Tirion runs')?.value).toBe('1');
+    expect(state.tail.at(-1)?.message).toBe('still working: src/a.ts (35 min so far)');
+    // No home folder on the board, whoever's machine wrote the line.
+    expect(state.roles.find((role) => role.role === 'writer')?.last?.message).toBe('task A run a-1: Tirion on ~/work/src/a.ts');
+    expect(state.issues).toEqual([{ name: 'cron main branch', points: [{ at: at(0, 20).getTime(), value: 16 }] }]);
+  });
+
+  it('says OFFLINE since the last line once the night is quiet longer than the heartbeat allows', () => {
+    const dir = join(root, 'live');
+    const events = readEvents(join(dir, 'events.jsonl'));
+    const quiet = nightState(events, { moment: at(0, 40).getTime() + OFFLINE_AFTER_MS - MINUTE, live: true });
+    expect(quiet.status).toBe('live');
+    const gone = nightState(events, { moment: at(1, 30).getTime(), live: true });
+    expect(gone).toMatchObject({ status: 'offline', offlineSince: at(0, 40).getTime() });
+    const board = new BoardReader(dir).board({ now: () => at(1, 30).getTime() });
+    expect(statusLine(board).text).toContain(`OFFLINE since ${hhmmIn(at(0, 40), board.zone)}`);
+    expect(statusLine(board).text).toContain('no line for 50 min');
+  });
+
+  it('replays a finished night at any moment, and knows when it is over', () => {
+    const events = readEvents(join(reported, 'events.jsonl'));
+    expect(hasEnded(events)).toBe(true);
+    const middle = nightState(events, { moment: at(7, 10).getTime(), live: false });
+    expect(middle).toMatchObject({ status: 'replay', active: 'writer', current: { kind: 'fix', file: 'src/a.ts' } });
+    // 07:51 to 09:10 and 09:10 to 10:05 have no line: the replay counts each as a stretch offline.
+    const end = nightState(events, { moment: at(10, 5).getTime(), live: false });
+    expect(end.status).toBe('finished');
+    expect(end.current).toBeUndefined();
+    expect(end.quiet).toEqual([
+      { from: at(7, 51).getTime(), to: at(9, 10).getTime() },
+      { from: at(9, 10).getTime(), to: at(10, 5).getTime() },
+    ]);
+    expect(end.counters.find((counter) => counter.label === 'Pull requests')).toMatchObject({ value: '1', note: '1 green at their newest reading' });
+  });
+
+  it("charts SonarQube's open issues from watch mode's readings: each repo's main branch and the night's pull requests", () => {
+    const events = readEvents(join(RUN3, 'events.jsonl'));
+    const end = Date.parse(events.at(-1)?.at ?? '');
+    const state = nightState(events, { moment: end, live: false });
+    const names = state.issues.map((series) => series.name);
+    expect(names).toEqual(expect.arrayContaining(['cron-parser main branch', 'actual main branch', 'hono main branch', 'tonight\u2019s pull requests']));
+    expect(state.issues.find((series) => series.name === 'actual main branch')?.points[0]?.value).toBe(103);
+    // #14's 2 new issues show on the night's pull requests.
+    expect(state.issues.find((series) => series.name === 'tonight\u2019s pull requests')?.points.at(-1)?.value).toBe(2);
+  });
+
+  it('keeps home folders out', () => {
+    expect(withoutPrivate('saved /Users/ann/x and /home/bob/y', '/nowhere')).toBe('saved ~/x and ~/y');
+    expect(CREW).toHaveLength(6);
+  });
+});
+
+describe('the chart', () => {
+  it('rounds its scale and keeps the end labels apart', () => {
+    expect([0.5, 1, 3, 7, 16, 103, 150].map(scaleTop)).toEqual([1, 1, 5, 10, 20, 200, 200]);
+    const [first = 0, second = 0, third = 0] = spreadLabels([100, 101, 102]);
+    expect(second - first).toBeGreaterThanOrEqual(15);
+    expect(third - second).toBeGreaterThanOrEqual(15);
+  });
+
+  it('draws one SVG with each line named by its newest number, and nothing without a reading', () => {
+    expect(issueChart([], { from: 0, to: 1, zone: 'UTC' })).toBe('');
+    const svg = issueChart([{ name: 'hono <main>', points: [{ at: 0, value: 33 }, { at: 30 * MINUTE, value: 31 }] }], { from: 0, to: 60 * MINUTE, zone: 'UTC' });
+    expect(svg).toMatch(/^<svg viewBox="0 0 640 240"/);
+    expect(svg).toContain('hono &lt;main&gt; 31');
+    expect(svg).toContain('>00:00</text>');
+    expect(svg).toContain('>01:00</text>');
+  });
+});
+
+describe('the page', () => {
+  it('saves night-board.html: no script, the voice note inside, What went wrong never folded, a 4-panel strip', () => {
+    const path = saveNightBoard(reported);
+    expect(path).toBe(join(reported, BOARD_FILE));
+    const html = readFileSync(path, 'utf8');
+    expect(html).toMatch(/^<!doctype html>/);
+    expect(html).toContain('<meta name="viewport" content="width=device-width,initial-scale=1">');
+    expect(html).not.toMatch(/<script|<link |src="http/);
+    expect(html).toContain(`src="data:audio/mp4;base64,${Buffer.from('voice-note-bytes').toString('base64')}"`);
+    const wrong = html.indexOf('What went wrong');
+    expect(wrong).toBeGreaterThan(0);
+    expect(wrong).toBeLessThan(html.indexOf('The voice note</h2>'));
+    expect(html.slice(0, wrong)).not.toContain('<details');
+    expect(html.match(/<div class="panel">/g)).toHaveLength(4);
+    expect(html).toContain('grid-template-columns:repeat(4,1fr)');
+    expect(html).toContain('href="https://github.com/o/cron/pull/4"');
+    expect(html).toContain('The night is over');
+    expect(html).not.toContain(root);
+  });
+
+  it('serves a live page with a replay slider; a link to the run folder’s files only where they are served', () => {
+    const board = new BoardReader(reported).board({ now: () => at(12, 0).getTime() });
+    const html = renderBoard(board, { mode: 'serve' });
+    expect(html).toContain('<script>');
+    expect(html).toContain('id="moment" type="range"');
+    expect(html).toContain('<audio controls preload="metadata" src="morning-report.m4a">');
+    expect(lineHtml('see [night.log](night.log) and **bold**', 'serve')).toBe('see <a href="night.log">night.log</a> and <strong>bold</strong>');
+    expect(lineHtml('see [night.log](night.log)', 'save')).toBe('see night.log');
+    expect(lineHtml('[x](secret.txt)', 'serve')).toBe('x');
+  });
+});
+
+describe('the server: read-only, on this machine only', () => {
+  it('serves the page, its sections at a moment, the run’s files in ranges, and nothing else', async () => {
+    const before = readdirSync(reported).sort();
+    const server = await startBoardServer({ runDir: reported, port: 0, now: () => at(12, 0).getTime() });
+    try {
+      expect(server.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/$/);
+      const page = await fetch(server.url);
+      expect(page.status).toBe(200);
+      expect(await page.text()).toContain('Hello. Here is what happened during the run.');
+      const sections = (await (await fetch(`${server.url}sections?at=${String(at(7, 10).getTime())}`)).json()) as { sections: Record<string, { html: string }>; label: string };
+      expect(sections.label).toMatch(/^At \d\d:\d\d$/);
+      expect(sections.sections.night?.html).toContain('Replay: the night at');
+      const log = await fetch(`${server.url}night.log`);
+      expect(await log.text()).toContain('night started');
+      const part = await fetch(`${server.url}morning-report.m4a`, { headers: { Range: 'bytes=0-4' } });
+      expect(part.status).toBe(206);
+      expect(part.headers.get('content-range')).toBe('bytes 0-4/16');
+      expect(await part.text()).toBe('voice');
+      expect((await fetch(`${server.url}events.jsonl`)).status).toBe(404);
+      expect((await fetch(`${server.url}..%2F..%2Fpackage.json`)).status).toBe(404);
+      expect((await fetch(server.url, { method: 'POST' })).status).toBe(405);
+    } finally {
+      await server.close();
+    }
+    expect(readdirSync(reported).sort()).toEqual(before);
+  });
+
+  it('reads ranges and moments', () => {
+    expect(byteRange('bytes=0-1', 10)).toEqual({ start: 0, end: 1 });
+    expect(byteRange('bytes=5-', 10)).toEqual({ start: 5, end: 9 });
+    expect(byteRange('bytes=-3', 10)).toEqual({ start: 7, end: 9 });
+    expect(byteRange('bytes=20-30', 10)).toBeUndefined();
+    expect(byteRange('bytes=-', 10)).toBeUndefined();
+    expect(byteRange('lines=1-2', 10)).toBeUndefined();
+    expect(momentOf(new URLSearchParams('at=1000'))).toEqual({ at: 1000 });
+    expect(momentOf(new URLSearchParams('at=soon'))).toEqual({});
+  });
+});
+
+describe('npm run board', () => {
+  it('reads its arguments', () => {
+    expect(parseBoardArgs([])).toEqual({ ok: true, port: 4646, save: false });
+    expect(parseBoardArgs(['runs/x', '--port', '0', '--save'])).toEqual({ ok: true, runDir: 'runs/x', port: 0, save: true });
+    expect(parseBoardArgs(['--port', 'abc'])).toMatchObject({ ok: false });
+    expect(parseBoardArgs(['a', 'b'])).toEqual({ ok: false, message: BOARD_USAGE });
+    expect(parseBoardArgs(['--nope'])).toMatchObject({ ok: false });
+  });
+
+  it('follows the live night (state/current-night.json), else the newest run', () => {
+    const repo = join(root, 'repo');
+    const older = writeRun(join(repo, 'runs', 'older'));
+    expect(newestRun(join(repo, 'runs'))).toBe(older);
+    expect(newestRun(join(repo, 'none'))).toBeUndefined();
+    const live = writeLive(join(repo, 'runs', 'tonight'));
+    mkdirSync(join(repo, 'state'), { recursive: true });
+    writeFileSync(join(repo, 'state', 'current-night.json'), JSON.stringify({ threadId: 't', startedAt: at(0, 0).toISOString(), mode: 'real', runDir: 'runs/tonight' }));
+    expect(liveRun(repo)).toBe(live);
+    writeFileSync(join(repo, 'state', 'current-night.json'), '{broken');
+    expect(liveRun(repo)).toBe(newestRun(join(repo, 'runs')));
+  });
+
+  it('--save writes only night-board.html; serving writes nothing; a folder without events is refused', async () => {
+    const dir = writeRun(join(root, 'cli'));
+    const out: string[] = [];
+    const err: string[] = [];
+    const io = { out: (line: string) => out.push(line), err: (line: string) => err.push(line) };
+    const before = readdirSync(dir);
+    expect((await boardMain([dir, '--save'], io)).code).toBe(0);
+    expect(readdirSync(dir).sort()).toEqual([...before, BOARD_FILE].sort());
+    expect(out[0]).toMatch(/^night board saved: .*night-board\.html$/);
+    const served = await boardMain([dir, '--port', '0'], io);
+    try {
+      expect(served.code).toBe(0);
+      expect(out[1]).toMatch(/^Night Board: http:\/\/127\.0\.0\.1:\d+\/ \(.*; read-only, nothing written; Ctrl-C stops it\)$/);
+    } finally {
+      await served.server?.close();
+    }
+    expect((await boardMain([join(root, 'empty')], io)).code).toBe(2);
+    expect(err[0]).toMatch(/has no events\.jsonl: name a run folder/);
+    expect((await boardMain(['--port', 'x'], io)).code).toBe(2);
+    expect(existsSync(join(root, 'empty'))).toBe(false);
+  });
+});

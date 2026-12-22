@@ -53,7 +53,8 @@ import { type GitHubPort, READY_LABEL, type SonarPort, describeFindings, gateRea
 import { proverAgent } from './roles/prover-agent.ts';
 import { type ScoutPlan, type ScoutPlanFile, type ScoutSources, type ScoutTarget, omegaReasonWriter, scout } from './roles/scout.ts';
 import { APPROVALS_FILE, ApprovalInbox } from './state/approvals.ts';
-import { type MorningReportOptions, type MorningReportResult, describeReport, writeMorningReport } from './report/morning-report.ts';
+import { type MorningReportOptions, type MorningReportResult, describeReport, withoutHome, writeMorningReport } from './report/morning-report.ts';
+import { saveNightBoard } from './board/page.ts';
 import { NightBudget, spentSince as spentSinceInBudget } from './state/budget.ts';
 import { INTENT_JOURNAL_FILE, IntentJournal } from './state/journal.ts';
 import { type StageJournal, RedoCounter, journalDir, openFileJournal, openStepJournal } from './state/file-journal.ts';
@@ -1071,6 +1072,20 @@ async function morningReport(ctx: NightContext): Promise<void> {
   }
 }
 
+/**
+ * The Night Board as one page (night-board.html), after the morning report: the night as it ended, with the voice note
+ * inside it, so it opens and plays from the repo with nothing running. A dry run has no board. It never fails the night.
+ */
+function nightBoard(ctx: NightContext): void {
+  if (ctx.mode === 'dry-run') return;
+  try {
+    const path = saveNightBoard(ctx.runDir);
+    ctx.log.say('reporter', `night board saved: ${withoutHome(path)} (one page, the voice note inside; opens with no server)`, { type: 'board.saved', data: { path } });
+  } catch (error) {
+    ctx.log.say('reporter', `the night board could not be saved: ${error instanceof Error ? error.message : String(error)}`, { type: 'board.failed' });
+  }
+}
+
 /** The report's last lines: the survey, whether work ran out, and how long the night ran; then the morning report. */
 async function finishReport(ctx: NightContext, output: StepOutput): Promise<StepOutput> {
   const survey = surveyOf(ctx);
@@ -1103,6 +1118,7 @@ async function finishReport(ctx: NightContext, output: StepOutput): Promise<Step
     data: { ranMs: times.ranMs, activeMs: times.activeMs, longestGapMs: times.longestGapMs, end: ctx.window.end.toISOString() },
   });
   await morningReport(ctx);
+  nightBoard(ctx);
   ctx.steps.finish('report', output);
   return output;
 }

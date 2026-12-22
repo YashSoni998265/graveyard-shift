@@ -57,6 +57,17 @@ Each section has a heading and a blank line after it, and at most 3 bullets, eac
 
 All of them are saved in the run folder every time, posted or not, so all can be shown in a demo. The Night Board (step 12) shows the same facts as a one-page dashboard after the run.
 
+## The Night Board
+
+The one-page dashboard of the night (`src/board/`), for a judge who has seconds:
+
+- **On top, the short version as it is:** read back from `morning-report.md`'s own top, so every line is in the same words (while a night still runs, the same lines from the facts so far): the greeting, ✅ Done, ⚠️ What went wrong (near the top, never folded away), 🙋 Needs you, the 🕐 Every-hour squares, and the 4 panels as a real comic strip: four boxes side by side, each with its big emoji, its title, its time or pull request and its one line.
+- **Under them:** the voice note as a player (with what it says), and every pull request as a link, grouped by repo, under ✅ Ready to merge, ⚠️ Needs a look (with why) and ⏳ Checks still running.
+- **The night itself:** the six roles (Scout, Breaker, Writer, Prover, Gatekeeper, Reporter) with the one at work highlighted, the file at work (a fix, or a survey part), counters, the log's last lines, "OFFLINE since …" when no line came for 20 minutes (a running step writes one at least every 5, an idle night every 15), and SonarQube's open issues as a chart: each repo's main branch as watch mode read it, and the open issues on the night's pull requests at each reading.
+- **Hour by hour:** whether Tirion, SonarQube and the Omega agents each worked, one cell per clock hour, counted the same way as the morning report (its own hour rows).
+
+`npm run board -- runs/<run>` serves it on http://127.0.0.1:4646/ (`--port` for another): it needs only the run folder, no keys, and writes nothing. The page follows a live night as it runs (every 5 seconds, only the parts that changed), and its slider replays a finished night from its records, minute by minute; with no folder named it follows the live night (state/current-night.json), else the newest run. At the end of each night, after the morning report, the night saves `runs/<run>/night-board.html`: the board as the night ended, with no script and the voice note inside it, so it opens and plays from the repo with nothing running, and reads on a phone (`npm run board -- runs/<run> --save` writes it for any run). No home-folder path appears on it.
+
 `npm run report -- <run folder>` writes the report of any finished run from its folder (`--no-model` keeps the facts-only wording, `--no-post` neither posts nor emails). The night writes its own report after its end time, every format included. The code is `src/report/` (facts, the short version, the full report, the email, writing and posting), `src/roles/reporter.ts` (the agent and its number check), `src/tools/discord.ts`, `src/tools/voice.ts` and `src/tools/email.ts`.
 
 ## Who reads it
