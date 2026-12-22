@@ -55,6 +55,22 @@ export class ProcessStartError extends Error {
   }
 }
 
+/**
+ * Who the user is (USER, LOGNAME), for the programs that sign in through this Mac's keychain: Tirion and Claude Code on
+ * a Claude plan say "This Claude plan is unavailable" or "Not logged in" without them. Not for tests or Stryker.
+ */
+export const LOGIN_ENV = ['USER', 'LOGNAME'] as const;
+
+/** LOGIN_ENV's variables from `source`, those that are set. */
+export function loginEnv(source: NodeJS.ProcessEnv = process.env): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const name of LOGIN_ENV) {
+    const value = source[name];
+    if (value !== undefined) env[name] = value;
+  }
+  return env;
+}
+
 /** Variables to set for a child process; `null` leaves one out (like a target's `NO_COLOR: null`). */
 export type EnvSettings = Readonly<Record<string, string | null>>;
 

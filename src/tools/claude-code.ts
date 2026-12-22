@@ -29,7 +29,7 @@ import type {
   ModelUsage,
   ToolCall,
 } from '@future-agi/omega-core';
-import { type ProcessResult, ProcessStartError, runProcess } from './process.ts';
+import { LOGIN_ENV, type ProcessResult, ProcessStartError, runProcess } from './process.ts';
 
 /** The program; `claude` on PATH by default. */
 export const CLAUDE_COMMAND = 'claude';
@@ -48,7 +48,7 @@ const MAX_WHY_CHARS = 300;
  * Host variables `claude` sees: enough to find itself and its login (macOS's keychain needs USER and LOGNAME), and
  * nothing else: no ANTHROPIC_API_KEY, no secret of the crew's.
  */
-export const CLAUDE_PASSED_ENV = ['PATH', 'HOME', 'TMPDIR', 'LANG', 'LC_ALL', 'USER', 'LOGNAME'] as const;
+export const CLAUDE_PASSED_ENV = ['PATH', 'HOME', 'TMPDIR', 'LANG', 'LC_ALL', ...LOGIN_ENV] as const;
 
 /** The environment of a `claude` call; `maxOutputTokens` caps each answer (CLAUDE_CODE_MAX_OUTPUT_TOKENS). */
 export function claudeEnv(source: NodeJS.ProcessEnv = process.env, maxOutputTokens?: number): NodeJS.ProcessEnv {
@@ -163,8 +163,11 @@ export function answerSchema(tools: readonly ModelToolSchema[]): JsonObject {
 
 /** How tools work through Claude Code: it cannot run them, so it names them in its answer and Omega runs them. */
 export function toolProtocol(tools: readonly ModelToolSchema[]): string {
+  const names = tools.map((tool) => tool.name).join(', ');
   return [
-    'How tools work in this conversation: you cannot run any tool yourself. To use tools, answer with "tool_calls": a',
+    `How tools work in this conversation (read this first): ${names} are not tools you can call. A direct call fails`,
+    '("No such tool available") and wastes the turn. Wherever the instructions below say to call a tool, do it this way.',
+    'You cannot run any tool yourself. To use tools, answer with "tool_calls": a',
     'list of calls, each with the tool\'s "name" and its "arguments", and leave "content" out; the host runs them and',
     'sends you their results in the next message. When you need no more tools, answer with "content": your whole final',
     'answer, in the format your instructions ask for, and leave "tool_calls" out.',
@@ -174,11 +177,20 @@ export function toolProtocol(tools: readonly ModelToolSchema[]): string {
   ].join('\n');
 }
 
-/** --system-prompt: the agent's instructions (the system messages), and how tools work when the request offers any. */
+/** --system-prompt: how tools work, first, when the request offers any; then the agent's instructions (the system messages). */
 export function systemPromptOf(request: Pick<ModelRequest, 'messages' | 'tools'>): string {
   const parts = request.messages.filter(isSystem).map(messageText);
-  if (request.tools.length > 0) parts.push(toolProtocol(request.tools));
-  return parts.join('\n\n');
+  return (request.tools.length > 0 ? [toolProtocol(request.tools), ...parts] : parts).join('\n\n');
+}
+
+/** The line after the prompt when tools are offered: the turn's one way to use them. */
+export const TOOL_REMINDER =
+  'Reminder: call no tool directly. To use a tool, answer with "tool_calls" (its name and arguments); give "content" only for your final answer.';
+
+/** The prompt on stdin: the conversation, and the tool reminder when the request offers tools. */
+export function stdinOf(request: Pick<ModelRequest, 'messages' | 'tools'>): string {
+  const prompt = promptOf(request.messages);
+  return request.tools.length === 0 ? prompt : `${prompt}\n\n${TOOL_REMINDER}`;
 }
 
 function toolCallLine(call: ToolCall): string {
@@ -205,7 +217,7 @@ export function promptOf(messages: readonly Message[]): string {
 /** An upper bound on the input tokens a call reads: about 3 characters a token, Claude Code's framing, every turn. */
 export function estimateInputTokens(request: Pick<ModelRequest, 'messages' | 'tools'>): number {
   const schema = request.tools.length === 0 ? '' : JSON.stringify(answerSchema(request.tools));
-  const chars = systemPromptOf(request).length + promptOf(request.messages).length + schema.length;
+  const chars = systemPromptOf(request).length + stdinOf(request).length + schema.length;
   const once = Math.ceil(chars / 3) + CLAUDE_CODE_OVERHEAD_TOKENS;
   return request.tools.length === 0 ? once : once * STRUCTURED_TURNS;
 }
@@ -428,7 +440,7 @@ export class ClaudeCodeProvider implements ModelProvider {
           cwd: dir,
           timeoutMs,
           env: claudeEnv(this.#options.env, request.maxOutputTokens),
-          input: promptOf(request.messages),
+          input: stdinOf(request),
           maxOutputChars: MAX_STDOUT_CHARS,
         });
       } catch (error) {

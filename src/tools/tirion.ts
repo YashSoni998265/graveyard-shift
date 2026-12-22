@@ -21,7 +21,7 @@ import {
   type SubagentRunResult,
   createShellSubagentProfile,
 } from '@future-agi/omega-core';
-import { minimalEnv, runProcess } from './process.ts';
+import { loginEnv, minimalEnv, runProcess } from './process.ts';
 
 /** Tirion's own wall-clock limit for one run, in seconds (`--timeout`). */
 export const TIRION_TIMEOUT_SECONDS = 900;
@@ -292,7 +292,7 @@ export async function readWorkspaceSavings(
   const result = await run([command, 'savings', '--scope', 'workspace', '--by', 'workspace', '--json'], {
     cwd: workDir,
     timeoutMs: 60_000,
-    env: minimalEnv(),
+    env: { ...minimalEnv(), ...loginEnv() },
     maxOutputChars: 5_000_000,
   });
   return result.exitCode === 0 && !result.timedOut ? parseSavingsReport(result.stdout) : undefined;
@@ -364,9 +364,11 @@ async function runAttempt(options: RunTirionOptions, supervisor: SubagentSupervi
     name: 'Tirion (Writer)',
     command: options.command ?? 'tirion',
     args: [...(options.commandArgs ?? []), ...tirionArgs(options)],
+    // Who the user is, so Tirion finds its Claude plan login in the keychain (Run 4's test: "This Claude plan is unavailable").
+    env: loginEnv(),
     timeoutMs: runnerTimeoutMs,
   });
-  // No secretEnv: Tirion gets PATH, HOME and the temp variables only.
+  // No secretEnv: Tirion gets PATH, HOME, the temp variables, USER and LOGNAME only.
   const sandbox = new LocalSandbox({ mode: 'local', root: options.workDir, inheritEnv: false, timeoutMs: runnerTimeoutMs });
   try {
     // The prompt is a file; stdin stays empty, or Tirion would put the task string in front of it.

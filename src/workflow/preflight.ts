@@ -5,7 +5,7 @@
 // They run in the work folder, the workspace the Writer runs in. If either fails, the night stops and says why.
 import { tmpdir } from 'node:os';
 import { CLAUDE_COMMAND, claudeEnv, scrub } from '../tools/claude-code.ts';
-import { type ProcessResult, type RunProcessOptions, minimalEnv, runProcess } from '../tools/process.ts';
+import { type ProcessResult, type RunProcessOptions, loginEnv, minimalEnv, runProcess } from '../tools/process.ts';
 
 export const SHOW_RULE_TARGET = 'mcp__sonarqube__show_rule';
 
@@ -83,7 +83,7 @@ async function attempt(run: CommandRunner, words: readonly string[], options: Ru
 export async function tirionChecks(options: TirionChecksOptions): Promise<PreflightCheck[]> {
   const command = options.command ?? 'tirion';
   const run = options.run ?? runProcess;
-  const processOptions: RunProcessOptions = { cwd: options.cwd, timeoutMs: options.timeoutMs ?? 120_000, env: minimalEnv() };
+  const processOptions: RunProcessOptions = { cwd: options.cwd, timeoutMs: options.timeoutMs ?? 120_000, env: { ...minimalEnv(), ...loginEnv() } };
 
   const mcpName = 'tirion mcp test sonarqube';
   const mcp = await attempt(run, [command, 'mcp', 'test', 'sonarqube', '--json'], processOptions);

@@ -20,13 +20,14 @@ import {
   argumentsSchema,
   failureOf,
   promptOf,
+  TOOL_REMINDER,
   scrub,
   toolCallsOf,
   usageOf,
 } from '../../src/tools/claude-code.ts';
 import { networkError } from '../../src/workflow/network.ts';
 import { claudeCodeChecks, claudeLogin } from '../../src/workflow/preflight.ts';
-import type { ProcessResult } from '../../src/tools/process.ts';
+import { type ProcessResult, loginEnv, minimalEnv } from '../../src/tools/process.ts';
 
 let dir: string;
 
@@ -194,7 +195,9 @@ describe('an agent on Claude Code (models.provider: claude_code)', () => {
     expect(schema.properties.tool_calls.items.anyOf).toEqual([
       { type: 'object', properties: { name: { const: 'run_checks' }, arguments: { type: 'object', properties: {}, additionalProperties: false } }, required: ['name', 'arguments'], additionalProperties: false },
     ]);
-    expect(argAfter(first?.args ?? [], '--system-prompt')).toContain('How tools work in this conversation');
+    // How tools work comes first, before the agent's own instructions, and the prompt ends with a reminder.
+    expect(argAfter(first?.args ?? [], '--system-prompt')).toMatch(/^How tools work in this conversation \(read this first\): run_checks are not tools you can call/);
+    expect(first?.input.endsWith(`\n\n${TOOL_REMINDER}`)).toBe(true);
     // The second call reads the whole conversation: the tool call and the result our code gave.
     expect(second?.input).toContain('run_checks {}');
     expect(second?.input).toContain('<tool_result');
@@ -341,6 +344,11 @@ describe("Claude Code's request and answer", () => {
       cacheWrite1hInputTokens: 667,
       providerReportedCost: 0.5,
     });
+  });
+
+  it("gives the keychain sign-ins who the user is (Tirion and claude on a Claude plan need it), never the tests' environment", () => {
+    expect(loginEnv({ USER: 'u', LOGNAME: 'u', ANTHROPIC_API_KEY: 'sk-ant-x', PATH: '/bin' })).toEqual({ USER: 'u', LOGNAME: 'u' });
+    expect(minimalEnv({ USER: 'u', LOGNAME: 'u', PATH: '/bin' }).USER).toBeUndefined();
   });
 
   it('takes accounts, keys and ids out of what it says', () => {

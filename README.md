@@ -202,7 +202,7 @@ You need macOS (for `caffeinate` and the voice note; elsewhere the voice note is
    npm ci
    npm ci --prefix practice
    ```
-2. **Add your secrets.** Copy `.env.example` to `.env` and fill in `ANTHROPIC_API_KEY` (the crew's Omega agents), `GITHUB_TOKEN` (fine-grained, for the target repo only) and `SONARQUBE_TOKEN` (a SonarQube user token). `DISCORD_WEBHOOK_URL`, `RESEND_API_KEY` with `REPORT_EMAIL_TO`, and `FI_API_KEY` with `FI_SECRET_KEY` (Future AGI traces) are optional. `.env` is never committed.
+2. **Add your secrets.** Copy `.env.example` to `.env` and fill in `ANTHROPIC_API_KEY` (the crew's Omega agents, when `models.provider` is `anthropic`; with `claude_code` they run on this machine's Claude Code login through `claude -p`, and their costs are Claude Code's own estimates), `GITHUB_TOKEN` (fine-grained, for the target repo only) and `SONARQUBE_TOKEN` (a SonarQube user token). `DISCORD_WEBHOOK_URL`, `RESEND_API_KEY` with `REPORT_EMAIL_TO`, and `FI_API_KEY` with `FI_SECRET_KEY` (Future AGI traces) are optional. `.env` is never committed.
 3. **Give Tirion its model and SonarQube's tools.** Sign Tirion in (`tirion auth`). Then add Sonar's hosted SonarQube MCP server to your User settings as an HTTP server named `sonarqube`:
    ```sh
    tirion mcp add --user sonarqube --transport http --url https://api.sonarcloud.io/mcp \
