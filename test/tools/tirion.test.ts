@@ -135,10 +135,12 @@ describe('tirionArgs', () => {
 });
 
 describe('parseTirionJsonl', () => {
-  it('reads the session id, the turn cost, the outcome and every SonarQube call', () => {
+  it('reads the session id, the provider, the turn cost, the outcome and every SonarQube call', () => {
     const stream = parseTirionJsonl([...streamLines('sess_d9aa', 52_415), 'not json', '[1]', ''].join('\n'));
     expect(stream).toMatchObject({
       sessionId: 'sess_d9aa',
+      // The provider Tirion ran on, in its own stream header: the report words its cost from it.
+      provider: 'anthropic',
       model: 'claude-sonnet-5-5',
       costUsdMicros: 52_415,
       outcome: 'completed',

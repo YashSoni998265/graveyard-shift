@@ -75,13 +75,26 @@ export interface GateFact {
   readonly issueList: readonly GateIssue[];
 }
 
+/** One hand-back, with its own reason: each hand-back keeps its own, never another's. */
+export interface HandbackItem {
+  /** When the Writer run it started began (ISO-8601). */
+  readonly at: string;
+  /** The check that failed, in its own words (`only allowed files changed`). */
+  readonly check: string;
+  /** What that check said, in its own words (`task A changed nothing`); empty when it said nothing more. */
+  readonly detail: string;
+}
+
 export interface HandbackFact {
   readonly task: string;
   readonly count: number;
-  /** The reason of the first hand-back. */
-  readonly reason: string;
-  /** The Prover's check that failed first, in its own words (`full suite passes`). */
-  readonly check: string;
+  /** Each hand-back in order, with its own reason: one per extra Writer run. */
+  readonly backs: readonly HandbackItem[];
+  /**
+   * The check the task's first failed verdict failed: the network's line names it when Tirion could not start. It is
+   * no hand-back's reason; each hand-back's own is in `backs`.
+   */
+  readonly firstFailedCheck?: string;
   /** What the extra Writer runs cost (the ones that finished). */
   readonly costUsd: number;
   /** The task's last verdict passed. */
@@ -129,6 +142,11 @@ export interface FileFact {
   readonly gate?: GateFact;
   readonly handbacks: readonly HandbackFact[];
   readonly writerRuns: number;
+  /**
+   * The provider each finished Writer run used, as Tirion's own stream names it (`claude_code`); empty for a run whose
+   * stream does not say.
+   */
+  readonly writerProviders: readonly string[];
   readonly costUsd: number;
   /** Mutants filed in the approval inbox by this run. */
   readonly waiting: readonly MutantNote[];
@@ -314,6 +332,11 @@ export interface CostFact {
    * estimates, not charges (the Team plan pays for them).
    */
   readonly agentsOn?: 'claude_code';
+  /**
+   * The finished Writer runs by the provider Tirion said it ran on (`claude_code`: its Claude Code provider, on the Team
+   * plan); the key is empty for runs whose stream does not say. Absent when no Writer run finished.
+   */
+  readonly tirionOn?: Readonly<Record<string, number>>;
 }
 
 /** A pull request whose newest reading shows planted bugs on its changed lines that no test catches. */
@@ -529,6 +552,8 @@ function runWordOf(kind: RunKind, start: Date, zone: string): 'night' | 'run' {
 
 interface Verdict {
   readonly task: string;
+  /** When the Prover gave it (ms). */
+  readonly at: number;
   readonly passed: boolean;
   readonly reasons: readonly string[];
   readonly counts: { passed: number; failed: number; skipped: number };
@@ -568,6 +593,8 @@ interface FileBuild {
   writerEnds: { task: string; label: string; at: number; failed: boolean }[];
   /** The findings the gate handed back last (`gatekeeper.handback`). */
   gateReasons: string[];
+  /** Each gate hand-back: when, and its findings. */
+  gateHandbacks: { at: number; reasons: string[] }[];
   /** It did some work: planted bugs counted, a Writer run, a commit. */
   worked: boolean;
 }
@@ -595,6 +622,7 @@ function newFile(fileId: string, file = '', repo = ''): FileBuild {
     agentDown: false,
     writerEnds: [],
     gateReasons: [],
+    gateHandbacks: [],
     worked: false,
   };
 }
@@ -738,10 +766,11 @@ const FILE_HANDLERS: Readonly<Record<string, FileHandler>> = {
     const total = num(event.data, 'total') ?? 0;
     file.afterFix = { caught: num(event.data, 'caught') ?? 0, total };
   },
-  'prover.verdict': (file, event) => {
+  'prover.verdict': (file, event, at) => {
     const counts = VERDICT_COUNTS.exec(event.message ?? '');
     file.verdicts.push({
       task: str(event.data, 'task') ?? '?',
+      at,
       passed: event.data?.passed === true,
       reasons: strings(event.data, 'reasons'),
       counts: { passed: Number(counts?.[1] ?? 0), failed: Number(counts?.[2] ?? 0), skipped: Number(counts?.[3] ?? 0) },
@@ -754,8 +783,9 @@ const FILE_HANDLERS: Readonly<Record<string, FileHandler>> = {
     file.agentDown = true;
     file.agentDownWhy = event.message ?? '';
   },
-  'gatekeeper.handback': (file, event) => {
+  'gatekeeper.handback': (file, event, at) => {
     file.gateReasons = strings(event.data, 'reasons');
+    file.gateHandbacks.push({ at, reasons: file.gateReasons });
   },
   'prover.mutant_reasons': (file, event) => {
     for (const item of objects(event.data, 'mutants')) {
@@ -932,6 +962,49 @@ function writerStderr(runDir: string, fileId: string, label: string): string {
   return texts.join('\n');
 }
 
+/** A transcript's own provider: the `provider` its `stream_header` names. */
+function headerProvider(path: string): string | undefined {
+  for (const line of readFileSync(path, 'utf8').split('\n')) {
+    if (!line.includes('"stream_header"')) continue;
+    try {
+      const event = JSON.parse(line) as { type?: unknown; data?: { provider?: unknown } };
+      if (event.type === 'stream_header' && typeof event.data?.provider === 'string') return event.data.provider;
+    } catch {
+      // A line that is not JSON names no provider.
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The provider a Writer run used, as Tirion itself said it: its result.json's stream, else its transcript's header; empty
+ * when neither says.
+ */
+function tirionProvider(runDir: string, fileId: string, label: string): string {
+  const dir = join(runDir, 'files', fileId, `writer-${label}`);
+  if (!existsSync(dir)) return '';
+  try {
+    const result = JSON.parse(readFileSync(join(dir, 'result.json'), 'utf8')) as { attempts?: { stream?: { provider?: unknown } }[] };
+    const said = result.attempts?.map((attempt) => attempt.stream?.provider).findLast((provider) => typeof provider === 'string');
+    if (typeof said === 'string') return said;
+  } catch {
+    // No result.json, or one this code cannot read: the transcripts may say.
+  }
+  const transcripts = readdirSync(dir)
+    .filter((name) => /^tirion-\d+\.jsonl$/.test(name))
+    .sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
+  // The last attempt first.
+  for (const name of transcripts) {
+    try {
+      const provider = headerProvider(join(dir, name));
+      if (provider !== undefined) return provider;
+    } catch {
+      // A transcript this code cannot read says nothing.
+    }
+  }
+  return '';
+}
+
 function mostCommon(items: readonly string[]): string {
   const counts = new Map<string, number>();
   for (const item of items) counts.set(item, (counts.get(item) ?? 0) + 1);
@@ -970,20 +1043,42 @@ function gateFindingOf(build: FileBuild): string | undefined {
 
 const FIRST_RUN = /-1$/;
 
+const NO_REASON = 'the Prover gave no reason';
+
+/** `only allowed files changed: task A changed nothing` as its check and what the check said. */
+function splitReason(reason: string): { check: string; detail: string } {
+  const cut = reason.indexOf(': ');
+  return cut < 0 ? { check: reason, detail: '' } : { check: reason.slice(0, cut), detail: reason.slice(cut + 2) };
+}
+
+/**
+ * Why the Writer run that started at `at` was handed back: the newest failed verdict of its task, or the newest gate
+ * hand-back, before it. Each hand-back keeps its own reason (Run 4's test: the first for changing nothing, the second for
+ * changing the source file).
+ */
+function handbackItem(build: FileBuild, task: string, at: number): HandbackItem {
+  const verdict = build.verdicts.findLast((item) => item.task === task && item.at <= at);
+  const gate = build.gateHandbacks.findLast((item) => item.at <= at);
+  const iso = new Date(at).toISOString();
+  if (gate !== undefined && (verdict === undefined || verdict.passed || gate.at > verdict.at)) {
+    return { at: iso, check: 'the SonarQube gate passes', detail: gate.reasons[0] ?? '' };
+  }
+  if (verdict === undefined || verdict.passed) return { at: iso, check: NO_REASON, detail: '' };
+  return { at: iso, ...splitReason(verdict.reasons[0] ?? NO_REASON) };
+}
+
 function handbacksOf(build: FileBuild): HandbackFact[] {
   const found: HandbackFact[] = [];
   for (const task of ['A', 'B']) {
     const retries = build.writerLabels.filter((run) => run.task === task && !FIRST_RUN.test(run.label));
     const count = retries.length;
     if (count === 0) continue;
-    const failed = build.verdicts.find((verdict) => verdict.task === task && !verdict.passed);
-    const reason = failed?.reasons[0] ?? 'the Prover gave no reason';
     const costMicros = [...build.writerCosts].filter(([label]) => label.startsWith(`${task}:`) && !FIRST_RUN.test(label)).reduce((sum, [, cost]) => sum + cost, 0);
     found.push({
       task,
       count,
-      reason,
-      check: reason.split(': ')[0] ?? reason,
+      backs: retries.map((run) => handbackItem(build, task, run.at)),
+      firstFailedCheck: splitReason(build.verdicts.find((verdict) => verdict.task === task && !verdict.passed)?.reasons[0] ?? NO_REASON).check,
       costUsd: usd(costMicros),
       fixed: build.verdicts.findLast((verdict) => verdict.task === task)?.passed === true,
       from: new Date(retries[0]?.at ?? 0).toISOString(),
@@ -1198,6 +1293,7 @@ function fileFact(build: FileBuild, runDir: string, options: FactsOptions, sonar
     ...(gate === undefined ? {} : { gate }),
     handbacks: handbacksOf(build),
     writerRuns: build.writerLabels.length,
+    writerProviders: build.writerEnds.map((run) => tirionProvider(runDir, build.fileId, run.label)),
     costUsd: usd(build.costMicros),
     waiting: [...new Set(build.queued)].map((key) => noteFor(key, build, mutants, decisions)),
     approved: [...approvedKeys].map((key) => filedElsewhere(runDir, noteFor(key, build, mutants, decisions))),
@@ -1658,10 +1754,29 @@ function networkTask(file: FileFact, task: string): boolean {
   return file.network?.runs.some((run) => run.task === task) === true;
 }
 
-function handbackWords(file: FileFact, handback: HandbackFact): ProblemWords {
+/** `its check “x” failed: detail`: one hand-back's own reason, as the facts give it. */
+function backReason(back: HandbackItem): string {
+  if (back.check === NO_REASON) return NO_REASON;
+  return `its check \u201c${back.check}\u201d failed${back.detail === '' ? '' : `: ${back.detail}`}`;
+}
+
+/**
+ * Why each hand-back happened, each with its own reason: `once, because its check “x” failed: y`, or `2 times: at 19:44
+ * its check “x” failed: y; at 19:45 its check “x” failed: z`. Two hand-backs never share a reason the facts do not give
+ * each of them.
+ */
+function backsText(handback: HandbackFact, zone: string): string {
+  const [only] = handback.backs;
+  if (handback.backs.length === 1 && only !== undefined) return `once, because ${backReason(only)}`;
+  const each = handback.backs.map((back) => `at ${localTime(back.at, zone)} ${backReason(back)}`);
+  return `${times(handback.count)}: ${each.join('; ')}`;
+}
+
+function handbackWords(file: FileFact, handback: HandbackFact, zone: string): ProblemWords {
   const network = networkTask(file, handback.task);
   const passed = handback.fixed && !network;
   const runs = file.network?.runs.filter((run) => run.task === handback.task).length ?? 0;
+  const firstCheck = handback.firstFailedCheck ?? NO_REASON;
   return {
     kind: passed ? 'handback_passed' : 'handback',
     routine: passed,
@@ -1669,8 +1784,8 @@ function handbackWords(file: FileFact, handback: HandbackFact): ProblemWords {
     subject: `${file.file} ${handback.task}`,
     text: () =>
       network
-        ? `task ${handback.task} on ${file.file}: Tirion could not start ${times(runs)} (\u201c${file.network?.error ?? ''}\u201d), so the Prover's check \u201c${handback.check}\u201d failed`
-        : `the Prover sent task ${handback.task} on ${file.file} back to the Writer ${times(handback.count)}, because its check \u201c${handback.check}\u201d failed`,
+        ? `task ${handback.task} on ${file.file}: Tirion could not start ${times(runs)} (\u201c${file.network?.error ?? ''}\u201d), so the Prover's check \u201c${firstCheck}\u201d failed`
+        : `the Prover sent task ${handback.task} on ${file.file} back to the Writer ${backsText(handback, zone)}`,
     cost: () => `${plural(handback.count, 'more Writer run')}${handback.costUsd > 0 ? ` ($${handback.costUsd.toFixed(2)})` : ''}`,
     // The reason is the file's own line, or its planted bugs': it is not said twice.
     outcome: handback.fixed ? 'fixed: the last try passed' : NOT_FIXED,
@@ -1750,6 +1865,24 @@ function lookWords(file: FileFact): string {
   return parts.join('; ');
 }
 
+/** The Prover's reason as part of a sentence: no full stop at its end, and a lower-case first word (`The diff` → `the diff`). */
+function reasonClause(reason: string): string {
+  const plain = reason.trim().replace(/\.$/, '');
+  return /^[A-Z][a-z]/.test(plain) ? plain.charAt(0).toLowerCase() + plain.slice(1) : plain;
+}
+
+/**
+ * `the Prover gave up on task A (the tests) for src/x.ts after 3 Writer runs: <its reason>`: one sentence, whatever the
+ * Prover's reason says.
+ */
+function gaveUpWords(file: FileFact, reason: string): string {
+  const task = /task ([AB]) not proven/.exec(reason)?.[1];
+  const why = reasonClause(afterColon(reason, 'not proven: '));
+  if (task === undefined) return `the Prover gave up on ${file.file}: ${why}`;
+  const runs = 1 + (file.handbacks.find((handback) => handback.task === task)?.count ?? 0);
+  return `the Prover gave up on task ${task} (${task === 'A' ? 'the tests' : 'the fix'}) for ${file.file} after ${plural(runs, 'Writer run')}: ${why}`;
+}
+
 /** One file's line in the details, by its cause. */
 function fileWords(file: FileFact, cause: string): Pick<ProblemWords, 'text' | 'outcome'> & { detail?: string } {
   const reason = file.reason ?? 'no reason recorded';
@@ -1783,7 +1916,7 @@ function fileWords(file: FileFact, cause: string): Pick<ProblemWords, 'text' | '
     case 'stryker_failed':
       return { text: () => `Stryker failed on ${file.file}`, outcome: PLANNED_AGAIN, detail: reason };
     case 'not_proven':
-      return { text: () => `the Prover could not prove ${afterColon(reason, 'not proven: ')} (${file.file})`, outcome: PLANNED_AGAIN };
+      return { text: () => gaveUpWords(file, reason), outcome: PLANNED_AGAIN };
     case 'refused':
       return { text: () => `the crew refused ${file.file}`, outcome: PLANNED_AGAIN, detail: reason };
     case 'stopped':
@@ -1826,7 +1959,7 @@ function problemsOf(events: readonly NightEvent[], files: readonly FileFact[], r
   for (const restart of restarts) problems.add(restartWords(restart, events, zone), restart.stoppedAt ?? restart.pickedUpAt, restart.pickedUpAt);
   const at = (file: FileFact): string => file.finishedAt ?? events.findLast((event) => str(event.data, 'fileId') === file.fileId)?.at ?? '';
   for (const file of files) {
-    for (const handback of file.handbacks) problems.add(handbackWords(file, handback), handback.from, handback.to);
+    for (const handback of file.handbacks) problems.add(handbackWords(file, handback, zone), handback.from, handback.to);
     for (const words of fileProblems(file)) problems.add(words, at(file));
     // A pull request the crew stopped waiting for when the network dropped: the network's line says so too.
     if (networkGaveUp(file) && fileCause(file) !== 'network') {
@@ -2310,7 +2443,7 @@ export function surveyOf(runDir: string, repos: readonly string[] = []): SurveyF
 
 // ---- cost --------------------------------------------------------------------------------------------------------
 
-function costOf(events: readonly NightEvent[]): CostFact {
+function costOf(events: readonly NightEvent[], files: readonly FileFact[]): CostFact {
   let tirion = 0;
   let savings = 0;
   let saved = false;
@@ -2336,6 +2469,8 @@ function costOf(events: readonly NightEvent[]): CostFact {
     }
   }
   const agentTotal = Object.values(agentMicros).reduce((sum, value) => sum + value, 0);
+  const tirionOn: Record<string, number> = {};
+  for (const provider of files.flatMap((file) => file.writerProviders)) tirionOn[provider] = (tirionOn[provider] ?? 0) + 1;
   return {
     tirionUsd: usd(tirion),
     ...(saved ? { savingsUsd: usd(savings) } : {}),
@@ -2344,6 +2479,7 @@ function costOf(events: readonly NightEvent[]): CostFact {
     agentCalls,
     totalUsd: usd(tirion + agentTotal),
     ...(onClaudeCode ? { agentsOn: 'claude_code' as const } : {}),
+    ...(writerRuns === 0 ? {} : { tirionOn }),
   };
 }
 
@@ -2455,7 +2591,7 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
   const network = part<NetworkFact | undefined>('problems', undefined, () => networkFactOf(events, files));
   const causes = part<CauseFact[]>('problems', [], () => causesOf(problems, files, network, surveyUnreached(events), zone));
   const routine = part<RoutineFact[]>('problems', [], () => routineOf(problems, files, restarts, events, zone));
-  const cost = part<CostFact>('cost', { tirionUsd: 0, writerRuns: 0, agentUsd: {}, agentCalls: {}, totalUsd: 0 }, () => costOf(events));
+  const cost = part<CostFact>('cost', { tirionUsd: 0, writerRuns: 0, agentUsd: {}, agentCalls: {}, totalUsd: 0 }, () => costOf(events, files));
   // A file whose tests caught every planted bug before needs no new tests: its count after is its count before.
   const afterOf = (file: FileFact): BreakCount | undefined => file.afterTests ?? (file.before !== undefined && file.before.caught === file.before.total ? file.before : undefined);
   // The tests count over every pull request the crew opened: its tests were proven, whatever its reading says now.

@@ -459,8 +459,10 @@ describe('a real night', () => {
     // The agents run on Claude Code (models.provider: claude_code): installed and signed in, the account never named.
     expect(log).toContain('preflight: ok — claude --version (2.1.355 (Claude Code))');
     expect(log).toContain('preflight: ok — claude auth status (signed in (claude.ai, team plan))');
-    // A test run writes its report but posts nothing: no Discord message, no email.
+    // A test run writes its report but posts nothing: no Discord message, no email. It was not run with --no-post.
     expect(posts).toEqual([false]);
+    expect(log).toContain('not posted: a test run posts nothing; not emailed: a test run posts nothing;');
+    expect(log).not.toContain('posting is off (--no-post)');
     expect(log).toContain('github.com/YashSoni998265/cron-parser: --only src/pricing.ts: kept its 3 issues, left out 1 other file');
     expect(log).toContain('pull request #7 for src/pricing.ts: https://github.com/YashSoni998265/cron-parser/pull/7');
     expect(log).toContain('pull request #7 is green and labelled graveyard:ready');

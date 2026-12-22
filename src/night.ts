@@ -1076,6 +1076,7 @@ async function morningReport(ctx: NightContext): Promise<void> {
       ...(ctx.approvals === undefined ? {} : { inbox: ctx.approvals }),
       // A test run (--only) and --no-post write the report but post nothing: no Discord message, no email.
       post: !ctx.practice && !ctx.testRun && !ctx.noPost,
+      ...(ctx.testRun ? { notPostedWhy: 'a test run posts nothing' } : {}),
       network,
     });
     if (result.wordsBy === 'facts') {

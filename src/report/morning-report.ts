@@ -55,6 +55,8 @@ export interface MorningReportOptions {
   readonly useModel?: boolean;
   /** False: write the report only, never post. */
   readonly post?: boolean;
+  /** Why nothing is posted when `post` is false, for night.log: `posting is off (--no-post)` by default. */
+  readonly notPostedWhy?: string;
   /** report.voice: the macOS voice that reads the voice note (Samantha by default). */
   readonly voice?: string;
   /** Tests replace the agent, Discord and the voice note. */
@@ -259,7 +261,10 @@ async function writeAll(options: MorningReportOptions, onWritten: () => void): P
     ...(chosen.stopReason === undefined ? {} : { wordsStopReason: chosen.stopReason }),
     ...(inboxWhy === undefined ? {} : { inboxWhy }),
   };
-  if (options.post === false) return { ...result, notPosted: 'posting is off (--no-post)', notEmailed: 'posting is off (--no-post)' };
+  if (options.post === false) {
+    const why = options.notPostedWhy ?? 'posting is off (--no-post)';
+    return { ...result, notPosted: why, notEmailed: why };
+  }
   const posted = await discordPost(options, discord, embeds, voice);
   const email = await emailDigest(options, digest, voice);
   return { ...result, ...posted, ...email };

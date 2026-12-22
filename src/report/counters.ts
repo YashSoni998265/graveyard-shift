@@ -3,7 +3,7 @@
 // files that did some work (part-way means started, as the report says); "ready to merge" is the report's word for a
 // pull request whose checks passed, whose gate passed and that shows no open issue.
 import type { RunFacts } from './facts.ts';
-import { money, plural } from './short.ts';
+import { costWords, money, plural } from './short.ts';
 
 export interface RunCounter {
   /** What it counts, for tests and the page: `files`, `pullRequests`, … */
@@ -32,6 +32,7 @@ export function runCounters(facts: RunFacts): RunCounter[] {
     { key: 'breaker', value: String(facts.breakerRuns), label: 'Breaker runs', note: plural(facts.planted, 'planted bug') },
     { key: 'survey', value: String(facts.surveyParts), label: 'survey parts' },
     { key: 'watch', value: String(facts.watchChecks), label: 'watch checks', note: 'every 15 min, no model calls' },
-    { key: 'cost', value: money(facts.cost.totalUsd), label: 'cost', note: 'Tirion and the Omega agents' },
+    // The board's own cost line: estimates are said as the report says them.
+    { key: 'cost', value: money(facts.cost.totalUsd), label: 'cost', note: costWords(facts.cost)?.short.replace(/^[,:] /, '') ?? 'Tirion and the Omega agents' },
   ];
 }
