@@ -29,7 +29,8 @@ flowchart LR
   GATE -- "yes" --> WB["Writer B (Tirion)<br/>fixes the issues"]
   WB --> PB["Prover<br/>full suite, bugs still caught,<br/>issues gone"]
   PB --> G["Gatekeeper<br/>one PR per file,<br/>CI + SonarQube gate"]
-  G -- "gate fails or new issue" --> WB
+  G -- "a planted bug<br/>no test catches" --> WA
+  G -- "a failed gate<br/>or a new issue" --> WB
   G --> R["Reporter<br/>the morning report"]
 ```
 
@@ -39,20 +40,20 @@ flowchart LR
 | Breaker | Tool (Stryker) | Plants bugs only on the issues' lines and counts the ones the tests catch and miss |
 | Writer | Tirion, headless, with SonarQube's MCP tools | Task A writes tests that catch the surviving bugs. Task B fixes the file's issues after reading each rule with `show_rule` |
 | Prover | Omega agent with check tools | Checks the work in code: only the allowed files changed, new tests pass [5 runs in a row](src/roles/prover.ts), each surviving bug is now killed by a new test, the full suite passes. Sends failures back to the Writer |
-| Gatekeeper | Omega agent with git, gh and SonarQube | Opens one pull request per file, waits for CI and SonarQube's quality gate on the head commit, and sends SonarQube's findings back to the Writer. **It never merges** |
+| Gatekeeper | A step in the Omega workflow (no model), with git, gh and SonarQube's Web API | Opens one pull request per file, waits for CI and SonarQube's quality gate on the head commit, and sends SonarQube's findings back to the Writer. **It never merges** |
 | Reporter | Omega agent | Writes the morning report from the run's records, with every number checked against them |
 
 A night is one Omega workflow (`mapStep` over the files). It saves progress with Omega's checkpointer and a SQLite store, and keeps a journal so no outside action (push, PR, label, post) happens twice. A supervisor restarts the night after a crash. The full design is in [docs/design.md](docs/design.md).
 
 ## What sets us apart
 
-Other entries get "Tirion writes the change, SonarQube gates it". We add proof before the change, and make that proof hard to game.
+Tirion writes every change and SonarQube gates it, but first the crew proves, with planted bugs, that the tests would catch a mistake on the very lines it is about to change. Code enforces that proof, and SonarQube's gate also sees any planted bug a fix leaves uncaught.
 
 ### The five promises
 
 1. **It only changes code your tests are proven to protect.** Before a fix, every bug planted on the issue's lines must be caught. If some are missed, the crew writes the tests first. If it still can't catch them, it leaves the code alone and asks you ([`start-fix.ts`](src/guards/start-fix.ts)).
 2. **Every new test is proven.** It passes 5 runs in a row on your real code, and Stryker's `killedBy` names it as the test that catches the bug it was written for ([`prover.ts`](src/roles/prover.ts)).
-3. **SonarQube can't be gamed.** The crew's SonarQube tools are read-only, and the two write tools are blocked. Each fork's CI feeds surviving planted bugs on a pull request's changed lines into SonarQube, so new untested logic fails the gate ([`src/tools/stryker-to-sonar.ts`](src/tools/stryker-to-sonar.ts)). The forks' main branches require "Tests, mutants and SonarQube Cloud", "SonarCloud Code Analysis" and a review before a merge (`gh api repos/YashSoni998265/<fork>/branches/<main>/protection`).
+3. **SonarQube can't be gamed.** The crew's SonarQube tools are read-only, and the two write tools are blocked. Each fork's CI feeds surviving planted bugs on a pull request's changed lines into SonarQube, so new untested logic fails the gate ([`src/tools/stryker-to-sonar.ts`](src/tools/stryker-to-sonar.ts)). The forks' main branches require a pull request and two passing checks, "Tests, mutants and SonarQube Cloud" and "SonarCloud Code Analysis", before a merge (`gh api repos/YashSoni998265/<fork>/branches/<main>/protection`).
 4. **Nothing merges without you.** The crew's code has no merge step. A person reviews and merges in the morning, and decides on any planted bug the tests can't catch (`npm run approve`).
 5. **It tells you what went wrong**, first and in plain words: lost files, failed checks, the network, its own mistakes ([docs/morning-report.md](docs/morning-report.md)).
 
@@ -62,7 +63,7 @@ Other entries get "Tirion writes the change, SonarQube gates it". We add proof b
 
 From [runs/results.md](runs/results.md), written by `npm run results` from every run folder's own records. A run on several repos counts its whole time in each repo's row. The last column is GitHub now: the crew never merges, so every merge there was made by hand.
 
-| Repo (our fork) | Runs | Time run | Files worked on | Pull requests | SonarQube issues fixed | Bugs planted | Spend | Merged now |
+| Repo (our fork) | Runs | Time run | Files worked on | Pull requests | SonarQube issues fixed in the crew's pull requests | Bugs planted | Spend | Merged now |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | [actual](https://github.com/YashSoni998265/actual) | 3 nights, 4 test runs, 3 dry runs | 23 h 55 min | 55 | 14 | 27 | 23,758 | $13.57 | [6 of 14](https://github.com/YashSoni998265/actual/pulls?q=is%3Apr+is%3Amerged) |
 | [cron-parser](https://github.com/YashSoni998265/cron-parser) | 3 nights, 4 test runs, 3 dry runs | 21 h 25 min | 10 | 6 | 19 | 650 | $3.37 | [6 of 6](https://github.com/YashSoni998265/cron-parser/pulls?q=is%3Apr+is%3Amerged) |
@@ -92,9 +93,9 @@ All 12 ready pull requests were merged by hand later that day: actual [#9](https
 | **To qualify:** built with Tirion, the repo connected to SonarQube, the gate passing on main | [Built with Tirion](#built-with-tirion) · [SonarQube Cloud](https://sonarcloud.io/summary/overall?id=YashSoni998265_graveyard-shift): gate Passed on main, 17,592 lines, 90.7 % coverage, 0 bugs, 0 vulnerabilities, 0 code smells |
 | **To qualify:** agents on Omega working on their own for 6+ hours, with a log | [Run 3: 6 h 46 min](runs/2026-12-22/night.log#L2063) · [Run 2: 8 h 19 min](runs/2026-12-20-2245/night.log#L1668) · [Run 1: 6 h 1 min](runs/2026-12-19/night.log#L448) |
 | **To qualify:** the pull-the-plug test | [The plug pulled 3 times in a real run](runs/2026-12-20-1852/night.log#L11-L35), ending in ["finished steps redone: 0"](runs/2026-12-20-1852/night.log#L93) · [run it yourself](#the-pull-the-plug-test-for-judges) |
-| **How well you used Tirion and SonarQube** (25): Tirion central to the build, SonarQube issues found and fixed where you can see it, the gate passing on real code | Tirion wrote every change, by day and by night ([Built with Tirion](#built-with-tirion)) · [What SonarQube caught](#what-sonarqube-caught) · 64 SonarQube issues fixed across the three forks: 27 + 19 + 18 ([results.md](runs/results.md)) |
+| **How well you used Tirion and SonarQube** (25): Tirion central to the build, SonarQube issues found and fixed where you can see it, the gate passing on real code | Tirion wrote every change, by day and by night ([Built with Tirion](#built-with-tirion)) · [What SonarQube caught](#what-sonarqube-caught) · 64 SonarQube issues fixed in the crew's 29 pull requests: 27 + 19 + 18 ([results.md](runs/results.md)), and 19 of those pull requests are merged now ([actual](https://github.com/YashSoni998265/actual/pulls?q=is%3Apr+is%3Amerged), [cron-parser](https://github.com/YashSoni998265/cron-parser/pulls?q=is%3Apr+is%3Amerged), [hono](https://github.com/YashSoni998265/hono/pulls?q=is%3Apr+is%3Amerged)) |
 | **How well you used Omega** (25): clear roles that hand off, no finished work repeated after a restart, a long readable log | [Six roles](#how-it-works) · Omega's checkpointer + SQLite store ([docs/design.md](docs/design.md)) · ["finished steps redone: 0"](runs/2026-12-20-2245/night.log#L1670) after Run 2's restart · [Run 3's log](runs/2026-12-22/night.log) |
-| **How well the two tools work together** (20): Good, Better, Best | **Best:** the Omega agents hand every code change to Tirion, and nothing merges until SonarQube passes it (the forks' branch protection). The Scout picks the work from SonarQube's issues, and the Gatekeeper sends SonarQube's findings back to Tirion |
+| **How well the two tools work together** (20): Good, Better, Best | **Best:** the Omega workflow hands every code change to Tirion, and on the forks nothing merges until SonarQube's checks pass (branch protection). The Scout picks the work from SonarQube's issues, and the Gatekeeper sends SonarQube's findings back to Tirion |
 | **Would a real team leave this running?** (20): a real chore, work you can trust | [The five promises](#the-five-promises) · [Would your team leave it running?](#would-your-team-leave-it-running) · three real open-source projects, 29 pull requests |
 | **Demo video** (10) | Link coming |
 | **Best Morning Report** (bonus) | [The morning report](#the-morning-report): Discord, email, voice note and the Night Board |
@@ -150,7 +151,7 @@ Run 3's short version, corrected after P16 ([morning-report-short.md](runs/2026-
 - **It only touches what it can prove.** In Run 3 it refused 1 file with nothing to prove, gave up on 1, and left 6 planted bugs in 3 files for a person to decide ([morning-report.md](runs/2026-12-22/morning-report.md)).
 - **It never merges.** Small pull requests, one file each, each with its proof and a one-line check you can run yourself.
 - **It survives the night.** A supervisor restarts it after a crash. Run 2 restarted once, and the restart redid nothing ([night.log](runs/2026-12-20-2245/night.log#L1670)). Run 2 also kept running through a 35-minute network drop, though it lost 5 files to it (see [Honest limits](#honest-limits)).
-- **It stays inside its lines:** allowed paths, a cap on lines changed, a budget, a stop time, no security issues, and a pause switch (a `STOP` file, or the `graveyard:pause` label on the pinned "Night switch" issue).
+- **It stays inside its lines:** allowed paths, a cap on lines changed, a budget, a stop time, never security issues (those go to a person), and a pause switch (a `STOP` file, or the `graveyard:pause` label on the pinned "Night switch" issue).
 - **No secrets reach the AI.** Tirion runs with no keys in its environment, and gitleaks runs in CI.
 
 ## What SonarQube caught
@@ -174,7 +175,7 @@ Run 3's short version, corrected after P16 ([morning-report-short.md](runs/2026-
 
 ## Take a tool away
 
-- **Without Omega**, a crash at 3 AM loses the night. Omega's checkpoints and journal let the crew pick up again without redoing finished work, and the four agents (Scout, Prover, Gatekeeper, Reporter) run on it.
+- **Without Omega**, a crash at 3 AM loses the night. Omega's checkpoints and journal let the crew pick up again without redoing finished work, and its three agents (Scout, Prover, Reporter) run on it, with the Gatekeeper as one of its steps.
 - **Without Tirion**, nobody writes the tests or the fixes. Tirion wrote this repo's code in the sessions below, and writes every test and fix at night.
 - **Without SonarQube**, nothing picks the work and nothing stops a bad merge. SonarQube supplies the backlog, the rules Tirion reads, and the gate each pull request must pass.
 
@@ -182,8 +183,8 @@ Run 3's short version, corrected after P16 ([morning-report-short.md](runs/2026-
 
 - **Run 1 sat idle for most of its hours.** The Scout and Prover models had no price in the budget's price table, so the Omega agents made 0 calls all night ([night.log](runs/2026-12-19/night.log#L17)). After the first hour, Tirion made no more runs either. Tirion, SonarQube and the Omega agents all worked in 0 of 7 hours ([morning-report.md](runs/2026-12-19/morning-report.md)). Fixed in [#13](https://github.com/YashSoni998265/graveyard-shift/pull/13).
 - **Run 2 lost files to the network, and its report crashed.** From 05:31 to 06:06 the network was down for 35 minutes. Tirion could not start 17 times, and 5 files were lost ([morning-report.md](runs/2026-12-20-2245/morning-report.md)). At 07:05 the morning report step crashed (`The "path" argument must be of type string`, [night.log](runs/2026-12-20-2245/night.log#L1669)), so the report in its folder was written afterwards from the night's records. Fixed in [#20](https://github.com/YashSoni998265/graveyard-shift/pull/20) and [#22](https://github.com/YashSoni998265/graveyard-shift/pull/22).
-- **Run 3's #14 is not ready.** SonarQube flagged that its fix added 2 issues (S2310, lines 55 and 56). That night the crew still labelled it `graveyard:ready`, and the label is still on it. Since [#27](https://github.com/YashSoni998265/graveyard-shift/pull/27), the crew sends such fixes back to the Writer and removes the label.
-- **Run 3's #15 is not ready.** Its gate passed, but the check "Tests, mutants and SonarQube Cloud" failed because Stryker did not finish on the changed lines within its 10 minutes ([checks](https://github.com/YashSoni998265/actual/pull/15/checks)). At 06:35 a network error made the crew stop waiting for it.
+- **Run 3's #14 is not ready.** SonarQube flagged that its fix added 2 issues (S2310, lines 55 and 56). That night the crew still labelled it `graveyard:ready`; the label was removed on 22 Dec. Since [#27](https://github.com/YashSoni998265/graveyard-shift/pull/27), the crew sends such fixes back to the Writer and removes the label.
+- **Run 3's #15 is not ready.** Its gate passed, but the check "Tests, mutants and SonarQube Cloud" failed because Stryker's first test run timed out after 5 minutes ("Initial test run timed out!" in [its CI log](https://github.com/YashSoni998265/actual/actions/runs/50940335586/job/157254587690)), so it never finished on the changed lines. At 06:35 a network error made the crew stop waiting for it.
 - **The clock ran out** in Run 3 with 1 file part-way and 9 not started.
 - **Some planted bugs can't be caught** by any test (logging-only changes, equivalent conditions). The crew asks a person instead of guessing: 6 in Run 3.
 - **New tests describe today's behaviour**, so a person still reviews them.
@@ -259,7 +260,7 @@ Tirion wrote this repo in one session per build step. After P1's plan, each sess
 | P15 | The crew keeps going on its own (two sessions) | [#22](https://github.com/YashSoni998265/graveyard-shift/pull/22) | $16.50 |
 | P16 | Every line true (stopped when the API budget ran out, then finished on Claude Code) | [#27](https://github.com/YashSoni998265/graveyard-shift/pull/27) | $19.46 + $11.69 |
 
-**Tirion's cost savings**, from its own records for this workspace (`tirion savings --scope workspace`, read at 18:00 IST on 22 Dec): across 26 sessions it billed $252.13, and without its savings it would have been about $344.59, a reduction of at most 26.83 %. At night, Tirion's own savings in Run 3 were $8.78 ([morning-report.md](runs/2026-12-22/morning-report.md)).
+**Tirion's cost savings**, from its own records for this workspace (`tirion savings --scope workspace`, read on 22 Dec): across 27 sessions, Tirion's own estimate at list prices is $260.83, and without its savings it would have been about $353.65, a reduction of at most 26.24 %. That estimate is not what we paid: P12, P14 and P16's second session ran on Tirion's Claude Code provider (our Team plan) and were not billed per token. At night, Tirion's own savings in Run 3 were $8.78 ([morning-report.md](runs/2026-12-22/morning-report.md)).
 
 **SonarQube at night.** Tirion reads the rule behind each issue before it fixes it: 18 `show_rule` calls in Run 3, in every one of its 7 hours ([the hour-by-hour table](runs/2026-12-22/morning-report.md)). This repo's own gate is Passed on main ([SonarQube Cloud](https://sonarcloud.io/summary/overall?id=YashSoni998265_graveyard-shift)).
 
