@@ -90,7 +90,9 @@ function wordTexts(words: ReporterWords): string[] {
   return [words.headline, words.wentWrong, words.signoff, ...(words.suggestions ?? []), ...comic].filter((text): text is string => text !== undefined);
 }
 
-const PART_WAY = /(\d+) files? (?:(?:were|was|left|stopped) )?part-way|stopped (\d+) files? part-way/gi;
+// Its count starts where a number starts and is at most 4 digits, so no position is scanned twice (SonarQube S8786).
+// "stopped 2 files part-way" is matched from its "2".
+const PART_WAY = /(?<!\d)(\d{1,4}) files? (?:(?:were|was|left|stopped) )?part-way/gi;
 
 /**
  * The counts of files the Reporter's words call part-way that are not how many the clock stopped after they started
@@ -101,7 +103,7 @@ export function wrongPartWay(words: ReporterWords, facts: Pick<RunFacts, 'files'
   const wrong = new Set<string>();
   for (const text of wordTexts(words)) {
     for (const match of text.matchAll(PART_WAY)) {
-      const count = match[1] ?? match[2] ?? '';
+      const count = match[1] ?? '';
       if (Number(count) !== started) wrong.add(`${count} part-way (${String(started)} started)`);
     }
   }

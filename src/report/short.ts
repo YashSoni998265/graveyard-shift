@@ -364,10 +364,20 @@ function prMd(file: Pick<FileFact, 'prNumber' | 'prUrl'>): string {
   return file.prUrl === undefined ? number : `[${number}](${file.prUrl})`;
 }
 
+/**
+ * A markdown link, `[text](url)`, its text kept: neither part may hold its own opening bracket, so each `[` or `(` is
+ * scanned once, never again from the next one (SonarQube S8786).
+ */
+const MD_LINK = /\[([^[\]]+)\]\([^()]*\)/g;
+
+/** The text with each markdown link replaced by its text. */
+export function linkTexts(text: string): string {
+  return text.replaceAll(MD_LINK, '$1');
+}
+
 /** Spoken, not read: no markdown or links, `min` and `h` said in full, `#3` said as a number. */
 export function spoken(text: string): string {
-  return text
-    .replaceAll(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+  return linkTexts(text)
     .replaceAll(/[`*_\u201c\u201d"]/g, '')
     .replaceAll(/(\d) min\b/g, '$1 minutes')
     .replaceAll(/(\d) h\b/g, (_match, digit: string) => `${digit} ${digit === '1' ? 'hour' : 'hours'}`)
@@ -584,7 +594,7 @@ export function byRepo(links: readonly PullRequestLink[]): { repo: string; links
 
 /** A link in Discord's content: `<…>` keeps its preview card away. */
 function discordLinks(text: string, links: boolean): string {
-  if (!links) return text.replaceAll(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+  if (!links) return linkTexts(text);
   return text.replaceAll(/\]\((https?:\/\/[^)\s]+)\)/g, '](<$1>)');
 }
 
@@ -731,7 +741,8 @@ export function markdownTop(short: ShortReport, title: string): string[] {
   const review = (entry: ShortItem): ShortItem => {
     if (/^(Fix|Re-run|Add the test)/.test(entry.md)) {
       // Each pull request to look at, linked; numbers repeat across repos, so the repo before it picks the right one.
-      const md = entry.md.replaceAll(/(?:([\w.-]+) )?#(\d+)/g, (match, repo: string | undefined, number: string) => {
+      // A repo name starts where a word starts and is at most 100 characters, so no word is scanned twice (S8786).
+      const md = entry.md.replaceAll(/(?:(?<![\w.-])([\w.-]{1,100}) )?#(\d{1,6})/g, (match, repo: string | undefined, number: string) => {
         const link = short.look.find((candidate) => candidate.number === Number(number) && (repo === undefined || candidate.repo === repo));
         return link === undefined ? match : `${repo === undefined ? '' : `${repo} `}${linkMd(link)}`;
       });

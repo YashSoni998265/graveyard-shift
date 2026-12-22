@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { type RunFacts, checkKey, computeFacts, fileCause, isReady } from '../../src/report/facts.ts';
 import { renderReport } from '../../src/report/render.ts';
-import { discordText, factsOnlyWords, shortReport } from '../../src/report/short.ts';
+import { discordText, factsOnlyWords, linkTexts, markdownTop, shortReport, spoken } from '../../src/report/short.ts';
 import { wrongPartWay } from '../../src/roles/reporter.ts';
 import { hhmmIn } from '../../src/report/when.ts';
 
@@ -152,6 +152,23 @@ describe("Run 3's other numbers", () => {
     expect(report).not.toMatch(/pull request #\d+ 2 times/);
     // actual #8 could not be read at 01:17 and again at 04:19: one pull request, twice.
     expect(report).toContain('01:17\u201304:19 Watch mode could not read pull request #8 on src/server/models.ts 2 times;');
+  });
+
+  it('reads links, pull requests and part-way counts in one pass, however long or odd the text (SonarQube S8786)', () => {
+    expect(linkTexts('[#14](https://github.com/o/actual/pull/14) and [#15](<https://x/15>) stay [as] (they are)')).toBe('#14 and #15 stay [as] (they are)');
+    expect(spoken('[#14](https://github.com/o/actual/pull/14) took about 2 h 30 min')).toBe('number 14 took about 2 hours 30 minutes');
+    expect(wrongPartWay({ headline: 'with 1234 files part-way' }, facts())).toEqual(['1234 part-way (1 started)']);
+    // Text built to make a backtracking pattern slow: each still reads it in well under a second.
+    const hostile = ['['.repeat(50_000), '[a]('.repeat(20_000), 'a'.repeat(50_000), '1'.repeat(50_000)];
+    const started = Date.now();
+    for (const text of hostile) {
+      linkTexts(text);
+      wrongPartWay({ headline: text }, { files: [] });
+      markdownTop({ ...shortReport(facts()), needs: [{ md: `Fix or close ${text} #14`, say: '' }] }, 'T');
+    }
+    expect(Date.now() - started).toBeLessThan(1000);
+    const top = markdownTop(shortReport(facts()), 'T').join('\n');
+    expect(top).toContain('- Fix or close actual [#14](https://github.com/YashSoni998265/actual/pull/14) \u00b7 re-run or close actual [#15](https://github.com/YashSoni998265/actual/pull/15)');
   });
 
   it('says at the bottom when the report was written again, and when it was first sent', () => {
