@@ -34,6 +34,7 @@ ci:                                      # the fork's CI only (npm run target-ci
     paths: [.yarn/cache, .yarn/install-state.gz, node_modules, packages/*/node_modules]
     key_files: [yarn.lock]
 models:
+  provider: claude_code                  # the agents run on Claude Code (graveyard.yml)
   writer: claude-sonnet-5-5
   scout: claude-haiku-5-5
   gatekeeper: claude-haiku-5-5

@@ -22,6 +22,7 @@ min_hours: 6
 report: { discord_webhook_env: DISCORD_WEBHOOK_URL }
 dry_run: false
 models:
+  provider: claude_code                  # the agents run on Claude Code (graveyard.yml)
   writer: claude-sonnet-5-5
   scout: claude-haiku-5-5
   gatekeeper: claude-haiku-5-5

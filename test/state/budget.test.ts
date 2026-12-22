@@ -30,9 +30,10 @@ function claude(id: string): ModelProvider {
 
 describe('the night budget', () => {
   it('has a price for every model graveyard.yml and the targets name', () => {
-    for (const path of ['graveyard.yml', 'targets/cron-parser.yml', 'targets/actual.yml']) {
+    for (const path of ['graveyard.yml', 'targets/cron-parser.yml', 'targets/actual.yml', 'targets/hono.yml']) {
       const config = parseConfig(readFileSync(path, 'utf8'), path);
-      for (const model of Object.values(config.models)) expect(PRICE_TABLE[model], `${path}: ${model}`).toBeDefined();
+      const models = Object.entries(config.models).filter(([role]) => role !== 'provider').map(([, model]) => model);
+      for (const model of models) expect(PRICE_TABLE[model], `${path}: ${model}`).toBeDefined();
     }
   });
 

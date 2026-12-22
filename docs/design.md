@@ -61,6 +61,7 @@ report: { discord_webhook_env: DISCORD_WEBHOOK_URL }
 dry_run: false                       # true = only report what it would do
 # vitest: { projects: [main], exclude: [build/**] }   # optional: the Vitest tests the crew runs (tests, Stryker, target CI)
 models:
+  provider: claude_code              # the agents' way to their models: anthropic (the API) or claude_code (`claude -p`)
   writer: claude-sonnet-5-5          # Tirion's model at night
   scout: claude-haiku-5-5
   gatekeeper: claude-haiku-5-5
@@ -69,7 +70,7 @@ models:
 ```
 
 4. Secrets in `.env` (never committed; `.env.example` lists the names):
-   - `ANTHROPIC_API_KEY`;
+   - `ANTHROPIC_API_KEY`, only when `models.provider` is `anthropic` (with `claude_code` the agents use this machine's Claude Code login, which preflight checks with `claude --version` and `claude auth status`);
    - `GITHUB_TOKEN` (fine-grained, for the target repo only);
    - `SONARQUBE_TOKEN` (a SonarQube **user** token, for SonarQube's Web API, used by our code only; Tirion keeps its own copy in its protected credential store);
    - `DISCORD_WEBHOOK_URL`;

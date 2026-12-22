@@ -309,6 +309,11 @@ export interface CostFact {
   readonly agentUsd: Readonly<Record<string, number>>;
   readonly agentCalls: Readonly<Record<string, number>>;
   readonly totalUsd: number;
+  /**
+   * Set when the agents ran on Claude Code (models.provider: claude_code): their amounts are Claude Code's own
+   * estimates, not charges (the Team plan pays for them).
+   */
+  readonly agentsOn?: 'claude_code';
 }
 
 /** A pull request whose newest reading shows planted bugs on its changed lines that no test catches. */
@@ -2312,6 +2317,7 @@ function costOf(events: readonly NightEvent[]): CostFact {
   let writerRuns = 0;
   const agentMicros: Record<string, number> = {};
   const agentCalls: Record<string, number> = {};
+  let onClaudeCode = false;
   for (const event of events) {
     if (event.type === 'writer.finished') {
       writerRuns += 1;
@@ -2326,6 +2332,7 @@ function costOf(events: readonly NightEvent[]): CostFact {
       const agent = agentOf(str(event.data, 'provider') ?? '');
       agentMicros[agent] = (agentMicros[agent] ?? 0) + (num(event.data, 'usdMicros') ?? 0);
       agentCalls[agent] = (agentCalls[agent] ?? 0) + 1;
+      if (str(event.data, 'via') === 'claude_code') onClaudeCode = true;
     }
   }
   const agentTotal = Object.values(agentMicros).reduce((sum, value) => sum + value, 0);
@@ -2336,6 +2343,7 @@ function costOf(events: readonly NightEvent[]): CostFact {
     agentUsd: Object.fromEntries(Object.entries(agentMicros).map(([agent, micros]) => [agent, usd(micros)])),
     agentCalls,
     totalUsd: usd(tirion + agentTotal),
+    ...(onClaudeCode ? { agentsOn: 'claude_code' as const } : {}),
   };
 }
 

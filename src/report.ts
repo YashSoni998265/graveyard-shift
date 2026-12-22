@@ -83,6 +83,7 @@ export async function reportMain(argv: readonly string[], io: ReportIo): Promise
       runDir,
       secrets,
       model: config.models.reporter,
+      way: config.models.provider,
       webhookEnv: config.report.discord_webhook_env,
       voice: config.report.voice,
       inbox: new ApprovalInbox(io.inboxPath ?? join(CONFIG_ROOT, 'state', APPROVALS_FILE)),

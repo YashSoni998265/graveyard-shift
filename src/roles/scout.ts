@@ -22,7 +22,8 @@ import { type RunOutput, runAgent } from '@future-agi/omega-core';
 import type { GraveyardConfig } from '../config.ts';
 import type { Secrets } from '../env.ts';
 import type { NightLog } from '../log.ts';
-import { type NightBudget, anthropicModel } from '../state/budget.ts';
+import type { ModelProviderName } from '../config.ts';
+import { type ModelWayOptions, type NightBudget, agentModel, wayOf } from '../state/budget.ts';
 import { NO_TRACING, type Tracing } from '../tracing.ts';
 import { CREW_BRANCH_PREFIX, type OpenPullRequest, filesInCrewPullRequests, filesTouchedByPeople, isCrewPullRequest } from '../tools/github.ts';
 import { isTestFile } from '../guards/diff-guard.ts';
@@ -157,6 +158,8 @@ export interface RankedFile {
 
 export interface ReasonRequest {
   readonly model: string;
+  /** models.provider: how the Scout reaches its model; Anthropic's API by default. */
+  readonly way?: ModelProviderName;
   readonly repo: string;
   readonly files: readonly RankedFile[];
 }
@@ -411,10 +414,10 @@ export function contentText(content: RunOutput['content']): string {
  */
 export function omegaReasonWriter(
   secrets: Secrets,
-  options: { readonly fetch?: typeof fetch; readonly budget?: NightBudget; readonly tracing?: Tracing } = {},
+  options: Omit<ModelWayOptions, 'way'> & { readonly budget?: NightBudget; readonly tracing?: Tracing } = {},
 ): (request: ReasonRequest) => Promise<string> {
   return async (request) => {
-    const base = anthropicModel({ secrets, model: request.model, agent: 'scout', maxTokens: SCOUT_MAX_OUTPUT_TOKENS, ...(options.fetch === undefined ? {} : { fetch: options.fetch }) });
+    const base = agentModel({ secrets, model: request.model, agent: 'scout', maxTokens: SCOUT_MAX_OUTPUT_TOKENS, ...wayOf({ ...options, ...(request.way === undefined ? {} : { way: request.way }) }) });
     const provider = options.budget === undefined ? base : options.budget.budgeted(base, 'scout', { reserveOutputTokens: SCOUT_MAX_OUTPUT_TOKENS });
     const result = await runAgent(
       { id: 'scout', name: 'Scout', instructions: SCOUT_INSTRUCTIONS, model: provider.id },
@@ -619,7 +622,7 @@ async function reasonsFor(result: RepoResult, sources: ScoutSources, log: NightL
   const model = result.target.config.models.scout;
   const ids = result.files.map((item) => item.fileId);
   try {
-    const answer = await sources.writeReasons({ model, repo: result.target.config.repo, files: result.files });
+    const answer = await sources.writeReasons({ model, way: result.target.config.models.provider, repo: result.target.config.repo, files: result.files });
     const reasons = parseReasons(answer, ids);
     const missing = ids.filter((id) => !reasons.has(id));
     log.say(

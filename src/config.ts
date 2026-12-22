@@ -48,6 +48,13 @@ const issueType = z.enum(['MAINTAINABILITY', 'RELIABILITY'], {
 
 const model = nonEmpty;
 
+/**
+ * How the Omega agents (Scout, Prover, Reporter) reach their models: `anthropic`, Anthropic's API with ANTHROPIC_API_KEY
+ * from .env; `claude_code`, one headless `claude -p` call per model request, on the Claude Code login of this machine.
+ */
+export const MODEL_PROVIDERS = ['anthropic', 'claude_code'] as const;
+export type ModelProviderName = (typeof MODEL_PROVIDERS)[number];
+
 /** Variables the crew sets itself; a target's `env` may not replace them. */
 const RESERVED_ENV: readonly string[] = ['PATH', 'HOME', 'CI'];
 
@@ -175,6 +182,8 @@ const settingsSchema = z.strictObject({
   ci: targetCi.optional(),
   vitest: vitestSettings.optional(),
   models: z.strictObject({
+    /** The agents' way to their models; Tirion (the Writer) is not affected. */
+    provider: z.enum(MODEL_PROVIDERS, { error: 'must be anthropic or claude_code' }).default('anthropic'),
     writer: model,
     scout: model,
     gatekeeper: model,

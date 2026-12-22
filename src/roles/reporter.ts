@@ -6,7 +6,7 @@
 // is asked for once more first; a call that fails because the network is down waits for it and is asked again.
 import { type ModelProvider, type RunOutput, runAgent } from '@future-agi/omega-core';
 import type { Secrets } from '../env.ts';
-import { type NightBudget, anthropicModel } from '../state/budget.ts';
+import { type ModelWayOptions, type NightBudget, agentModel, wayOf } from '../state/budget.ts';
 import { NO_TRACING, type Tracing } from '../tracing.ts';
 import { type RunFacts, fileCause } from '../report/facts.ts';
 import { COMIC_PANELS, type ComicPanels, type ReporterWords, factsOnlyWords } from '../report/render.ts';
@@ -173,7 +173,7 @@ export function parseWords(text: string): ReporterWords | undefined {
   };
 }
 
-export interface ReporterOptions {
+export interface ReporterOptions extends ModelWayOptions {
   /** models.reporter. */
   readonly model: string;
   readonly secrets: Secrets;
@@ -181,7 +181,6 @@ export interface ReporterOptions {
   readonly tracing?: Tracing;
   /** Tests pass a scripted model. */
   readonly provider?: ModelProvider;
-  readonly fetch?: typeof fetch;
   /** Waits for the network when a call fails because it is down; then the Reporter is asked again. */
   readonly network?: NetworkWait;
 }
@@ -222,7 +221,7 @@ async function ask(facts: RunFacts, factsText: string, options: ReporterOptions)
     try {
       const base =
         options.provider ??
-        anthropicModel({ secrets: options.secrets, model: options.model, agent: 'reporter', maxTokens: REPORTER_MAX_OUTPUT_TOKENS, ...(options.fetch === undefined ? {} : { fetch: options.fetch }) });
+        agentModel({ secrets: options.secrets, model: options.model, agent: 'reporter', maxTokens: REPORTER_MAX_OUTPUT_TOKENS, ...wayOf(options) });
       const provider = options.budget === undefined ? base : options.budget.budgeted(base, 'reporter', { reserveOutputTokens: REPORTER_MAX_OUTPUT_TOKENS });
       const result = await runAgent(
         { id: 'reporter', name: 'Reporter', instructions: REPORTER_INSTRUCTIONS, model: provider.id },

@@ -39,6 +39,8 @@ export interface RunProcessOptions {
   readonly maxOutputChars?: number;
   /** Gets the output as it arrives (Stryker's progress lines). */
   readonly onOutput?: (chunk: string) => void;
+  /** Written to the program's stdin, which is then closed; without it, stdin is closed from the start. */
+  readonly input?: string;
 }
 
 /** Thrown when a program cannot be started at all (not found, not executable, missing folder). */
@@ -51,6 +53,22 @@ export class ProcessStartError extends Error {
     this.name = 'ProcessStartError';
     this.command = command;
   }
+}
+
+/**
+ * Who the user is (USER, LOGNAME), for the programs that sign in through this Mac's keychain: Tirion and Claude Code on
+ * a Claude plan say "This Claude plan is unavailable" or "Not logged in" without them. Not for tests or Stryker.
+ */
+export const LOGIN_ENV = ['USER', 'LOGNAME'] as const;
+
+/** LOGIN_ENV's variables from `source`, those that are set. */
+export function loginEnv(source: NodeJS.ProcessEnv = process.env): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const name of LOGIN_ENV) {
+    const value = source[name];
+    if (value !== undefined) env[name] = value;
+  }
+  return env;
 }
 
 /** Variables to set for a child process; `null` leaves one out (like a target's `NO_COLOR: null`). */
@@ -142,13 +160,16 @@ export function runProcess(command: readonly string[], options: RunProcessOption
   const started = Date.now();
 
   return new Promise((resolve, reject) => {
-    const child = spawn(program, args, {
+    const spawnOptions = {
       cwd: options.cwd,
       env: options.env ?? minimalEnv(),
-      stdio: ['ignore', 'pipe', 'pipe'],
       // Its own process group, so a time-out stops the workers too.
       detached: process.platform !== 'win32',
-    });
+    };
+    const child =
+      options.input === undefined
+        ? spawn(program, args, { ...spawnOptions, stdio: ['ignore', 'pipe', 'pipe'] })
+        : spawn(program, args, { ...spawnOptions, stdio: ['pipe', 'pipe', 'pipe'] });
     let timedOut = false;
     let killTimer: NodeJS.Timeout | undefined;
     const timer = setTimeout(() => {
@@ -159,6 +180,11 @@ export function runProcess(command: readonly string[], options: RunProcessOption
       }, KILL_GRACE_MS);
     }, timeoutMs);
 
+    if (options.input !== undefined && child.stdin !== null) {
+      // A program that exits before reading all of it closes the pipe: that is its own outcome, not an error here.
+      child.stdin.on('error', () => undefined);
+      child.stdin.end(options.input);
+    }
     child.stdout.setEncoding('utf8');
     child.stderr.setEncoding('utf8');
     const onOutput = options.onOutput;

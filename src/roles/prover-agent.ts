@@ -17,7 +17,7 @@ import { join, posix } from 'node:path';
 import { type ModelProvider, runAgent, tool } from '@future-agi/omega-core';
 import type { Secrets } from '../env.ts';
 import type { NightLog } from '../log.ts';
-import { type NightBudget, anthropicModel } from '../state/budget.ts';
+import { type ModelWayOptions, type NightBudget, agentModel, wayOf } from '../state/budget.ts';
 import { NO_TRACING, type Tracing } from '../tracing.ts';
 import type { FileChange } from '../guards/diff-guard.ts';
 import { GLOBALS_RULE } from '../guards/behaviour-tests.ts';
@@ -63,7 +63,7 @@ export const PROVER_INSTRUCTIONS = [
   'when a check failed; give "mutants" only when mutants still survive.',
 ].join(' ');
 
-export interface ProverAgentOptions {
+export interface ProverAgentOptions extends ModelWayOptions {
   /** models.prover. */
   readonly model: string;
   readonly secrets: Secrets;
@@ -72,8 +72,6 @@ export interface ProverAgentOptions {
   readonly log?: NightLog;
   /** Tests pass a scripted model. */
   readonly provider?: ModelProvider;
-  /** The HTTP client of the real Anthropic provider; tests pass a fake answer. */
-  readonly fetch?: typeof fetch;
   /** The deterministic checks; tests pass fakes. */
   readonly checks?: { readonly proveTaskA?: typeof proveTaskA; readonly proveTaskB?: typeof proveTaskB };
   /** The night's network wait: a call that fails because the network is down waits for it and is asked again. */
@@ -230,7 +228,7 @@ export function proverAgent(options: ProverAgentOptions): {
       try {
         const base =
           options.provider ??
-          anthropicModel({ secrets: options.secrets, model: options.model, agent: 'prover', maxTokens: PROVER_MAX_OUTPUT_TOKENS, ...(options.fetch === undefined ? {} : { fetch: options.fetch }) });
+          agentModel({ secrets: options.secrets, model: options.model, agent: 'prover', maxTokens: PROVER_MAX_OUTPUT_TOKENS, ...wayOf(options) });
         const provider = options.budget === undefined ? base : options.budget.budgeted(base, 'prover', { reserveOutputTokens: PROVER_MAX_OUTPUT_TOKENS });
         const result = await runAgent(
           { id: 'prover', name: 'Prover', instructions: PROVER_INSTRUCTIONS, model: provider.id, tools },
