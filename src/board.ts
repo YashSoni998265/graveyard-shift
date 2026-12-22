@@ -7,8 +7,8 @@
 //   npm run board -- <run> --save        saves the page as <run>/night-board.html (the voice note inside) and stops
 //
 // The night saves night-board.html itself at its end, after the morning report.
-import { existsSync, readdirSync, statSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { existsSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { CONFIG_ROOT } from './config.ts';
@@ -26,6 +26,19 @@ export interface BoardIo {
   readonly root?: string;
   /** Tests replace the server. */
   readonly serve?: typeof startBoardServer;
+}
+
+/**
+ * The real path of the run folder, which must be inside `root` (this repository) and hold an events.jsonl: the board
+ * reads only the run folder's own files and --save writes there, so an agent or a typo cannot point it anywhere else
+ * (SonarQube S8707).
+ */
+export function runFolderInside(path: string, root: string): string {
+  const resolved = realpathSync(path);
+  const baseDir = realpathSync(root);
+  if (resolved !== baseDir && !resolved.startsWith(baseDir + sep)) throw new Error(`${path} is outside the repository (${baseDir}); only run folders inside it are accepted`);
+  if (!existsSync(join(resolved, EVENTS_FILE))) throw new Error(`${path} has no ${EVENTS_FILE}: name a run folder, like runs/2026-12-22`);
+  return resolved;
 }
 
 /** The newest run folder under runs/: the one whose events.jsonl was written last. */
@@ -75,9 +88,17 @@ export async function boardMain(argv: readonly string[], io: BoardIo): Promise<{
     return { code: 2 };
   }
   const root = io.root ?? CONFIG_ROOT;
-  const runDir = parsed.runDir ?? liveRun(root);
-  if (runDir === undefined || !existsSync(join(runDir, EVENTS_FILE))) {
-    io.err(`${runDir ?? 'runs/'} has no ${EVENTS_FILE}: name a run folder, like runs/2026-12-22\n${BOARD_USAGE}`);
+  const named = parsed.runDir ?? liveRun(root);
+  if (named === undefined) {
+    io.err(`runs/ has no run folder with an ${EVENTS_FILE}: name a run folder, like runs/2026-12-22\n${BOARD_USAGE}`);
+    return { code: 2 };
+  }
+  let runDir: string;
+  try {
+    runDir = runFolderInside(named, root);
+  } catch (error) {
+    const why = error instanceof Error && 'code' in error && error.code === 'ENOENT' ? `${named} has no ${EVENTS_FILE}: name a run folder, like runs/2026-12-22` : error instanceof Error ? error.message : String(error);
+    io.err(`${why}\n${BOARD_USAGE}`);
     return { code: 2 };
   }
   const shown = relative(process.cwd(), runDir) || runDir;

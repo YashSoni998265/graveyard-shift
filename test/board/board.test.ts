@@ -1,11 +1,11 @@
 // The Night Board (docs/design.md, step 12): the short version on top in the morning report's own words, the night
 // itself worked out from events.jsonl at any moment (live, offline, over), the SonarQube chart, the page in its two
 // modes (the live page and the saved night-board.html), the read-only server, and `npm run board`.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { BOARD_USAGE, boardMain, liveRun, newestRun, parseBoardArgs } from '../../src/board.ts';
+import { BOARD_USAGE, boardMain, liveRun, newestRun, parseBoardArgs, runFolderInside } from '../../src/board.ts';
 import { issueChart, scaleTop, spreadLabels } from '../../src/board/chart.ts';
 import { CREW, OFFLINE_AFTER_MS, hasEnded, nightState, withoutPrivate } from '../../src/board/night.ts';
 import { BOARD_FILE, lineHtml, renderBoard, saveNightBoard, statusLine } from '../../src/board/page.ts';
@@ -284,7 +284,8 @@ describe('npm run board', () => {
     const dir = writeRun(join(root, 'cli'));
     const out: string[] = [];
     const err: string[] = [];
-    const io = { out: (line: string) => out.push(line), err: (line: string) => err.push(line) };
+    // The temp folder stands in for the repository: only run folders inside it are accepted.
+    const io = { out: (line: string) => out.push(line), err: (line: string) => err.push(line), root };
     const before = readdirSync(dir);
     expect((await boardMain([dir, '--save'], io)).code).toBe(0);
     expect(readdirSync(dir).sort()).toEqual([...before, BOARD_FILE].sort());
@@ -300,5 +301,21 @@ describe('npm run board', () => {
     expect(err[0]).toMatch(/has no events\.jsonl: name a run folder/);
     expect((await boardMain(['--port', 'x'], io)).code).toBe(2);
     expect(existsSync(join(root, 'empty'))).toBe(false);
+  });
+
+  it('accepts only a run folder inside the repository (SonarQube S8707), whatever its path says', async () => {
+    const repo = join(root, 'inside');
+    const outside = writeRun(join(root, 'outside-run'));
+    const run = writeRun(join(repo, 'runs', 'r'));
+    expect(runFolderInside(join(repo, 'runs', '..', 'runs', 'r'), repo)).toBe(realpathSync(run));
+    expect(() => runFolderInside(outside, repo)).toThrow(/is outside the repository/);
+    expect(() => runFolderInside(join(repo, '..', 'outside-run'), repo)).toThrow(/is outside the repository/);
+    mkdirSync(join(repo, 'runs', 'bare'), { recursive: true });
+    expect(() => runFolderInside(join(repo, 'runs', 'bare'), repo)).toThrow(/has no events\.jsonl/);
+    const err: string[] = [];
+    const before = readdirSync(outside);
+    expect((await boardMain([outside, '--save'], { out: () => undefined, err: (line) => err.push(line), root: repo })).code).toBe(2);
+    expect(err[0]).toMatch(/is outside the repository/);
+    expect(readdirSync(outside)).toEqual(before);
   });
 });
