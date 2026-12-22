@@ -17,6 +17,7 @@
     "shift": "node --disable-warning=ExperimentalWarning src/shift.ts",
     "approve": "node --disable-warning=ExperimentalWarning src/approve.ts",
     "report": "node --disable-warning=ExperimentalWarning src/report.ts",
+    "board": "node --disable-warning=ExperimentalWarning src/board.ts",
     "results": "node --disable-warning=ExperimentalWarning src/results.ts",
     "onboard": "node --disable-warning=ExperimentalWarning src/onboard.ts",
     "plug-test": "node --disable-warning=ExperimentalWarning scripts/plug-test.ts",

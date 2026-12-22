@@ -133,7 +133,7 @@ After a resume, the log shows `picked up again: …` and `finished steps redone:
 9. git, github, intent journal, Gatekeeper.
 10. Budget, approvals, pause switch, watch mode.
 11. Reporter + Discord + voice note.
-12. Night Board.
+12. Night Board. *(Done 22 Dec 2026: `npm run board` (`src/board.ts`, `src/board/`): the short version on top in morning-report.md's own words, the voice note, every pull request with its state, the six roles, the file at work, counters, the log tail, "OFFLINE since …", SonarQube's open issues, and the hours; a replay of any finished night from its folder; and `runs/<run>/night-board.html` saved at the end of each night, the voice note inside it.)*
 13. Onboard + target CI template + Stryker→Sonar converter. Then more repos and the results table. *(Done 20 Dec 2026: `npm run onboard` (`src/onboard.ts`, detection in `src/tools/detect-target.ts`), `npm run results` (`runs/results.md`), and `npm run plug-test` (`scripts/plug-test.ts`) for judges.)*
 
 ## 6. Unclear or risky in the design

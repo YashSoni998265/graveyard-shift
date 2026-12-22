@@ -173,7 +173,7 @@ models:
   6. cost and Tirion's savings.
 
   Every number is checked against the log.
-- The Night Board (`npm run board`): a read-only page reading `events.jsonl`. It shows the five roles (the active one highlighted), the current file, counters, the log tail, an "OFFLINE since …" banner when the heartbeat stops, and a SonarQube issue chart. After the night it is the one-page dashboard of the night.
+- The Night Board (`npm run board`): a read-only page reading `events.jsonl`. It shows the six roles (the active one highlighted), the current file, counters, the log tail, an "OFFLINE since …" banner when the heartbeat stops, and a SonarQube issue chart. After the night it is the one-page dashboard of the night. See "The Night Board" in `docs/morning-report.md`.
 
 ## Safety (what makes a real team trust it)
 

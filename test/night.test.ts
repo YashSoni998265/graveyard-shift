@@ -137,6 +137,9 @@ describe('a practice night', () => {
     // A fallback to the facts-only wording is said in its own line, with why.
     expect(log).toMatch(/reporter +the report uses its facts-only wording: the Reporter agent was not asked \(--no-model\)\n/);
     expect(readFileSync(join(runDir, 'morning-report-short.md'), 'utf8')).toMatch(/^## \u2600\ufe0f Hello\nHere is what happened during the run\.\n-# /);
+    // The Night Board as one page, after the morning report: it opens with no server.
+    expect(readFileSync(join(runDir, 'night-board.html'), 'utf8')).toContain('Hello. Here is what happened during the run.');
+    expect(log).toMatch(/reporter +night board saved: \S+night-board\.html \(one page, the voice note inside; opens with no server\)\n/);
     expect(existsSync(join(runDir, 'files', 'practice-src-pricing', 'task-a.diff'))).toBe(true);
     expect(existsSync(join(runDir, 'files', 'practice-src-pricing', 'task-b.diff'))).toBe(true);
     expect(existsSync(join(runDir, 'files', 'practice-src-pricing', 'writer-a-1', 'task.md'))).toBe(true);
