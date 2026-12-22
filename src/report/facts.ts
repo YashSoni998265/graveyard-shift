@@ -11,6 +11,7 @@ import { basename, dirname, join } from 'node:path';
 import { EVENTS_FILE, type JsonObject, NIGHT_LOG_FILE, type NightEvent, readEvents } from '../log.ts';
 import type { MutantDecision } from '../state/approvals.ts';
 import { SONARCLOUD_URL } from '../tools/sonarqube.ts';
+import { RULE_ID as SURVIVING_MUTANT_RULE } from '../tools/stryker-to-sonar.ts';
 import { type Mutant, describeMutant } from '../tools/stryker.ts';
 import { durationText } from '../workflow/clock.ts';
 import { idPrefixFor } from '../workflow/practice-scout.ts';
@@ -310,6 +311,28 @@ export interface CostFact {
   readonly totalUsd: number;
 }
 
+/** A pull request whose newest reading shows planted bugs on its changed lines that no test catches. */
+export interface MissedByCi {
+  readonly prNumber: number;
+  readonly repo: string;
+  readonly prUrl?: string;
+  readonly count: number;
+}
+
+/** A SonarQube issue of the Stryker converter's rule: a planted bug on the changed lines that no test catches. */
+export function isSurvivingMutant(issue: Pick<GateIssue, 'rule'>): boolean {
+  return issue.rule === SURVIVING_MUTANT_RULE || issue.rule.endsWith(`:${SURVIVING_MUTANT_RULE}`);
+}
+
+/** The pull requests whose newest reading has surviving-mutant issues, in the order they were opened. */
+export function missedByCi(files: readonly Pick<FileFact, 'prNumber' | 'repo' | 'prUrl' | 'gate'>[]): MissedByCi[] {
+  return files.flatMap((file) => {
+    const count = (file.gate?.issueList ?? []).filter(isSurvivingMutant).length;
+    if (file.prNumber === undefined || count === 0) return [];
+    return [{ prNumber: file.prNumber, repo: file.repo, ...(file.prUrl === undefined ? {} : { prUrl: file.prUrl }), count }];
+  });
+}
+
 export interface RunFacts {
   /** The run folder's name, like `2026-12-19-2129`. */
   readonly run: string;
@@ -364,6 +387,11 @@ export interface RunFacts {
   readonly testsBefore?: BreakCount;
   /** And after them. */
   readonly testsAfter?: BreakCount;
+  /**
+   * The planted bugs CI then found on the pull requests' changed lines that no test catches: the surviving-mutant issues
+   * of each pull request's newest reading (its gate fails on them). Absent when no newest reading has one.
+   */
+  readonly testsMissedByCi?: { readonly count: number; readonly prs: readonly MissedByCi[] };
   /** Files the crew did not fix: refused, waiting for a person, gave up or stopped. */
   readonly refusedFiles: number;
   readonly files: readonly FileFact[];
@@ -2426,6 +2454,7 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
   const proven = opened.filter((file) => file.before !== undefined && afterOf(file) !== undefined);
   const needsYouMinutes = roundEstimate(prs.length * REVIEW_MINUTES.pullRequest + waitingMutants * REVIEW_MINUTES.mutant + needsLook.length * REVIEW_MINUTES.failedGate);
   const bestFix = bestFixOf(files);
+  const missed = missedByCi(opened);
   const firstReport = events.find((event) => event.type === 'report.written');
   const rewrite =
     firstReport === undefined || options.writtenAt === undefined ? undefined : { at: options.writtenAt, firstAt: firstReport.at, firstSent: firstReport.data?.posted === true };
@@ -2464,6 +2493,7 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
     waitingMutants,
     waitingFiles,
     ...(proven.length === 0 ? {} : { testsBefore: sum(proven.map((file) => file.before)), testsAfter: sum(proven.map(afterOf)) }),
+    ...(missed.length === 0 ? {} : { testsMissedByCi: { count: missed.reduce((total, item) => total + item.count, 0), prs: missed } }),
     refusedFiles: notFixedFiles.length,
     files,
     problems,

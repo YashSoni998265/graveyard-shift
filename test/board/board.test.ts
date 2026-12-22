@@ -213,14 +213,17 @@ describe('the page', () => {
     expect(html).not.toContain(root);
   });
 
-  it('serves a live page with a replay slider; a link to the run folder’s files only where they are served', () => {
+  it('serves a live page with a replay slider; links the run folder’s files, the saved copy all but the voice note it carries', () => {
     const board = new BoardReader(reported).board({ now: () => at(12, 0).getTime() });
     const html = renderBoard(board, { mode: 'serve' });
     expect(html).toContain('<script>');
     expect(html).toContain('id="moment" type="range"');
     expect(html).toContain('<audio controls preload="metadata" src="morning-report.m4a">');
     expect(lineHtml('see [night.log](night.log) and **bold**', 'serve')).toBe('see <a href="night.log">night.log</a> and <strong>bold</strong>');
-    expect(lineHtml('see [night.log](night.log)', 'save')).toBe('see night.log');
+    // The saved copy sits beside night.log and the report in the run folder; the voice note is inside it.
+    expect(lineHtml('see [night.log](night.log)', 'save')).toBe('see <a href="night.log">night.log</a>');
+    expect(lineHtml('[morning-report.m4a](morning-report.m4a)', 'save')).toBe('morning-report.m4a');
+    expect(lineHtml('[morning-report.m4a](morning-report.m4a)', 'serve')).toBe('<a href="morning-report.m4a">morning-report.m4a</a>');
     expect(lineHtml('[x](secret.txt)', 'serve')).toBe('x');
   });
 });
@@ -322,6 +325,26 @@ describe("Run 3's board: no line says more than the run did", () => {
     const html = readFileSync(saveNightBoard(dir, { now: () => at(12, 0) }), 'utf8');
     expect(html).toContain("Saved again at 12:00 on Sat 19 Dec 2026 from the run's records; first saved at 10:06 on Sat 19 Dec 2026.");
     expect(html).not.toMatch(/end of the night/i);
+  });
+
+  it('points to morning-report.md for every detail (the board does not hold them); the report keeps "below"', () => {
+    const report = readFileSync(join(reported, 'morning-report.md'), 'utf8');
+    expect(report).toContain('\ud83d\udcc4 Every detail is below');
+    for (const mode of ['save', 'serve'] as const) {
+      const html = renderBoard(new BoardReader(reported).board({ at: at(10, 5).getTime() }), { mode });
+      expect(html).toContain('\ud83d\udcc4 Every detail: <a href="morning-report.md">morning-report.md</a>');
+      expect(html).not.toContain('Every detail is below');
+    }
+  });
+
+  it("heads the log tail as the night's own lines, as written then, so no one reads them as today's count", () => {
+    const facts = computeFacts(RUN3);
+    const html = renderBoard(new BoardReader(RUN3).board({ at: Date.parse(facts.endedAt) }), { mode: 'save' });
+    expect(html).toContain('<h2>\ud83d\udcdc The night\u2019s own last log lines, as written then</h2>');
+    expect(html).toContain('Under each role, its last line in night.log, as written then.');
+    expect(html).not.toContain('The log\u2019s last lines');
+    // A run by day says run.
+    expect(renderBoard(new BoardReader(reported).board({ at: at(10, 5).getTime() }), { mode: 'save' })).toContain('The run\u2019s own last log lines, as written then');
   });
 
   it('gives inline code a dark style, and shows the 4 panels as a 2 × 2 grid on a phone', () => {

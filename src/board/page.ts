@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { inlineHtml } from '../report/email.ts';
-import { type PullRequestLink, byRepo, pullRequestSections } from '../report/short.ts';
+import { DETAILS_BELOW, DETAILS_IN_REPORT, type PullRequestLink, byRepo, pullRequestSections } from '../report/short.ts';
 import { dayText, hhmmIn } from '../report/when.ts';
 import { VOICE_FILE } from '../tools/voice.ts';
 import { escapeHtml as esc, issueChart } from './chart.ts';
@@ -41,14 +41,16 @@ const LOCAL_LINK = /\[([^[\]]{1,200})\]\(([\w.-]{1,80})\)/g;
 
 /**
  * One line of the report's markdown as HTML: its links, bold and code. A link to a file of the run folder is a link
- * on the live page, which serves it, and plain text in the saved copy, which travels alone.
+ * on the live page, which serves it; the saved copy sits in the run folder beside the report and night.log and links to
+ * them, and carries the voice note inside itself, so its file name stays plain text there.
  */
 export function lineHtml(md: string, mode: BoardMode): string {
   let html = '';
   let at = 0;
   for (const match of md.matchAll(LOCAL_LINK)) {
     const [whole, label = '', file = ''] = match;
-    const link = mode === 'serve' && SERVED_FILES.includes(file) ? `<a href="${esc(file)}">${esc(label)}</a>` : esc(label);
+    const linked = SERVED_FILES.includes(file) && (mode === 'serve' || file !== VOICE_FILE);
+    const link = linked ? `<a href="${esc(file)}">${esc(label)}</a>` : esc(label);
     html += boardInline(md.slice(at, match.index)) + link;
     at = match.index + whole.length;
   }
@@ -117,7 +119,8 @@ function topHtml(board: Board, mode: BoardMode): string {
   if (source === undefined) return `${head}<h1>The short version could not be read</h1><p>${esc(board.topWhy ?? 'no morning report and no facts yet')}</p>`;
   const top = source.top;
   const soFar = source.from === 'facts' ? '<p class="note">The night is still running: this is how the morning report reads so far.</p>' : '';
-  const footer = top.footer.map((line) => `<p class="note">${lineHtml(line, mode)}</p>`).join('');
+  // The board does not hold every detail (each pull request's proof, the planted bugs waiting): morning-report.md does.
+  const footer = top.footer.map((line) => `<p class="note">${lineHtml(line.replace(DETAILS_BELOW, DETAILS_IN_REPORT), mode)}</p>`).join('');
   return [
     head,
     `<h1>\u2600\ufe0f ${esc(top.greeting)}</h1>`,
@@ -187,7 +190,7 @@ function rolesHtml(night: NightState, zone: string): string {
     const last = role.last === undefined ? '<p class="note">not yet</p>' : `<p class="note log"><time>${time(role.last.at, zone)}</time> ${esc(role.last.message)}</p>`;
     return `<div class="role${active ? ' active' : ''}"><div class="emoji">${role.emoji}</div><h3>${esc(role.name)} ${badge}</h3><p class="job">${esc(role.job)}</p>${last}</div>`;
   });
-  return `<div class="roles">${cells.join('')}</div>`;
+  return `<div class="roles">${cells.join('')}</div><p class="note">Under each role, its last line in night.log, as written then.</p>`;
 }
 
 function currentHtml(night: NightState, zone: string): string {
@@ -217,9 +220,10 @@ function chartHtml(board: Board): string {
   return `<article class="card"><h2>\ud83d\udcc9 SonarQube open issues</h2>${body}<p class="note">Each repo\u2019s main branch as watch mode read it every 15 min, and the open issues on this ${board.runWord}\u2019s pull requests at each reading (watch mode\u2019s and the Gatekeeper\u2019s).</p></article>`;
 }
 
-function tailHtml(night: NightState, zone: string): string {
+/** The night's own last lines, headed so no one reads them as today's count: they say what the night wrote then. */
+function tailHtml(night: NightState, zone: string, runWord: Board['runWord']): string {
   const lines = night.tail.map((line) => `<li class="log"><time>${time(line.at, zone)}</time> <b>${esc(line.role)}</b> ${esc(line.message)}</li>`);
-  return `<article class="card"><h2>\ud83d\udcdc The log\u2019s last lines</h2><ol class="tail">${lines.join('')}</ol></article>`;
+  return `<article class="card"><h2>\ud83d\udcdc The ${runWord}\u2019s own last log lines, as written then</h2><ol class="tail">${lines.join('')}</ol></article>`;
 }
 
 function nightHtml(board: Board): string {
@@ -233,7 +237,7 @@ function nightHtml(board: Board): string {
     countersHtml(board),
     '<div class="pair">',
     chartHtml(board),
-    tailHtml(night, board.zone),
+    tailHtml(night, board.zone, board.runWord),
     '</div>',
   ].join('');
 }

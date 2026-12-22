@@ -10,7 +10,7 @@
 // request that is not ready never stands.
 import { DISCORD_MAX_CHARS, DISCORD_MAX_EMBED_TOTAL, DISCORD_MAX_FIELDS, DISCORD_MAX_FIELD_VALUE, type DiscordEmbed } from '../tools/discord.ts';
 import { durationText } from '../workflow/clock.ts';
-import { type CauseFact, FACT_PART_WORDS, type FileFact, PULL_REQUEST_CAUSES, type RunFacts, fileCause, whyOf } from './facts.ts';
+import { type CauseFact, FACT_PART_WORDS, type FileFact, type MissedByCi, PULL_REQUEST_CAUSES, type RunFacts, fileCause, whyOf } from './facts.ts';
 import { hhmmIn, spanText } from './when.ts';
 
 // ---- the Reporter's words and the comic strip ----------------------------------------------------------------------
@@ -416,12 +416,29 @@ function doneItems(facts: RunFacts, readyIssues: number): ShortItem[] {
   if (before !== undefined && after !== undefined) {
     items.push(
       item(
-        `Tests: ${String(before.caught)} of ${String(before.total)} planted bugs caught before, **${String(after.caught)} of ${String(after.total)}** after`,
-        `The tests caught ${String(before.caught)} of ${String(before.total)} planted bugs before, and ${String(after.caught)} of ${String(after.total)} after.`,
+        `Tests: ${String(before.caught)} of ${String(before.total)} planted bugs caught before, **${String(after.caught)} of ${String(after.total)}** after${missedWords(facts, true)}`,
+        `The tests caught ${String(before.caught)} of ${String(before.total)} planted bugs before, and ${String(after.caught)} of ${String(after.total)} after${missedWords(facts, false)}.`,
       ),
     );
   }
   return items.slice(0, SHORT_MAX_BULLETS);
+}
+
+/**
+ * The rest of the tests line when a pull request's newest reading has surviving-mutant issues: planted bugs CI found on
+ * its changed lines that no test catches (`; then CI found 1 more on #3's changed lines that no test catches`), its pull
+ * requests linked in markdown; nothing when CI found none.
+ */
+export function missedWords(facts: Pick<RunFacts, 'testsMissedByCi'>, link: boolean): string {
+  const missed = facts.testsMissedByCi;
+  if (missed === undefined || missed.prs.length === 0) return '';
+  const pr = (entry: MissedByCi): string => {
+    const number = `#${String(entry.prNumber)}`;
+    return link && entry.prUrl !== undefined ? `[${number}](${entry.prUrl})` : number;
+  };
+  const [only] = missed.prs;
+  const where = missed.prs.length === 1 && only !== undefined ? `${pr(only)}'s changed lines` : `the changed lines of ${listText(missed.prs.map(pr))}`;
+  return `; then CI found ${String(missed.count)} more on ${where} that no test catches`;
 }
 
 /** One cause in one short line: plain words, links to its pull requests, no cost (the full report has it). */
@@ -571,7 +588,7 @@ export function shortReport(facts: RunFacts, words: ReporterWords = factsOnlyWor
     tiles: { fixed: readyIssues, ready: facts.readyPullRequests, gates: `${String(facts.gatesPassed)} / ${String(facts.openedPullRequests)}` },
     ...(before === undefined || after === undefined
       ? {}
-      : { testsLine: `Tests: ${String(before.caught)} of ${String(before.total)} planted bugs caught before, **${String(after.caught)} of ${String(after.total)}** after.` }),
+      : { testsLine: `Tests: ${String(before.caught)} of ${String(before.total)} planted bugs caught before, **${String(after.caught)} of ${String(after.total)}** after${missedWords(facts, true)}.` }),
     ready: readyFiles.map((file) => linkOf(file)),
     look: opened.filter((file) => PULL_REQUEST_CAUSES.has(fileCause(file) ?? '')).map((file) => linkOf(file, lookNote(file))),
     pending: opened.filter((file) => !file.ready && fileCause(file) === undefined).map((file) => linkOf(file, 'checks not finished')),
@@ -740,6 +757,11 @@ function escapeCell(text: string): string {
   return text.replaceAll('|', '\\|');
 }
 
+/** Where every detail is, in morning-report.md's footer: below it, which is true there. */
+export const DETAILS_BELOW = '\ud83d\udcc4 Every detail is below';
+/** The same, on a page that does not hold every detail (the Night Board): in morning-report.md, linked. */
+export const DETAILS_IN_REPORT = '\ud83d\udcc4 Every detail: [morning-report.md](morning-report.md)';
+
 /** The short version on top of morning-report.md: the same lines, GitHub's markdown, the panels as a 4-column table. */
 export function markdownTop(short: ShortReport, title: string): string[] {
   const bullets = (items: readonly ShortItem[]): string[] => items.map((entry) => `- ${entry.md}`);
@@ -761,7 +783,7 @@ export function markdownTop(short: ShortReport, title: string): string[] {
     short.hours.length === 0
       ? ['The hours could not be worked out.']
       : [...short.hours.map((row) => `${squares(row.worked)} ${row.tool} \u00b7 ${row.count}<br>`), `<sub>One square per hour, ${short.hoursSpan}; \u2b1c means the tool sat idle that hour.</sub>`];
-  const footer = `\ud83c\udfa7 The voice note: [morning-report.m4a](morning-report.m4a) \u00b7 \ud83d\udcc4 Every detail is below, and the run's own lines in [night.log](night.log) \u00b7 ${short.footer.restarts} \u00b7 cost ${short.footer.cost}`;
+  const footer = `\ud83c\udfa7 The voice note: [morning-report.m4a](morning-report.m4a) \u00b7 ${DETAILS_BELOW}, and the run's own lines in [night.log](night.log) \u00b7 ${short.footer.restarts} \u00b7 cost ${short.footer.cost}`;
   return [
     `# \u2600\ufe0f ${title}`,
     '',
