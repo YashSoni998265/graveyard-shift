@@ -11,6 +11,7 @@ import { ApprovalInbox } from '../../src/state/approvals.ts';
 import type { DiscordPost } from '../../src/tools/discord.ts';
 import type { EmailPost } from '../../src/tools/email.ts';
 import type { VoiceOptions } from '../../src/tools/voice.ts';
+import { shortReport } from '../../src/report/short.ts';
 import { WAITING, writeRun } from '../helpers/run-fixture.ts';
 
 let root: string;
@@ -47,14 +48,17 @@ describe('writeMorningReport', () => {
     expect(readFileSync(join(runDir, 'morning-report-short.md'), 'utf8')).toBe(`${result.discord}\n`);
     expect(result.shortPath).toBe(join(runDir, 'morning-report-short.md'));
     expect(existsSync(join(runDir, 'morning-report.m4a'))).toBe(true);
-    expect(voices.map((voice) => voice.lines)).toEqual([spokenLines(result.facts, result.discord)]);
+    expect(voices.map((voice) => voice.lines)).toEqual([spokenLines(shortReport(result.facts), result.discord)]);
     expect(readFileSync(join(runDir, 'morning-report-voice.txt'), 'utf8')).toBe(`${result.voiceLines.join('\n')}\n`);
     expect(result.voiceLines[0]).toBe("Hello, this is the Graveyard Shift's Reporter.");
-    expect(readFileSync(join(runDir, 'morning-report-email.html'), 'utf8')).toContain('<a href="https://github.com/o/cron/pull/4">#4</a>');
+    expect(readFileSync(join(runDir, 'morning-report-email.html'), 'utf8')).toMatch(/<a href="https:\/\/github.com\/o\/cron\/pull\/4" style="[^"]+">#4<\/a>/);
+    // The Discord message as it would be posted: its text and its card of links, within Discord's limits.
+    expect(JSON.parse(readFileSync(join(runDir, 'morning-report-discord.json'), 'utf8'))).toEqual({ content: result.discord, embeds: result.embeds });
+    expect(result.discordProblems).toEqual([]);
     expect(result.notPosted).toBe('DISCORD_WEBHOOK_URL is not set');
     expect(posts).toEqual([]);
     expect(describeReport(result, 'DISCORD_WEBHOOK_URL')).toMatch(
-      /^morning report written: \S+morning-report\.md \(facts-only wording \(the Reporter agent was not asked \(--no-model\)\)\); not posted: DISCORD_WEBHOOK_URL is not set; not emailed: RESEND_API_KEY and REPORT_EMAIL_TO are not both set; saved morning-report-short\.md, morning-report\.m4a, morning-report-voice\.txt and morning-report-email\.html beside it$/,
+      /^morning report written: \S+morning-report\.md \(facts-only wording \(the Reporter agent was not asked \(--no-model\)\)\); not posted: DISCORD_WEBHOOK_URL is not set; not emailed: RESEND_API_KEY and REPORT_EMAIL_TO are not both set; saved morning-report-short\.md \(\d+ characters\), morning-report-discord\.json, morning-report\.m4a, morning-report-voice\.txt and morning-report-email\.html beside it$/,
     );
   });
 
@@ -63,7 +67,7 @@ describe('writeMorningReport', () => {
     const result = await writeMorningReport(options(runDir, { post: false, makeVoiceNote: () => Promise.resolve({ made: false, why: 'the voice note needs macOS say and afconvert' }) }));
     expect(existsSync(join(runDir, 'morning-report-short.md'))).toBe(true);
     expect(describeReport(result, 'DISCORD_WEBHOOK_URL')).toMatch(
-      /; not posted: posting is off \(--no-post\); not emailed: posting is off \(--no-post\); saved morning-report-short\.md, morning-report-voice\.txt and morning-report-email\.html beside it; no voice note \(the voice note needs macOS say and afconvert\)$/,
+      /; not posted: posting is off \(--no-post\); not emailed: posting is off \(--no-post\); saved morning-report-short\.md \(\d+ characters\), morning-report-discord\.json, morning-report-voice\.txt and morning-report-email\.html beside it; no voice note \(the voice note needs macOS say and afconvert\)$/,
     );
   });
 
@@ -73,9 +77,9 @@ describe('writeMorningReport', () => {
     const voices: VoiceOptions[] = [];
     const result = await writeMorningReport(options(runDir, { makeVoiceNote: fakeVoice(voices) }));
     const report = readFileSync(join(runDir, 'morning-report.md'), 'utf8');
-    expect(report).toMatch(/## \ud83e\uddea The test-strength map\n\nCould not work out the test-strength map \(.*JSON.*\); \[night\.log\]\(night\.log\) has the run's own lines\.\n\n## /);
-    expect(report).toContain('Fixed 2 SonarQube issues in 1 pull request.');
-    expect(readFileSync(join(runDir, 'morning-report-short.md'), 'utf8')).toContain('Needs you: 2 things');
+    expect(report).toMatch(/<summary>\ud83e\uddea The test-strength map<\/summary>\n\nCould not work out the test-strength map \(.*JSON.*\); \[night\.log\]\(night\.log\) has the run's own lines\.\n\n<\/details>/);
+    expect(report).toContain('- **2 SonarQube issues fixed** in 1 pull request, ready to merge');
+    expect(readFileSync(join(runDir, 'morning-report-short.md'), 'utf8')).toContain('### \ud83d\ude4b Needs you \u00b7 about 10 min');
     expect(existsSync(join(runDir, 'morning-report.m4a'))).toBe(true);
     expect(voices).toHaveLength(1);
     expect(describeReport(result, 'DISCORD_WEBHOOK_URL')).toMatch(/; could not work out the test-strength map \(.*\), and the report says so where they go$/);
@@ -120,25 +124,26 @@ describe('writeMorningReport', () => {
     );
     expect(result.markdown).toContain('> Morning! 2 issues fixed, 1 pull request for you.');
     expect(result.markdown).toContain('approved by a person (yash, ');
-    expect(posts).toEqual([{ webhookUrl: 'https://discord.example/hook', content: result.discord, attachmentPath: join(runDir, 'morning-report.m4a') }]);
+    expect(posts).toEqual([{ webhookUrl: 'https://discord.example/hook', content: result.discord, embeds: result.embeds, attachmentPath: join(runDir, 'morning-report.m4a') }]);
+    expect(result.embeds[0]?.fields?.[0]).toEqual({ name: '\u2705 Ready to merge', value: '**cron** [#4](https://github.com/o/cron/pull/4)' });
     // The voice from graveyard.yml's report.voice; a person approved the planted bug since: 1 thing needs you now.
     expect(voices[0]?.voice).toBe('Moira');
-    expect(voices[0]?.lines.map((line) => line.text)).toContain('1 thing needs you, about 10 minutes.');
+    expect(voices[0]?.lines.map((line) => line.text)).toContain('Needs you, about 10 minutes: review and merge 1 pull request.');
     expect(describeReport(result, 'DISCORD_WEBHOOK_URL')).toMatch(
-      /\(words by the Reporter agent, every number checked against the facts\); posted to Discord with the voice note; not emailed: RESEND_API_KEY and REPORT_EMAIL_TO are not both set; saved morning-report-short\.md, morning-report\.m4a, /,
+      /\(words by the Reporter agent, every number checked against the facts\); posted to Discord with the voice note; not emailed: RESEND_API_KEY and REPORT_EMAIL_TO are not both set; saved morning-report-short\.md \(\d+ characters\), morning-report-discord\.json, morning-report\.m4a, /,
     );
   });
 
-  it('emails the short version as a small HTML digest through Resend when its key and address are set, never showing either', async () => {
+  it('emails the short version as an HTML email through Resend, with the voice note attached, never showing the key or the address', async () => {
     const runDir = writeRun(join(root, 'emailed'));
     const emails: EmailPost[] = [];
     const secrets = new Secrets({ RESEND_API_KEY: 're_secret_key', REPORT_EMAIL_TO: 'me@example.com' });
     const result = await writeMorningReport(options(runDir, { secrets, sendEmail: (post) => (emails.push(post), Promise.resolve({ ok: true, status: 200 })) }));
     expect(emails).toHaveLength(1);
-    expect(emails[0]).toMatchObject({ apiKey: 're_secret_key', to: 'me@example.com', subject: 'Morning report emailed: 2 issues fixed, 2 things for you' });
-    expect(emails[0]?.text).toBe(`${result.discord}\n\nThe full report, the voice note and every proof: runs/emailed/ (morning-report.md and morning-report.m4a).\n`);
+    expect(emails[0]).toMatchObject({ apiKey: 're_secret_key', to: 'me@example.com', subject: '\u2600\ufe0f Morning report, Sat 19 Dec: 2 fixes ready, 1 planted bug to decide on' });
+    expect(emails[0]?.text).toBe(`${result.discord}\n`);
     expect(emails[0]?.html).toBe(readFileSync(join(runDir, 'morning-report-email.html'), 'utf8'));
-    expect(emails[0]?.html).toContain('<a href="https://github.com/o/cron/pull/4">#4</a>');
+    expect(emails[0]?.attachments).toEqual([{ filename: 'morning-report.m4a', path: join(runDir, 'morning-report.m4a') }]);
     expect(emails[0]?.from).toBeUndefined();
     const line = describeReport(result, 'DISCORD_WEBHOOK_URL');
     expect(line).toContain('; emailed the digest; ');
@@ -159,13 +164,48 @@ describe('writeMorningReport', () => {
   it('leaves out of the voice note a line holding a number the short version does not say, but says the fixes and what needs you in plain words', async () => {
     const runDir = writeRun(join(root, 'voice-numbers'));
     const result = await writeMorningReport(options(runDir));
-    expect(spokenLines(result.facts, result.discord).map((line) => line.topic)).toEqual(['opening', 'start', 'fixes', 'tests', 'gates', 'hardest', 'needs', 'needsDetail', 'signoff']);
-    expect(spokenLines(result.facts, 'no numbers at all').map((line) => line.text)).toEqual([
+    const short = shortReport(result.facts);
+    expect(spokenLines(short, result.discord).map((line) => line.topic)).toEqual(['opening', 'done', 'done', 'done', 'wrong', 'wrong', 'needs', 'signoff']);
+    expect(spokenLines(short, 'no numbers at all').map((line) => line.text)).toEqual([
       "Hello, this is the Graveyard Shift's Reporter.",
-      'What the crew fixed is in the written report.',
+      'What was done is in the written report.',
+      'What went wrong is in the written report.',
       'What needs you is in the written report.',
       'The written report has every detail. Have a good day.',
     ]);
+  });
+
+  it('names the failed check in its own words, read from GitHub when the records do not keep it, and says when it is written again', async () => {
+    const runDir = writeRun(join(root, 'rewritten'));
+    // Like Run 3's #15: watch mode read it last, and the check failed while the gate passed with no open issue.
+    const log = (line: object): void => {
+      writeFileSync(join(runDir, 'events.jsonl'), `${readFileSync(join(runDir, 'events.jsonl'), 'utf8')}${JSON.stringify(line)}\n`);
+    };
+    log({
+      at: new Date(2026, 11, 19, 10, 6).toISOString(),
+      role: 'watch',
+      type: 'watch.pr',
+      message: '#4 (src/a.ts) at 88a2a4e: FAILED (1 of 2 checks passed; "Tests, mutants and SonarQube Cloud" failure; SonarQube gate OK; 0 open issues); 0 comments by people',
+      data: { fileId: 'cron-a', prNumber: 4, state: 'failed', headSha: '88a2a4ebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', reviewComments: 0 },
+    });
+    log({ at: new Date(2026, 11, 19, 10, 7).toISOString(), role: 'reporter', type: 'budget.charge', message: 'budget: charged $0.270616', data: { provider: 'reporter-claude-opus-5-5', usdMicros: 270_616 } });
+    log({ at: new Date(2026, 11, 19, 10, 8).toISOString(), role: 'reporter', type: 'report.written', message: 'morning report written', data: { posted: true } });
+    const asked: unknown[] = [];
+    const result = await writeMorningReport(
+      options(runDir, {
+        now: () => new Date(2026, 11, 19, 10, 40),
+        readCheckWhy: (check) => (asked.push(check), Promise.resolve('Stryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step.')),
+      }),
+    );
+    expect(asked).toEqual([{ repo: 'github.com/o/cron', prUrl: 'https://github.com/o/cron/pull/4', sha: '88a2a4ebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', name: 'Tests, mutants and SonarQube Cloud' }]);
+    expect(result.discord).toContain(
+      '- [#4](<https://github.com/o/cron/pull/4>): the check \u201cTests, mutants and SonarQube Cloud\u201d failed: \u201cStryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step\u201d',
+    );
+    expect(result.discord).toContain("- SonarQube's quality gate passed on the 1 pull request");
+    expect(result.discord).toContain('\n-# Written again at 10:40 from the run\'s records; first sent at 10:08.');
+    // The Reporter's own call counts in the cost and in its hour.
+    expect(result.facts.cost.totalUsd).toBeCloseTo(0.5 + 0.003 + 0.2706, 4);
+    expect(result.facts.hours.find((hour) => hour.hour === '10:00')?.agentCalls.reporter).toBe(1);
   });
 
   it('saves the script as the voice note read it, without the lines it left out to fit, and says which', async () => {
@@ -279,6 +319,6 @@ describe('npm run report', () => {
     });
     expect(code).toBe(0);
     expect(seen[0]).toMatchObject({ runDir, model: 'claude-opus-5-5', webhookEnv: 'DISCORD_WEBHOOK_URL', voice: 'Samantha', useModel: false, post: false });
-    expect(out[0]).toMatch(/^morning report written: .*; not posted: posting is off \(--no-post\); not emailed: posting is off \(--no-post\); saved morning-report-short\.md, morning-report\.m4a, /);
+    expect(out[0]).toMatch(/^morning report written: .*; not posted: posting is off \(--no-post\); not emailed: posting is off \(--no-post\); saved morning-report-short\.md \(\d+ characters\), morning-report-discord\.json, morning-report\.m4a, /);
   });
 });

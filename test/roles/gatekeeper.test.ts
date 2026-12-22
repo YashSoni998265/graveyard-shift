@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { InMemoryOmegaDurableTaskJournalStore } from '@future-agi/omega-core';
 import { afterAll, describe, expect, it } from 'vitest';
-import { NightLog } from '../../src/log.ts';
+import { NightLog, readEvents } from '../../src/log.ts';
 import {
   type GateHandback,
   type GatekeeperInput,
@@ -22,7 +22,9 @@ import {
   judgeChecks,
   locate,
   prTitle,
+  readGateDetails,
   readProof,
+  readingData,
   renderPrBody,
   thirtySecondCheck,
 } from '../../src/roles/gatekeeper.ts';
@@ -386,6 +388,79 @@ describe('gatekeep', () => {
     expect(originSha(folder.origin, 'graveyard/n-src-pricing')).toBe(result.headSha);
     expect(execFileSync('git', ['-C', folder.origin, 'log', '--format=%s', 'graveyard/n-src-pricing'], { encoding: 'utf8' }).split('\n')[0]).toBe('fix: address SonarQube findings');
     expect(github.prs).toHaveLength(1);
+  });
+
+  it('never labels a fix ready while SonarQube shows a new issue in it, though the gate passed: it goes back to Writer B (Run 3, #14)', async () => {
+    const folder = workFolder();
+    const github = new FakeGitHub();
+    const journal = new IntentJournal(new InMemoryOmegaDurableTaskJournalStore());
+    // Run 3's #14: the checks passed and the gate said OK, with 2 new issues in the fix's loop.
+    const s2310 = (key: string, line: number): SonarIssue => ({
+      key,
+      rule: 'typescript:S2310',
+      component: 'YashSoni998265_actual:packages/loot-core/src/server/transactions/import/xlsx2csv.ts',
+      message: 'Remove this assignment of "i".',
+      line,
+      textRange: { startLine: line, endLine: line, startOffset: 22, endOffset: 23 },
+      impacts: [{ softwareQuality: 'RELIABILITY', severity: 'MEDIUM' }],
+    });
+    let open = [s2310('AaKbNV_0dff_oJVn5Njh', 55), s2310('AaKbNV_0dff_oJVn5Nji', 56)];
+    const sonar = { ...fakeSonar(github), openIssues: () => Promise.resolve(open) };
+    const requests: GateHandback[] = [];
+    const result = await gatekeep(
+      input(folder, github, journal, {
+        sonar,
+        handBack: (request) => {
+          requests.push(request);
+          // Before the Writer's answer the reading is not ready: no label yet.
+          expect(github.prLabels.get(7)).toBeUndefined();
+          writeFileSync(join(folder.workDir, 'src', 'pricing.ts'), 'export const a = 4;\n');
+          execFileSync('git', ['-C', folder.workDir, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-am', 'fix: address SonarQube findings']);
+          open = [];
+          return Promise.resolve({ passed: true, commit: execFileSync('git', ['-C', folder.workDir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim() });
+        },
+      }),
+    );
+    expect(result).toMatchObject({ status: 'pr_ready', handbacks: 1 });
+    const fix = [
+      'SonarQube issue AaKbNV_0dff_oJVn5Njh (typescript:S2310) on line 55 of packages/loot-core/src/server/transactions/import/xlsx2csv.ts: Remove this assignment of "i".',
+      'SonarQube issue AaKbNV_0dff_oJVn5Nji (typescript:S2310) on line 56 of packages/loot-core/src/server/transactions/import/xlsx2csv.ts: Remove this assignment of "i".',
+    ];
+    expect(requests).toEqual([{ attempt: 1, prNumber: 7, reasons: fix, findings: { tests: { reasons: [], ranges: [] }, fix } }]);
+    const log = readFileSync(join(folder.dir, 'night.log'), 'utf8');
+    expect(log).toMatch(/pull request #7 at [0-9a-f]{7}: FAILED \(2 of 2 checks passed; SonarQube gate OK; 2 open issues\)/);
+    expect(github.prLabels.get(7)).toEqual([READY_LABEL]);
+    // The records keep the checks, the gate and each open issue apart, for the morning report.
+    const gate = readEvents(join(folder.dir, 'events.jsonl')).find((event) => event.type === 'gatekeeper.gate');
+    expect(gate?.data).toMatchObject({
+      state: 'failed',
+      checks: 'passed',
+      failed: [],
+      gate: 'OK',
+      issueDetails: [
+        { key: 'AaKbNV_0dff_oJVn5Njh', rule: 'typescript:S2310', line: 55, message: 'Remove this assignment of "i".' },
+        { key: 'AaKbNV_0dff_oJVn5Nji', rule: 'typescript:S2310', line: 56, message: 'Remove this assignment of "i".' },
+      ],
+    });
+  });
+
+  it('says why a failed check failed, in its own words, and hands that on (Run 3, #15)', async () => {
+    const checks = judgeChecks(
+      [
+        { name: 'Tests, mutants and SonarQube Cloud', status: 'completed', conclusion: 'failure', id: 157254587690 },
+        { name: 'SonarCloud Code Analysis', status: 'completed', conclusion: 'success' },
+      ],
+      ['Tests, mutants and SonarQube Cloud', 'SonarCloud Code Analysis'],
+    );
+    const why = 'Stryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step.';
+    const sonar = { qualityGate: () => Promise.resolve({ status: 'OK', conditions: [] }), openIssues: () => Promise.resolve([]) };
+    const reading = await readGateDetails({ sonar, sonarProject: 'o_n', github: { checkWhy: (check) => Promise.resolve(check.id === 157254587690 ? why : undefined) } }, 15, { round: 0, sha: 'abc', state: 'failed', checks, issues: [] });
+    expect(reading.state).toBe('failed');
+    expect(gateReasons(reading)).toEqual([`the check "Tests, mutants and SonarQube Cloud" ended failure: ${why}`]);
+    expect(readingData(reading)).toMatchObject({ checks: 'failed', gate: 'OK', failedChecks: [{ name: 'Tests, mutants and SonarQube Cloud', conclusion: 'failure', why }] });
+    // GitHub that cannot say why leaves the check named alone.
+    const quiet = await readGateDetails({ sonar, sonarProject: 'o_n', github: { checkWhy: () => Promise.reject(new Error('read tcp: connection reset by peer')) } }, 15, { round: 0, sha: 'abc', state: 'failed', checks, issues: [] });
+    expect(quiet.checks.failed[0]?.why).toBeUndefined();
   });
 
   it('gives the gate up when the hand-backs run out, and passes the Prover\u2019s reasons on', async () => {

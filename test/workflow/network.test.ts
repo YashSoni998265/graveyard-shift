@@ -117,6 +117,34 @@ describe('the network wait', () => {
     expect(network.waits).toBe(1);
   });
 
+  it("knows the words gh prints when a connection drops, on the full error and on the line the log cut short (Run 3, 01:17 and 06:35)", () => {
+    // Run 3, 01:17 (watch mode, in full) and 06:35 (the Gatekeeper's, as the log kept it).
+    const full =
+      'gh api check-runs of 1475a8d failed (exit 1: Get "https://api.github.com/repos/YashSoni998265/actual/commits/1475a8dd8856f29693192f5b2e852a34eea98db9/check-runs?per_page=100": read tcp [2409:40f2:2058:9d83:d416:806e:5bae:46ea]:61843->[64:ff9b::14cf:4955]:443: read: connection reset by peer)';
+    const cut =
+      'src/server/spreadsheet/globals.ts: gave_up: unexpected error: gh api check-runs of 32156d1 failed (exit 1: Get "https://api.github.com/repos/YashSoni998265/actual/commits/32156d1453a67a4a4b611dde18d6d4a453577df7/check-runs?per_page=100": read tcp [2409:40f2:2058:9d83:d416:806e:5bae:46ea]:60751->[64:ff9b::14cf:4955]:443: read: connection rese\u2026';
+    expect(networkError(full)).toBe('read tcp');
+    expect(networkError(cut)).toBe('read tcp');
+    for (const words of ['dial tcp 140.82.112.6:443: connect: network is down', 'write tcp 10.0.0.2:51234->140.82.112.6:443: write: broken pipe', 'read: connection reset by peer', 'net/http: TLS handshake timeout', 'Get "https://api.github.com": i/o timeout', 'lookup api.github.com: no such host']) {
+      expect(networkError(words)).toBeDefined();
+    }
+    expect(networkError('gh api check-runs of abc failed (exit 1: HTTP 404: Not Found)')).toBeUndefined();
+  });
+
+  it("waits for the network on gh's dropped connection instead of giving the file up (Run 3, 06:35, #15)", async () => {
+    const { network, log } = guard(downFor(1));
+    let calls = 0;
+    const full = 'gh api check-runs of 32156d1 failed (exit 1: Get "https://api.github.com/...": read tcp [::1]:60751->[::2]:443: read: connection reset by peer)';
+    const value = await network.retry('src/server/spreadsheet/globals.ts gatekeeper', () => {
+      calls += 1;
+      return calls === 1 ? Promise.reject(new Error(full)) : Promise.resolve('#15 read');
+    });
+    expect([value, calls]).toEqual(['#15 read', 2]);
+    expect(readEvents(log.eventsPath)[0]?.message).toBe(
+      'network: src/server/spreadsheet/globals.ts gatekeeper failed (\u201cread tcp\u201d): the network is down; waiting for it, looking every 1 min for up to 1 h, without using up any tries',
+    );
+  });
+
   it('looks with a HEAD request to SonarQube, GitHub and Anthropic: any answer means up', async () => {
     const asked: string[] = [];
     const up = httpProbe(NETWORK_PROBE_URLS, ((url: string) => {

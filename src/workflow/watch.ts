@@ -3,10 +3,11 @@
 // target's base branch upstream, and each target's quality gate on its main branch in SonarQube with the issues that
 // are new since the last check, and logs one line for each. It runs the whole night: beside the file jobs (read only)
 // and after them. It never starts a new file. What it finds goes back to
-// the night: a green pull request still without its label gets `graveyard:ready`, and a failed gate is handed back to
-// Writer B within the file's hand-backs and the budget.
+// the night: a green pull request still without its label gets `graveyard:ready`, and a failed reading (a failed check,
+// a failed gate, or an open SonarQube issue in the fix) loses the label and is handed back to the Writer within the
+// file's hand-backs and the budget.
 import type { NightLog } from '../log.ts';
-import { type GateReading, type GitHubPort, READY_LABEL, type SonarPort, describeReading, judgeChecks, readGateDetails } from '../roles/gatekeeper.ts';
+import { type GateReading, type GitHubPort, READY_LABEL, type SonarPort, describeReading, judgeChecks, readGateDetails, readingData } from '../roles/gatekeeper.ts';
 import { describeCondition } from '../tools/sonarqube.ts';
 import type { FileJobStatus } from './file-job.ts';
 
@@ -30,7 +31,7 @@ export interface WatchTarget {
   /** The commit the night's branches start from. */
   readonly baseSha: string;
   readonly sonarProject: string;
-  readonly github: Pick<GitHubPort, 'requiredChecks' | 'commitChecks' | 'pullRequestState' | 'branchHeadSha'>;
+  readonly github: Pick<GitHubPort, 'requiredChecks' | 'commitChecks' | 'pullRequestState' | 'branchHeadSha' | 'checkWhy'>;
   readonly sonar: SonarPort;
 }
 
@@ -206,7 +207,16 @@ export async function watchCheck(input: WatchCheckInput): Promise<WatchFinding[]
     if (finding.error !== undefined) input.errors?.push(finding.error);
     log.say('watch', findingLine(finding), {
       type: 'watch.pr',
-      data: { fileId: pr.fileId, prNumber: pr.prNumber, state: finding.state, headSha: finding.headSha ?? null, reviewComments: finding.reviewComments },
+      data: {
+        fileId: pr.fileId,
+        prNumber: pr.prNumber,
+        // The checks, the gate and the open issues apart, like the Gatekeeper's own reading: the newest reading stands.
+        ...(finding.reading === undefined ? {} : readingData(finding.reading)),
+        state: finding.state,
+        headSha: finding.headSha ?? null,
+        reviewComments: finding.reviewComments,
+        labelled: finding.labelled,
+      },
     });
   }
   for (const target of input.targets) {

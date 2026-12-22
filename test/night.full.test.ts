@@ -19,6 +19,8 @@ import { readIssuesFile } from '../src/tools/issues.ts';
 import type { FileMeasures } from '../src/tools/sonarqube.ts';
 import { type Mutant, StrykerRunError, groupMutants, mutantKey, verdictOf } from '../src/tools/stryker.ts';
 import type { WriterRunOptions } from '../src/roles/writer.ts';
+import type { SonarPort } from '../src/roles/gatekeeper.ts';
+import type { SonarIssue } from '../src/tools/issues.ts';
 import { FakeGitHub } from './helpers/fake-github.ts';
 import { fakeNightDeps } from './helpers/night-fakes.ts';
 import { repoTempDir as repoTempDirFor } from './helpers/repo-tmp.ts';
@@ -332,6 +334,41 @@ describe('watch mode in a night', () => {
     expect(execFileSync('git', ['-C', join(s.dir, 'upstream'), 'log', '--format=%s', 'graveyard/cron-parser-src-pricing'], { encoding: 'utf8' })).toContain(
       'fix(src/pricing.ts): address SonarQube findings on pull request #7',
     );
+  }, 60_000);
+});
+
+describe('the ready label in a night', () => {
+  it('takes graveyard:ready off a pull request whose fix SonarQube finds new issues in, hands them to Writer B, and labels it again once clean (Run 3, #14)', async () => {
+    const s = scenario(1);
+    const deps = s.options.deps as { github: () => FakeGitHub; gateSonar: SonarPort };
+    const github = deps.github();
+    // The Gatekeeper reads no issue; watch mode then finds 2 in the fix (S2310), until the hand-back's commit.
+    let reads = 0;
+    const s2310 = (key: string, line: number): SonarIssue => ({ key, rule: 'typescript:S2310', component: 'p:src/pricing.ts', message: 'Remove this assignment of "i".', line, impacts: [{ softwareQuality: 'RELIABILITY', severity: 'MEDIUM' }] });
+    const sonar = deps.gateSonar;
+    const openIssues = sonar.openIssues.bind(sonar);
+    sonar.openIssues = (project, scope) => {
+      if (scope?.pullRequest === undefined) return openIssues(project, scope);
+      reads += 1;
+      return Promise.resolve(reads === 1 || github.commits.length > 1 ? [] : [s2310('N1', 55), s2310('N2', 56)]);
+    };
+    const state = github.pullRequestState.bind(github);
+    github.pullRequestState = async (number: number) => {
+      const head = execFileSync('git', ['-C', join(s.dir, 'upstream'), 'rev-parse', 'graveyard/cron-parser-src-pricing'], { encoding: 'utf8' }).trim();
+      return { ...(await state(number)), headSha: head };
+    };
+    const outcome = await runNight(s.options);
+    expect(outcome.exitCode).toBe(EXIT.ok);
+    const log = readFileSync(join(s.runDir, 'night.log'), 'utf8');
+    expect(log).toContain('pull request #7 is green and labelled graveyard:ready');
+    expect(log).toMatch(/watch +#7 \(src\/pricing\.ts\) at [0-9a-f]{7}: FAILED \(2 of 2 checks passed; SonarQube gate OK; 2 open issues\)/);
+    expect(log).toContain('pull request #7 is no longer ready: took graveyard:ready off');
+    expect(log).toMatch(/watch +pull request #7: the gate failed on [0-9a-f]{7}; handing 2 findings back to Writer B/);
+    expect(log).toContain('pull request #7 turned green: labelled graveyard:ready for a person to review and merge');
+    expect(github.prLabels.get(7)).toEqual(['graveyard:ready']);
+    // Never labelled while an issue was open: removed once, added back only after the clean reading.
+    const order = readFileSync(join(s.dir, 'effects.jsonl'), 'utf8').split('\n').filter((line) => line.includes('label-'));
+    expect(order.map((line) => /gh:label-(\w+):7/.exec(line)?.[1]).filter(Boolean)).toEqual(['add', 'remove', 'add']);
   }, 60_000);
 });
 

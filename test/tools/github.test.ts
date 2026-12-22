@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GhError, GitHubRepo, type OpenPullRequest, filesTouchedByPeople, isCrewPullRequest, openPullRequests, repoSlug } from '../../src/tools/github.ts';
+import { GhError, GitHubRepo, type OpenPullRequest, checkWhyOf, filesTouchedByPeople, isCrewPullRequest, openPullRequests, repoSlug } from '../../src/tools/github.ts';
 import type { ProcessResult, RunProcessOptions } from '../../src/tools/process.ts';
 
 function result(exitCode: number, stdout: string, timedOut = false): ProcessResult {
@@ -95,11 +95,44 @@ describe('GitHubRepo', () => {
     const checks = await new GitHubRepo('github.com/o/n', { run: fake.run }).commitChecks('abc');
     // Newest first.
     expect(checks).toEqual([
-      { name: 'SonarCloud Code Analysis', status: 'in_progress', conclusion: null, summary: 'Quality Gate passed' },
-      { name: 'Tests, mutants and SonarQube Cloud', status: 'completed', conclusion: 'success', url: 'u2' },
+      { name: 'SonarCloud Code Analysis', status: 'in_progress', conclusion: null, id: 3, summary: 'Quality Gate passed' },
+      { name: 'Tests, mutants and SonarQube Cloud', status: 'completed', conclusion: 'success', id: 2, url: 'u2' },
       { name: 'ci/legacy', status: 'completed', conclusion: 'failure', summary: 'boom' },
       { name: 'ci/other', status: 'pending', conclusion: null },
     ]);
+  });
+
+  it("says why a failed check failed in its own words: its annotation, never the runner's exit-code line (Run 3's #15)", async () => {
+    // GitHub's annotations of the check that failed on #15 in actual, at 32156d1.
+    const annotations = [
+      { annotation_level: 'failure', message: 'Process completed with exit code 1.' },
+      { annotation_level: 'failure', message: 'Stryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step.' },
+      { annotation_level: 'failure', message: 'Process completed with exit code 1.' },
+    ];
+    const fake = gh({
+      'gh api repos/o/n/commits/32156d1/check-runs?per_page=100': result(
+        0,
+        JSON.stringify({
+          check_runs: [
+            { id: 157254587690, name: 'Tests, mutants and SonarQube Cloud', status: 'completed', conclusion: 'failure', output: { title: null, summary: null } },
+            { id: 157260233818, name: 'SonarCloud Code Analysis', status: 'completed', conclusion: 'success', output: { title: 'Quality Gate passed' } },
+          ],
+        }),
+      ),
+      'gh api repos/o/n/commits/32156d1/status': result(0, JSON.stringify({ statuses: [] })),
+      'gh api repos/o/n/check-runs/157254587690/annotations?per_page=50': result(0, JSON.stringify(annotations)),
+    });
+    const repo = new GitHubRepo('github.com/o/n', { run: fake.run });
+    expect(await repo.failedCheckWhy('32156d1', 'Tests, mutants and SonarQube Cloud')).toBe('Stryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step.');
+    expect(await repo.failedCheckWhy('32156d1', 'SonarCloud Code Analysis')).toBeUndefined();
+    expect(checkWhyOf([{ level: 'failure', message: 'Process completed with exit code 2.' }])).toBe('Process completed with exit code 2.');
+    expect(checkWhyOf([], 'Quality Gate failed')).toBe('Quality Gate failed');
+  });
+
+  it('takes a label off a pull request', async () => {
+    const fake = gh({ 'gh pr edit 14 --repo o/n --remove-label graveyard:ready': result(0, '') });
+    await new GitHubRepo('github.com/o/n', { run: fake.run }).removeLabel(14, 'graveyard:ready');
+    expect(fake.seen.at(-1)?.command).toBe('gh pr edit 14 --repo o/n --remove-label graveyard:ready');
   });
 
   it("reads the base branch's required checks, and none when GitHub has no protection or refuses", async () => {

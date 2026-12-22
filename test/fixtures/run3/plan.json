@@ -1,0 +1,244 @@
+{
+  "files": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-transactions-import-xlsx2csv",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "projectPath": "packages/loot-core/src/server/transactions/import/xlsx2csv.ts",
+      "issues": [
+        {
+          "key": "AaKAK-O3a4-zqrQvUEC1",
+          "rule": "typescript:S8786",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/transactions/import/xlsx2csv.ts",
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "line": 40,
+          "textRange": {
+            "startLine": 40,
+            "endLine": 40,
+            "startOffset": 32,
+            "endOffset": 61
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 91.2,
+      "cognitiveComplexity": 49,
+      "risk": 4.31,
+      "rank": 19,
+      "reason": "Simplifies a backtracking-prone regex at line 40 in a 91.2% covered spreadsheet importer with cognitive complexity 49.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-spreadsheet-globals",
+      "file": "src/server/spreadsheet/globals.ts",
+      "projectPath": "packages/loot-core/src/server/spreadsheet/globals.ts",
+      "issues": [
+        {
+          "key": "AaKAK-PQa4-zqrQvUEC4",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/spreadsheet/globals.ts",
+          "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+          "line": 5,
+          "textRange": {
+            "startLine": 5,
+            "endLine": 5,
+            "startOffset": 19,
+            "endOffset": 29
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-PQa4-zqrQvUEC5",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/spreadsheet/globals.ts",
+          "message": "Prefer `Number.isNaN` over `isNaN`.",
+          "line": 6,
+          "textRange": {
+            "startLine": 6,
+            "endLine": 6,
+            "startOffset": 8,
+            "endOffset": 13
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 50,
+      "cognitiveComplexity": 4,
+      "risk": 2,
+      "rank": 20,
+      "reason": "Replaces parseFloat and global isNaN with Number equivalents at lines 5 and 6; file is 50% covered with complexity 4.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-migrate-schema-diff",
+      "file": "src/server/migrate/schema-diff.ts",
+      "projectPath": "packages/loot-core/src/server/migrate/schema-diff.ts",
+      "issues": [
+        {
+          "key": "AaKAK-Pya4-zqrQvUEC_",
+          "rule": "typescript:S8786",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/migrate/schema-diff.ts",
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "line": 40,
+          "textRange": {
+            "startLine": 40,
+            "endLine": 40,
+            "startOffset": 2,
+            "endOffset": 86
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-Pya4-zqrQvUEDA",
+          "rule": "typescript:S2871",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/migrate/schema-diff.ts",
+          "message": "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+          "line": 84,
+          "textRange": {
+            "startLine": 84,
+            "endLine": 84,
+            "startOffset": 17,
+            "endOffset": 21
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "HIGH"
+            }
+          ],
+          "type": "BUG",
+          "severity": "CRITICAL",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-Pya4-zqrQvUEDB",
+          "rule": "typescript:S2871",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/migrate/schema-diff.ts",
+          "message": "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+          "line": 151,
+          "textRange": {
+            "startLine": 151,
+            "endLine": 151,
+            "startOffset": 15,
+            "endOffset": 19
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "HIGH"
+            }
+          ],
+          "type": "BUG",
+          "severity": "CRITICAL",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 98.2,
+      "cognitiveComplexity": 61,
+      "risk": 1.1,
+      "rank": 22,
+      "reason": "Fixes a backtracking-prone regex at line 40 and adds localeCompare comparators to two sorts at lines 84 and 151 in a 98.2% covered file.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-transactions-import-ofx2json",
+      "file": "src/server/transactions/import/ofx2json.ts",
+      "projectPath": "packages/loot-core/src/server/transactions/import/ofx2json.ts",
+      "issues": [
+        {
+          "key": "AaKAK-OXa4-zqrQvUECu",
+          "rule": "typescript:S8786",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/transactions/import/ofx2json.ts",
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "line": 25,
+          "textRange": {
+            "startLine": 25,
+            "endLine": 25,
+            "startOffset": 13,
+            "endOffset": 20
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-OXa4-zqrQvUECv",
+          "rule": "typescript:S8786",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/transactions/import/ofx2json.ts",
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "line": 27,
+          "textRange": {
+            "startLine": 27,
+            "endLine": 27,
+            "startOffset": 13,
+            "endOffset": 29
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 95.2,
+      "cognitiveComplexity": 14,
+      "risk": 0.67,
+      "rank": 23,
+      "reason": "Simplifies two backtracking-prone regexes at lines 25 and 27 in a 95.2% covered OFX parser with cognitive complexity 14.",
+      "reasonBy": "model"
+    }
+  ]
+}
