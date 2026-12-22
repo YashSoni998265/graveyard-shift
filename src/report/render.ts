@@ -6,7 +6,7 @@
 // (src/roles/reporter.ts), when they pass the number check, replace only the plain facts-only sentences.
 import { durationText } from '../workflow/clock.ts';
 import { type CauseFact, FACT_PART_WORDS, type FactPart, type FileFact, type MutantNote, type Problem, type RestartFact, type RunFacts, checksText, fileCause, issuesText, whyOf } from './facts.ts';
-import { type ReporterWords, type ShortReport, capital, factsOnlyWords, listText, markdownTop, money, plural, safeSuggestions, shortRepo, shortReport, spanOf, time } from './short.ts';
+import { type ReporterWords, type ShortReport, capital, costWords, factsOnlyWords, listText, markdownTop, money, plural, safeSuggestions, shortRepo, shortReport, spanOf, time } from './short.ts';
 import { dateIn, spanText } from './when.ts';
 
 export {
@@ -418,16 +418,14 @@ function needsYouLines(facts: RunFacts): string[] {
 
 // ---- cost and time -------------------------------------------------------------------------------------------------
 
-/** What the cost line says when the agents ran on Claude Code. */
-export const AGENTS_ON_CLAUDE_CODE = "The agents ran on Claude Code (Team plan): their amounts are Claude Code's own estimates, not charges.";
-
 function costLines(facts: RunFacts): string[] {
   const { cost } = facts;
+  const estimates = costWords(cost);
   const agents = Object.entries(cost.agentUsd).map(([agent, value]) => `the ${capital(agent)} agent ${money(value)} (${plural(cost.agentCalls[agent] ?? 0, 'call')})`);
   return [
     `Cost: ${money(cost.totalUsd)} in all: Tirion ${money(cost.tirionUsd)} (${plural(cost.writerRuns, 'Writer run')}), ${agents.length === 0 ? 'no agent calls' : agents.join(', ')}. ` +
       `Tirion's own savings: ${cost.savingsUsd === undefined ? 'not reported' : money(cost.savingsUsd)}.` +
-      (cost.agentsOn === 'claude_code' ? ` ${AGENTS_ON_CLAUDE_CODE}` : ''),
+      (estimates === undefined ? '' : ` ${estimates.sentence}`),
   ];
 }
 

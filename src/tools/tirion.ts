@@ -93,6 +93,8 @@ export interface SonarToolCall {
 /** What one run's JSONL stream says. */
 export interface TirionStream {
   readonly sessionId?: string;
+  /** The provider Tirion ran on, as its stream header names it (`claude_code`: the Claude Code provider, on the Team plan). */
+  readonly provider?: string;
   readonly model?: string;
   /** The run's cost: the sum of its turns' `estimated_usd_micros`, else the session total. */
   readonly costUsdMicros?: number;
@@ -142,6 +144,7 @@ export function findSavings(value: unknown, depth = 0): number | undefined {
 
 class StreamReader {
   sessionId: string | undefined;
+  provider: string | undefined;
   model: string | undefined;
   turnCost: number | undefined;
   sessionCost: number | undefined;
@@ -157,6 +160,7 @@ class StreamReader {
     switch (event.type) {
       case 'stream_header':
         this.sessionId = asString(data.session_id) ?? this.sessionId;
+        this.provider = asString(data.provider) ?? this.provider;
         this.model = asString(data.model) ?? this.model;
         break;
       case 'tool_call_started':
@@ -216,6 +220,7 @@ class StreamReader {
     const cost = this.turnCost ?? this.sessionCost;
     return {
       ...(this.sessionId === undefined ? {} : { sessionId: this.sessionId }),
+      ...(this.provider === undefined ? {} : { provider: this.provider }),
       ...(this.model === undefined ? {} : { model: this.model }),
       ...(cost === undefined ? {} : { costUsdMicros: cost }),
       ...(this.savings === undefined ? {} : { savingsUsdMicros: this.savings }),

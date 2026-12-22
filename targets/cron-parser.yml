@@ -16,7 +16,8 @@ issue_types: [MAINTAINABILITY, RELIABILITY]
 max_prs_per_night: 8
 max_lines_changed_per_fix: 120
 max_test_lines_per_file: 300
-budget_usd: 15
+budget_usd: 40                       # the night's cap when this config comes first; on the Team plan these
+                                     # amounts are estimates (Claude Code's and Tirion's own), not charges
 stop_at: "06:55"
 min_hours: 6
 report: { discord_webhook_env: DISCORD_WEBHOOK_URL }

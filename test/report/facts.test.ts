@@ -57,12 +57,14 @@ describe('computeFacts', () => {
         { task: 'B', sha: '88a2a4ebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' },
       ],
       gate: { state: 'passed', gate: 'OK', sha: '88a2a4ebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', issues: 0 },
-      handbacks: [{ task: 'A', count: 1, reason: 'a mutant still survives on line 3' }],
+      handbacks: [{ task: 'A', count: 1, backs: [{ check: 'a mutant still survives on line 3', detail: '' }] }],
       writerRuns: 2,
+      // The fixture keeps no Tirion transcript: its Writer runs do not say their provider.
+      writerProviders: ['', ''],
       costUsd: 0.5,
       minutes: 36,
     });
-    expect(facts.cost).toEqual({ tirionUsd: 0.5, savingsUsd: 0.3, writerRuns: 2, agentUsd: { prover: 0.003 }, agentCalls: { prover: 1 }, totalUsd: 0.503 });
+    expect(facts.cost).toEqual({ tirionUsd: 0.5, savingsUsd: 0.3, writerRuns: 2, agentUsd: { prover: 0.003 }, agentCalls: { prover: 1 }, totalUsd: 0.503, tirionOn: { '': 2 } });
     // 10 + 2 minutes, rounded to 5: an estimate is never more exact than that.
     expect(facts.needsYouMinutes).toBe(10);
     expect(facts.needsYouTime).toBe('10 min');

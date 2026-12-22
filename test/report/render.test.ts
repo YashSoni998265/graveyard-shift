@@ -199,11 +199,15 @@ describe('the details, each part in its own fold', () => {
     expect(report).toContain('- Write tests for c in src/c.ts: 40 planted bugs there went unnoticed.');
     expect(report).toContain('<details><summary>\ud83d\udcb8 Cost and time: $0.50 \u00b7 no restarts</summary>');
     expect(report).toContain("- Cost: $0.50 in all: Tirion $0.50 (2 Writer runs), the Prover agent $0.00 (1 call). Tirion's own savings: $0.30.");
+    // The agents on Claude Code, Tirion's runs not saying their provider: words that hold either way.
     const onClaudeCode: RunFacts = { ...facts, cost: { ...facts.cost, agentsOn: 'claude_code' } };
     expect(renderReport(onClaudeCode)).toContain(
-      "- Cost: $0.50 in all: Tirion $0.50 (2 Writer runs), the Prover agent $0.00 (1 call). Tirion's own savings: $0.30. The agents ran on Claude Code (Team plan): their amounts are Claude Code's own estimates, not charges.",
+      "- Cost: $0.50 in all: Tirion $0.50 (2 Writer runs), the Prover agent $0.00 (1 call). Tirion's own savings: $0.30. All of it is estimates: the agents ran on our Team plan through Claude Code, and Tirion's amounts are its own estimates (its runs did not say which provider they used).",
     );
-    expect(shortReport(onClaudeCode).footer.cost).toBe("$0.50 (the agents' part: Claude Code estimates, Team plan)");
+    expect(shortReport(onClaudeCode).footer.cost).toBe("$0.50, all of it estimates: the agents ran on our Team plan, and Tirion's runs did not say which provider they used");
+    // Tirion said it ran on its Claude Code provider too.
+    const allOnPlan: RunFacts = { ...facts, cost: { ...facts.cost, agentsOn: 'claude_code', tirionOn: { claude_code: 2 } } };
+    expect(shortReport(allOnPlan).footer.cost).toBe('$0.50, all of it estimates: Tirion and the agents ran on our Team plan');
     expect(shortReport(facts).footer.cost).toBe('$0.50');
     expect(report).toContain('- Active 3 h 2 min of the 3 h 2 min it ran unattended; longest quiet gap 1 h 19 min (from 07:51).');
     expect(report).toContain(`- ${NEXT_RUN}\n- A run on cron \u00b7 Sat 19 Dec 2026, 07:03\u201310:05`);

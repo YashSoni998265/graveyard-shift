@@ -10,7 +10,7 @@
 // request that is not ready never stands.
 import { DISCORD_MAX_CHARS, DISCORD_MAX_EMBED_TOTAL, DISCORD_MAX_FIELDS, DISCORD_MAX_FIELD_VALUE, type DiscordEmbed } from '../tools/discord.ts';
 import { durationText } from '../workflow/clock.ts';
-import { type CauseFact, FACT_PART_WORDS, type FileFact, type MissedByCi, PULL_REQUEST_CAUSES, type RunFacts, fileCause, whyOf } from './facts.ts';
+import { type CauseFact, type CostFact, FACT_PART_WORDS, type FileFact, type MissedByCi, PULL_REQUEST_CAUSES, type RunFacts, fileCause, whyOf } from './facts.ts';
 import { hhmmIn, spanText } from './when.ts';
 
 // ---- the Reporter's words and the comic strip ----------------------------------------------------------------------
@@ -53,6 +53,57 @@ export function plural(count: number, word: string, many = `${word}s`): string {
 
 export function money(value: number): string {
   return `$${value.toFixed(2)}`;
+}
+
+/** The provider name Tirion and Claude Code use for the Claude Code provider, which runs on our Team plan. */
+const TEAM_PLAN = 'claude_code';
+
+/** What the cost lines say about the amounts: the short words after the amount, and a sentence for the details. */
+export interface CostWords {
+  /** `, all of it estimates: Tirion and the agents ran on our Team plan`, said right after the amount. */
+  readonly short: string;
+  /** The same, as a sentence of its own. */
+  readonly sentence: string;
+}
+
+/**
+ * Which amounts are estimates, from where Tirion said each Writer run ran (its own stream) and where the agents ran.
+ * Tirion's amounts are always its own estimates; where a Writer run did not say its provider, the words hold either way.
+ * Undefined when neither ran on the Team plan: the amount is said alone. An amount is never called a charge.
+ */
+export function costWords(cost: CostFact): CostWords | undefined {
+  const agents = Object.keys(cost.agentCalls).length > 0;
+  const agentsPlan = cost.agentsOn === TEAM_PLAN;
+  const named = Object.keys(cost.tirionOn ?? {});
+  const tirion = cost.writerRuns > 0;
+  const tirionPlan = tirion && named.length > 0 && named.every((provider) => provider === TEAM_PLAN);
+  const unsaid = tirion && (named.length === 0 || named.includes(''));
+  const others = named.filter((provider) => provider !== TEAM_PLAN && provider !== '');
+  if (tirionPlan && (agentsPlan || !agents)) {
+    const who = agents ? 'Tirion and the agents' : 'Tirion';
+    const how = agents ? 'Tirion on its Claude Code provider, the agents through Claude Code' : 'on its Claude Code provider';
+    return { short: `, all of it estimates: ${who} ran on our Team plan`, sentence: `All of it is estimates: ${who} ran on our Team plan (${how}).` };
+  }
+  if (agentsPlan && !tirion) {
+    return { short: ', all of it estimates: the agents ran on our Team plan', sentence: 'All of it is estimates: the agents ran on our Team plan, through Claude Code.' };
+  }
+  if (agentsPlan && unsaid) {
+    return {
+      short: ", all of it estimates: the agents ran on our Team plan, and Tirion's runs did not say which provider they used",
+      sentence: "All of it is estimates: the agents ran on our Team plan through Claude Code, and Tirion's amounts are its own estimates (its runs did not say which provider they used).",
+    };
+  }
+  if (agentsPlan) {
+    const where = `its ${listText(others)} provider`;
+    return {
+      short: `: the agents' part is an estimate (they ran on our Team plan), and Tirion ran on ${where}`,
+      sentence: `The agents' part is an estimate: they ran on our Team plan, through Claude Code. Tirion ran on ${where}.`,
+    };
+  }
+  if (tirionPlan) {
+    return { short: ": Tirion's part is an estimate (it ran on our Team plan)", sentence: "Tirion's part is an estimate: it ran on our Team plan, on its Claude Code provider." };
+  }
+  return undefined;
 }
 
 /** `HH:MM` in the run's own zone (`RunFacts.timeZone`), never the machine's. */
@@ -583,7 +634,7 @@ export function shortReport(facts: RunFacts, words: ReporterWords = factsOnlyWor
       restarts: restartsWords(facts),
       cost:
         facts.unknown?.cost === undefined
-          ? `${money(facts.cost.totalUsd)}${facts.cost.agentsOn === 'claude_code' ? " (the agents' part: Claude Code estimates, Team plan)" : ''}`
+          ? `${money(facts.cost.totalUsd)}${costWords(facts.cost)?.short ?? ''}`
           : 'not worked out',
       span: `${time(facts.startedAt, zone)}\u2013${time(facts.endedAt, zone)} ${facts.zone}`,
       ...(rewrite === undefined ? {} : { rewrite }),

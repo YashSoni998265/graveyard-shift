@@ -71,6 +71,15 @@ describe('writeMorningReport', () => {
     );
   });
 
+  it('says why nothing was posted in the words it is given: a test run posts nothing, with or without --no-post', async () => {
+    const runDir = writeRun(join(root, 'test-run'));
+    const result = await writeMorningReport(
+      options(runDir, { post: false, notPostedWhy: 'a test run posts nothing', makeVoiceNote: () => Promise.resolve({ made: false, why: 'the voice note needs macOS say and afconvert' }) }),
+    );
+    expect(describeReport(result, 'DISCORD_WEBHOOK_URL')).toContain('; not posted: a test run posts nothing; not emailed: a test run posts nothing; ');
+    expect(describeReport(result, 'DISCORD_WEBHOOK_URL')).not.toContain('--no-post');
+  });
+
   it('writes the rest of the report, the short version and the voice note when one part of the facts cannot be worked out', async () => {
     const runDir = writeRun(join(root, 'bad-survey'));
     writeFileSync(join(runDir, 'survey.json'), '{ "files": [');
