@@ -1,0 +1,414 @@
+{
+  "file": "src/server/preferences/app.ts",
+  "label": "mutants-b-2",
+  "ranges": [
+    {
+      "startLine": 80,
+      "endLine": 81
+    },
+    {
+      "startLine": 83,
+      "endLine": 84
+    },
+    {
+      "startLine": 86,
+      "endLine": 86
+    },
+    {
+      "startLine": 150,
+      "endLine": 151
+    }
+  ],
+  "counts": {
+    "total": 3,
+    "caught": 3,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "224ee5d9df96974c",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called with arguments: [ 'language', 'de-DE' ]\n\nNumber of calls: 0\n",
+      "start": {
+        "line": 80,
+        "column": 7
+      },
+      "end": {
+        "line": 80,
+        "column": 12
+      },
+      "killedBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "save-global-prefs > returns ok and stores nothing when no prefs are given",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "save-global-prefs > returns ok when prefs are saved",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "save-global-prefs > leaves every stored value alone when no pref is provided",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "30",
+          "name": "save-global-prefs > stores the max months under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "save-global-prefs > stores the category expanded state under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "32",
+          "name": "save-global-prefs > stores the floating sidebar under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "33",
+          "name": "save-global-prefs > stores the language under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "34",
+          "name": "save-global-prefs > stores the theme under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "35",
+          "name": "save-global-prefs > stores the preferred dark theme under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "36",
+          "name": "save-global-prefs > stores the installed custom light theme under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "37",
+          "name": "save-global-prefs > stores the installed custom dark theme under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "38",
+          "name": "save-global-prefs > stores the custom css override under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "39",
+          "name": "save-global-prefs > stores the server self signed cert under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "40",
+          "name": "save-global-prefs > stores the sync server config under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "41",
+          "name": "save-global-prefs > stores the update notifications under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "42",
+          "name": "save-global-prefs > stores the last seen news date under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "save-global-prefs > stores the news feed visibility under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "44",
+          "name": "save-global-prefs > stores the document dir when it exists",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "45",
+          "name": "save-global-prefs > ignores a document dir that does not exist",
+          "file": "src/server/preferences/app.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "b994bddd156e0196",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of undefined (reading 'maxMonths')",
+      "start": {
+        "line": 80,
+        "column": 7
+      },
+      "end": {
+        "line": 80,
+        "column": 12
+      },
+      "killedBy": [
+        {
+          "id": "27",
+          "name": "save-global-prefs > returns ok and stores nothing when no prefs are given",
+          "file": "src/server/preferences/app.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "save-global-prefs > returns ok and stores nothing when no prefs are given",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "save-global-prefs > returns ok when prefs are saved",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "save-global-prefs > leaves every stored value alone when no pref is provided",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "30",
+          "name": "save-global-prefs > stores the max months under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "save-global-prefs > stores the category expanded state under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "32",
+          "name": "save-global-prefs > stores the floating sidebar under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "33",
+          "name": "save-global-prefs > stores the language under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "34",
+          "name": "save-global-prefs > stores the theme under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "35",
+          "name": "save-global-prefs > stores the preferred dark theme under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "36",
+          "name": "save-global-prefs > stores the installed custom light theme under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "37",
+          "name": "save-global-prefs > stores the installed custom dark theme under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "38",
+          "name": "save-global-prefs > stores the custom css override under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "39",
+          "name": "save-global-prefs > stores the server self signed cert under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "40",
+          "name": "save-global-prefs > stores the sync server config under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "41",
+          "name": "save-global-prefs > stores the update notifications under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "42",
+          "name": "save-global-prefs > stores the last seen news date under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "save-global-prefs > stores the news feed visibility under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "44",
+          "name": "save-global-prefs > stores the document dir when it exists",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "45",
+          "name": "save-global-prefs > ignores a document dir that does not exist",
+          "file": "src/server/preferences/app.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "35275dde3499dd03",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'ok'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '' to be 'ok' // Object.is equality",
+      "start": {
+        "line": 83,
+        "column": 10
+      },
+      "end": {
+        "line": 83,
+        "column": 14
+      },
+      "killedBy": [
+        {
+          "id": "27",
+          "name": "save-global-prefs > returns ok and stores nothing when no prefs are given",
+          "file": "src/server/preferences/app.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "save-global-prefs > returns ok and stores nothing when no prefs are given",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "save-global-prefs > returns ok when prefs are saved",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "save-global-prefs > leaves every stored value alone when no pref is provided",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "30",
+          "name": "save-global-prefs > stores the max months under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "save-global-prefs > stores the category expanded state under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "32",
+          "name": "save-global-prefs > stores the floating sidebar under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "33",
+          "name": "save-global-prefs > stores the language under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "34",
+          "name": "save-global-prefs > stores the theme under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "35",
+          "name": "save-global-prefs > stores the preferred dark theme under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "36",
+          "name": "save-global-prefs > stores the installed custom light theme under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "37",
+          "name": "save-global-prefs > stores the installed custom dark theme under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "38",
+          "name": "save-global-prefs > stores the custom css override under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "39",
+          "name": "save-global-prefs > stores the server self signed cert under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "40",
+          "name": "save-global-prefs > stores the sync server config under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "41",
+          "name": "save-global-prefs > stores the update notifications under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "42",
+          "name": "save-global-prefs > stores the last seen news date under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "save-global-prefs > stores the news feed visibility under its own key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "44",
+          "name": "save-global-prefs > stores the document dir when it exists",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "45",
+          "name": "save-global-prefs > ignores a document dir that does not exist",
+          "file": "src/server/preferences/app.test.ts"
+        }
+      ]
+    }
+  ]
+}

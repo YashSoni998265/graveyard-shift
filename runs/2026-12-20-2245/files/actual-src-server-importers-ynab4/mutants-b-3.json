@@ -1,0 +1,38 @@
+{
+  "file": "src/server/importers/ynab4.ts",
+  "label": "mutants-b-3",
+  "ranges": [
+    {
+      "startLine": 389,
+      "endLine": 389
+    }
+  ],
+  "counts": {
+    "total": 1,
+    "caught": 0,
+    "notCaught": 1,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "968c920be38d3bec",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "estimateRecentness.<anonymous>",
+      "mutator": "ArithmeticOperator",
+      "original": "total + Number.parseInt(number)",
+      "replacement": "total - Number.parseInt(number)",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 389,
+        "column": 12
+      },
+      "end": {
+        "line": 389,
+        "column": 43
+      },
+      "killedBy": [],
+      "coveredBy": []
+    }
+  ]
+}

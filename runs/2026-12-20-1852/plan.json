@@ -1,0 +1,86 @@
+{
+  "source": "sonarqube",
+  "dryRun": false,
+  "repos": [
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "project": "YashSoni998265_hono",
+      "configPath": "targets/hono.yml",
+      "openIssues": 33,
+      "files": 1,
+      "skipped": 0,
+      "openPrsByPeople": 0,
+      "coverageMeasured": true
+    }
+  ],
+  "files": [
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "fileId": "hono-src-middleware-body-limit-index",
+      "file": "src/middleware/body-limit/index.ts",
+      "projectPath": "src/middleware/body-limit/index.ts",
+      "issues": [
+        {
+          "key": "AaKTD5FOJ7EgO8WEZdLm",
+          "rule": "typescript:S7733",
+          "component": "YashSoni998265_hono:src/middleware/body-limit/index.ts",
+          "message": "\"body\" is not allowed when method is \"GET\".",
+          "line": 103,
+          "textRange": {
+            "startLine": 103,
+            "endLine": 103,
+            "startOffset": 41,
+            "endOffset": 45
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKTD5FOJ7EgO8WEZdLl",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_hono:src/middleware/body-limit/index.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 72,
+          "textRange": {
+            "startLine": 72,
+            "endLine": 72,
+            "startOffset": 28,
+            "endOffset": 36
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 98,
+      "cognitiveComplexity": 12,
+      "risk": 0.24,
+      "rank": 1,
+      "reason": "Fixes a GET-method body misuse at line 103 and switches parseInt to Number.parseInt at line 72; the file has 98% test coverage and moderate complexity (12), so the change is low-risk.",
+      "reasonBy": "model"
+    }
+  ],
+  "skipped": [],
+  "waiting": []
+}

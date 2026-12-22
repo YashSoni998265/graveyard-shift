@@ -1,0 +1,310 @@
+{
+  "file": "src/middleware/body-limit/index.ts",
+  "label": "mutants-b-1",
+  "ranges": [
+    {
+      "startLine": 72,
+      "endLine": 72
+    },
+    {
+      "startLine": 103,
+      "endLine": 106
+    }
+  ],
+  "counts": {
+    "total": 6,
+    "caught": 6,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "01949a265b75dbf9",
+      "file": "src/middleware/body-limit/index.ts",
+      "functionName": "bodyLimit.bodyLimit",
+      "mutator": "ConditionalExpression",
+      "original": "c.req.raw.headers.get('content-length') || '0'",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 200 to be 413 // Object.is equality",
+      "start": {
+        "line": 72,
+        "column": 45
+      },
+      "end": {
+        "line": 72,
+        "column": 91
+      },
+      "killedBy": [
+        {
+          "id": "2",
+          "name": "Body Limit Middleware > POST request > string body > should return 413 response",
+          "file": "src/middleware/body-limit/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1",
+          "name": "Body Limit Middleware > POST request > string body > should return 200 response",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "2",
+          "name": "Body Limit Middleware > POST request > string body > should return 413 response",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "Body Limit Middleware > custom error handler > should return the custom error handler",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "8",
+          "name": "Body Limit Middleware > Transfer-Encoding and Content-Length headers > should handle only Content-Length header correctly",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "Body Limit Middleware > Transfer-Encoding and Content-Length headers > should treat an empty Content-Length value as 0",
+          "file": "src/middleware/body-limit/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "15cdc900d1ef8bfd",
+      "file": "src/middleware/body-limit/index.ts",
+      "functionName": "bodyLimit.bodyLimit",
+      "mutator": "ConditionalExpression",
+      "original": "c.req.raw.headers.get('content-length') || '0'",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 200 to be 413 // Object.is equality",
+      "start": {
+        "line": 72,
+        "column": 45
+      },
+      "end": {
+        "line": 72,
+        "column": 91
+      },
+      "killedBy": [
+        {
+          "id": "2",
+          "name": "Body Limit Middleware > POST request > string body > should return 413 response",
+          "file": "src/middleware/body-limit/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1",
+          "name": "Body Limit Middleware > POST request > string body > should return 200 response",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "2",
+          "name": "Body Limit Middleware > POST request > string body > should return 413 response",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "Body Limit Middleware > custom error handler > should return the custom error handler",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "8",
+          "name": "Body Limit Middleware > Transfer-Encoding and Content-Length headers > should handle only Content-Length header correctly",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "Body Limit Middleware > Transfer-Encoding and Content-Length headers > should treat an empty Content-Length value as 0",
+          "file": "src/middleware/body-limit/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4253d755c69649f8",
+      "file": "src/middleware/body-limit/index.ts",
+      "functionName": "bodyLimit.bodyLimit",
+      "mutator": "LogicalOperator",
+      "original": "c.req.raw.headers.get('content-length') || '0'",
+      "replacement": "c.req.raw.headers.get('content-length') && '0'",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 200 to be 413 // Object.is equality",
+      "start": {
+        "line": 72,
+        "column": 45
+      },
+      "end": {
+        "line": 72,
+        "column": 91
+      },
+      "killedBy": [
+        {
+          "id": "2",
+          "name": "Body Limit Middleware > POST request > string body > should return 413 response",
+          "file": "src/middleware/body-limit/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1",
+          "name": "Body Limit Middleware > POST request > string body > should return 200 response",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "2",
+          "name": "Body Limit Middleware > POST request > string body > should return 413 response",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "Body Limit Middleware > custom error handler > should return the custom error handler",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "8",
+          "name": "Body Limit Middleware > Transfer-Encoding and Content-Length headers > should handle only Content-Length header correctly",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "Body Limit Middleware > Transfer-Encoding and Content-Length headers > should treat an empty Content-Length value as 0",
+          "file": "src/middleware/body-limit/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "dabc7c5cc84bc922",
+      "file": "src/middleware/body-limit/index.ts",
+      "functionName": "bodyLimit.bodyLimit",
+      "mutator": "StringLiteral",
+      "original": "'content-length'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 500 to be 200 // Object.is equality",
+      "start": {
+        "line": 72,
+        "column": 67
+      },
+      "end": {
+        "line": 72,
+        "column": 83
+      },
+      "killedBy": [
+        {
+          "id": "1",
+          "name": "Body Limit Middleware > POST request > string body > should return 200 response",
+          "file": "src/middleware/body-limit/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1",
+          "name": "Body Limit Middleware > POST request > string body > should return 200 response",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "2",
+          "name": "Body Limit Middleware > POST request > string body > should return 413 response",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "Body Limit Middleware > custom error handler > should return the custom error handler",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "8",
+          "name": "Body Limit Middleware > Transfer-Encoding and Content-Length headers > should handle only Content-Length header correctly",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "Body Limit Middleware > Transfer-Encoding and Content-Length headers > should treat an empty Content-Length value as 0",
+          "file": "src/middleware/body-limit/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "0d5fae2808085808",
+      "file": "src/middleware/body-limit/index.ts",
+      "functionName": "bodyLimit.bodyLimit",
+      "mutator": "StringLiteral",
+      "original": "'0'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 200 to be 413 // Object.is equality",
+      "start": {
+        "line": 72,
+        "column": 88
+      },
+      "end": {
+        "line": 72,
+        "column": 91
+      },
+      "killedBy": [
+        {
+          "id": "9",
+          "name": "Body Limit Middleware > Transfer-Encoding and Content-Length headers > should treat an empty Content-Length value as 0",
+          "file": "src/middleware/body-limit/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "9",
+          "name": "Body Limit Middleware > Transfer-Encoding and Content-Length headers > should treat an empty Content-Length value as 0",
+          "file": "src/middleware/body-limit/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "7b04dd1973b08ccc",
+      "file": "src/middleware/body-limit/index.ts",
+      "functionName": "bodyLimit.bodyLimit",
+      "mutator": "ObjectLiteral",
+      "original": "{\n      method: c.req.raw.method,\n      body: buffer.subarray(0, size),\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 500 to be 200 // Object.is equality",
+      "start": {
+        "line": 103,
+        "column": 40
+      },
+      "end": {
+        "line": 106,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "3",
+          "name": "Body Limit Middleware > POST request > ReadableStream body > should return 200 response",
+          "file": "src/middleware/body-limit/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "3",
+          "name": "Body Limit Middleware > POST request > ReadableStream body > should return 200 response",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "4",
+          "name": "Body Limit Middleware > POST request > ReadableStream body > should pass a body sent in many tiny chunks",
+          "file": "src/middleware/body-limit/index.test.ts"
+        },
+        {
+          "id": "10",
+          "name": "Body Limit Middleware > Transfer-Encoding and Content-Length headers > should handle only Transfer-Encoding header correctly",
+          "file": "src/middleware/body-limit/index.test.ts"
+        }
+      ]
+    }
+  ]
+}

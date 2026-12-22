@@ -1,0 +1,120 @@
+diff --git a/packages/loot-core/src/server/budget/cleanup-template.test.ts b/packages/loot-core/src/server/budget/cleanup-template.test.ts
+index d05df6141..6fabd1359 100644
+--- a/packages/loot-core/src/server/budget/cleanup-template.test.ts
++++ b/packages/loot-core/src/server/budget/cleanup-template.test.ts
+@@ -162,6 +162,115 @@ describe('cleanupTemplate - named pool sources', () => {
+   });
+ });
+ 
++// Carryover is only flagged for the full numeric month (YYYYMM), so a query
++// that builds the month any other way finds no row.
++function mockCarryoverForMonth(dbMonth: number) {
++  vi.mocked(db.first).mockImplementation(async (_sql: string, params) =>
++    params?.[0] === dbMonth ? { carryover: 1 } : null,
++  );
++}
++
++describe('cleanupTemplate - overspending rollover month lookup', () => {
++  beforeEach(() => {
++    vi.clearAllMocks();
++  });
++
++  test('does not cover group overspend that rolls over in this month', async () => {
++    setup({
++      categories: [
++        {
++          id: 'cat-s',
++          name: 'Source',
++          cleanup_def: [{ role: 'source', groupId: GROUP_ID }],
++        },
++        {
++          id: 'cat-o',
++          name: 'Overspent',
++          cleanup_def: [{ role: 'overspend', groupId: GROUP_ID }],
++        },
++      ],
++      sheetValues: {
++        'leftover-cat-s': 1000,
++        'budget-cat-s': 5000,
++        'leftover-cat-o': -500,
++        'budget-cat-o': 1000,
++        'to-budget': 0,
++      },
++    });
++    mockCarryoverForMonth(202608);
++
++    await cleanupTemplate({ month: MONTH });
++
++    // Overspending that rolls over must not be covered from the pool.
++    expect(budgetedFor('cat-o')).toEqual([]);
++  });
++
++  test('covers group overspend when no carryover is set for that month', async () => {
++    setup({
++      categories: [
++        {
++          id: 'cat-s',
++          name: 'Source',
++          cleanup_def: [{ role: 'source', groupId: GROUP_ID }],
++        },
++        {
++          id: 'cat-o',
++          name: 'Overspent',
++          cleanup_def: [{ role: 'overspend', groupId: GROUP_ID }],
++        },
++      ],
++      sheetValues: {
++        'leftover-cat-s': 1000,
++        'budget-cat-s': 5000,
++        'leftover-cat-o': -500,
++        'budget-cat-o': 1000,
++        'to-budget': 0,
++      },
++    });
++    mockCarryoverForMonth(202609);
++
++    await cleanupTemplate({ month: MONTH });
++
++    expect(budgetedFor('cat-o')).toEqual([
++      expect.objectContaining({ amount: 1500 }),
++    ]);
++  });
++
++  test('does not cover global overspend that rolls over in this month', async () => {
++    setup({
++      categories: [{ id: 'bills', name: 'Bills', cleanup_def: [] }],
++      sheetValues: {
++        'leftover-bills': -300,
++        'budget-bills': 1000,
++        'to-budget': 10000,
++      },
++    });
++    mockCarryoverForMonth(202608);
++
++    await cleanupTemplate({ month: MONTH });
++
++    expect(budgetedFor('bills')).toEqual([]);
++  });
++
++  test('covers global overspend when no carryover is set for that month', async () => {
++    setup({
++      categories: [{ id: 'bills', name: 'Bills', cleanup_def: [] }],
++      sheetValues: {
++        'leftover-bills': -300,
++        'budget-bills': 1000,
++        'to-budget': 10000,
++      },
++    });
++    mockCarryoverForMonth(202609);
++
++    await cleanupTemplate({ month: MONTH });
++
++    expect(budgetedFor('bills')).toEqual([
++      expect.objectContaining({ amount: 1300 }),
++    ]);
++  });
++});
++
+ describe('cleanupTemplate - negative To Budget', () => {
+   beforeEach(() => {
+     vi.clearAllMocks();

@@ -1,0 +1,33 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 51279,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19/files/cron-parser-src-cronfileparser/writer-a-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_89ac8cafe8189ffa",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 70152,
+        "sonarCalls": [],
+        "toolCalls": 8,
+        "outcome": "completed",
+        "finalText": "I added one test group, `variable line end anchor`, to `tests/CronFileParser.test.ts` (12 lines added). The source file is unchanged.\n\n**Mutant caught:** the line-60 regex mutant, where `$` is dropped from `/^([^\\s=]+)\\s*=\\s*(.*)$/`.\n\n**Why it works:** the test uses `FOO=bar<sep>baz`, with `<sep>` set to `\\r`, `\\u2028` and `\\u2029` in turn. `.` does not match those characters.\n- With the `$` in place, the line is not a variable. It falls through to the cron-entry path and lands in `errors`, so the test expects empty `variables`, no expressions and the whole line as the error key.\n- Without the `$`, the mutant wrongly sets `FOO=bar`.\n\n**Checks run:**\n- With the mutant applied, 3 tests failed, one for each separator. I restored the source afterwards and confirmed the regex is back as it was.\n- The full suite, `TZ=UTC npx jest`, passed 5 runs in a row with 2146 of 2146 tests passing.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_89ac8cafe8189ffa\n"
+    }
+  ],
+  "sessionId": "sess_89ac8cafe8189ffa",
+  "costUsdMicros": 70152,
+  "savingsUsdMicros": 244111,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "finalText": "I added one test group, `variable line end anchor`, to `tests/CronFileParser.test.ts` (12 lines added). The source file is unchanged.\n\n**Mutant caught:** the line-60 regex mutant, where `$` is dropped from `/^([^\\s=]+)\\s*=\\s*(.*)$/`.\n\n**Why it works:** the test uses `FOO=bar<sep>baz`, with `<sep>` set to `\\r`, `\\u2028` and `\\u2029` in turn. `.` does not match those characters.\n- With the `$` in place, the line is not a variable. It falls through to the cron-entry path and lands in `errors`, so the test expects empty `variables`, no expressions and the whole line as the error key.\n- Without the `$`, the mutant wrongly sets `FOO=bar`.\n\n**Checks run:**\n- With the mutant applied, 3 tests failed, one for each separator. I restored the source afterwards and confirmed the regex is back as it was.\n- The full suite, `TZ=UTC npx jest`, passed 5 runs in a row with 2146 of 2146 tests passing.",
+  "task": "A",
+  "label": "a-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19/files/cron-parser-src-cronfileparser/writer-a-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19/files/cron-parser-src-cronfileparser/writer-a-1/result.json"
+}

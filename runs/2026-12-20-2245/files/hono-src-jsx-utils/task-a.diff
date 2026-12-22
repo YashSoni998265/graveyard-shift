@@ -1,0 +1,34 @@
+diff --git a/src/jsx/utils.test.ts b/src/jsx/utils.test.ts
+index d8711561..0b5bbad0 100644
+--- a/src/jsx/utils.test.ts
++++ b/src/jsx/utils.test.ts
+@@ -116,6 +116,16 @@ describe('isValidTagName', () => {
+     expect(isValidTagName(name)).toBe(false)
+   })
+ 
++  test.each`
++    name
++    ${'a!b'}
++    ${'a?b'}
++    ${'foo!'}
++    ${'foo?'}
++  `('should return true when "$name" has "!" or "?" after the first character', ({ name }) => {
++    expect(isValidTagName(name)).toBe(true)
++  })
++
+   it('should keep validating names after the valid tag name cache is reset', () => {
+     for (let i = 0; i < 257; i++) {
+       expect(isValidTagName(`custom-${i}`)).toBe(true)
+@@ -295,6 +305,12 @@ describe('styleObjectForEach', () => {
+       expect(fn).not.toBeCalled()
+     })
+ 
++    it('does not re-read the end of a CSS comment as the start of another comment', () => {
++      const fn = vi.fn()
++      styleObjectForEach({ color: 'a/* x */*;*/' }, fn)
++      expect(fn).not.toBeCalled()
++    })
++
+     test.each([
+       ['comment', 'red/*'],
+       ['double-quoted string', '"abc'],

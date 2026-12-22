@@ -1,0 +1,60 @@
+{
+  "source": "sonarqube",
+  "dryRun": false,
+  "repos": [
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "project": "YashSoni998265_cron-parser",
+      "configPath": "targets/cron-parser.yml",
+      "openIssues": 3,
+      "files": 1,
+      "skipped": 0,
+      "openPrsByPeople": 0,
+      "coverageMeasured": true
+    }
+  ],
+  "files": [
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "fileId": "cron-parser-src-fields-cronfield",
+      "file": "src/fields/CronField.ts",
+      "projectPath": "src/fields/CronField.ts",
+      "issues": [
+        {
+          "key": "AaKAKGGvi1fEi6AzsH93",
+          "rule": "typescript:S7737",
+          "component": "YashSoni998265_cron-parser:src/fields/CronField.ts",
+          "message": "Do not use an object literal as default for parameter `options`.",
+          "line": 95,
+          "textRange": {
+            "startLine": 95,
+            "endLine": 95,
+            "startOffset": 53,
+            "endOffset": 78
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 100,
+      "cognitiveComplexity": 24,
+      "risk": 0,
+      "rank": 1,
+      "reason": "Fully covered by tests but cognitive complexity is 24; line 95 uses an object literal as a default parameter, which can cause shared-state surprises, so fixing it is a low-risk cleanup.",
+      "reasonBy": "model"
+    }
+  ],
+  "skipped": [],
+  "waiting": []
+}

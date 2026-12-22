@@ -1,0 +1,101 @@
+{
+  "source": "sonarqube",
+  "dryRun": false,
+  "repos": [
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "project": "YashSoni998265_cron-parser",
+      "configPath": "targets/cron-parser.yml",
+      "openIssues": 3,
+      "files": 1,
+      "skipped": 1,
+      "openPrsByPeople": 0,
+      "coverageMeasured": true
+    }
+  ],
+  "files": [
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "fileId": "cron-parser-src-cronexpressionparser",
+      "file": "src/CronExpressionParser.ts",
+      "projectPath": "src/CronExpressionParser.ts",
+      "issues": [
+        {
+          "key": "AaKAKGHhi1fEi6AzsH-C",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpressionParser.ts",
+          "message": "Prefer `Number.isNaN` over `isNaN`.",
+          "line": 519,
+          "textRange": {
+            "startLine": 519,
+            "endLine": 519,
+            "startOffset": 21,
+            "endOffset": 26
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAKGHhi1fEi6AzsH-D",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpressionParser.ts",
+          "message": "Prefer `Number.isNaN` over `isNaN`.",
+          "line": 519,
+          "textRange": {
+            "startLine": 519,
+            "endLine": 519,
+            "startOffset": 36,
+            "endOffset": 41
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 100,
+      "cognitiveComplexity": 85,
+      "risk": 0,
+      "rank": 1,
+      "reason": "Two global isNaN calls at line 519 can coerce non-numbers unexpectedly; switching to Number.isNaN removes that risk in a file with cognitive complexity 85 and full test coverage.",
+      "reasonBy": "model"
+    }
+  ],
+  "skipped": [
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "key": "AaKAKGGvi1fEi6AzsH93",
+      "file": "src/fields/CronField.ts",
+      "why": "waiting for review in #7 (the crew's own pull request from an earlier run)"
+    }
+  ],
+  "waiting": [
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "prNumber": 7,
+      "branch": "graveyard/cron-parser-src-fields-cronfield",
+      "fileId": "cron-parser-src-fields-cronfield",
+      "file": "src/fields/CronField.ts"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "file": "src/shared/rules.ts",
+  "label": "mutants-b-3",
+  "ranges": [
+    {
+      "startLine": 200,
+      "endLine": 200
+    }
+  ],
+  "counts": {
+    "total": 3,
+    "caught": 2,
+    "notCaught": 1,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "47028ad9db925243",
+      "file": "src/shared/rules.ts",
+      "functionName": "unparse",
+      "mutator": "ConditionalExpression",
+      "original": "item.value && Number.parseFloat(item.value)",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-i5wiRQ/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 200,
+        "column": 16
+      },
+      "end": {
+        "line": 200,
+        "column": 59
+      },
+      "killedBy": [
+        {
+          "id": "235",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "560cbffbcaef2a7d",
+      "file": "src/shared/rules.ts",
+      "functionName": "unparse",
+      "mutator": "ConditionalExpression",
+      "original": "item.value && Number.parseFloat(item.value)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'opening-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 200,
+        "column": 16
+      },
+      "end": {
+        "line": 200,
+        "column": 59
+      },
+      "killedBy": [
+        {
+          "id": "236",
+          "name": "Budgets > a second request for the budget being loaded waits for that load",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "ca2c14e2d143fe57",
+      "file": "src/shared/rules.ts",
+      "functionName": "unparse",
+      "mutator": "LogicalOperator",
+      "original": "item.value && Number.parseFloat(item.value)",
+      "replacement": "item.value || Number.parseFloat(item.value)",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 200,
+        "column": 16
+      },
+      "end": {
+        "line": 200,
+        "column": 59
+      },
+      "killedBy": [],
+      "coveredBy": []
+    }
+  ]
+}

@@ -1,0 +1,543 @@
+{
+  "ranges": [
+    {
+      "startLine": 51,
+      "endLine": 51
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "7e371b6856fd14c7",
+      "file": "src/utils/jwt/jws.ts",
+      "functionName": "pemToBinary",
+      "mutator": "Regex",
+      "original": "/-+(BEGIN|END).*?-+/g",
+      "replacement": "/-+(BEGIN|END).*?-/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid character",
+      "start": {
+        "line": 51,
+        "column": 35
+      },
+      "end": {
+        "line": 51,
+        "column": 56
+      },
+      "killedBy": [
+        {
+          "id": "54",
+          "name": "JWT > RS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "54",
+          "name": "JWT > RS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "56",
+          "name": "JWT > RS384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "58",
+          "name": "JWT > RS512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "60",
+          "name": "JWT > PS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "62",
+          "name": "JWT > PS384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "64",
+          "name": "JWT > PS512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "66",
+          "name": "JWT > ES256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "68",
+          "name": "JWT > ES384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "70",
+          "name": "JWT > ES512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "72",
+          "name": "JWT > EdDSA sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "98",
+          "name": "PEM parsing > should sign & verify with a normal private PEM key",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "99",
+          "name": "PEM parsing > should sign & verify with a single-line private PEM key",
+          "file": "src/utils/jwt/jwt.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "94d36140ee5141c9",
+      "file": "src/utils/jwt/jws.ts",
+      "functionName": "pemToBinary",
+      "mutator": "Regex",
+      "original": "/-+(BEGIN|END).*?-+/g",
+      "replacement": "/-(BEGIN|END).*?-+/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid character",
+      "start": {
+        "line": 51,
+        "column": 35
+      },
+      "end": {
+        "line": 51,
+        "column": 56
+      },
+      "killedBy": [
+        {
+          "id": "54",
+          "name": "JWT > RS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "54",
+          "name": "JWT > RS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "56",
+          "name": "JWT > RS384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "58",
+          "name": "JWT > RS512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "60",
+          "name": "JWT > PS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "62",
+          "name": "JWT > PS384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "64",
+          "name": "JWT > PS512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "66",
+          "name": "JWT > ES256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "68",
+          "name": "JWT > ES384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "70",
+          "name": "JWT > ES512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "72",
+          "name": "JWT > EdDSA sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "98",
+          "name": "PEM parsing > should sign & verify with a normal private PEM key",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "99",
+          "name": "PEM parsing > should sign & verify with a single-line private PEM key",
+          "file": "src/utils/jwt/jwt.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "b665d1b32028e295",
+      "file": "src/utils/jwt/jws.ts",
+      "functionName": "pemToBinary",
+      "mutator": "Regex",
+      "original": "/-+(BEGIN|END).*?-+/g",
+      "replacement": "/-+(BEGIN|END).-+/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid character",
+      "start": {
+        "line": 51,
+        "column": 35
+      },
+      "end": {
+        "line": 51,
+        "column": 56
+      },
+      "killedBy": [
+        {
+          "id": "54",
+          "name": "JWT > RS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "54",
+          "name": "JWT > RS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "56",
+          "name": "JWT > RS384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "58",
+          "name": "JWT > RS512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "60",
+          "name": "JWT > PS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "62",
+          "name": "JWT > PS384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "64",
+          "name": "JWT > PS512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "66",
+          "name": "JWT > ES256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "68",
+          "name": "JWT > ES384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "70",
+          "name": "JWT > ES512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "72",
+          "name": "JWT > EdDSA sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "98",
+          "name": "PEM parsing > should sign & verify with a normal private PEM key",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "99",
+          "name": "PEM parsing > should sign & verify with a single-line private PEM key",
+          "file": "src/utils/jwt/jwt.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "1bf5ed52b74ec050",
+      "file": "src/utils/jwt/jws.ts",
+      "functionName": "pemToBinary",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid character",
+      "start": {
+        "line": 51,
+        "column": 58
+      },
+      "end": {
+        "line": 51,
+        "column": 60
+      },
+      "killedBy": [
+        {
+          "id": "54",
+          "name": "JWT > RS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "54",
+          "name": "JWT > RS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "56",
+          "name": "JWT > RS384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "58",
+          "name": "JWT > RS512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "60",
+          "name": "JWT > PS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "62",
+          "name": "JWT > PS384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "64",
+          "name": "JWT > PS512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "66",
+          "name": "JWT > ES256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "68",
+          "name": "JWT > ES384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "70",
+          "name": "JWT > ES512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "72",
+          "name": "JWT > EdDSA sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "98",
+          "name": "PEM parsing > should sign & verify with a normal private PEM key",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "99",
+          "name": "PEM parsing > should sign & verify with a single-line private PEM key",
+          "file": "src/utils/jwt/jwt.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "b44caa260dcd5c08",
+      "file": "src/utils/jwt/jws.ts",
+      "functionName": "pemToBinary",
+      "mutator": "Regex",
+      "original": "/\\s/g",
+      "replacement": "/\\S/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid keyData",
+      "start": {
+        "line": 51,
+        "column": 70
+      },
+      "end": {
+        "line": 51,
+        "column": 75
+      },
+      "killedBy": [
+        {
+          "id": "54",
+          "name": "JWT > RS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "54",
+          "name": "JWT > RS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "56",
+          "name": "JWT > RS384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "58",
+          "name": "JWT > RS512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "60",
+          "name": "JWT > PS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "62",
+          "name": "JWT > PS384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "64",
+          "name": "JWT > PS512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "66",
+          "name": "JWT > ES256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "68",
+          "name": "JWT > ES384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "70",
+          "name": "JWT > ES512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "72",
+          "name": "JWT > EdDSA sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "98",
+          "name": "PEM parsing > should sign & verify with a normal private PEM key",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "99",
+          "name": "PEM parsing > should sign & verify with a single-line private PEM key",
+          "file": "src/utils/jwt/jwt.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "1bf5ed52b74ec050-2",
+      "file": "src/utils/jwt/jws.ts",
+      "functionName": "pemToBinary",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid character",
+      "start": {
+        "line": 51,
+        "column": 77
+      },
+      "end": {
+        "line": 51,
+        "column": 79
+      },
+      "killedBy": [
+        {
+          "id": "54",
+          "name": "JWT > RS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "54",
+          "name": "JWT > RS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "56",
+          "name": "JWT > RS384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "58",
+          "name": "JWT > RS512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "60",
+          "name": "JWT > PS256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "62",
+          "name": "JWT > PS384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "64",
+          "name": "JWT > PS512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "66",
+          "name": "JWT > ES256 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "68",
+          "name": "JWT > ES384 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "70",
+          "name": "JWT > ES512 sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "72",
+          "name": "JWT > EdDSA sign & verify",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "98",
+          "name": "PEM parsing > should sign & verify with a normal private PEM key",
+          "file": "src/utils/jwt/jwt.test.ts"
+        },
+        {
+          "id": "99",
+          "name": "PEM parsing > should sign & verify with a single-line private PEM key",
+          "file": "src/utils/jwt/jwt.test.ts"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": true,
+  "approved": [],
+  "message": "task B may start on src/utils/jwt/jws.ts: all 6 mutants on line 51 caught"
+}

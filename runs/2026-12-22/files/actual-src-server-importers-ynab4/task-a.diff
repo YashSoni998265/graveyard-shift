@@ -1,0 +1,55 @@
+diff --git a/packages/loot-core/src/server/importers/ynab4.test.ts b/packages/loot-core/src/server/importers/ynab4.test.ts
+index 35c3b1392..653666444 100644
+--- a/packages/loot-core/src/server/importers/ynab4.test.ts
++++ b/packages/loot-core/src/server/importers/ynab4.test.ts
+@@ -1,9 +1,15 @@
++import { zipSync } from 'fflate';
+ import { beforeEach, describe, expect, it, vi } from 'vitest';
+ 
+ import { send } from '#server/main-app';
+ import { makeChild } from '#shared/transactions';
+ 
+-import { doImport, getBudgetNotes, importTransactions } from './ynab4';
++import {
++  doImport,
++  getBudgetNotes,
++  importTransactions,
++  parseFile,
++} from './ynab4';
+ import type { MonthlyBudget, MonthlySubCategoryBudget } from './ynab4-types';
+ import type * as YNAB4 from './ynab4-types';
+ 
+@@ -263,3 +269,33 @@ describe('getBudgetNotes', () => {
+     expect(getBudgetNotes(budget, entityIdMap)).toEqual([]);
+   });
+ });
++
++describe('parseFile', () => {
++  function makeZip(root: string, yfull: unknown): Buffer {
++    const encode = (obj: unknown) =>
++      new TextEncoder().encode(JSON.stringify(obj));
++    const budgetPath = root + 'data1-ABC';
++    return Buffer.from(
++      zipSync(
++        {
++          [root + 'Budget.ymeta']: encode({
++            relativeDataFolderName: 'data1-ABC',
++          }),
++          [budgetPath + '/devices/A.ydevice']: encode({
++            hasFullKnowledge: true,
++            deviceGUID: 'guid-1',
++            shortDeviceId: 'A',
++            knowledge: 'A-5',
++          }),
++          [budgetPath + '/guid-1/Budget.yfull']: encode(yfull),
++        },
++        { mtime: new Date(2024, 0, 1) },
++      ),
++    );
++  }
++
++  it('finds the budget inside a folder with a long .ynab4 name', () => {
++    const buffer = makeZip('My Budget~51938D82.ynab4/', { marker: 'nested' });
++    expect(parseFile(buffer)).toEqual({ marker: 'nested' });
++  });
++});

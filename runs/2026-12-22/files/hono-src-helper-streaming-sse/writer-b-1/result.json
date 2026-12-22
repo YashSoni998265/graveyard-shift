@@ -1,0 +1,85 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 30575,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/hono-src-helper-streaming-sse/writer-b-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_0ae010f37e581a0f",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 98103,
+        "sonarCalls": [
+          {
+            "callId": "toolu_01QqRKn8grQdkD8SSRDCE8qk",
+            "tool": "search_sonar_issues_in_projects",
+            "arguments": {
+              "files": [
+                "YashSoni998265_hono:src/helper/streaming/sse.ts"
+              ],
+              "issueStatuses": [
+                "OPEN"
+              ]
+            },
+            "status": "Success",
+            "isError": false,
+            "resultPreview": "{\"issues\":[{\"key\":\"AaKTD5ELJ7EgO8WEZdLh\",\"rule\":\"typescript:S9383\",\"project\":\"YashSoni998265_hono\",\"component\":\"YashSoni998265_hono:src/helper/streaming/sse.ts\",\"severity\":\"MAJOR\",\"status\":\"OPEN\",\"message\":\"Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.\",\"cleanCodeAttribute\":\"LOGICAL\",\"cleanCodeAttributeCategory\":\"INTENTIONAL\",\"author\":\"(author)\",\"creationDate\":\"2024-04-19T21:04:02+0000\",\"textRange\":{\"startLine\":67,\"endLine\":67}},{\"key\":\"AaK"
+          },
+          {
+            "callId": "toolu_019RHwtqz2jFPzc6nZWocvfH",
+            "tool": "show_rule",
+            "arguments": {
+              "key": "typescript:S9383"
+            },
+            "status": "Success",
+            "isError": false,
+            "resultPreview": "{\"key\":\"typescript:S9383\",\"name\":\"Promises should not be left unhandled\",\"severity\":\"MAJOR\",\"type\":\"BUG\",\"lang\":\"ts\",\"langName\":\"TypeScript\",\"htmlDesc\":\"<h2>Why is this an issue?</h2>\\n<p>A Promise represents the eventual result of an asynchronous operation. When a Promise is created but neither awaited, returned, nor given a\\nrejection handler, it is said to be \\\"floating\\\": nothing in the code observes whether it eventually resolves or rejects.</p>\\n<p>This is a frequent source of bugs:</p>\\n<ul>\\n  <li>If the Promise rejects, nothing in the code reacts to the failure. The rejection escapes "
+          }
+        ],
+        "toolCalls": 6,
+        "outcome": "completed",
+        "finalText": "Both issues are fixed in `src/helper/streaming/sse.ts` by prefixing the call with `void`. That is the explicit-ignore option the rule allows. The vitest run exited 0. The exit status shown was `tail`'s, but the tool reported `confirmed_pass`, and I didn't read the individual test results. The change is 2 lines added and 2 deleted. I did not commit.\n\n- **`AaKTD5ELJ7EgO8WEZdLh` (line 67):** `stream.close()` became `void stream.close()`. `close()` catches its own errors, so it can't reject. The `void` documents that the result is ignored on purpose.\n- **`AaKTD5ELJ7EgO8WEZdLi` (line 98):** `run(stream, cb, onError)` became `void run(stream, cb, onError)`. `streamSSE` is synchronous and has to return the `Response` right away, so the call can't be awaited there. `void` keeps the timing and any error behaviour exactly as before.\n\nI chose `void` over `await` or `.catch` because the other two would change timing or error behaviour. They would also add logic that the existing tests might not cover.\n\nNo tests failed, so none need replacing.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_0ae010f37e581a0f\n"
+    }
+  ],
+  "sessionId": "sess_0ae010f37e581a0f",
+  "costUsdMicros": 98103,
+  "savingsUsdMicros": 220472,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [
+    {
+      "callId": "toolu_01QqRKn8grQdkD8SSRDCE8qk",
+      "tool": "search_sonar_issues_in_projects",
+      "arguments": {
+        "files": [
+          "YashSoni998265_hono:src/helper/streaming/sse.ts"
+        ],
+        "issueStatuses": [
+          "OPEN"
+        ]
+      },
+      "status": "Success",
+      "isError": false,
+      "resultPreview": "{\"issues\":[{\"key\":\"AaKTD5ELJ7EgO8WEZdLh\",\"rule\":\"typescript:S9383\",\"project\":\"YashSoni998265_hono\",\"component\":\"YashSoni998265_hono:src/helper/streaming/sse.ts\",\"severity\":\"MAJOR\",\"status\":\"OPEN\",\"message\":\"Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.\",\"cleanCodeAttribute\":\"LOGICAL\",\"cleanCodeAttributeCategory\":\"INTENTIONAL\",\"author\":\"(author)\",\"creationDate\":\"2024-04-19T21:04:02+0000\",\"textRange\":{\"startLine\":67,\"endLine\":67}},{\"key\":\"AaK"
+    },
+    {
+      "callId": "toolu_019RHwtqz2jFPzc6nZWocvfH",
+      "tool": "show_rule",
+      "arguments": {
+        "key": "typescript:S9383"
+      },
+      "status": "Success",
+      "isError": false,
+      "resultPreview": "{\"key\":\"typescript:S9383\",\"name\":\"Promises should not be left unhandled\",\"severity\":\"MAJOR\",\"type\":\"BUG\",\"lang\":\"ts\",\"langName\":\"TypeScript\",\"htmlDesc\":\"<h2>Why is this an issue?</h2>\\n<p>A Promise represents the eventual result of an asynchronous operation. When a Promise is created but neither awaited, returned, nor given a\\nrejection handler, it is said to be \\\"floating\\\": nothing in the code observes whether it eventually resolves or rejects.</p>\\n<p>This is a frequent source of bugs:</p>\\n<ul>\\n  <li>If the Promise rejects, nothing in the code reacts to the failure. The rejection escapes "
+    }
+  ],
+  "finalText": "Both issues are fixed in `src/helper/streaming/sse.ts` by prefixing the call with `void`. That is the explicit-ignore option the rule allows. The vitest run exited 0. The exit status shown was `tail`'s, but the tool reported `confirmed_pass`, and I didn't read the individual test results. The change is 2 lines added and 2 deleted. I did not commit.\n\n- **`AaKTD5ELJ7EgO8WEZdLh` (line 67):** `stream.close()` became `void stream.close()`. `close()` catches its own errors, so it can't reject. The `void` documents that the result is ignored on purpose.\n- **`AaKTD5ELJ7EgO8WEZdLi` (line 98):** `run(stream, cb, onError)` became `void run(stream, cb, onError)`. `streamSSE` is synchronous and has to return the `Response` right away, so the call can't be awaited there. `void` keeps the timing and any error behaviour exactly as before.\n\nI chose `void` over `await` or `.catch` because the other two would change timing or error behaviour. They would also add logic that the existing tests might not cover.\n\nNo tests failed, so none need replacing.",
+  "task": "B",
+  "label": "b-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/hono-src-helper-streaming-sse/writer-b-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/hono-src-helper-streaming-sse/writer-b-1/result.json"
+}

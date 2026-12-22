@@ -1,0 +1,60 @@
+18:29  night       night started (real night: one pull request per proven file, never merged; github.com/YashSoni998265/cron-parser; only src/CronExpressionParser.ts); thread night-2026-12-19-real-3171d879; a short test run (--only), not a night: it ends when its files are done, with no survey and no 6-hour wait; runs from graveyard-shift de7b0c7 (with uncommitted changes)
+18:29  night       traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env
+18:29  night       preflight: ok — SONARQUBE_TOKEN in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+18:29  night       preflight: ok — ANTHROPIC_API_KEY in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+18:29  night       preflight: ok — gh auth status for YashSoni998265/cron-parser (signed in (gh's own login))
+18:29  night       work folder /Users/yashsoni/.graveyard/work/cron-parser: a fresh clone of github.com/YashSoni998265/cron-parser master, base 57d8074
+18:29  night       preflight: ok — install github.com/YashSoni998265/cron-parser (npm ci) (npm ci done; Stryker installed)
+18:29  night       preflight: ok — tirion mcp test sonarqube (the sonarqube server answered)
+18:29  night       preflight: ok — tirion permissions check mcp --target mcp__sonarqube__show_rule (Allow)
+18:29  scout       src/fields/CronField.ts (github.com/YashSoni998265/cron-parser): waiting for review in #7 (graveyard/cron-parser-src-fields-cronfield, the crew's own pull request from an earlier run): not planned again; watch mode checks it every 15 min
+18:29  scout       github.com/YashSoni998265/cron-parser: --only src/CronExpressionParser.ts: kept its 2 issues, left out 0 other files
+18:29  scout       github.com/YashSoni998265/cron-parser: 3 open issues in SonarQube (YashSoni998265_cron-parser), measures for 16 files, 0 open pull requests by people; 1 file kept (max_prs_per_night 8), 1 issue left out
+18:29  scout       budget: charged $0.000097 for one scout-claude-haiku-5-5 call (488 input, 96 output tokens)
+18:29  scout       github.com/YashSoni998265/cron-parser: claude-haiku-5-5 wrote 1 of 1 reason lines
+18:29  scout       plan: 1 file from 1 repo, 1 issue left out (plan.md)
+18:29  scout       #1 src/CronExpressionParser.ts (YashSoni998265/cron-parser): 2 issues, 100% covered, cognitive complexity 85, risk 0 — Two global isNaN calls at line 519 can coerce non-numbers unexpectedly; switching to Number.isNaN removes that risk in a file with cognitive complexity 85 and full test coverage.
+18:29  scout       left out AaKAKGGvi1fEi6AzsH93 in src/fields/CronField.ts: waiting for review in #7 (the crew's own pull request from an earlier run)
+18:29  night       src/CronExpressionParser.ts: started (2 issues)
+18:29  breaker     mutants-1: src/CronExpressionParser.ts line 519: 15 mutants, 15 caught, 0 not caught, 0 invalid
+18:29  night       task B may start on src/CronExpressionParser.ts: all 15 mutants on line 519 caught
+18:29  writer      task B run b-1: Tirion on src/CronExpressionParser.ts (claude-sonnet-5-5, new session)
+18:30  writer      b-1: SonarQube search_sonar_issues_in_projects files=["YashSoni998265_cron-parser:src/CronExpressionParser.ts"] issueStatuses=["OPEN"] → Success
+18:30  writer      b-1: SonarQube show_rule key="typescript:S7773" → Success
+18:30  writer      task B run b-1: Tirion finished (exit 0), session sess_d982e30b99f64fa6, cost $0.0715, saved $0.2283, 2 SonarQube calls
+18:30  prover      budget: charged $0.002162 for one prover-claude-sonnet-5-5 call (946 input, 27 output tokens)
+18:30  prover      task B: failed — only allowed files changed (task B changed nothing)
+18:30  prover      task B: skipped — full suite passes (not run: the diff guard failed)
+18:30  prover      task B: skipped — every mutant on the changed lines is caught (not run: the diff guard failed)
+18:30  prover      task B: skipped — the SonarQube issues are gone (not run: the diff guard failed)
+18:30  prover      task B on src/CronExpressionParser.ts: FAILED (0 passed, 1 failed, 3 skipped)
+18:30  prover      budget: charged $0.001620 for one prover-claude-sonnet-5-5 call (1200 input, 101 output tokens)
+18:30  prover      the Prover agent (claude-sonnet-5-5) wrote 1 hand-back reason(s) for task B on src/CronExpressionParser.ts: src/CronExpressionParser.ts: the diff guard failed because task B changed nothing. Make the SonarQube fix in this file and resubmit. The full-suite, changed-lines-caught and sonar-issues-gone checks were skipped and will run once there is a diff.
+18:30  writer      task B run b-2: Tirion on src/CronExpressionParser.ts (claude-sonnet-5-5, hand-back, resuming sess_d982e30b99f64fa6)
+18:30  writer      task B run b-2: Tirion finished (exit 0), session sess_d982e30b99f64fa6, cost $0.0159, saved $0.0079, 0 SonarQube calls
+18:30  prover      budget: charged $0.000372 for one prover-claude-sonnet-5-5 call (946 input, 27 output tokens)
+18:30  prover      task B: failed — only allowed files changed (task B changed nothing)
+18:30  prover      task B: skipped — full suite passes (not run: the diff guard failed)
+18:30  prover      task B: skipped — every mutant on the changed lines is caught (not run: the diff guard failed)
+18:30  prover      task B: skipped — the SonarQube issues are gone (not run: the diff guard failed)
+18:30  prover      task B on src/CronExpressionParser.ts: FAILED (0 passed, 1 failed, 3 skipped)
+18:30  prover      budget: charged $0.001024 for one prover-claude-sonnet-5-5 call (1200 input, 90 output tokens)
+18:30  prover      the Prover agent (claude-sonnet-5-5) wrote 1 hand-back reason(s) for task B on src/CronExpressionParser.ts: src/CronExpressionParser.ts: the diff guard failed because task B changed nothing. Make the SonarQube fix in this file and resubmit. The full suite, changed-lines mutant and Sonar checks were skipped and have not run.
+18:30  writer      task B run b-3: Tirion on src/CronExpressionParser.ts (claude-sonnet-5-5, hand-back, resuming sess_d982e30b99f64fa6)
+18:30  writer      task B run b-3: Tirion finished (exit 0), session sess_d982e30b99f64fa6, cost $0.0125, saved $0.0079, 0 SonarQube calls
+18:30  prover      budget: charged $0.000372 for one prover-claude-sonnet-5-5 call (946 input, 27 output tokens)
+18:30  prover      task B: failed — only allowed files changed (task B changed nothing)
+18:30  prover      task B: skipped — full suite passes (not run: the diff guard failed)
+18:30  prover      task B: skipped — every mutant on the changed lines is caught (not run: the diff guard failed)
+18:30  prover      task B: skipped — the SonarQube issues are gone (not run: the diff guard failed)
+18:30  prover      task B on src/CronExpressionParser.ts: FAILED (0 passed, 1 failed, 3 skipped)
+18:30  prover      budget: charged $0.001044 for one prover-claude-sonnet-5-5 call (1200 input, 92 output tokens)
+18:30  prover      the Prover agent (claude-sonnet-5-5) wrote 1 hand-back reason(s) for task B on src/CronExpressionParser.ts: src/CronExpressionParser.ts: the diff guard failed because task B changed nothing. Fix the SonarQube issue in this file, then resubmit. The full suite, changed-lines mutant and Sonar checks were skipped and have not run.
+18:30  night       src/CronExpressionParser.ts: gave_up: task B not proven: src/CronExpressionParser.ts: the diff guard failed because task B changed nothing. Fix the SonarQube issue in this file, then resubmit. The full suite, changed-lines mutant and Sonar checks were skipped and have not run.
+18:30  watch       watch check 1: 0 pull requests from tonight, 1 pull request from earlier runs and 1 base branch upstream (every 15 min, no model calls)
+18:30  watch       #7 (src/fields/CronField.ts) at 70a2e41: PASSED (2 of 2 checks passed; SonarQube gate OK; 0 open issues); 0 comments by people; labelled graveyard:ready
+18:30  watch       github.com/YashSoni998265/cron-parser master upstream: unchanged at 57d8074 since the night began
+18:30  watch       test run (--only): not a night, so it ends now that its files are done: no survey of other files, no watch mode until an end time and no 6-hour wait
+18:30  reporter    1 file: 0 pull requests ready, 0 gate pending, 0 refused, 1 gave up, 0 stopped; no pull requests (the morning report comes in docs/plan.md §5 step 11)
+18:30  reporter    ran 1 min unattended (18:29 to 18:30); active 1 min; longest quiet gap 0 min
+18:30  night       night finished: run workflow_run_cf76a22a-6ed8-4931-8270-47a8c30e1f67 succeeded

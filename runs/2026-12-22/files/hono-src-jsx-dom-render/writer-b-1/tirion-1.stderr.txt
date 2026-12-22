@@ -1,0 +1,7 @@
+tirion: session sess_b0e2d5ee791d66ef
+tirion: waiting up to 3599s for 2 background tasks to report (#4 shell running — shell yielded its task handle after 120000 ms and is still running, #5 shell queued — queued behind task 4 (running 14m 21s), which holds this directory's shell slot); press ctrl+c to stop waiting and finalize the session
+
+warning: --timeout elapsed; cancelling the run and finalizing the session
+warning: session finalization is waiting for 1 background task (#4 shell running — shell yielded its task handle after 120000 ms and is still running); stop has been requested for that work; it has one bounded grace to finish its own teardown before the session closes
+error: interrupted by termination signal (SIGTERM)
+  next: continue it in the session with `tirion --resume sess_b0e2d5ee791d66ef`

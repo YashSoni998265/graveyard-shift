@@ -1,0 +1,2624 @@
+{
+  "file": "src/shared/schedules.ts",
+  "label": "mutants-1-widened",
+  "ranges": [
+    {
+      "startLine": 126,
+      "endLine": 127
+    },
+    {
+      "startLine": 550,
+      "endLine": 589
+    }
+  ],
+  "counts": {
+    "total": 33,
+    "caught": 30,
+    "notCaught": 3,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "15af48ea5c5f7970",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getScheduleOccurrenceMatchStartDate.<anonymous>",
+      "mutator": "ArrowFunction",
+      "original": "(latest, day) =>\n          day > latest ? day : latest",
+      "replacement": "() => undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '2024-03-08' to be '2024-03-10' // Object.is equality",
+      "start": {
+        "line": 126,
+        "column": 53
+      },
+      "end": {
+        "line": 127,
+        "column": 38
+      },
+      "killedBy": [
+        {
+          "id": "90",
+          "name": "schedules > getScheduleOccurrenceMatchStartDate > clamps the lookback so a daily isapprox schedule does not hide due/missed occurrences",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "90",
+          "name": "schedules > getScheduleOccurrenceMatchStartDate > clamps the lookback so a daily isapprox schedule does not hide due/missed occurrences",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "92",
+          "name": "schedules > getScheduleOccurrenceMatchStartDate > clamps the lookback for an every-2-days isapprox schedule",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "93",
+          "name": "schedules > getScheduleOccurrenceMatchStartDate > accounts for skipWeekend when clamping the lookback",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "976aa3420a5800e6",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getScheduleOccurrenceMatchStartDate.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "day > latest",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 127,
+        "column": 11
+      },
+      "end": {
+        "line": 127,
+        "column": 23
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "90",
+          "name": "schedules > getScheduleOccurrenceMatchStartDate > clamps the lookback so a daily isapprox schedule does not hide due/missed occurrences",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "93",
+          "name": "schedules > getScheduleOccurrenceMatchStartDate > accounts for skipWeekend when clamping the lookback",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "62f86f863400a2dd",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getScheduleOccurrenceMatchStartDate.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "day > latest",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '2024-03-09' to be '2024-03-10' // Object.is equality",
+      "start": {
+        "line": 127,
+        "column": 11
+      },
+      "end": {
+        "line": 127,
+        "column": 23
+      },
+      "killedBy": [
+        {
+          "id": "90",
+          "name": "schedules > getScheduleOccurrenceMatchStartDate > clamps the lookback so a daily isapprox schedule does not hide due/missed occurrences",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "90",
+          "name": "schedules > getScheduleOccurrenceMatchStartDate > clamps the lookback so a daily isapprox schedule does not hide due/missed occurrences",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "93",
+          "name": "schedules > getScheduleOccurrenceMatchStartDate > accounts for skipWeekend when clamping the lookback",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e1272f4064fe930e",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getScheduleOccurrenceMatchStartDate.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "day > latest",
+      "replacement": "day <= latest",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '2024-03-09' to be '2024-03-10' // Object.is equality",
+      "start": {
+        "line": 127,
+        "column": 11
+      },
+      "end": {
+        "line": 127,
+        "column": 23
+      },
+      "killedBy": [
+        {
+          "id": "90",
+          "name": "schedules > getScheduleOccurrenceMatchStartDate > clamps the lookback so a daily isapprox schedule does not hide due/missed occurrences",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "90",
+          "name": "schedules > getScheduleOccurrenceMatchStartDate > clamps the lookback so a daily isapprox schedule does not hide due/missed occurrences",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "93",
+          "name": "schedules > getScheduleOccurrenceMatchStartDate > accounts for skipWeekend when clamping the lookback",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e7e39f3b3e23ea00",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getScheduleOccurrenceMatchStartDate.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "day > latest",
+      "replacement": "day >= latest",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 127,
+        "column": 11
+      },
+      "end": {
+        "line": 127,
+        "column": 23
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "90",
+          "name": "schedules > getScheduleOccurrenceMatchStartDate > clamps the lookback so a daily isapprox schedule does not hide due/missed occurrences",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "93",
+          "name": "schedules > getScheduleOccurrenceMatchStartDate > accounts for skipWeekend when clamping the lookback",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "52ff11fcc5c0aa0d",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "BlockStatement",
+      "original": "{\n  const month = monthUtils.getMonth(today);\n\n  switch (upcomingLength) {\n    case 'currentMonth': {\n      const day = monthUtils.getDay(today);\n      const end = monthUtils.getDay(monthUtils.getMonthEnd(today));\n      return end - day;\n    }\n    case 'oneMonth': {\n      return monthUtils.differenceInCalendarDays(\n        monthUtils.nextMonth(month),\n        month,\n      );\n    }\n    default:\n      if (upcomingLength.includes('-')) {\n        const [num, unit] = upcomingLength.split('-');\n        const value = Math.max(1, parseInt(num, 10));\n        switch (unit) {\n          case 'day':\n            return value;\n          case 'week':\n            return value * 7;\n          case 'month':\n            const future = monthUtils.addMonths(today, value);\n            return monthUtils.differenceInCalendarDays(future, month) + 1;\n          case 'year':\n            const futureYear = monthUtils.addMonths(today, value * 12);\n            return monthUtils.differenceInCalendarDays(futureYear, month) + 1;\n          default:\n            return 7;\n        }\n      }\n      return parseInt(upcomingLength, 10);\n  }\n}",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Failed to advance schedule id3",
+      "start": {
+        "line": 553,
+        "column": 11
+      },
+      "end": {
+        "line": 589,
+        "column": 2
+      },
+      "killedBy": [
+        {
+          "id": "36",
+          "name": "schedule app > methods > auto-posts every missed recurring occurrence while catching up",
+          "file": "src/server/schedules/app.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "36",
+          "name": "schedule app > methods > auto-posts every missed recurring occurrence while catching up",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "37",
+          "name": "schedule app > methods > continues auto-post catch-up after an already paid occurrence",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "38",
+          "name": "schedule app > methods > catches up an auto-post schedule moved `before` a weekend occurrence",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "39",
+          "name": "schedule app > methods > completes one-time auto-post schedules that are already paid",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "40",
+          "name": "schedule app > methods > auto-posts one-time schedules that are due",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "41",
+          "name": "schedule app > methods > keeps a schedule posted today paid for the rest of the day",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "42",
+          "name": "schedule app > methods > keeps a `set amount` action in sync when the amount is edited",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "schedule app > methods > advances a recurring schedule without an account when paid",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "45",
+          "name": "schedule app > schedule advancement failures > isolates a missing rule and retries unexpected errors without duplicates (auto-post: true)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "46",
+          "name": "schedule app > schedule advancement failures > isolates a corrupt rule and retries unexpected errors without duplicates (auto-post: false)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "schedule app > schedule advancement failures > does not retry its own clock-drift error",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "53",
+          "name": "schedules > getStatus > returns completed if completed",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "54",
+          "name": "schedules > getStatus > returns paid if has transactions",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "55",
+          "name": "schedules > getStatus > returns due if today",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "56",
+          "name": "schedules > getStatus > returns upcoming if within upcoming range %n",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "57",
+          "name": "schedules > getStatus > returns missed if past",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "58",
+          "name": "schedules > getStatus > returns scheduled if not due, upcoming, or missed",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "59",
+          "name": "schedules > getUpcomingDays > value of 1 on returns 1 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "60",
+          "name": "schedules > getUpcomingDays > value of 7 on returns 7 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "61",
+          "name": "schedules > getUpcomingDays > value of 14 on returns 14 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "62",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 31 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "63",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 30 days on 2017-04-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "64",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 30 days on 2017-04-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "65",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 28 days on 2017-02-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "66",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 29 days on 2020-02-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "67",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 30 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "68",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 27 days on 2017-02-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "69",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 20 days on 2017-02-08",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "70",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 28 days on 2020-02-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "71",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=false for past dates of a missed recurring schedule",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=true for future dates that differ from next_date",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "80",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=false for next_date when not paid",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "81",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > shifts next_date and forces upcoming for paid schedules",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "82",
+          "name": "schedules > computeSchedulePreviewTransactions > does not crash when a recurring schedule has an end date in the past",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "70206e71c1a53787",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "ConditionalExpression",
+      "original": "case 'currentMonth': {\n      const day = monthUtils.getDay(today);\n      const end = monthUtils.getDay(monthUtils.getMonthEnd(today));\n      return end - day;\n    }",
+      "replacement": "case 'currentMonth':",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 31 to deeply equal 30",
+      "start": {
+        "line": 557,
+        "column": 5
+      },
+      "end": {
+        "line": 561,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "67",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 30 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "67",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 30 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "68",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 27 days on 2017-02-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "69",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 20 days on 2017-02-08",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "70",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 28 days on 2020-02-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "09b53363cf2504fc",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "StringLiteral",
+      "original": "'currentMonth'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected NaN to deeply equal 30",
+      "start": {
+        "line": 557,
+        "column": 10
+      },
+      "end": {
+        "line": 557,
+        "column": 24
+      },
+      "killedBy": [
+        {
+          "id": "67",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 30 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "36",
+          "name": "schedule app > methods > auto-posts every missed recurring occurrence while catching up",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "37",
+          "name": "schedule app > methods > continues auto-post catch-up after an already paid occurrence",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "38",
+          "name": "schedule app > methods > catches up an auto-post schedule moved `before` a weekend occurrence",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "39",
+          "name": "schedule app > methods > completes one-time auto-post schedules that are already paid",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "40",
+          "name": "schedule app > methods > auto-posts one-time schedules that are due",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "41",
+          "name": "schedule app > methods > keeps a schedule posted today paid for the rest of the day",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "42",
+          "name": "schedule app > methods > keeps a `set amount` action in sync when the amount is edited",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "schedule app > methods > advances a recurring schedule without an account when paid",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "45",
+          "name": "schedule app > schedule advancement failures > isolates a missing rule and retries unexpected errors without duplicates (auto-post: true)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "46",
+          "name": "schedule app > schedule advancement failures > isolates a corrupt rule and retries unexpected errors without duplicates (auto-post: false)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "schedule app > schedule advancement failures > does not retry its own clock-drift error",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "53",
+          "name": "schedules > getStatus > returns completed if completed",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "54",
+          "name": "schedules > getStatus > returns paid if has transactions",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "55",
+          "name": "schedules > getStatus > returns due if today",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "56",
+          "name": "schedules > getStatus > returns upcoming if within upcoming range %n",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "57",
+          "name": "schedules > getStatus > returns missed if past",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "58",
+          "name": "schedules > getStatus > returns scheduled if not due, upcoming, or missed",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "59",
+          "name": "schedules > getUpcomingDays > value of 1 on returns 1 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "60",
+          "name": "schedules > getUpcomingDays > value of 7 on returns 7 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "61",
+          "name": "schedules > getUpcomingDays > value of 14 on returns 14 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "62",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 31 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "63",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 30 days on 2017-04-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "64",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 30 days on 2017-04-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "65",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 28 days on 2017-02-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "66",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 29 days on 2020-02-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "67",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 30 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "68",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 27 days on 2017-02-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "69",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 20 days on 2017-02-08",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "70",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 28 days on 2020-02-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "71",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=false for past dates of a missed recurring schedule",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=true for future dates that differ from next_date",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "80",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=false for next_date when not paid",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "81",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > shifts next_date and forces upcoming for paid schedules",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "82",
+          "name": "schedules > computeSchedulePreviewTransactions > does not crash when a recurring schedule has an end date in the past",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a7548903c0fe8b21",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "BlockStatement",
+      "original": "{\n      const day = monthUtils.getDay(today);\n      const end = monthUtils.getDay(monthUtils.getMonthEnd(today));\n      return end - day;\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 31 to deeply equal 30",
+      "start": {
+        "line": 557,
+        "column": 26
+      },
+      "end": {
+        "line": 561,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "67",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 30 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "67",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 30 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "68",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 27 days on 2017-02-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "69",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 20 days on 2017-02-08",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "70",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 28 days on 2020-02-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "bc6b5828227d6518",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "ArithmeticOperator",
+      "original": "end - day",
+      "replacement": "end + day",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 32 to deeply equal 30",
+      "start": {
+        "line": 560,
+        "column": 14
+      },
+      "end": {
+        "line": 560,
+        "column": 23
+      },
+      "killedBy": [
+        {
+          "id": "67",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 30 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "67",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 30 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "68",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 27 days on 2017-02-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "69",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 20 days on 2017-02-08",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "70",
+          "name": "schedules > getUpcomingDays > value of currentMonth on returns 28 days on 2020-02-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "038062764b4e6b5b",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "ConditionalExpression",
+      "original": "case 'oneMonth': {\n      return monthUtils.differenceInCalendarDays(\n        monthUtils.nextMonth(month),\n        month,\n      );\n    }",
+      "replacement": "case 'oneMonth':",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected NaN to deeply equal 31",
+      "start": {
+        "line": 562,
+        "column": 5
+      },
+      "end": {
+        "line": 567,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "62",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 31 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "62",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 31 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "63",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 30 days on 2017-04-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "64",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 30 days on 2017-04-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "65",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 28 days on 2017-02-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "66",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 29 days on 2020-02-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d52d7d15b5061ae7",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "StringLiteral",
+      "original": "'oneMonth'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected NaN to deeply equal 31",
+      "start": {
+        "line": 562,
+        "column": 10
+      },
+      "end": {
+        "line": 562,
+        "column": 20
+      },
+      "killedBy": [
+        {
+          "id": "62",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 31 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "36",
+          "name": "schedule app > methods > auto-posts every missed recurring occurrence while catching up",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "37",
+          "name": "schedule app > methods > continues auto-post catch-up after an already paid occurrence",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "38",
+          "name": "schedule app > methods > catches up an auto-post schedule moved `before` a weekend occurrence",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "39",
+          "name": "schedule app > methods > completes one-time auto-post schedules that are already paid",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "40",
+          "name": "schedule app > methods > auto-posts one-time schedules that are due",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "41",
+          "name": "schedule app > methods > keeps a schedule posted today paid for the rest of the day",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "42",
+          "name": "schedule app > methods > keeps a `set amount` action in sync when the amount is edited",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "schedule app > methods > advances a recurring schedule without an account when paid",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "45",
+          "name": "schedule app > schedule advancement failures > isolates a missing rule and retries unexpected errors without duplicates (auto-post: true)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "46",
+          "name": "schedule app > schedule advancement failures > isolates a corrupt rule and retries unexpected errors without duplicates (auto-post: false)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "schedule app > schedule advancement failures > does not retry its own clock-drift error",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "53",
+          "name": "schedules > getStatus > returns completed if completed",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "54",
+          "name": "schedules > getStatus > returns paid if has transactions",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "55",
+          "name": "schedules > getStatus > returns due if today",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "56",
+          "name": "schedules > getStatus > returns upcoming if within upcoming range %n",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "57",
+          "name": "schedules > getStatus > returns missed if past",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "58",
+          "name": "schedules > getStatus > returns scheduled if not due, upcoming, or missed",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "59",
+          "name": "schedules > getUpcomingDays > value of 1 on returns 1 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "60",
+          "name": "schedules > getUpcomingDays > value of 7 on returns 7 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "61",
+          "name": "schedules > getUpcomingDays > value of 14 on returns 14 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "62",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 31 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "63",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 30 days on 2017-04-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "64",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 30 days on 2017-04-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "65",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 28 days on 2017-02-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "66",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 29 days on 2020-02-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "71",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=false for past dates of a missed recurring schedule",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=true for future dates that differ from next_date",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "80",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=false for next_date when not paid",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "81",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > shifts next_date and forces upcoming for paid schedules",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "82",
+          "name": "schedules > computeSchedulePreviewTransactions > does not crash when a recurring schedule has an end date in the past",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "0462440bb904af95",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "BlockStatement",
+      "original": "{\n      return monthUtils.differenceInCalendarDays(\n        monthUtils.nextMonth(month),\n        month,\n      );\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected NaN to deeply equal 31",
+      "start": {
+        "line": 562,
+        "column": 22
+      },
+      "end": {
+        "line": 567,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "62",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 31 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "62",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 31 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "63",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 30 days on 2017-04-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "64",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 30 days on 2017-04-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "65",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 28 days on 2017-02-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "66",
+          "name": "schedules > getUpcomingDays > value of oneMonth on returns 29 days on 2020-02-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "c7933c7f11117c53",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "ConditionalExpression",
+      "original": "default:\n      if (upcomingLength.includes('-')) {\n        const [num, unit] = upcomingLength.split('-');\n        const value = Math.max(1, parseInt(num, 10));\n        switch (unit) {\n          case 'day':\n            return value;\n          case 'week':\n            return value * 7;\n          case 'month':\n            const future = monthUtils.addMonths(today, value);\n            return monthUtils.differenceInCalendarDays(future, month) + 1;\n          case 'year':\n            const futureYear = monthUtils.addMonths(today, value * 12);\n            return monthUtils.differenceInCalendarDays(futureYear, month) + 1;\n          default:\n            return 7;\n        }\n      }\n      return parseInt(upcomingLength, 10);",
+      "replacement": "default:",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid time value",
+      "start": {
+        "line": 568,
+        "column": 5
+      },
+      "end": {
+        "line": 587,
+        "column": 43
+      },
+      "killedBy": [
+        {
+          "id": "56",
+          "name": "schedules > getStatus > returns upcoming if within upcoming range %n",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "36",
+          "name": "schedule app > methods > auto-posts every missed recurring occurrence while catching up",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "37",
+          "name": "schedule app > methods > continues auto-post catch-up after an already paid occurrence",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "38",
+          "name": "schedule app > methods > catches up an auto-post schedule moved `before` a weekend occurrence",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "39",
+          "name": "schedule app > methods > completes one-time auto-post schedules that are already paid",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "40",
+          "name": "schedule app > methods > auto-posts one-time schedules that are due",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "41",
+          "name": "schedule app > methods > keeps a schedule posted today paid for the rest of the day",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "42",
+          "name": "schedule app > methods > keeps a `set amount` action in sync when the amount is edited",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "schedule app > methods > advances a recurring schedule without an account when paid",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "45",
+          "name": "schedule app > schedule advancement failures > isolates a missing rule and retries unexpected errors without duplicates (auto-post: true)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "46",
+          "name": "schedule app > schedule advancement failures > isolates a corrupt rule and retries unexpected errors without duplicates (auto-post: false)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "schedule app > schedule advancement failures > does not retry its own clock-drift error",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "53",
+          "name": "schedules > getStatus > returns completed if completed",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "54",
+          "name": "schedules > getStatus > returns paid if has transactions",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "55",
+          "name": "schedules > getStatus > returns due if today",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "56",
+          "name": "schedules > getStatus > returns upcoming if within upcoming range %n",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "57",
+          "name": "schedules > getStatus > returns missed if past",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "58",
+          "name": "schedules > getStatus > returns scheduled if not due, upcoming, or missed",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "59",
+          "name": "schedules > getUpcomingDays > value of 1 on returns 1 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "60",
+          "name": "schedules > getUpcomingDays > value of 7 on returns 7 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "61",
+          "name": "schedules > getUpcomingDays > value of 14 on returns 14 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "71",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=false for past dates of a missed recurring schedule",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=true for future dates that differ from next_date",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "80",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=false for next_date when not paid",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "81",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > shifts next_date and forces upcoming for paid schedules",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "82",
+          "name": "schedules > computeSchedulePreviewTransactions > does not crash when a recurring schedule has an end date in the past",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "0509b3f893cf04eb",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "ConditionalExpression",
+      "original": "upcomingLength.includes('-')",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 5 to deeply equal 35",
+      "start": {
+        "line": 569,
+        "column": 11
+      },
+      "end": {
+        "line": 569,
+        "column": 39
+      },
+      "killedBy": [
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "36",
+          "name": "schedule app > methods > auto-posts every missed recurring occurrence while catching up",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "37",
+          "name": "schedule app > methods > continues auto-post catch-up after an already paid occurrence",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "38",
+          "name": "schedule app > methods > catches up an auto-post schedule moved `before` a weekend occurrence",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "39",
+          "name": "schedule app > methods > completes one-time auto-post schedules that are already paid",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "40",
+          "name": "schedule app > methods > auto-posts one-time schedules that are due",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "41",
+          "name": "schedule app > methods > keeps a schedule posted today paid for the rest of the day",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "42",
+          "name": "schedule app > methods > keeps a `set amount` action in sync when the amount is edited",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "schedule app > methods > advances a recurring schedule without an account when paid",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "45",
+          "name": "schedule app > schedule advancement failures > isolates a missing rule and retries unexpected errors without duplicates (auto-post: true)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "46",
+          "name": "schedule app > schedule advancement failures > isolates a corrupt rule and retries unexpected errors without duplicates (auto-post: false)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "schedule app > schedule advancement failures > does not retry its own clock-drift error",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "53",
+          "name": "schedules > getStatus > returns completed if completed",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "54",
+          "name": "schedules > getStatus > returns paid if has transactions",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "55",
+          "name": "schedules > getStatus > returns due if today",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "56",
+          "name": "schedules > getStatus > returns upcoming if within upcoming range %n",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "57",
+          "name": "schedules > getStatus > returns missed if past",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "58",
+          "name": "schedules > getStatus > returns scheduled if not due, upcoming, or missed",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "59",
+          "name": "schedules > getUpcomingDays > value of 1 on returns 1 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "60",
+          "name": "schedules > getUpcomingDays > value of 7 on returns 7 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "61",
+          "name": "schedules > getUpcomingDays > value of 14 on returns 14 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "71",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=false for past dates of a missed recurring schedule",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=true for future dates that differ from next_date",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "80",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=false for next_date when not paid",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "81",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > shifts next_date and forces upcoming for paid schedules",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "82",
+          "name": "schedules > computeSchedulePreviewTransactions > does not crash when a recurring schedule has an end date in the past",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "596bfa9c5d85ac74",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "ConditionalExpression",
+      "original": "upcomingLength.includes('-')",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'upcoming' to be 'scheduled' // Object.is equality",
+      "start": {
+        "line": 569,
+        "column": 11
+      },
+      "end": {
+        "line": 569,
+        "column": 39
+      },
+      "killedBy": [
+        {
+          "id": "56",
+          "name": "schedules > getStatus > returns upcoming if within upcoming range %n",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "36",
+          "name": "schedule app > methods > auto-posts every missed recurring occurrence while catching up",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "37",
+          "name": "schedule app > methods > continues auto-post catch-up after an already paid occurrence",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "38",
+          "name": "schedule app > methods > catches up an auto-post schedule moved `before` a weekend occurrence",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "39",
+          "name": "schedule app > methods > completes one-time auto-post schedules that are already paid",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "40",
+          "name": "schedule app > methods > auto-posts one-time schedules that are due",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "41",
+          "name": "schedule app > methods > keeps a schedule posted today paid for the rest of the day",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "42",
+          "name": "schedule app > methods > keeps a `set amount` action in sync when the amount is edited",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "schedule app > methods > advances a recurring schedule without an account when paid",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "45",
+          "name": "schedule app > schedule advancement failures > isolates a missing rule and retries unexpected errors without duplicates (auto-post: true)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "46",
+          "name": "schedule app > schedule advancement failures > isolates a corrupt rule and retries unexpected errors without duplicates (auto-post: false)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "schedule app > schedule advancement failures > does not retry its own clock-drift error",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "53",
+          "name": "schedules > getStatus > returns completed if completed",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "54",
+          "name": "schedules > getStatus > returns paid if has transactions",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "55",
+          "name": "schedules > getStatus > returns due if today",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "56",
+          "name": "schedules > getStatus > returns upcoming if within upcoming range %n",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "57",
+          "name": "schedules > getStatus > returns missed if past",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "58",
+          "name": "schedules > getStatus > returns scheduled if not due, upcoming, or missed",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "59",
+          "name": "schedules > getUpcomingDays > value of 1 on returns 1 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "60",
+          "name": "schedules > getUpcomingDays > value of 7 on returns 7 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "61",
+          "name": "schedules > getUpcomingDays > value of 14 on returns 14 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "71",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=false for past dates of a missed recurring schedule",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=true for future dates that differ from next_date",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "80",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=false for next_date when not paid",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "81",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > shifts next_date and forces upcoming for paid schedules",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "82",
+          "name": "schedules > computeSchedulePreviewTransactions > does not crash when a recurring schedule has an end date in the past",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "bdd96d951146b29d",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "StringLiteral",
+      "original": "'-'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'upcoming' to be 'scheduled' // Object.is equality",
+      "start": {
+        "line": 569,
+        "column": 35
+      },
+      "end": {
+        "line": 569,
+        "column": 38
+      },
+      "killedBy": [
+        {
+          "id": "56",
+          "name": "schedules > getStatus > returns upcoming if within upcoming range %n",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "36",
+          "name": "schedule app > methods > auto-posts every missed recurring occurrence while catching up",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "37",
+          "name": "schedule app > methods > continues auto-post catch-up after an already paid occurrence",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "38",
+          "name": "schedule app > methods > catches up an auto-post schedule moved `before` a weekend occurrence",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "39",
+          "name": "schedule app > methods > completes one-time auto-post schedules that are already paid",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "40",
+          "name": "schedule app > methods > auto-posts one-time schedules that are due",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "41",
+          "name": "schedule app > methods > keeps a schedule posted today paid for the rest of the day",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "42",
+          "name": "schedule app > methods > keeps a `set amount` action in sync when the amount is edited",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "schedule app > methods > advances a recurring schedule without an account when paid",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "45",
+          "name": "schedule app > schedule advancement failures > isolates a missing rule and retries unexpected errors without duplicates (auto-post: true)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "46",
+          "name": "schedule app > schedule advancement failures > isolates a corrupt rule and retries unexpected errors without duplicates (auto-post: false)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "schedule app > schedule advancement failures > does not retry its own clock-drift error",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "53",
+          "name": "schedules > getStatus > returns completed if completed",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "54",
+          "name": "schedules > getStatus > returns paid if has transactions",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "55",
+          "name": "schedules > getStatus > returns due if today",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "56",
+          "name": "schedules > getStatus > returns upcoming if within upcoming range %n",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "57",
+          "name": "schedules > getStatus > returns missed if past",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "58",
+          "name": "schedules > getStatus > returns scheduled if not due, upcoming, or missed",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "59",
+          "name": "schedules > getUpcomingDays > value of 1 on returns 1 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "60",
+          "name": "schedules > getUpcomingDays > value of 7 on returns 7 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "61",
+          "name": "schedules > getUpcomingDays > value of 14 on returns 14 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "71",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=false for past dates of a missed recurring schedule",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=true for future dates that differ from next_date",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "80",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > sets forceUpcoming=false for next_date when not paid",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "81",
+          "name": "schedules > computeSchedulePreviewTransactions > forceUpcoming flag > shifts next_date and forces upcoming for paid schedules",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "82",
+          "name": "schedules > computeSchedulePreviewTransactions > does not crash when a recurring schedule has an end date in the past",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4a6eb3efcde3ba41",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "BlockStatement",
+      "original": "{\n        const [num, unit] = upcomingLength.split('-');\n        const value = Math.max(1, parseInt(num, 10));\n        switch (unit) {\n          case 'day':\n            return value;\n          case 'week':\n            return value * 7;\n          case 'month':\n            const future = monthUtils.addMonths(today, value);\n            return monthUtils.differenceInCalendarDays(future, month) + 1;\n          case 'year':\n            const futureYear = monthUtils.addMonths(today, value * 12);\n            return monthUtils.differenceInCalendarDays(futureYear, month) + 1;\n          default:\n            return 7;\n        }\n      }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 5 to deeply equal 35",
+      "start": {
+        "line": 569,
+        "column": 41
+      },
+      "end": {
+        "line": 586,
+        "column": 8
+      },
+      "killedBy": [
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "71",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "bdd96d951146b29d-2",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "StringLiteral",
+      "original": "'-'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 7 to deeply equal 2",
+      "start": {
+        "line": 570,
+        "column": 50
+      },
+      "end": {
+        "line": 570,
+        "column": 53
+      },
+      "killedBy": [
+        {
+          "id": "71",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "71",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "df6f32d0880f1350",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "MethodExpression",
+      "original": "Math.max(1, parseInt(num, 10))",
+      "replacement": "Math.min(1, parseInt(num, 10))",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1 to deeply equal 2",
+      "start": {
+        "line": 571,
+        "column": 23
+      },
+      "end": {
+        "line": 571,
+        "column": 53
+      },
+      "killedBy": [
+        {
+          "id": "71",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "71",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "1a06c8d81cef6655",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "ConditionalExpression",
+      "original": "case 'day':\n            return value;",
+      "replacement": "case 'day':",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 14 to deeply equal 2",
+      "start": {
+        "line": 573,
+        "column": 11
+      },
+      "end": {
+        "line": 574,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "71",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "71",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "96dd04ae64cc4cbb",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "StringLiteral",
+      "original": "'day'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 7 to deeply equal 2",
+      "start": {
+        "line": 573,
+        "column": 16
+      },
+      "end": {
+        "line": 573,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "71",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "71",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "f8c57409a4a362d0",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "ConditionalExpression",
+      "original": "case 'week':\n            return value * 7;",
+      "replacement": "case 'week':",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 152 to deeply equal 35",
+      "start": {
+        "line": 575,
+        "column": 11
+      },
+      "end": {
+        "line": 576,
+        "column": 30
+      },
+      "killedBy": [
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "60fe019249276dec",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "StringLiteral",
+      "original": "'week'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 7 to deeply equal 35",
+      "start": {
+        "line": 575,
+        "column": 16
+      },
+      "end": {
+        "line": 575,
+        "column": 22
+      },
+      "killedBy": [
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "1c162eb6756be77a",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "ArithmeticOperator",
+      "original": "value * 7",
+      "replacement": "value / 7",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 0.7142857142857143 to deeply equal 35",
+      "start": {
+        "line": 576,
+        "column": 20
+      },
+      "end": {
+        "line": 576,
+        "column": 29
+      },
+      "killedBy": [
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "72",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "84ad0712048f8dd4",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "ConditionalExpression",
+      "original": "case 'month':\n            const future = monthUtils.addMonths(today, value);\n            return monthUtils.differenceInCalendarDays(future, month) + 1;",
+      "replacement": "case 'month':",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1096 to deeply equal 91",
+      "start": {
+        "line": 577,
+        "column": 11
+      },
+      "end": {
+        "line": 579,
+        "column": 75
+      },
+      "killedBy": [
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "2215030be4d1c5d7",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "StringLiteral",
+      "original": "'month'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 7 to deeply equal 91",
+      "start": {
+        "line": 577,
+        "column": 16
+      },
+      "end": {
+        "line": 577,
+        "column": 23
+      },
+      "killedBy": [
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "8dd4b6ab23b7dc28",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "ArithmeticOperator",
+      "original": "monthUtils.differenceInCalendarDays(future, month) + 1",
+      "replacement": "monthUtils.differenceInCalendarDays(future, month) - 1",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 89 to deeply equal 91",
+      "start": {
+        "line": 579,
+        "column": 20
+      },
+      "end": {
+        "line": 579,
+        "column": 74
+      },
+      "killedBy": [
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "73",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "fe2e50a4bf7788b3",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "ConditionalExpression",
+      "original": "case 'year':\n            const futureYear = monthUtils.addMonths(today, value * 12);\n            return monthUtils.differenceInCalendarDays(futureYear, month) + 1;",
+      "replacement": "case 'year':",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 7 to deeply equal 1462",
+      "start": {
+        "line": 580,
+        "column": 11
+      },
+      "end": {
+        "line": 582,
+        "column": 79
+      },
+      "killedBy": [
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a803173621151c22",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "StringLiteral",
+      "original": "'year'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 7 to deeply equal 1462",
+      "start": {
+        "line": 580,
+        "column": 16
+      },
+      "end": {
+        "line": 580,
+        "column": 22
+      },
+      "killedBy": [
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "00241c1228887572",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "ArithmeticOperator",
+      "original": "value * 12",
+      "replacement": "value / 12",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1 to deeply equal 1462",
+      "start": {
+        "line": 581,
+        "column": 60
+      },
+      "end": {
+        "line": 581,
+        "column": 70
+      },
+      "killedBy": [
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "17fcad5c42527d86",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "ArithmeticOperator",
+      "original": "monthUtils.differenceInCalendarDays(futureYear, month) + 1",
+      "replacement": "monthUtils.differenceInCalendarDays(futureYear, month) - 1",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1460 to deeply equal 1462",
+      "start": {
+        "line": 582,
+        "column": 20
+      },
+      "end": {
+        "line": 582,
+        "column": 78
+      },
+      "killedBy": [
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "74",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "2bc3e98d0d015994",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "ConditionalExpression",
+      "original": "default:\n            return 7;",
+      "replacement": "default:",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 583,
+        "column": 11
+      },
+      "end": {
+        "line": 584,
+        "column": 22
+      },
+      "killedBy": [],
+      "coveredBy": []
+    }
+  ]
+}

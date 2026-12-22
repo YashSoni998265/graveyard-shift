@@ -1,0 +1,17 @@
+{
+  "file": "src/shared/transactions.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 253,
+      "endLine": 253
+    }
+  ],
+  "counts": {
+    "total": 0,
+    "caught": 0,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": []
+}

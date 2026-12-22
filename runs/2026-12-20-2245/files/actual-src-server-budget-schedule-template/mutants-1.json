@@ -1,0 +1,17 @@
+{
+  "file": "src/server/budget/schedule-template.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 415,
+      "endLine": 415
+    }
+  ],
+  "counts": {
+    "total": 0,
+    "caught": 0,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": []
+}

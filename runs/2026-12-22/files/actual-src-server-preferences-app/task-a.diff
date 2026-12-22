@@ -1,0 +1,169 @@
+diff --git a/packages/loot-core/src/server/preferences/app.test.ts b/packages/loot-core/src/server/preferences/app.test.ts
+new file mode 100644
+index 000000000..437142619
+--- /dev/null
++++ b/packages/loot-core/src/server/preferences/app.test.ts
+@@ -0,0 +1,163 @@
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++
++import * as asyncStorage from '#platform/server/asyncStorage';
++import type * as fs from '#platform/server/fs';
++import { handlers } from '#server/main';
++import { runHandler } from '#server/mutators';
++import type { GlobalPrefs } from '#types/prefs';
++
++const EXISTING_DIR = '/existing/documents';
++const MISSING_DIR = '/missing/documents';
++
++vi.mock('#platform/server/fs', async importOriginal => {
++  const original = await importOriginal<typeof fs>();
++  return {
++    ...original,
++    exists: async (filepath: string) => filepath === EXISTING_DIR,
++  };
++});
++
++const STORAGE_KEYS = [
++  'max-months',
++  'category-expanded-state',
++  'document-dir',
++  'floating-sidebar',
++  'language',
++  'theme',
++  'preferred-dark-theme',
++  'installed-custom-theme',
++  'installed-custom-dark-theme',
++  'custom-css-override',
++  'server-self-signed-cert',
++  'syncServerConfig',
++  'notifyWhenUpdateIsAvailable',
++  'lastSeenNewsDate',
++  'showNewsFeed',
++] as const;
++
++// The async storage module is auto-mocked by the test setup, so give it a
++// small in-memory implementation to observe what gets written.
++const storage = new Map<string, unknown>();
++
++function readStorage() {
++  return Object.fromEntries(STORAGE_KEYS.map(key => [key, storage.get(key)]));
++}
++
++describe('save-global-prefs', () => {
++  const saveGlobalPrefs = (prefs: GlobalPrefs) =>
++    runHandler(handlers['save-global-prefs'], prefs);
++
++  // Every key starts with a recognisable value, so a save that wrongly
++  // overwrites a key (even with `undefined`) is visible.
++  const seeded = {
++    'max-months': 'old-max-months',
++    'category-expanded-state': 'old-category-expanded-state',
++    'document-dir': 'old-document-dir',
++    'floating-sidebar': 'old-floating-sidebar',
++    language: 'old-language',
++    theme: 'old-theme',
++    'preferred-dark-theme': 'old-preferred-dark-theme',
++    'installed-custom-theme': 'old-installed-custom-theme',
++    'installed-custom-dark-theme': 'old-installed-custom-dark-theme',
++    'custom-css-override': 'old-custom-css-override',
++    'server-self-signed-cert': 'old-server-self-signed-cert',
++    syncServerConfig: { autoStart: false, port: 1 },
++    notifyWhenUpdateIsAvailable: false,
++    lastSeenNewsDate: 'old-last-seen-news-date',
++    showNewsFeed: false,
++  };
++
++  beforeEach(() => {
++    storage.clear();
++    vi.mocked(asyncStorage.setItem).mockImplementation(async (key, value) => {
++      storage.set(key, value);
++    });
++    for (const [key, value] of Object.entries(seeded)) {
++      storage.set(key, value);
++    }
++  });
++
++  it('returns ok and stores nothing when no prefs are given', async () => {
++    const result = await saveGlobalPrefs(undefined as unknown as GlobalPrefs);
++
++    expect(result).toBe('ok');
++    expect(readStorage()).toEqual(seeded);
++  });
++
++  it('returns ok and leaves every stored value alone for empty prefs', async () => {
++    const result = await saveGlobalPrefs({});
++
++    expect(result).toBe('ok');
++    expect(readStorage()).toEqual(seeded);
++  });
++
++  it('stores every pref under its own storage key', async () => {
++    const result = await saveGlobalPrefs({
++      maxMonths: 3,
++      categoryExpandedState: 2,
++      documentDir: EXISTING_DIR,
++      floatingSidebar: true,
++      language: 'de-DE',
++      theme: 'midnight',
++      preferredDarkTheme: 'midnight',
++      installedCustomLightTheme: '{"id":"light"}',
++      installedCustomDarkTheme: '{"id":"dark"}',
++      customCssOverride: 'body { color: red; }',
++      serverSelfSignedCert: '/certs/server.pem',
++      syncServerConfig: { autoStart: true, port: 5006 },
++      notifyWhenUpdateIsAvailable: true,
++      lastSeenNewsDate: '2026-01-02',
++      showNewsFeed: true,
++    });
++
++    expect(result).toBe('ok');
++    expect(readStorage()).toEqual({
++      'max-months': '3',
++      'category-expanded-state': '2',
++      'document-dir': EXISTING_DIR,
++      'floating-sidebar': 'true',
++      language: 'de-DE',
++      theme: 'midnight',
++      'preferred-dark-theme': 'midnight',
++      'installed-custom-theme': '{"id":"light"}',
++      'installed-custom-dark-theme': '{"id":"dark"}',
++      'custom-css-override': 'body { color: red; }',
++      'server-self-signed-cert': '/certs/server.pem',
++      syncServerConfig: { autoStart: true, port: 5006 },
++      notifyWhenUpdateIsAvailable: true,
++      lastSeenNewsDate: '2026-01-02',
++      showNewsFeed: true,
++    });
++  });
++
++  it('stores falsy values instead of skipping them', async () => {
++    await saveGlobalPrefs({
++      maxMonths: 0,
++      categoryExpandedState: 0,
++      floatingSidebar: false,
++      customCssOverride: '',
++      notifyWhenUpdateIsAvailable: false,
++      showNewsFeed: false,
++    });
++
++    expect(readStorage()).toEqual({
++      ...seeded,
++      'max-months': '0',
++      'category-expanded-state': '0',
++      'floating-sidebar': 'false',
++      'custom-css-override': '',
++    });
++  });
++
++  it('only changes the keys that were given', async () => {
++    await saveGlobalPrefs({ theme: 'dark' });
++
++    expect(readStorage()).toEqual({ ...seeded, theme: 'dark' });
++  });
++
++  it('ignores a document dir that does not exist', async () => {
++    await saveGlobalPrefs({ documentDir: MISSING_DIR });
++
++    expect(readStorage()).toEqual(seeded);
++  });
++});

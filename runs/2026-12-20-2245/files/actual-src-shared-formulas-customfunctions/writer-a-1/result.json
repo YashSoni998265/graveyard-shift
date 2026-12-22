@@ -1,0 +1,31 @@
+{
+  "status": "failed",
+  "exitCode": 1,
+  "attempts": [
+    {
+      "status": "failed",
+      "exitCode": 1,
+      "durationMs": 81779,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/actual-src-shared-formulas-customfunctions/writer-a-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_8f5ecfcdeffa9bed",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 211571,
+        "sonarCalls": [],
+        "toolCalls": 19,
+        "outcome": "cancelled",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_8f5ecfcdeffa9bed\nerror: non-interactive prompt requested permission; this permission needs an explicit non-interactive choice; --prompt-permission-mode allow-and-record allows this request once and records it, --prompt-permission-mode auto-approve-ask allows each request once without saving rules, and a matching PermissionRequest hook can answer the request\n"
+    }
+  ],
+  "sessionId": "sess_8f5ecfcdeffa9bed",
+  "costUsdMicros": 211571,
+  "savingsUsdMicros": 299212,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "task": "A",
+  "label": "a-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/actual-src-shared-formulas-customfunctions/writer-a-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/actual-src-shared-formulas-customfunctions/writer-a-1/result.json"
+}

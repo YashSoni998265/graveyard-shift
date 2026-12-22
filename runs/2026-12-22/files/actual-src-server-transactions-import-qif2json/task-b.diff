@@ -1,0 +1,13 @@
+diff --git a/packages/loot-core/src/server/transactions/import/qif2json.ts b/packages/loot-core/src/server/transactions/import/qif2json.ts
+index cd3525324..2f462adcc 100644
+--- a/packages/loot-core/src/server/transactions/import/qif2json.ts
++++ b/packages/loot-core/src/server/transactions/import/qif2json.ts
+@@ -97,7 +97,7 @@ export function qif2json(qif: string, options: { dateFormat?: string } = {}) {
+         division.description = line.substring(1);
+         break;
+       case '$':
+-        division.amount = parseFloat(line.substring(1));
++        division.amount = Number.parseFloat(line.substring(1));
+         if (!(transaction.division instanceof Array)) {
+           transaction.division = [];
+         }

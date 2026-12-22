@@ -1,0 +1,218 @@
+{
+  "file": "src/server/importers/ynab4.ts",
+  "label": "mutants-2",
+  "ranges": [
+    {
+      "startLine": 389,
+      "endLine": 389
+    },
+    {
+      "startLine": 473,
+      "endLine": 473
+    },
+    {
+      "startLine": 511,
+      "endLine": 511
+    }
+  ],
+  "counts": {
+    "total": 8,
+    "caught": 2,
+    "notCaught": 6,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "ce6bc83d1d49771d",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "estimateRecentness.<anonymous>",
+      "mutator": "ArithmeticOperator",
+      "original": "total + parseInt(number)",
+      "replacement": "total - parseInt(number)",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 389,
+        "column": 12
+      },
+      "end": {
+        "line": 389,
+        "column": 36
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "43",
+          "name": "parseFile > finds the budget inside a folder with a long .ynab4 name",
+          "file": "src/server/importers/ynab4.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "cad15fdfa3dd4bc1",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "getBudgetName",
+      "mutator": "Regex",
+      "original": "/([^/~]+)[^/]*$/",
+      "replacement": "/([^/~]+)[^/]*/",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 473,
+        "column": 32
+      },
+      "end": {
+        "line": 473,
+        "column": 48
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "8d3194154ffbe69d",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "getBudgetName",
+      "mutator": "Regex",
+      "original": "/([^/~]+)[^/]*$/",
+      "replacement": "/([^/~])[^/]*$/",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 473,
+        "column": 32
+      },
+      "end": {
+        "line": 473,
+        "column": 48
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "cfd24ebb9b093010",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "getBudgetName",
+      "mutator": "Regex",
+      "original": "/([^/~]+)[^/]*$/",
+      "replacement": "/([/~]+)[^/]*$/",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 473,
+        "column": 32
+      },
+      "end": {
+        "line": 473,
+        "column": 48
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "5f11cb0aba3a59e9",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "getBudgetName",
+      "mutator": "Regex",
+      "original": "/([^/~]+)[^/]*$/",
+      "replacement": "/([^/~]+)[^/]$/",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 473,
+        "column": 32
+      },
+      "end": {
+        "line": 473,
+        "column": 48
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "d1b39af6d615e50f",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "getBudgetName",
+      "mutator": "Regex",
+      "original": "/([^/~]+)[^/]*$/",
+      "replacement": "/([^/~]+)[/]*$/",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 473,
+        "column": 32
+      },
+      "end": {
+        "line": 473,
+        "column": 48
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "5d59b14bd5369b8a",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "parseFile",
+      "mutator": "Regex",
+      "original": "/([^/]*\\.ynab4)/",
+      "replacement": "/([/]*\\.ynab4)/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Could not find file: .ynab4/Budget.ymeta",
+      "start": {
+        "line": 511,
+        "column": 37
+      },
+      "end": {
+        "line": 511,
+        "column": 53
+      },
+      "killedBy": [
+        {
+          "id": "43",
+          "name": "parseFile > finds the budget inside a folder with a long .ynab4 name",
+          "file": "src/server/importers/ynab4.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "43",
+          "name": "parseFile > finds the budget inside a folder with a long .ynab4 name",
+          "file": "src/server/importers/ynab4.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "26f676a3547317d0",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "parseFile",
+      "mutator": "Regex",
+      "original": "/([^/]*\\.ynab4)/",
+      "replacement": "/([^/]\\.ynab4)/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Could not find file: 2.ynab4/Budget.ymeta",
+      "start": {
+        "line": 511,
+        "column": 37
+      },
+      "end": {
+        "line": 511,
+        "column": 53
+      },
+      "killedBy": [
+        {
+          "id": "43",
+          "name": "parseFile > finds the budget inside a folder with a long .ynab4 name",
+          "file": "src/server/importers/ynab4.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "43",
+          "name": "parseFile > finds the budget inside a folder with a long .ynab4 name",
+          "file": "src/server/importers/ynab4.test.ts"
+        }
+      ]
+    }
+  ]
+}

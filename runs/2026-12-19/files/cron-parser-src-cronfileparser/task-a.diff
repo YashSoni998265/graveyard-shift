@@ -1,0 +1,23 @@
+diff --git a/tests/CronFileParser.test.ts b/tests/CronFileParser.test.ts
+index 9c2ab46..8acb3af 100644
+--- a/tests/CronFileParser.test.ts
++++ b/tests/CronFileParser.test.ts
+@@ -196,6 +196,18 @@ describe('CronFileParser', () => {
+     });
+   });
+ 
++  describe('variable line end anchor', () => {
++    test.each(['\r', '\u2028', '\u2029'])('does not treat a line with an inner %j as a variable', (separator) => {
++      const entry = `FOO=bar${separator}baz`;
++      (fs.readFileSync as jest.Mock).mockReturnValueOnce(entry);
++      const result = CronFileParser.parseFileSync('tests/crontab.example');
++
++      expect(result.variables).toEqual({});
++      expect(result.expressions).toHaveLength(0);
++      expect(Object.keys(result.errors)).toEqual([entry]);
++    });
++  });
++
+   describe('nickname schedules', () => {
+     const parse = (content: string) => {
+       (fs.readFileSync as jest.Mock).mockReturnValueOnce(content);

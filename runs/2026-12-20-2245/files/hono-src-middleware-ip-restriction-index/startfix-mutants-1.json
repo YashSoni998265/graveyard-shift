@@ -1,0 +1,945 @@
+{
+  "ranges": [
+    {
+      "startLine": 41,
+      "endLine": 50
+    }
+  ],
+  "widened": [
+    {
+      "from": {
+        "startLine": 45,
+        "endLine": 45
+      },
+      "to": {
+        "startLine": 41,
+        "endLine": 50
+      },
+      "functionName": "parseCidrPrefix"
+    }
+  ],
+  "inScope": [
+    {
+      "key": "c1489c8f862e2e7a",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "BlockStatement",
+      "original": "{\n  if (!/^[0-9]{1,3}$/.test(prefix)) {\n    throw new TypeError(`Invalid rule: ${rule}`)\n  }\n  const parsedPrefix = parseInt(prefix)\n  if (parsedPrefix > max) {\n    throw new TypeError(`Invalid rule: ${rule}`)\n  }\n  return parsedPrefix\n}",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot convert undefined to a BigInt",
+      "start": {
+        "line": 41,
+        "column": 80
+      },
+      "end": {
+        "line": 50,
+        "column": 2
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "7",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "8",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 127.0.0.1/",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::ffff:127.0.0.1/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "11",
+          "name": "isMatchForRule > CIDR Notation",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "8166581619e691c4",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "BooleanLiteral",
+      "original": "!/^[0-9]{1,3}$/.test(prefix)",
+      "replacement": "/^[0-9]{1,3}$/.test(prefix)",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid rule: 192.168.2.0/24",
+      "start": {
+        "line": 42,
+        "column": 7
+      },
+      "end": {
+        "line": 42,
+        "column": 35
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "7",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "8",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 127.0.0.1/",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::ffff:127.0.0.1/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "11",
+          "name": "isMatchForRule > CIDR Notation",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "f758bc5b48aab0d1",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "ConditionalExpression",
+      "original": "!/^[0-9]{1,3}$/.test(prefix)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid rule: 192.168.2.0/24",
+      "start": {
+        "line": 42,
+        "column": 7
+      },
+      "end": {
+        "line": 42,
+        "column": 35
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "7",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "8",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 127.0.0.1/",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::ffff:127.0.0.1/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "11",
+          "name": "isMatchForRule > CIDR Notation",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d60e03dcc0e0ab02",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "ConditionalExpression",
+      "original": "!/^[0-9]{1,3}$/.test(prefix)",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [Function] to throw error including 'Invalid rule: 127.0.0.1/' but got 'The number NaN cannot be converted to…'",
+      "start": {
+        "line": 42,
+        "column": 7
+      },
+      "end": {
+        "line": 42,
+        "column": 35
+      },
+      "killedBy": [
+        {
+          "id": "8",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 127.0.0.1/",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "7",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "8",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 127.0.0.1/",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::ffff:127.0.0.1/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "11",
+          "name": "isMatchForRule > CIDR Notation",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d9f5cb8af1dc2409",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "Regex",
+      "original": "/^[0-9]{1,3}$/",
+      "replacement": "/[0-9]{1,3}$/",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 42,
+        "column": 8
+      },
+      "end": {
+        "line": 42,
+        "column": 22
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "7",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "8",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 127.0.0.1/",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::ffff:127.0.0.1/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "11",
+          "name": "isMatchForRule > CIDR Notation",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "3c3b08ec22d4f6b6",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "Regex",
+      "original": "/^[0-9]{1,3}$/",
+      "replacement": "/^[0-9]{1,3}/",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 42,
+        "column": 8
+      },
+      "end": {
+        "line": 42,
+        "column": 22
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "7",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "8",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 127.0.0.1/",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::ffff:127.0.0.1/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "11",
+          "name": "isMatchForRule > CIDR Notation",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "557cf1ad3bc999dd",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "Regex",
+      "original": "/^[0-9]{1,3}$/",
+      "replacement": "/^[0-9]$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid rule: 192.168.2.0/24",
+      "start": {
+        "line": 42,
+        "column": 8
+      },
+      "end": {
+        "line": 42,
+        "column": 22
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "7",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "8",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 127.0.0.1/",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::ffff:127.0.0.1/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "11",
+          "name": "isMatchForRule > CIDR Notation",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "7432766875e1740b",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "Regex",
+      "original": "/^[0-9]{1,3}$/",
+      "replacement": "/^[^0-9]{1,3}$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid rule: 192.168.2.0/24",
+      "start": {
+        "line": 42,
+        "column": 8
+      },
+      "end": {
+        "line": 42,
+        "column": 22
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "7",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "8",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 127.0.0.1/",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::ffff:127.0.0.1/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "11",
+          "name": "isMatchForRule > CIDR Notation",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9d7bcc408a94f0f9",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "BlockStatement",
+      "original": "{\n    throw new TypeError(`Invalid rule: ${rule}`)\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [Function] to throw error including 'Invalid rule: 127.0.0.1/' but got 'The number NaN cannot be converted to…'",
+      "start": {
+        "line": 42,
+        "column": 37
+      },
+      "end": {
+        "line": 44,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "8",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 127.0.0.1/",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "8",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 127.0.0.1/",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "08c2659bfaf2b78e",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "StringLiteral",
+      "original": "`Invalid rule: ${rule}`",
+      "replacement": "``",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [Function] to throw error including 'Invalid rule: 127.0.0.1/' but got ''",
+      "start": {
+        "line": 43,
+        "column": 25
+      },
+      "end": {
+        "line": 43,
+        "column": 48
+      },
+      "killedBy": [
+        {
+          "id": "8",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 127.0.0.1/",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "8",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 127.0.0.1/",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "c8e0cdfebbeb7bbd",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "ConditionalExpression",
+      "original": "parsedPrefix > max",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid rule: 192.168.2.0/24",
+      "start": {
+        "line": 46,
+        "column": 7
+      },
+      "end": {
+        "line": 46,
+        "column": 25
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "7",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::ffff:127.0.0.1/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "11",
+          "name": "isMatchForRule > CIDR Notation",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "bdf9d4160b5a592b",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "ConditionalExpression",
+      "original": "parsedPrefix > max",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [Function] to throw an error",
+      "start": {
+        "line": 46,
+        "column": 7
+      },
+      "end": {
+        "line": 46,
+        "column": 25
+      },
+      "killedBy": [
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "7",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::ffff:127.0.0.1/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "11",
+          "name": "isMatchForRule > CIDR Notation",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "44696305b8334bfd",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "EqualityOperator",
+      "original": "parsedPrefix > max",
+      "replacement": "parsedPrefix >= max",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid rule: 192.168.2.1/32",
+      "start": {
+        "line": 46,
+        "column": 7
+      },
+      "end": {
+        "line": 46,
+        "column": 25
+      },
+      "killedBy": [
+        {
+          "id": "11",
+          "name": "isMatchForRule > CIDR Notation",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "7",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::ffff:127.0.0.1/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "11",
+          "name": "isMatchForRule > CIDR Notation",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d821a97ab2f0aefe",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "EqualityOperator",
+      "original": "parsedPrefix > max",
+      "replacement": "parsedPrefix <= max",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid rule: 192.168.2.0/24",
+      "start": {
+        "line": 46,
+        "column": 7
+      },
+      "end": {
+        "line": 46,
+        "column": 25
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "7",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::ffff:127.0.0.1/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "11",
+          "name": "isMatchForRule > CIDR Notation",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9d7bcc408a94f0f9-2",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "BlockStatement",
+      "original": "{\n    throw new TypeError(`Invalid rule: ${rule}`)\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [Function] to throw an error",
+      "start": {
+        "line": 46,
+        "column": 27
+      },
+      "end": {
+        "line": 48,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "7",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::ffff:127.0.0.1/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "08c2659bfaf2b78e-2",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "StringLiteral",
+      "original": "`Invalid rule: ${rule}`",
+      "replacement": "``",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [Function] to throw error including 'Invalid rule: 192.168.0.0/33' but got ''",
+      "start": {
+        "line": 47,
+        "column": 25
+      },
+      "end": {
+        "line": 47,
+        "column": 48
+      },
+      "killedBy": [
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "7",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::ffff:127.0.0.1/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": false,
+  "reason": "not_caught",
+  "notCaught": [
+    {
+      "key": "d9f5cb8af1dc2409",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "Regex",
+      "original": "/^[0-9]{1,3}$/",
+      "replacement": "/[0-9]{1,3}$/",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 42,
+        "column": 8
+      },
+      "end": {
+        "line": 42,
+        "column": 22
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "7",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "8",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 127.0.0.1/",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::ffff:127.0.0.1/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "11",
+          "name": "isMatchForRule > CIDR Notation",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "3c3b08ec22d4f6b6",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "functionName": "parseCidrPrefix",
+      "mutator": "Regex",
+      "original": "/^[0-9]{1,3}$/",
+      "replacement": "/^[0-9]{1,3}/",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 42,
+        "column": 8
+      },
+      "end": {
+        "line": 42,
+        "column": 22
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "ipRestriction middleware > Should restrict",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 192.168.0.0/33",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "7",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "8",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: 127.0.0.1/",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "isMatchForRule > Should throw for invalid CIDR rule: ::ffff:127.0.0.1/129",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        },
+        {
+          "id": "11",
+          "name": "isMatchForRule > CIDR Notation",
+          "file": "src/middleware/ip-restriction/index.test.ts"
+        }
+      ]
+    }
+  ],
+  "message": "the tests miss 2 of 16 planted bugs (mutants) on line 41-50 of src/middleware/ip-restriction/index.ts, so Writer A writes tests that catch them first: src/middleware/ip-restriction/index.ts:42:8 parseCidrPrefix Regex: /^[0-9]{1,3}$/ → /[0-9]{1,3}$/; src/middleware/ip-restriction/index.ts:42:8 parseCidrPrefix Regex: /^[0-9]{1,3}$/ → /^[0-9]{1,3}/"
+}

@@ -1,0 +1,48 @@
+diff --git a/packages/loot-core/src/server/rules/index.test.ts b/packages/loot-core/src/server/rules/index.test.ts
+index 686a28be2..7a65a6871 100644
+--- a/packages/loot-core/src/server/rules/index.test.ts
++++ b/packages/loot-core/src/server/rules/index.test.ts
+@@ -277,6 +277,43 @@ describe('Condition', () => {
+     expect(cond.eval({ payee: 'bar2' })).toBe(false);
+   });
+ 
++  describe('id array operators', () => {
++    test.each([
++      ['oneOf', 'payee'],
++      ['notOneOf', 'payee'],
++      ['and', 'category'],
++    ] as const)('%s rejects a non-array value', (op, field) => {
++      let error;
++      try {
++        new Condition(op, field, 'foo', null);
++      } catch (e) {
++        error = e;
++      }
++
++      expect(error).toBeDefined();
++      expect(error.type).toBe('no-empty-array');
++      expect(error.message).toBe(
++        `RuleError: oneOf must have an array value (field: ${field})`,
++      );
++    });
++
++    test.each([
++      ['oneOf', 'payee'],
++      ['notOneOf', 'payee'],
++      ['and', 'category'],
++    ] as const)('%s keeps an array value as is', (op, field) => {
++      const value = ['Foo', 'bar'];
++      const cond = new Condition(op, field, value, null);
++      expect(cond.getValue()).toBe(value);
++      expect(cond.getValue()).toEqual(['Foo', 'bar']);
++    });
++
++    test('other ops do not require an array value', () => {
++      expect(() => new Condition('is', 'payee', 'foo', null)).not.toThrow();
++      expect(new Condition('is', 'payee', 'foo', null).getValue()).toBe('foo');
++    });
++  });
++
+   test('string works with all operators', () => {
+     let cond = new Condition('is', 'notes', 'foo', null);
+     expect(cond.eval({ notes: 'foo' })).toBe(true);

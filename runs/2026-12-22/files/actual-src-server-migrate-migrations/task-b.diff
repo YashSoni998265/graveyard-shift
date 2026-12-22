@@ -1,0 +1,13 @@
+diff --git a/packages/loot-core/src/server/migrate/migrations.ts b/packages/loot-core/src/server/migrate/migrations.ts
+index 06c0323ad..986357ecc 100644
+--- a/packages/loot-core/src/server/migrate/migrations.ts
++++ b/packages/loot-core/src/server/migrate/migrations.ts
+@@ -40,7 +40,7 @@ export function getMigrationsDir(): string {
+ }
+ 
+ export function getMigrationId(name: string): number {
+-  return parseInt(name.match(/^(\d)+/)[0]);
++  return Number.parseInt(name.match(/^(\d)+/)[0]);
+ }
+ 
+ export function getUpMigration(id, names) {

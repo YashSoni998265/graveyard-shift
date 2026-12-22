@@ -1,0 +1,246 @@
+{
+  "file": "src/server/budget/schedule-template.ts",
+  "label": "mutants-2",
+  "ranges": [
+    {
+      "startLine": 415,
+      "endLine": 416
+    }
+  ],
+  "counts": {
+    "total": 5,
+    "caught": 4,
+    "notCaught": 1,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "8396db5d00a45901",
+      "file": "src/server/budget/schedule-template.ts",
+      "functionName": "buildMonthlyOutflow.<anonymous>",
+      "mutator": "ArrowFunction",
+      "original": "(earliest, date) =>\n          date < earliest ? date : earliest",
+      "replacement": "() => undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected undefined to deeply equal { '$gt': '2024-06-25' }",
+      "start": {
+        "line": 415,
+        "column": 26
+      },
+      "end": {
+        "line": 416,
+        "column": 44
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "runScheduleForecast budgeting rules > with two completed schedules, earliest first > reads payments only after the earliest schedule's next date",
+          "file": "src/server/budget/schedule-template.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "runScheduleForecast against a real database > covers a one-time bill that posted and completed this month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "runScheduleForecast against a real database > covers a completed full-flag bill that posted this month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "runScheduleForecast against a real database > asks a past month for the same amount before and after a schedule completes",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "runScheduleForecast against a real database > counts a completed schedule payment dated later this month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "30",
+          "name": "runScheduleForecast against a real database > reserves a completed bill whose payment is not in this category when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "runScheduleForecast against a real database > counts a completed bill whose payment is dated after today",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "32",
+          "name": "runScheduleForecast against a real database > ignores a schedule completed long ago whose template line was never removed",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "34",
+          "name": "runScheduleForecast against a real database > counts a completed schedule up to a payment entered after its next date",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "35",
+          "name": "runScheduleForecast against a real database > reserves nothing for a completed schedule when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "153",
+          "name": "runScheduleForecast budgeting rules > with two completed schedules, earliest first > reads payments only after the earliest schedule's next date",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "runScheduleForecast budgeting rules > with two completed schedules, latest first > reads payments only after the earliest schedule's next date",
+          "file": "src/server/budget/schedule-template.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "68ecf6cc09269c6c",
+      "file": "src/server/budget/schedule-template.ts",
+      "functionName": "buildMonthlyOutflow.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "date < earliest",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected { '$gt': '2024-09-15' } to deeply equal { '$gt': '2024-06-25' }",
+      "start": {
+        "line": 416,
+        "column": 11
+      },
+      "end": {
+        "line": 416,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "runScheduleForecast budgeting rules > with two completed schedules, earliest first > reads payments only after the earliest schedule's next date",
+          "file": "src/server/budget/schedule-template.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "runScheduleForecast budgeting rules > with two completed schedules, earliest first > reads payments only after the earliest schedule's next date",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "runScheduleForecast budgeting rules > with two completed schedules, latest first > reads payments only after the earliest schedule's next date",
+          "file": "src/server/budget/schedule-template.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "24821e1db87c8bd4",
+      "file": "src/server/budget/schedule-template.ts",
+      "functionName": "buildMonthlyOutflow.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "date < earliest",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected { '$gt': '2024-09-15' } to deeply equal { '$gt': '2024-06-25' }",
+      "start": {
+        "line": 416,
+        "column": 11
+      },
+      "end": {
+        "line": 416,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "154",
+          "name": "runScheduleForecast budgeting rules > with two completed schedules, latest first > reads payments only after the earliest schedule's next date",
+          "file": "src/server/budget/schedule-template.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "runScheduleForecast budgeting rules > with two completed schedules, earliest first > reads payments only after the earliest schedule's next date",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "runScheduleForecast budgeting rules > with two completed schedules, latest first > reads payments only after the earliest schedule's next date",
+          "file": "src/server/budget/schedule-template.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "2dc07c8c15e3b984",
+      "file": "src/server/budget/schedule-template.ts",
+      "functionName": "buildMonthlyOutflow.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "date < earliest",
+      "replacement": "date <= earliest",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 416,
+        "column": 11
+      },
+      "end": {
+        "line": 416,
+        "column": 26
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "runScheduleForecast budgeting rules > with two completed schedules, earliest first > reads payments only after the earliest schedule's next date",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "runScheduleForecast budgeting rules > with two completed schedules, latest first > reads payments only after the earliest schedule's next date",
+          "file": "src/server/budget/schedule-template.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "2de30478ac5af92c",
+      "file": "src/server/budget/schedule-template.ts",
+      "functionName": "buildMonthlyOutflow.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "date < earliest",
+      "replacement": "date >= earliest",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected { '$gt': '2024-09-15' } to deeply equal { '$gt': '2024-06-25' }",
+      "start": {
+        "line": 416,
+        "column": 11
+      },
+      "end": {
+        "line": 416,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "runScheduleForecast budgeting rules > with two completed schedules, earliest first > reads payments only after the earliest schedule's next date",
+          "file": "src/server/budget/schedule-template.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "runScheduleForecast budgeting rules > with two completed schedules, earliest first > reads payments only after the earliest schedule's next date",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "runScheduleForecast budgeting rules > with two completed schedules, latest first > reads payments only after the earliest schedule's next date",
+          "file": "src/server/budget/schedule-template.test.ts"
+        }
+      ]
+    }
+  ]
+}

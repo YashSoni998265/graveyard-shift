@@ -1,0 +1,22 @@
+diff --git a/src/helper/streaming/sse.ts b/src/helper/streaming/sse.ts
+index b8b47ab2..7ae0771e 100644
+--- a/src/helper/streaming/sse.ts
++++ b/src/helper/streaming/sse.ts
+@@ -64,7 +64,7 @@ const run = async (
+       console.error(e)
+     }
+   } finally {
+-    stream.close()
++    void stream.close()
+   }
+ }
+ 
+@@ -95,7 +95,7 @@ export const streamSSE = (
+   c.header('Cache-Control', 'no-cache')
+   c.header('Connection', 'keep-alive')
+ 
+-  run(stream, cb, onError)
++  void run(stream, cb, onError)
+ 
+   return c.newResponse(stream.responseReadable)
+ }

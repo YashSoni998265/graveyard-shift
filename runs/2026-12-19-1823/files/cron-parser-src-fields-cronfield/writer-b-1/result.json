@@ -1,0 +1,85 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 26488,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-1823/files/cron-parser-src-fields-cronfield/writer-b-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_4a929e0a7d5de333",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 94124,
+        "sonarCalls": [
+          {
+            "callId": "toolu_01Gnpt8WbG2u6Q1grRipxU4o",
+            "tool": "search_sonar_issues_in_projects",
+            "arguments": {
+              "files": [
+                "YashSoni998265_cron-parser:src/fields/CronField.ts"
+              ],
+              "issueStatuses": [
+                "OPEN"
+              ]
+            },
+            "status": "Success",
+            "isError": false,
+            "resultPreview": "{\"issues\":[{\"key\":\"AaKAKGGvi1fEi6AzsH93\",\"rule\":\"typescript:S7737\",\"project\":\"YashSoni998265_cron-parser\",\"component\":\"YashSoni998265_cron-parser:src/fields/CronField.ts\",\"severity\":\"MINOR\",\"status\":\"OPEN\",\"message\":\"Do not use an object literal as default for parameter `options`.\",\"cleanCodeAttribute\":\"CLEAR\",\"cleanCodeAttributeCategory\":\"INTENTIONAL\",\"author\":\"(author)\",\"creationDate\":\"2025-05-11T09:57:20+0000\",\"textRange\":{\"startLine\":95,\"endLine\":95}}],\"paging\":{\"pageIndex\":1,\"pageSize\":50,\"total\":1}}"
+          },
+          {
+            "callId": "toolu_01DPZsDbn6j2XjEuTYtMNv5U",
+            "tool": "show_rule",
+            "arguments": {
+              "key": "typescript:S7737"
+            },
+            "status": "Success",
+            "isError": false,
+            "resultPreview": "{\"key\":\"typescript:S7737\",\"name\":\"Objects should not be used as default parameters\",\"severity\":\"MINOR\",\"type\":\"CODE_SMELL\",\"lang\":\"ts\",\"langName\":\"TypeScript\",\"htmlDesc\":\"<p>This rule raises an issue when a function parameter has an object literal as its default value.</p>\\n<h2>Why is this an issue?</h2>\\n<p>Using object literals as default parameters creates unexpected behavior when the function is called with partial objects.</p>\\n<p>When you define a parameter like <code>foo = {a: false, b: true}</code> and then call the function with <code>{a: true}</code>, JavaScript\\ncompletely replaces "
+          }
+        ],
+        "toolCalls": 6,
+        "outcome": "completed",
+        "finalText": "Issue `AaKAKGGvi1fEi6AzsH93` (typescript:S7737, line 95) is fixed. All 543 tests pass with `TZ=UTC npx jest`, and `tsc --noEmit` is clean. I didn't re-run Stryker.\n\n**What I changed:** in `src/fields/CronField.ts`, the `CronField` constructor no longer has an object literal as the default for `options`. The parameter is now optional (`options?: CronFieldOptions`), and the body reads `options?.rawValue ?? ''`. Only lines 95 and 106 changed, 2 added and 2 deleted.\n\n**Behaviour:** it is unchanged. With no options, `this.options` still ends up as `{ rawValue: '' }`, and options passed in are still spread into it with `rawValue` defaulting to `''`. All the subclass constructors already pass `options` straight through as optional.\n\n**Why not the rule's `= {}` form:** I chose a plain optional parameter instead, so the line adds no new object literal for Stryker to mutate.\n\n**Assumption:** the tests that construct fields without options, such as `new CronSecond([0])` in `tests/CronFieldCollection.test.ts`, should catch any Stryker mutation on the new `?.`. I haven't confirmed that.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_4a929e0a7d5de333\n"
+    }
+  ],
+  "sessionId": "sess_4a929e0a7d5de333",
+  "costUsdMicros": 94124,
+  "savingsUsdMicros": 220472,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [
+    {
+      "callId": "toolu_01Gnpt8WbG2u6Q1grRipxU4o",
+      "tool": "search_sonar_issues_in_projects",
+      "arguments": {
+        "files": [
+          "YashSoni998265_cron-parser:src/fields/CronField.ts"
+        ],
+        "issueStatuses": [
+          "OPEN"
+        ]
+      },
+      "status": "Success",
+      "isError": false,
+      "resultPreview": "{\"issues\":[{\"key\":\"AaKAKGGvi1fEi6AzsH93\",\"rule\":\"typescript:S7737\",\"project\":\"YashSoni998265_cron-parser\",\"component\":\"YashSoni998265_cron-parser:src/fields/CronField.ts\",\"severity\":\"MINOR\",\"status\":\"OPEN\",\"message\":\"Do not use an object literal as default for parameter `options`.\",\"cleanCodeAttribute\":\"CLEAR\",\"cleanCodeAttributeCategory\":\"INTENTIONAL\",\"author\":\"(author)\",\"creationDate\":\"2025-05-11T09:57:20+0000\",\"textRange\":{\"startLine\":95,\"endLine\":95}}],\"paging\":{\"pageIndex\":1,\"pageSize\":50,\"total\":1}}"
+    },
+    {
+      "callId": "toolu_01DPZsDbn6j2XjEuTYtMNv5U",
+      "tool": "show_rule",
+      "arguments": {
+        "key": "typescript:S7737"
+      },
+      "status": "Success",
+      "isError": false,
+      "resultPreview": "{\"key\":\"typescript:S7737\",\"name\":\"Objects should not be used as default parameters\",\"severity\":\"MINOR\",\"type\":\"CODE_SMELL\",\"lang\":\"ts\",\"langName\":\"TypeScript\",\"htmlDesc\":\"<p>This rule raises an issue when a function parameter has an object literal as its default value.</p>\\n<h2>Why is this an issue?</h2>\\n<p>Using object literals as default parameters creates unexpected behavior when the function is called with partial objects.</p>\\n<p>When you define a parameter like <code>foo = {a: false, b: true}</code> and then call the function with <code>{a: true}</code>, JavaScript\\ncompletely replaces "
+    }
+  ],
+  "finalText": "Issue `AaKAKGGvi1fEi6AzsH93` (typescript:S7737, line 95) is fixed. All 543 tests pass with `TZ=UTC npx jest`, and `tsc --noEmit` is clean. I didn't re-run Stryker.\n\n**What I changed:** in `src/fields/CronField.ts`, the `CronField` constructor no longer has an object literal as the default for `options`. The parameter is now optional (`options?: CronFieldOptions`), and the body reads `options?.rawValue ?? ''`. Only lines 95 and 106 changed, 2 added and 2 deleted.\n\n**Behaviour:** it is unchanged. With no options, `this.options` still ends up as `{ rawValue: '' }`, and options passed in are still spread into it with `rawValue` defaulting to `''`. All the subclass constructors already pass `options` straight through as optional.\n\n**Why not the rule's `= {}` form:** I chose a plain optional parameter instead, so the line adds no new object literal for Stryker to mutate.\n\n**Assumption:** the tests that construct fields without options, such as `new CronSecond([0])` in `tests/CronFieldCollection.test.ts`, should catch any Stryker mutation on the new `?.`. I haven't confirmed that.",
+  "task": "B",
+  "label": "b-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-1823/files/cron-parser-src-fields-cronfield/writer-b-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-1823/files/cron-parser-src-fields-cronfield/writer-b-1/result.json"
+}

@@ -1,0 +1,335 @@
+{
+  "ranges": [
+    {
+      "startLine": 67,
+      "endLine": 67
+    },
+    {
+      "startLine": 98,
+      "endLine": 98
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "a06a24036e2b4a61",
+      "file": "src/helper/streaming/sse.ts",
+      "functionName": "run",
+      "mutator": "CallExpression",
+      "original": "stream.close()",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".",
+      "start": {
+        "line": 67,
+        "column": 5
+      },
+      "end": {
+        "line": 67,
+        "column": 19
+      },
+      "killedBy": [
+        {
+          "id": "22",
+          "name": "Compress Middleware > Streaming Responses > should not compress server-sent events",
+          "file": "src/middleware/compress/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "22",
+          "name": "Compress Middleware > Streaming Responses > should not compress server-sent events",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "53",
+          "name": "SSE Streaming helper > Check streamSSE Response",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "56",
+          "name": "SSE Streaming helper > Should include retry in the SSE message",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "57",
+          "name": "SSE Streaming helper > Should accept retry: 0 and not skip it",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "58",
+          "name": "SSE Streaming helper > Should emit an empty id to reset Last-Event-ID",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "59",
+          "name": "SSE Streaming helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "60",
+          "name": "SSE Streaming helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "61",
+          "name": "SSE Streaming helper > Check streamSSE Response via Promise<string>",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "62",
+          "name": "SSE Streaming helper > Check streamSSE Response via JSX.Element",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "63",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary in success case",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "64",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary in error case",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "65",
+          "name": "SSE Streaming helper > Check streamSSE Response via Suspense with a multi-line fallback",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "66",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary with multi-line content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "67",
+          "name": "SSE Streaming helper > Check streamSSE Response via sibling Suspense boundaries with multi-line fallbacks",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "68",
+          "name": "SSE Streaming helper > Check streamSSE Response via nested Suspense boundaries with multi-line fallback and content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "69",
+          "name": "SSE Streaming helper > Check streamSSE handles \\r (CR) line ending correctly",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "70",
+          "name": "SSE Streaming helper > Check streamSSE handles \\r\\n (CRLF) line ending correctly",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "71",
+          "name": "SSE Streaming helper > Check streamSSE handles mixed line endings correctly",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "72",
+          "name": "SSE Streaming helper > Should throw error if event contains \\n",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "73",
+          "name": "SSE Streaming helper > Should throw error if event contains \\r",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "74",
+          "name": "SSE Streaming helper > Should throw error if id contains \\n",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "75",
+          "name": "SSE Streaming helper > Should throw error if id contains \\r",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "76",
+          "name": "SSE Streaming helper > Should throw error if retry contains a line break - \"1000\\nevent: injected\"",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "77",
+          "name": "SSE Streaming helper > Should throw error if retry contains a line break - \"1000\\rdata: injected\"",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "78",
+          "name": "SSE Streaming helper > Check streamSSE handles consecutive \\r correctly",
+          "file": "src/helper/streaming/sse.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "dc65f92c63aedcd8",
+      "file": "src/helper/streaming/sse.ts",
+      "functionName": "streamSSE",
+      "mutator": "CallExpression",
+      "original": "run(stream, cb, onError)",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".",
+      "start": {
+        "line": 98,
+        "column": 3
+      },
+      "end": {
+        "line": 98,
+        "column": 27
+      },
+      "killedBy": [
+        {
+          "id": "22",
+          "name": "Compress Middleware > Streaming Responses > should not compress server-sent events",
+          "file": "src/middleware/compress/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "22",
+          "name": "Compress Middleware > Streaming Responses > should not compress server-sent events",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "53",
+          "name": "SSE Streaming helper > Check streamSSE Response",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "54",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by client",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "55",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "56",
+          "name": "SSE Streaming helper > Should include retry in the SSE message",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "57",
+          "name": "SSE Streaming helper > Should accept retry: 0 and not skip it",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "58",
+          "name": "SSE Streaming helper > Should emit an empty id to reset Last-Event-ID",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "59",
+          "name": "SSE Streaming helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "60",
+          "name": "SSE Streaming helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "61",
+          "name": "SSE Streaming helper > Check streamSSE Response via Promise<string>",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "62",
+          "name": "SSE Streaming helper > Check streamSSE Response via JSX.Element",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "63",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary in success case",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "64",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary in error case",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "65",
+          "name": "SSE Streaming helper > Check streamSSE Response via Suspense with a multi-line fallback",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "66",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary with multi-line content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "67",
+          "name": "SSE Streaming helper > Check streamSSE Response via sibling Suspense boundaries with multi-line fallbacks",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "68",
+          "name": "SSE Streaming helper > Check streamSSE Response via nested Suspense boundaries with multi-line fallback and content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "69",
+          "name": "SSE Streaming helper > Check streamSSE handles \\r (CR) line ending correctly",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "70",
+          "name": "SSE Streaming helper > Check streamSSE handles \\r\\n (CRLF) line ending correctly",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "71",
+          "name": "SSE Streaming helper > Check streamSSE handles mixed line endings correctly",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "72",
+          "name": "SSE Streaming helper > Should throw error if event contains \\n",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "73",
+          "name": "SSE Streaming helper > Should throw error if event contains \\r",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "74",
+          "name": "SSE Streaming helper > Should throw error if id contains \\n",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "75",
+          "name": "SSE Streaming helper > Should throw error if id contains \\r",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "76",
+          "name": "SSE Streaming helper > Should throw error if retry contains a line break - \"1000\\nevent: injected\"",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "77",
+          "name": "SSE Streaming helper > Should throw error if retry contains a line break - \"1000\\rdata: injected\"",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "78",
+          "name": "SSE Streaming helper > Check streamSSE handles consecutive \\r correctly",
+          "file": "src/helper/streaming/sse.test.tsx"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": true,
+  "approved": [],
+  "message": "task B may start on src/helper/streaming/sse.ts: all 2 mutants on line 67, 98 caught"
+}

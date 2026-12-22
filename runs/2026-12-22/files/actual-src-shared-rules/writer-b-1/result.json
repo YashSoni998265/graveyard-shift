@@ -1,0 +1,83 @@
+{
+  "status": "tirion_timeout",
+  "exitCode": 143,
+  "attempts": [
+    {
+      "status": "tirion_timeout",
+      "exitCode": 143,
+      "durationMs": 908209,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/actual-src-shared-rules/writer-b-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_301cf90100d5742f",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 122842,
+        "sonarCalls": [
+          {
+            "callId": "toolu_017fKtGVEE4T9pLNTR75gSmH",
+            "tool": "search_sonar_issues_in_projects",
+            "arguments": {
+              "files": [
+                "YashSoni998265_actual:packages/loot-core/src/shared/rules.ts"
+              ],
+              "issueStatuses": [
+                "OPEN"
+              ]
+            },
+            "status": "Success",
+            "isError": false,
+            "resultPreview": "{\"issues\":[{\"key\":\"AaKAK-RCa4-zqrQvUEDn\",\"rule\":\"typescript:S7773\",\"project\":\"YashSoni998265_actual\",\"component\":\"YashSoni998265_actual:packages/loot-core/src/shared/rules.ts\",\"severity\":\"MINOR\",\"status\":\"OPEN\",\"message\":\"Prefer `Number.parseFloat` over `parseFloat`.\",\"cleanCodeAttribute\":\"CONVENTIONAL\",\"cleanCodeAttributeCategory\":\"CONSISTENT\",\"author\":\"(author)\",\"creationDate\":\"2024-02-08T14:56:30+0000\",\"textRange\":{\"startLine\":200,\"endLine\":200}}],\"paging\":{\"pageIndex\":1,\"pageSize\":50,\"total\":1}}"
+          },
+          {
+            "callId": "toolu_01UNW4c1LgLNEfyRmAZeg6qj",
+            "tool": "show_rule",
+            "arguments": {
+              "key": "typescript:S7773"
+            },
+            "status": "Success",
+            "isError": false,
+            "resultPreview": "{\"key\":\"typescript:S7773\",\"name\":\"Number static methods and properties should be preferred over global equivalents\",\"severity\":\"MINOR\",\"type\":\"CODE_SMELL\",\"lang\":\"ts\",\"langName\":\"TypeScript\",\"htmlDesc\":\"<p>This rule raises an issue when global functions like <code>parseInt()</code>, <code>parseFloat()</code>, <code>isNaN()</code>,\\n<code>isFinite()</code> or global values like <code>NaN</code>, <code>Infinity</code> are used instead of their <code>Number</code> constructor\\nequivalents.</p>\\n<h2>Why is this an issue?</h2>\\n<p>ECMAScript 2015 introduced static methods and properties on the <cod"
+          }
+        ],
+        "toolCalls": 7,
+        "outcome": "cancelled",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_301cf90100d5742f\n\nwarning: --timeout elapsed; cancelling the run and finalizing the session\nwarning: session finalization is waiting for 1 background task (#3 shell running — shell yielded its task handle after 120000 ms and is still running); stop has been requested for that work; it has one bounded grace to finish its own teardown before the session closes\nwarning: background work is still retained after the stop request and its teardown grace (#3 shell running — shell yielded its task handle after 120000 ms and is still running); closing the session now so the terminating signal is honored\nwarning: could not close the session, its unfinished work is kept\ntirion: Resume with: tirion --resume sess_301cf90100d5742f\nerror: interrupted by termination signal (SIGTERM)\n  next: continue it in the session with `tirion --resume sess_301cf90100d5742f`\n"
+    }
+  ],
+  "sessionId": "sess_301cf90100d5742f",
+  "costUsdMicros": 122842,
+  "savingsUsdMicros": 304267,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [
+    {
+      "callId": "toolu_017fKtGVEE4T9pLNTR75gSmH",
+      "tool": "search_sonar_issues_in_projects",
+      "arguments": {
+        "files": [
+          "YashSoni998265_actual:packages/loot-core/src/shared/rules.ts"
+        ],
+        "issueStatuses": [
+          "OPEN"
+        ]
+      },
+      "status": "Success",
+      "isError": false,
+      "resultPreview": "{\"issues\":[{\"key\":\"AaKAK-RCa4-zqrQvUEDn\",\"rule\":\"typescript:S7773\",\"project\":\"YashSoni998265_actual\",\"component\":\"YashSoni998265_actual:packages/loot-core/src/shared/rules.ts\",\"severity\":\"MINOR\",\"status\":\"OPEN\",\"message\":\"Prefer `Number.parseFloat` over `parseFloat`.\",\"cleanCodeAttribute\":\"CONVENTIONAL\",\"cleanCodeAttributeCategory\":\"CONSISTENT\",\"author\":\"(author)\",\"creationDate\":\"2024-02-08T14:56:30+0000\",\"textRange\":{\"startLine\":200,\"endLine\":200}}],\"paging\":{\"pageIndex\":1,\"pageSize\":50,\"total\":1}}"
+    },
+    {
+      "callId": "toolu_01UNW4c1LgLNEfyRmAZeg6qj",
+      "tool": "show_rule",
+      "arguments": {
+        "key": "typescript:S7773"
+      },
+      "status": "Success",
+      "isError": false,
+      "resultPreview": "{\"key\":\"typescript:S7773\",\"name\":\"Number static methods and properties should be preferred over global equivalents\",\"severity\":\"MINOR\",\"type\":\"CODE_SMELL\",\"lang\":\"ts\",\"langName\":\"TypeScript\",\"htmlDesc\":\"<p>This rule raises an issue when global functions like <code>parseInt()</code>, <code>parseFloat()</code>, <code>isNaN()</code>,\\n<code>isFinite()</code> or global values like <code>NaN</code>, <code>Infinity</code> are used instead of their <code>Number</code> constructor\\nequivalents.</p>\\n<h2>Why is this an issue?</h2>\\n<p>ECMAScript 2015 introduced static methods and properties on the <cod"
+    }
+  ],
+  "task": "B",
+  "label": "b-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/actual-src-shared-rules/writer-b-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/actual-src-shared-rules/writer-b-1/result.json"
+}

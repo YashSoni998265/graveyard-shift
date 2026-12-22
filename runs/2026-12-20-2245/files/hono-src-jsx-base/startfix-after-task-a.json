@@ -1,0 +1,121 @@
+{
+  "ranges": [
+    {
+      "startLine": 490,
+      "endLine": 491
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "9eb71f7476413d59",
+      "file": "src/jsx/base.ts",
+      "functionName": "shallowEqual",
+      "mutator": "MethodExpression",
+      "original": "Object.keys(a).sort()",
+      "replacement": "Object.keys(a)",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be true // Object.is equality",
+      "start": {
+        "line": 490,
+        "column": 17
+      },
+      "end": {
+        "line": 490,
+        "column": 38
+      },
+      "killedBy": [
+        {
+          "id": "1367",
+          "name": "shallowEqual > should ignore key order when children are empty on both sides",
+          "file": "src/jsx/base.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "131",
+          "name": "DOM > memo > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "132",
+          "name": "DOM > memo > useState",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "489",
+          "name": "DOM > component > should not re-render the memoized child",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "1367",
+          "name": "shallowEqual > should ignore key order when children are empty on both sides",
+          "file": "src/jsx/base.test.tsx"
+        },
+        {
+          "id": "1368",
+          "name": "shallowEqual > should still detect differing values regardless of key order",
+          "file": "src/jsx/base.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "18425a1865861ec6",
+      "file": "src/jsx/base.ts",
+      "functionName": "shallowEqual",
+      "mutator": "MethodExpression",
+      "original": "Object.keys(b).sort()",
+      "replacement": "Object.keys(b)",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be true // Object.is equality",
+      "start": {
+        "line": 491,
+        "column": 17
+      },
+      "end": {
+        "line": 491,
+        "column": 38
+      },
+      "killedBy": [
+        {
+          "id": "1367",
+          "name": "shallowEqual > should ignore key order when children are empty on both sides",
+          "file": "src/jsx/base.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "131",
+          "name": "DOM > memo > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "132",
+          "name": "DOM > memo > useState",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "489",
+          "name": "DOM > component > should not re-render the memoized child",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "1367",
+          "name": "shallowEqual > should ignore key order when children are empty on both sides",
+          "file": "src/jsx/base.test.tsx"
+        },
+        {
+          "id": "1368",
+          "name": "shallowEqual > should still detect differing values regardless of key order",
+          "file": "src/jsx/base.test.tsx"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": true,
+  "approved": [],
+  "message": "task B may start on src/jsx/base.ts: all 2 mutants on line 490-491 caught"
+}

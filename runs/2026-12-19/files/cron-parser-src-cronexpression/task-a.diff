@@ -1,0 +1,20 @@
+diff --git a/tests/CronExpression.test.ts b/tests/CronExpression.test.ts
+index 724472d..dda5609 100644
+--- a/tests/CronExpression.test.ts
++++ b/tests/CronExpression.test.ts
+@@ -782,6 +782,15 @@ describe('CronExpression', () => {
+       expect(cronExpression.includesDate(new Date('2023-01-31T00:00:00Z'))).toBeFalsy();
+     });
+ 
++    test('uses only the first character of a last weekday expression to pick the weekday', () => {
++      const cronExpression = CronExpressionParser.parse('0 0 0 * * 5L', { tz: 'UTC' });
++      // Swap in a value whose first character (2 = Tuesday) differs from its whole numeric prefix (25 % 7 = 4 = Thursday).
++      (cronExpression.fields.dayOfWeek.values as (number | string)[]).splice(0, 1, '25L');
++
++      expect(cronExpression.includesDate(new Date('2023-01-31T00:00:00Z'))).toBeTruthy(); // last Tuesday
++      expect(cronExpression.includesDate(new Date('2023-01-26T00:00:00Z'))).toBeFalsy(); // last Thursday
++    });
++
+     test('should support nth day of week', () => {
+       const cronExpression = CronExpressionParser.parse('0 0 0 * * 1#3', {
+         currentDate: new Date('2023-01-01T00:00:00Z'),

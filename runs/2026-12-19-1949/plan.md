@@ -1,0 +1,301 @@
+# Tonight's plan
+
+- **github.com/YashSoni998265/actual** (SonarQube `YashSoni998265_actual`, targets/actual.yml): 401 open issues, 1 file tonight, 291 issues left out; SonarQube has no coverage for this project, so files rank by complexity alone
+
+| # | File | Issues | Coverage | Cognitive complexity | Risk | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | YashSoni998265/actual: packages/loot-core/src/shared/months.ts | 12 (typescript:S7773 ×12) | — | 34 | 34 | All 12 issues are the same low-risk rule, preferring Number.parseInt over parseInt, but the file's cognitive complexity of 34 makes it a hard place to review, and test coverage is unknown. |
+
+## Left out (291 issues)
+
+- AaKAK-KZa4-zqrQvUECT in YashSoni998265/actual: packages/desktop-client/e2e/page-models/reports-page.ts: outside package_path (packages/loot-core)
+- AaKAK-UAa4-zqrQvUEEa in YashSoni998265/actual: packages/desktop-electron/server-certificates.ts: has a SECURITY impact: a person handles it
+- AaKAK-Pxa4-zqrQvUEC9 in YashSoni998265/actual: packages/loot-core/src/server/migrate/cli.ts: has a SECURITY impact: a person handles it
+- AaKAK-Fia4-zqrQvUEBV in YashSoni998265/actual: packages/desktop-client/src/components/select/RecurringSchedulePicker.tsx: outside package_path (packages/loot-core)
+- AaKAK9_wa4-zqrQvUEAg in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts: outside package_path (packages/loot-core)
+- AaKAK9_wa4-zqrQvUEAh in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts: outside package_path (packages/loot-core)
+- AaKAK9_wa4-zqrQvUEAi in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts: outside package_path (packages/loot-core)
+- AaKAK9_wa4-zqrQvUEAj in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts: outside package_path (packages/loot-core)
+- AaKAK9_wa4-zqrQvUEAk in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts: outside package_path (packages/loot-core)
+- AaKAK9_wa4-zqrQvUEAl in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts: outside package_path (packages/loot-core)
+- AaKAK-dEa4-zqrQvUEGH in YashSoni998265/actual: .github/workflows/publish-stores.yml: has a SECURITY impact: a person handles it
+- AaKAK-dEa4-zqrQvUEGD in YashSoni998265/actual: .github/workflows/publish-stores.yml: has a SECURITY impact: a person handles it
+- AaKAK-dEa4-zqrQvUEGE in YashSoni998265/actual: .github/workflows/publish-stores.yml: has a SECURITY impact: a person handles it
+- AaKAK-dEa4-zqrQvUEGF in YashSoni998265/actual: .github/workflows/publish-stores.yml: has a SECURITY impact: a person handles it
+- AaKAK-dEa4-zqrQvUEGG in YashSoni998265/actual: .github/workflows/publish-stores.yml: has a SECURITY impact: a person handles it
+- AaKAK98da4-zqrQvUEAJ in YashSoni998265/actual: packages/desktop-client/src/components/mobile/transactions/CalculatorAmountInput.tsx: outside package_path (packages/loot-core)
+- AaKAK98da4-zqrQvUEAK in YashSoni998265/actual: packages/desktop-client/src/components/mobile/transactions/CalculatorAmountInput.tsx: outside package_path (packages/loot-core)
+- AaKAK98da4-zqrQvUEAL in YashSoni998265/actual: packages/desktop-client/src/components/mobile/transactions/CalculatorAmountInput.tsx: outside package_path (packages/loot-core)
+- AaKAK-Yfa4-zqrQvUEEy in YashSoni998265/actual: packages/sync-server/src/app-enablebanking/banks/ing_it.ts: outside package_path (packages/loot-core)
+- AaKAK-Yfa4-zqrQvUEEz in YashSoni998265/actual: packages/sync-server/src/app-enablebanking/banks/ing_it.ts: outside package_path (packages/loot-core)
+- AaKAK-Yfa4-zqrQvUEE0 in YashSoni998265/actual: packages/sync-server/src/app-enablebanking/banks/ing_it.ts: outside package_path (packages/loot-core)
+- AaKAK-Yfa4-zqrQvUEE1 in YashSoni998265/actual: packages/sync-server/src/app-enablebanking/banks/ing_it.ts: outside package_path (packages/loot-core)
+- AaKAK-ZSa4-zqrQvUEE7 in YashSoni998265/actual: packages/sync-server/src/app-cors-proxy.ts: has a SECURITY impact: a person handles it
+- AaKAK-b2a4-zqrQvUEFs in YashSoni998265/actual: packages/ci-actions/src/pr-description/check.mjs: outside package_path (packages/loot-core)
+- AaKAK-b2a4-zqrQvUEFt in YashSoni998265/actual: packages/ci-actions/src/pr-description/check.mjs: outside package_path (packages/loot-core)
+- AaKAK-b2a4-zqrQvUEFu in YashSoni998265/actual: packages/ci-actions/src/pr-description/check.mjs: outside package_path (packages/loot-core)
+- AaKAK-bCa4-zqrQvUEFa in YashSoni998265/actual: packages/eslint-plugin-actual/lib/rules/__tests__/no-color-literals.test.js: outside package_path (packages/loot-core)
+- AaKAK-bBa4-zqrQvUEFZ in YashSoni998265/actual: packages/eslint-plugin-actual/lib/rules/__tests__/no-raw-color-variables.test.js: outside package_path (packages/loot-core)
+- AaKAK-a5a4-zqrQvUEFP in YashSoni998265/actual: packages/eslint-plugin-actual/lib/rules/__tests__/theme-token-roles.test.js: outside package_path (packages/loot-core)
+- AaKAK-bEa4-zqrQvUEFb in YashSoni998265/actual: packages/eslint-plugin-actual/lib/rules/theme-token-roles.js: outside package_path (packages/loot-core)
+- AaKAK-bEa4-zqrQvUEFc in YashSoni998265/actual: packages/eslint-plugin-actual/lib/rules/theme-token-roles.js: outside package_path (packages/loot-core)
+- AaKAK9-da4-zqrQvUEAS in YashSoni998265/actual: packages/desktop-client/src/components/modals/EnableBankingInitialiseModal.tsx: outside package_path (packages/loot-core)
+- AaKAK-KHa4-zqrQvUEB9 in YashSoni998265/actual: packages/desktop-client/src/queries/liveQuery.test.ts: outside package_path (packages/loot-core)
+- AaKAK-MFa4-zqrQvUECa in YashSoni998265/actual: packages/component-library/src/themes/source/resolve.ts: outside package_path (packages/loot-core)
+- AaKAK-CEa4-zqrQvUEBA in YashSoni998265/actual: packages/desktop-client/src/components/reports/spreadsheets/sankey-spreadsheet.ts: outside package_path (packages/loot-core)
+- AaKAK-CEa4-zqrQvUEBB in YashSoni998265/actual: packages/desktop-client/src/components/reports/spreadsheets/sankey-spreadsheet.ts: outside package_path (packages/loot-core)
+- AaKAK-CEa4-zqrQvUEBC in YashSoni998265/actual: packages/desktop-client/src/components/reports/spreadsheets/sankey-spreadsheet.ts: outside package_path (packages/loot-core)
+- AaKAK-VDa4-zqrQvUEEi in YashSoni998265/actual: packages/sync-server/src/app-gocardless/banks/alior_albpplpw.ts: outside package_path (packages/loot-core)
+- AaKAK99Sa4-zqrQvUEAN in YashSoni998265/actual: packages/desktop-client/src/components/mobile/tags/utils.ts: outside package_path (packages/loot-core)
+- AaKAK-Kaa4-zqrQvUECU in YashSoni998265/actual: packages/desktop-client/e2e/page-models/storage-inspector.ts: outside package_path (packages/loot-core)
+- AaKAK-Kaa4-zqrQvUECV in YashSoni998265/actual: packages/desktop-client/e2e/page-models/storage-inspector.ts: outside package_path (packages/loot-core)
+- AaKAK-ZQa4-zqrQvUEE5 in YashSoni998265/actual: packages/sync-server/src/app-api-keys.ts: has a SECURITY impact: a person handles it
+- AaKAK-JTa4-zqrQvUEB3 in YashSoni998265/actual: packages/desktop-client/src/notes/linkParser.ts: outside package_path (packages/loot-core)
+- AaKAK-Bia4-zqrQvUEA1 in YashSoni998265/actual: packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+- AaKAK-Bia4-zqrQvUEA2 in YashSoni998265/actual: packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+- AaKAK-Bia4-zqrQvUEA3 in YashSoni998265/actual: packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+- AaKAK-Bia4-zqrQvUEA4 in YashSoni998265/actual: packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+- AaKAK-Bia4-zqrQvUEA5 in YashSoni998265/actual: packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+- AaKAK-Bia4-zqrQvUEA6 in YashSoni998265/actual: packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+- AaKAK-Bia4-zqrQvUEA7 in YashSoni998265/actual: packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+- AaKAK-Bia4-zqrQvUEA8 in YashSoni998265/actual: packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+- AaKAK-Bia4-zqrQvUEA- in YashSoni998265/actual: packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+- AaKAK-Bia4-zqrQvUEA9 in YashSoni998265/actual: packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+- AaKAK-Bia4-zqrQvUEA_ in YashSoni998265/actual: packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+- AaKAK-I3a4-zqrQvUEBt in YashSoni998265/actual: packages/desktop-client/src/hooks/useResizeObserver.ts: outside package_path (packages/loot-core)
+- AaKAK-I3a4-zqrQvUEBu in YashSoni998265/actual: packages/desktop-client/src/hooks/useResizeObserver.ts: outside package_path (packages/loot-core)
+- AaKAK-I3a4-zqrQvUEBv in YashSoni998265/actual: packages/desktop-client/src/hooks/useResizeObserver.ts: outside package_path (packages/loot-core)
+- AaKAK-I3a4-zqrQvUEBw in YashSoni998265/actual: packages/desktop-client/src/hooks/useResizeObserver.ts: outside package_path (packages/loot-core)
+- AaKAK-I3a4-zqrQvUEBx in YashSoni998265/actual: packages/desktop-client/src/hooks/useResizeObserver.ts: outside package_path (packages/loot-core)
+- AaKAK-I3a4-zqrQvUEBy in YashSoni998265/actual: packages/desktop-client/src/hooks/useResizeObserver.ts: outside package_path (packages/loot-core)
+- AaKAK-I3a4-zqrQvUEB0 in YashSoni998265/actual: packages/desktop-client/src/hooks/useResizeObserver.ts: outside package_path (packages/loot-core)
+- AaKAK-I3a4-zqrQvUEBz in YashSoni998265/actual: packages/desktop-client/src/hooks/useResizeObserver.ts: outside package_path (packages/loot-core)
+- AaKAK-Tqa4-zqrQvUEEU in YashSoni998265/actual: packages/loot-core/migrations/1792441821604_dashboard_page_sort_order.sql: outside allowed_paths
+- AaKAK-Eva4-zqrQvUEBR in YashSoni998265/actual: packages/desktop-client/src/components/accounts/Account.tsx: outside package_path (packages/loot-core)
+- AaKAK-Dga4-zqrQvUEBN in YashSoni998265/actual: packages/desktop-client/src/components/util/AmountInput.tsx: outside package_path (packages/loot-core)
+- AaKAK-Cea4-zqrQvUEBG in YashSoni998265/actual: packages/desktop-client/src/components/reports/spreadsheets/spending-spreadsheet.ts: outside package_path (packages/loot-core)
+- AaKAK9_Na4-zqrQvUEAf in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/monte-carlo/MonteCarloInvestmentPhaseRow.tsx: outside package_path (packages/loot-core)
+- AaKAK-Kna4-zqrQvUECY in YashSoni998265/actual: packages/desktop-client/vite.config.mts: outside package_path (packages/loot-core)
+- AaKAK-Wqa4-zqrQvUEEq in YashSoni998265/actual: packages/sync-server/src/app-gocardless/util/handle-error.ts: has a SECURITY impact: a person handles it
+- AaKAK-Y7a4-zqrQvUEE3 in YashSoni998265/actual: packages/sync-server/src/util/ssrf.ts: has a SECURITY impact: a person handles it
+- AaKAK99fa4-zqrQvUEAO in YashSoni998265/actual: packages/desktop-client/src/components/banksync/AutomaticSyncSettings.tsx: outside package_path (packages/loot-core)
+- AaKAK-I0a4-zqrQvUEBr in YashSoni998265/actual: packages/desktop-client/src/hooks/useAutomaticBankSync.ts: outside package_path (packages/loot-core)
+- AaKAK-I0a4-zqrQvUEBs in YashSoni998265/actual: packages/desktop-client/src/hooks/useAutomaticBankSync.ts: outside package_path (packages/loot-core)
+- AaKAK-KAa4-zqrQvUEB6 in YashSoni998265/actual: packages/desktop-client/src/news/changelog.ts: outside package_path (packages/loot-core)
+- AaKAK-aCa4-zqrQvUEFF in YashSoni998265/actual: packages/sync-server/src/migrations.ts: outside package_path (packages/loot-core)
+- AaKAK-T6a4-zqrQvUEEX in YashSoni998265/actual: packages/desktop-electron/index.ts: has a SECURITY impact: a person handles it
+- AaKAK-b0a4-zqrQvUEFn in YashSoni998265/actual: packages/ci-actions/src/news-feed/parse.ts: outside package_path (packages/loot-core)
+- AaKAK-b0a4-zqrQvUEFo in YashSoni998265/actual: packages/ci-actions/src/news-feed/parse.ts: outside package_path (packages/loot-core)
+- AaKAK-b0a4-zqrQvUEFp in YashSoni998265/actual: packages/ci-actions/src/news-feed/parse.ts: outside package_path (packages/loot-core)
+- AaKAK-b0a4-zqrQvUEFq in YashSoni998265/actual: packages/ci-actions/src/news-feed/parse.ts: outside package_path (packages/loot-core)
+- AaKAK-b0a4-zqrQvUEFr in YashSoni998265/actual: packages/ci-actions/src/news-feed/parse.ts: outside package_path (packages/loot-core)
+- AaKAK-J_a4-zqrQvUEB4 in YashSoni998265/actual: packages/desktop-client/src/news/admonitions.ts: outside package_path (packages/loot-core)
+- AaKAK-J_a4-zqrQvUEB5 in YashSoni998265/actual: packages/desktop-client/src/news/admonitions.ts: outside package_path (packages/loot-core)
+- AaKAK9_0a4-zqrQvUEAo in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/monte-carlo/MonteCarloPotConfiguration.tsx: outside package_path (packages/loot-core)
+- AaKAK-Gia4-zqrQvUEBZ in YashSoni998265/actual: packages/desktop-client/src/components/formula/FormulaEditor.tsx: outside package_path (packages/loot-core)
+- AaKAK9_1a4-zqrQvUEAp in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/monte-carlo/MonteCarloNumberInput.tsx: outside package_path (packages/loot-core)
+- AaKAK9_wa4-zqrQvUEAm in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts: outside package_path (packages/loot-core)
+- AaKAK9_wa4-zqrQvUEAn in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts: outside package_path (packages/loot-core)
+- AaKAK-IYa4-zqrQvUEBm in YashSoni998265/actual: packages/desktop-client/src/hooks/useAccountBalances.ts: outside package_path (packages/loot-core)
+- AaKAK-Gga4-zqrQvUEBY in YashSoni998265/actual: packages/desktop-client/src/components/select/getFirstDayOfWeek.ts: outside package_path (packages/loot-core)
+- AaKAK-dRa4-zqrQvUEGT in YashSoni998265/actual: Dockerfile: has a SECURITY impact: a person handles it
+- AaKAK-XHa4-zqrQvUEEu in YashSoni998265/actual: packages/sync-server/src/app-simplefin/app-simplefin.ts: outside package_path (packages/loot-core)
+- AaKAK-bva4-zqrQvUEFl in YashSoni998265/actual: packages/mobile-client/android/build.gradle: has a SECURITY impact: a person handles it
+- AaKAK-KSa4-zqrQvUECN in YashSoni998265/actual: packages/desktop-client/src/browser-preload.js: outside package_path (packages/loot-core)
+- AaKAK-Axa4-zqrQvUEAw in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/balanceForecastChartData.ts: outside package_path (packages/loot-core)
+- AaKAK-b4a4-zqrQvUEFv in YashSoni998265/actual: packages/ci-actions/bin/check-migrations.ts: has a SECURITY impact: a person handles it
+- AaKAK986a4-zqrQvUEAM in YashSoni998265/actual: packages/desktop-client/src/components/mobile/accounts/AccountTransactions.tsx: outside package_path (packages/loot-core)
+- AaKAK9-ia4-zqrQvUEAV in YashSoni998265/actual: packages/desktop-client/src/components/modals/AccountReconcileModal.tsx: outside package_path (packages/loot-core)
+- AaKAK-Gia4-zqrQvUEBa in YashSoni998265/actual: packages/desktop-client/src/components/formula/FormulaEditor.tsx: outside package_path (packages/loot-core)
+- AaKAK-G-a4-zqrQvUEBb in YashSoni998265/actual: packages/desktop-client/src/components/formula/codeMirror-excelLanguage.tsx: outside package_path (packages/loot-core)
+- AaKAK-bua4-zqrQvUEFj in YashSoni998265/actual: packages/mobile-client/android/app/src/main/AndroidManifest.xml: has a SECURITY impact: a person handles it
+- AaKAK-bua4-zqrQvUEFk in YashSoni998265/actual: packages/mobile-client/android/app/src/main/AndroidManifest.xml: has a SECURITY impact: a person handles it
+- AaKAK-bxa4-zqrQvUEFm in YashSoni998265/actual: packages/mobile-client/capacitor.config.ts: has a SECURITY impact: a person handles it
+- AaKAK-cDa4-zqrQvUEF2 in YashSoni998265/actual: packages/api/e2e/harness.html: outside package_path (packages/loot-core)
+- AaKAK9-ha4-zqrQvUEAU in YashSoni998265/actual: packages/desktop-client/src/components/modals/BudgetAutomationsModal/AutomationEditorPane.tsx: outside package_path (packages/loot-core)
+- AaKAK-b-a4-zqrQvUEF0 in YashSoni998265/actual: packages/docs/src/remark/enforce-doc-links.js: outside package_path (packages/loot-core)
+- AaKAK-Y8a4-zqrQvUEE4 in YashSoni998265/actual: packages/sync-server/src/util/mutex.ts: outside package_path (packages/loot-core)
+- AaKAK9-ha4-zqrQvUEAT in YashSoni998265/actual: packages/desktop-client/src/components/modals/BudgetAutomationsModal/AutomationEditorPane.tsx: outside package_path (packages/loot-core)
+- AaKAK-Zaa4-zqrQvUEFA in YashSoni998265/actual: packages/sync-server/src/app-akahu/app-akahu.ts: has a SECURITY impact: a person handles it
+- AaKAK-dPa4-zqrQvUEGS in YashSoni998265/actual: bin/release-note-generator.mts: has a SECURITY impact: a person handles it
+- AaKAK-dPa4-zqrQvUEGQ in YashSoni998265/actual: bin/release-note-generator.mts: outside package_path (packages/loot-core)
+- AaKAK-c5a4-zqrQvUEF7 in YashSoni998265/actual: .github/workflows/size-compare.yml: has a SECURITY impact: a person handles it
+- AaKAK-c-a4-zqrQvUEGB in YashSoni998265/actual: .github/workflows/vrt-update-apply.yml: has a SECURITY impact: a person handles it
+- AaKAK-VYa4-zqrQvUEEj in YashSoni998265/actual: packages/sync-server/src/app-gocardless/banks/easybank_bawaatww.ts: outside package_path (packages/loot-core)
+- AaKAK-VYa4-zqrQvUEEk in YashSoni998265/actual: packages/sync-server/src/app-gocardless/banks/easybank_bawaatww.ts: outside package_path (packages/loot-core)
+- AaKAK-UCa4-zqrQvUEEb in YashSoni998265/actual: packages/sync-server/src/app-gocardless/banks/ing_ingddeff.ts: outside package_path (packages/loot-core)
+- AaKAK-UCa4-zqrQvUEEc in YashSoni998265/actual: packages/sync-server/src/app-gocardless/banks/ing_ingddeff.ts: outside package_path (packages/loot-core)
+- AaKAK-CEa4-zqrQvUEBD in YashSoni998265/actual: packages/desktop-client/src/components/reports/spreadsheets/sankey-spreadsheet.ts: outside package_path (packages/loot-core)
+- AaKAK993a4-zqrQvUEAQ in YashSoni998265/actual: packages/desktop-client/src/components/budget/goals/editor/BySaveAutomation.tsx: outside package_path (packages/loot-core)
+- AaKAK-Y4a4-zqrQvUEE2 in YashSoni998265/actual: packages/sync-server/src/app-enablebanking/app-enablebanking.ts: has a SECURITY impact: a person handles it
+- AaKAK-YMa4-zqrQvUEEx in YashSoni998265/actual: packages/sync-server/src/app-enablebanking/services/enablebanking-service.ts: outside package_path (packages/loot-core)
+- AaKAK-GMa4-zqrQvUEBW in YashSoni998265/actual: packages/desktop-client/src/components/select/DateSelect.tsx: outside package_path (packages/loot-core)
+- AaKAK-a7a4-zqrQvUEFR in YashSoni998265/actual: packages/eslint-plugin-actual/lib/rules/__tests__/enforce-boundaries.test.js: outside package_path (packages/loot-core)
+- AaKAK-T6a4-zqrQvUEEY in YashSoni998265/actual: packages/desktop-electron/index.ts: has a SECURITY impact: a person handles it
+- AaKAK-bBa4-zqrQvUEFY in YashSoni998265/actual: packages/eslint-plugin-actual/lib/rules/__tests__/no-anchor-tag.test.js: outside package_path (packages/loot-core)
+- AaKAK-a6a4-zqrQvUEFQ in YashSoni998265/actual: packages/eslint-plugin-actual/lib/rules/__tests__/no-extraneous-dependencies.test.js: outside package_path (packages/loot-core)
+- AaKAK-a_a4-zqrQvUEFW in YashSoni998265/actual: packages/eslint-plugin-actual/lib/rules/__tests__/no-react-default-import.test.js: outside package_path (packages/loot-core)
+- AaKAK-a-a4-zqrQvUEFV in YashSoni998265/actual: packages/eslint-plugin-actual/lib/rules/__tests__/object-shorthand-properties.test.js: outside package_path (packages/loot-core)
+- AaKAK-bAa4-zqrQvUEFX in YashSoni998265/actual: packages/eslint-plugin-actual/lib/rules/__tests__/prefer-const.test.js: outside package_path (packages/loot-core)
+- AaKAK-a9a4-zqrQvUEFT in YashSoni998265/actual: packages/eslint-plugin-actual/lib/rules/__tests__/prefer-if-statement.test.js: outside package_path (packages/loot-core)
+- AaKAK-a8a4-zqrQvUEFS in YashSoni998265/actual: packages/eslint-plugin-actual/lib/rules/__tests__/prefer-logger-over-console.test.js: outside package_path (packages/loot-core)
+- AaKAK-a9a4-zqrQvUEFU in YashSoni998265/actual: packages/eslint-plugin-actual/lib/rules/__tests__/typography.test.js: outside package_path (packages/loot-core)
+- AaKAK-KSa4-zqrQvUECO in YashSoni998265/actual: packages/desktop-client/src/browser-preload.js: outside package_path (packages/loot-core)
+- AaKAK-C3a4-zqrQvUEBH in YashSoni998265/actual: packages/desktop-client/src/components/reports/spreadsheets/custom-spreadsheet.ts: outside package_path (packages/loot-core)
+- AaKAK-b8a4-zqrQvUEFz in YashSoni998265/actual: packages/ci-actions/bin/release-notes-check.mjs: outside package_path (packages/loot-core)
+- AaKAK-FWa4-zqrQvUEBS in YashSoni998265/actual: packages/desktop-client/src/components/transactions/TransactionsTable.tsx: outside package_path (packages/loot-core)
+- AaKAK-Qda4-zqrQvUEDN in YashSoni998265/actual: packages/loot-core/src/server/update.ts: has a SECURITY impact: a person handles it
+- AaKAK-a1a4-zqrQvUEFO in YashSoni998265/actual: packages/cli/src/utils.ts: outside package_path (packages/loot-core)
+- AaKAK-b5a4-zqrQvUEFw in YashSoni998265/actual: packages/ci-actions/bin/get-next-package-version.ts: has a SECURITY impact: a person handles it
+- AaKAK-b5a4-zqrQvUEFx in YashSoni998265/actual: packages/ci-actions/bin/get-next-package-version.ts: has a SECURITY impact: a person handles it
+- AaKAK9-ja4-zqrQvUEAW in YashSoni998265/actual: packages/desktop-client/src/components/modals/ImportTransactionsModal/SelectField.tsx: outside package_path (packages/loot-core)
+- AaKAK-cFa4-zqrQvUEF3 in YashSoni998265/actual: packages/api/index.ts: outside package_path (packages/loot-core)
+- AaKAK-HPa4-zqrQvUEBf in YashSoni998265/actual: packages/desktop-client/src/components/alerts.tsx: outside package_path (packages/loot-core)
+- AaKAK-T6a4-zqrQvUEEZ in YashSoni998265/actual: packages/desktop-electron/index.ts: has a SECURITY impact: a person handles it
+- AaKAK-Pxa4-zqrQvUEC- in YashSoni998265/actual: packages/loot-core/src/server/migrate/cli.ts: has a SECURITY impact: a person handles it
+- AaKAK-dNa4-zqrQvUEGN in YashSoni998265/actual: .github/scripts/count-points.mjs: outside package_path (packages/loot-core)
+- AaKAK-dNa4-zqrQvUEGO in YashSoni998265/actual: .github/scripts/count-points.mjs: outside package_path (packages/loot-core)
+- AaKAK9_-a4-zqrQvUEAt in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/Crossover.tsx: outside package_path (packages/loot-core)
+- AaKAK9_-a4-zqrQvUEAu in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/Crossover.tsx: outside package_path (packages/loot-core)
+- AaKAK9_-a4-zqrQvUEAv in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/Crossover.tsx: outside package_path (packages/loot-core)
+- AaKAK-b6a4-zqrQvUEFy in YashSoni998265/actual: packages/ci-actions/bin/update-bundle-stats-comment.mjs: has a SECURITY impact: a person handles it
+- AaKAK-KOa4-zqrQvUECJ in YashSoni998265/actual: packages/desktop-client/src/style/customThemes.ts: outside package_path (packages/loot-core)
+- AaKAK-KOa4-zqrQvUECK in YashSoni998265/actual: packages/desktop-client/src/style/customThemes.ts: outside package_path (packages/loot-core)
+- AaKAK-KOa4-zqrQvUECL in YashSoni998265/actual: packages/desktop-client/src/style/customThemes.ts: outside package_path (packages/loot-core)
+- AaKAK-KOa4-zqrQvUECM in YashSoni998265/actual: packages/desktop-client/src/style/customThemes.ts: outside package_path (packages/loot-core)
+- AaKAK-IFa4-zqrQvUEBj in YashSoni998265/actual: packages/desktop-client/src/hooks/useTagCSS.ts: outside package_path (packages/loot-core)
+- AaKAK-IFa4-zqrQvUEBk in YashSoni998265/actual: packages/desktop-client/src/hooks/useTagCSS.ts: outside package_path (packages/loot-core)
+- AaKAK-IFa4-zqrQvUEBl in YashSoni998265/actual: packages/desktop-client/src/hooks/useTagCSS.ts: outside package_path (packages/loot-core)
+- AaKAK9_-a4-zqrQvUEAr in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/Crossover.tsx: outside package_path (packages/loot-core)
+- AaKAK-dAa4-zqrQvUEGC in YashSoni998265/actual: .github/workflows/vrt-update-generate.yml: has a SECURITY impact: a person handles it
+- AaKAK-JTa4-zqrQvUEB1 in YashSoni998265/actual: packages/desktop-client/src/notes/linkParser.ts: outside package_path (packages/loot-core)
+- AaKAK-JTa4-zqrQvUEB2 in YashSoni998265/actual: packages/desktop-client/src/notes/linkParser.ts: outside package_path (packages/loot-core)
+- AaKAK-c9a4-zqrQvUEF_ in YashSoni998265/actual: .github/workflows/publish-nightly-electron.yml: has a SECURITY impact: a person handles it
+- AaKAK-c9a4-zqrQvUEGA in YashSoni998265/actual: .github/workflows/publish-nightly-electron.yml: has a SECURITY impact: a person handles it
+- AaKAK96_a4-zqrQvUEAH in YashSoni998265/actual: packages/desktop-client/src/components/mobile/transactions/TransactionEdit.tsx: outside package_path (packages/loot-core)
+- AaKAK96_a4-zqrQvUEAI in YashSoni998265/actual: packages/desktop-client/src/components/mobile/transactions/TransactionEdit.tsx: outside package_path (packages/loot-core)
+- AaKAK9_-a4-zqrQvUEAq in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/Crossover.tsx: outside package_path (packages/loot-core)
+- AaKAK9_-a4-zqrQvUEAs in YashSoni998265/actual: packages/desktop-client/src/components/reports/reports/Crossover.tsx: outside package_path (packages/loot-core)
+- AaKAK-Cca4-zqrQvUEBE in YashSoni998265/actual: packages/desktop-client/src/components/reports/spreadsheets/crossover-spreadsheet.ts: outside package_path (packages/loot-core)
+- AaKAK-Cca4-zqrQvUEBF in YashSoni998265/actual: packages/desktop-client/src/components/reports/spreadsheets/crossover-spreadsheet.ts: outside package_path (packages/loot-core)
+- AaKAK9-sa4-zqrQvUEAZ in YashSoni998265/actual: packages/desktop-client/src/components/modals/ImportTransactionsModal/ImportTransactionsModal.tsx: outside package_path (packages/loot-core)
+- AaKAK9-sa4-zqrQvUEAa in YashSoni998265/actual: packages/desktop-client/src/components/modals/ImportTransactionsModal/ImportTransactionsModal.tsx: outside package_path (packages/loot-core)
+- AaKAK9-sa4-zqrQvUEAb in YashSoni998265/actual: packages/desktop-client/src/components/modals/ImportTransactionsModal/ImportTransactionsModal.tsx: outside package_path (packages/loot-core)
+- AaKAK9-sa4-zqrQvUEAc in YashSoni998265/actual: packages/desktop-client/src/components/modals/ImportTransactionsModal/ImportTransactionsModal.tsx: outside package_path (packages/loot-core)
+- AaKAK-WAa4-zqrQvUEEn in YashSoni998265/actual: packages/sync-server/src/app-gocardless/banks/cetelem_cetmptp1xxx.ts: outside package_path (packages/loot-core)
+- AaKAK-Mua4-zqrQvUECe in YashSoni998265/actual: packages/loot-core/src/server/rules/action.ts: has a SECURITY impact: a person handles it
+- AaKAK-ZSa4-zqrQvUEE6 in YashSoni998265/actual: packages/sync-server/src/app-cors-proxy.ts: has a SECURITY impact: a person handles it
+- AaKAK-ZSa4-zqrQvUEE8 in YashSoni998265/actual: packages/sync-server/src/app-cors-proxy.ts: has a SECURITY impact: a person handles it
+- AaKAK-Uaa4-zqrQvUEEf in YashSoni998265/actual: packages/sync-server/src/app-gocardless/banks/bper_retail_bpmoit22.ts: outside package_path (packages/loot-core)
+- AaKAK-Uaa4-zqrQvUEEg in YashSoni998265/actual: packages/sync-server/src/app-gocardless/banks/bper_retail_bpmoit22.ts: outside package_path (packages/loot-core)
+- AaKAK-Ela4-zqrQvUEBQ in YashSoni998265/actual: packages/desktop-client/src/components/accounts/Header.tsx: outside package_path (packages/loot-core)
+- AaKAK-ENa4-zqrQvUEBP in YashSoni998265/actual: packages/desktop-client/src/components/accounts/Reconcile.tsx: outside package_path (packages/loot-core)
+- AaKAK99za4-zqrQvUEAP in YashSoni998265/actual: packages/desktop-client/src/components/banksync/AccountRow.tsx: outside package_path (packages/loot-core)
+- AaKAK-dNa4-zqrQvUEGP in YashSoni998265/actual: .github/scripts/count-points.mjs: outside package_path (packages/loot-core)
+- AaKAK-Iaa4-zqrQvUEBn in YashSoni998265/actual: packages/desktop-client/src/hooks/useFormat.ts: outside package_path (packages/loot-core)
+- AaKAK-Iaa4-zqrQvUEBo in YashSoni998265/actual: packages/desktop-client/src/hooks/useFormat.ts: outside package_path (packages/loot-core)
+- AaKAK-Iaa4-zqrQvUEBp in YashSoni998265/actual: packages/desktop-client/src/hooks/useFormat.ts: outside package_path (packages/loot-core)
+- AaKAK-Iaa4-zqrQvUEBq in YashSoni998265/actual: packages/desktop-client/src/hooks/useFormat.ts: outside package_path (packages/loot-core)
+- AaKAK-Fda4-zqrQvUEBT in YashSoni998265/actual: packages/desktop-client/src/components/common/Modal.tsx: outside package_path (packages/loot-core)
+- AaKAK-EFa4-zqrQvUEBO in YashSoni998265/actual: packages/desktop-client/src/components/schedules/CustomUpcomingLength.tsx: outside package_path (packages/loot-core)
+- AaKAK-KHa4-zqrQvUEB8 in YashSoni998265/actual: packages/desktop-client/src/queries/liveQuery.test.ts: outside package_path (packages/loot-core)
+- AaKAK-KHa4-zqrQvUEB- in YashSoni998265/actual: packages/desktop-client/src/queries/liveQuery.test.ts: outside package_path (packages/loot-core)
+- AaKAK-KHa4-zqrQvUEB_ in YashSoni998265/actual: packages/desktop-client/src/queries/liveQuery.test.ts: outside package_path (packages/loot-core)
+- AaKAK-KHa4-zqrQvUECA in YashSoni998265/actual: packages/desktop-client/src/queries/liveQuery.test.ts: outside package_path (packages/loot-core)
+- AaKAK-KHa4-zqrQvUECB in YashSoni998265/actual: packages/desktop-client/src/queries/liveQuery.test.ts: outside package_path (packages/loot-core)
+- AaKAK-KKa4-zqrQvUECC in YashSoni998265/actual: packages/desktop-client/src/queries/pagedQuery.test.ts: outside package_path (packages/loot-core)
+- AaKAK-KKa4-zqrQvUECD in YashSoni998265/actual: packages/desktop-client/src/queries/pagedQuery.test.ts: outside package_path (packages/loot-core)
+- AaKAK-KKa4-zqrQvUECE in YashSoni998265/actual: packages/desktop-client/src/queries/pagedQuery.test.ts: outside package_path (packages/loot-core)
+- AaKAK-KKa4-zqrQvUECF in YashSoni998265/actual: packages/desktop-client/src/queries/pagedQuery.test.ts: outside package_path (packages/loot-core)
+- AaKAK-KKa4-zqrQvUECG in YashSoni998265/actual: packages/desktop-client/src/queries/pagedQuery.test.ts: outside package_path (packages/loot-core)
+- AaKAK-KKa4-zqrQvUECH in YashSoni998265/actual: packages/desktop-client/src/queries/pagedQuery.test.ts: outside package_path (packages/loot-core)
+- AaKAK-KKa4-zqrQvUECI in YashSoni998265/actual: packages/desktop-client/src/queries/pagedQuery.test.ts: outside package_path (packages/loot-core)
+- AaKAK-HJa4-zqrQvUEBd in YashSoni998265/actual: packages/desktop-client/src/components/manager/ConfigServer.tsx: outside package_path (packages/loot-core)
+- AaKAK-Xva4-zqrQvUEEw in YashSoni998265/actual: packages/sync-server/src/app.ts: outside package_path (packages/loot-core)
+- AaKAK-aya4-zqrQvUEFN in YashSoni998265/actual: packages/sync-server/bin/actual-server.ts: has a SECURITY impact: a person handles it
+- AaKAK-dPa4-zqrQvUEGR in YashSoni998265/actual: bin/release-note-generator.mts: has a SECURITY impact: a person handles it
+- AaKAK-awa4-zqrQvUEFL in YashSoni998265/actual: packages/sync-server/docker/ubuntu.Dockerfile: has a SECURITY impact: a person handles it
+- AaKAK-awa4-zqrQvUEFM in YashSoni998265/actual: packages/sync-server/docker/ubuntu.Dockerfile: has a SECURITY impact: a person handles it
+- AaKAK-dla4-zqrQvUEGW in YashSoni998265/actual: sync-server.Dockerfile: has a SECURITY impact: a person handles it
+- AaKAK-dla4-zqrQvUEGX in YashSoni998265/actual: sync-server.Dockerfile: has a SECURITY impact: a person handles it
+- AaKAK-Zva4-zqrQvUEFB in YashSoni998265/actual: packages/sync-server/src/app-pluggyai/app-pluggyai.ts: has a SECURITY impact: a person handles it
+- AaKAK-Zva4-zqrQvUEFC in YashSoni998265/actual: packages/sync-server/src/app-pluggyai/app-pluggyai.ts: outside package_path (packages/loot-core)
+- AaKAK-KXa4-zqrQvUECP in YashSoni998265/actual: packages/desktop-client/e2e/page-models/budget-page.ts: outside package_path (packages/loot-core)
+- AaKAK-KXa4-zqrQvUECQ in YashSoni998265/actual: packages/desktop-client/e2e/page-models/budget-page.ts: outside package_path (packages/loot-core)
+- AaKAK-KXa4-zqrQvUECR in YashSoni998265/actual: packages/desktop-client/e2e/page-models/budget-page.ts: outside package_path (packages/loot-core)
+- AaKAK-KXa4-zqrQvUECS in YashSoni998265/actual: packages/desktop-client/e2e/page-models/budget-page.ts: outside package_path (packages/loot-core)
+- AaKAK-Kea4-zqrQvUECW in YashSoni998265/actual: packages/desktop-client/e2e/page-models/mobile-account-page.ts: outside package_path (packages/loot-core)
+- AaKAK-Kfa4-zqrQvUECX in YashSoni998265/actual: packages/desktop-client/e2e/page-models/mobile-navigation.ts: outside package_path (packages/loot-core)
+- AaKAK-ZXa4-zqrQvUEE- in YashSoni998265/actual: packages/sync-server/src/app-account.js: has a SECURITY impact: a person handles it
+- AaKAK-ZXa4-zqrQvUEE_ in YashSoni998265/actual: packages/sync-server/src/app-account.js: has a SECURITY impact: a person handles it
+- AaKAK-ZWa4-zqrQvUEE9 in YashSoni998265/actual: packages/sync-server/src/app-admin.ts: has a SECURITY impact: a person handles it
+- AaKAK-aAa4-zqrQvUEFE in YashSoni998265/actual: packages/sync-server/src/app-openid.ts: has a SECURITY impact: a person handles it
+- AaKAK-WUa4-zqrQvUEEo in YashSoni998265/actual: packages/sync-server/src/app-gocardless/banks/abnamro_abnanl2a.ts: outside package_path (packages/loot-core)
+- AaKAK-cJa4-zqrQvUEF4 in YashSoni998265/actual: packages/api/methods.ts: outside package_path (packages/loot-core)
+- AaKAK-Txa4-zqrQvUEEW in YashSoni998265/actual: packages/loot-core/migrations/1736640000000_custom_report_sorting.sql: outside allowed_paths
+- AaKAK-dKa4-zqrQvUEGL in YashSoni998265/actual: .github/actions/setup/action.yml: has a SECURITY impact: a person handles it
+- AaKAK-dKa4-zqrQvUEGM in YashSoni998265/actual: .github/actions/setup/action.yml: has a SECURITY impact: a person handles it
+- AaKAK-c6a4-zqrQvUEF8 in YashSoni998265/actual: .github/workflows/i18n-string-extract-master.yml: has a SECURITY impact: a person handles it
+- AaKAK-c6a4-zqrQvUEF9 in YashSoni998265/actual: .github/workflows/i18n-string-extract-master.yml: has a SECURITY impact: a person handles it
+- AaKAK-VZa4-zqrQvUEEl in YashSoni998265/actual: packages/sync-server/src/app-gocardless/banks/hype_hyeeit22.ts: outside package_path (packages/loot-core)
+- AaKAK-BKa4-zqrQvUEAx in YashSoni998265/actual: packages/desktop-client/src/components/reports/graphs/CalendarGraph.tsx: outside package_path (packages/loot-core)
+- AaKAK-BKa4-zqrQvUEAy in YashSoni998265/actual: packages/desktop-client/src/components/reports/graphs/CalendarGraph.tsx: outside package_path (packages/loot-core)
+- AaKAK-BKa4-zqrQvUEAz in YashSoni998265/actual: packages/desktop-client/src/components/reports/graphs/CalendarGraph.tsx: outside package_path (packages/loot-core)
+- AaKAK-BKa4-zqrQvUEA0 in YashSoni998265/actual: packages/desktop-client/src/components/reports/graphs/CalendarGraph.tsx: outside package_path (packages/loot-core)
+- AaKAK-C6a4-zqrQvUEBI in YashSoni998265/actual: packages/desktop-client/src/components/reports/spreadsheets/calendar-spreadsheet.ts: outside package_path (packages/loot-core)
+- AaKAK-C6a4-zqrQvUEBJ in YashSoni998265/actual: packages/desktop-client/src/components/reports/spreadsheets/calendar-spreadsheet.ts: outside package_path (packages/loot-core)
+- AaKAK-C6a4-zqrQvUEBK in YashSoni998265/actual: packages/desktop-client/src/components/reports/spreadsheets/calendar-spreadsheet.ts: outside package_path (packages/loot-core)
+- AaKAK-C6a4-zqrQvUEBL in YashSoni998265/actual: packages/desktop-client/src/components/reports/spreadsheets/calendar-spreadsheet.ts: outside package_path (packages/loot-core)
+- AaKAK9-la4-zqrQvUEAX in YashSoni998265/actual: packages/desktop-client/src/components/modals/ImportTransactionsModal/utils.ts: outside package_path (packages/loot-core)
+- AaKAK9-la4-zqrQvUEAY in YashSoni998265/actual: packages/desktop-client/src/components/modals/ImportTransactionsModal/utils.ts: outside package_path (packages/loot-core)
+- AaKAK-HNa4-zqrQvUEBe in YashSoni998265/actual: packages/desktop-client/src/components/FinancesApp.tsx: has a SECURITY impact: a person handles it
+- AaKAK9-Ca4-zqrQvUEAR in YashSoni998265/actual: packages/desktop-client/src/components/budget/BalanceWithCarryover.tsx: outside package_path (packages/loot-core)
+- AaKAK-XHa4-zqrQvUEEt in YashSoni998265/actual: packages/sync-server/src/app-simplefin/app-simplefin.ts: outside package_path (packages/loot-core)
+- AaKAK-WVa4-zqrQvUEEp in YashSoni998265/actual: packages/sync-server/src/app-gocardless/banks/fortuneo_ftnofrp1xxx.ts: outside package_path (packages/loot-core)
+- AaKAK-c7a4-zqrQvUEF- in YashSoni998265/actual: .github/workflows/netlify-release.yml: has a SECURITY impact: a person handles it
+- AaKAK-aZa4-zqrQvUEFH in YashSoni998265/actual: packages/sync-server/src/load-config.js: has a SECURITY impact: a person handles it
+- AaKAK-aZa4-zqrQvUEFI in YashSoni998265/actual: packages/sync-server/src/load-config.js: has a SECURITY impact: a person handles it
+- AaKAK-aZa4-zqrQvUEFJ in YashSoni998265/actual: packages/sync-server/src/load-config.js: has a SECURITY impact: a person handles it
+- AaKAK-aZa4-zqrQvUEFK in YashSoni998265/actual: packages/sync-server/src/load-config.js: has a SECURITY impact: a person handles it
+- AaKAK-cga4-zqrQvUEF5 in YashSoni998265/actual: .github/workflows/electron-pr.yml: has a SECURITY impact: a person handles it
+- AaKAK-cga4-zqrQvUEF6 in YashSoni998265/actual: .github/workflows/electron-pr.yml: has a SECURITY impact: a person handles it
+- AaKAK-dFa4-zqrQvUEGI in YashSoni998265/actual: .github/workflows/release-builds.yml: has a SECURITY impact: a person handles it
+- AaKAK-dFa4-zqrQvUEGJ in YashSoni998265/actual: .github/workflows/release-builds.yml: has a SECURITY impact: a person handles it
+- AaKAK-KEa4-zqrQvUEB7 in YashSoni998265/actual: packages/desktop-client/src/browser-server.js: has a SECURITY impact: a person handles it
+- AaKAK-Vua4-zqrQvUEEm in YashSoni998265/actual: packages/sync-server/src/app-gocardless/banks/seb_kort_bank_ab.ts: outside package_path (packages/loot-core)
+- AaKAK-C9a4-zqrQvUEBM in YashSoni998265/actual: packages/desktop-client/src/components/reports/CategorySelector.tsx: outside package_path (packages/loot-core)
+- AaKAK-MMa4-zqrQvUECb in YashSoni998265/actual: packages/component-library/src/Toggle.tsx: outside package_path (packages/loot-core)
+- AaKAK-XHa4-zqrQvUEEs in YashSoni998265/actual: packages/sync-server/src/app-simplefin/app-simplefin.ts: has a SECURITY impact: a person handles it
+- AaKAK-HFa4-zqrQvUEBc in YashSoni998265/actual: packages/desktop-client/src/components/manager/subscribe/Error.tsx: outside package_path (packages/loot-core)
+- AaKAK-UCa4-zqrQvUEEd in YashSoni998265/actual: packages/sync-server/src/app-gocardless/banks/ing_ingddeff.ts: outside package_path (packages/loot-core)
+- AaKAK-UCa4-zqrQvUEEe in YashSoni998265/actual: packages/sync-server/src/app-gocardless/banks/ing_ingddeff.ts: outside package_path (packages/loot-core)
+- AaKAK-Tpa4-zqrQvUEEP in YashSoni998265/actual: packages/loot-core/migrations/1632571489012_remove_cache.js: outside allowed_paths
+- AaKAK-Hna4-zqrQvUEBg in YashSoni998265/actual: packages/desktop-client/src/components/Notifications.tsx: outside package_path (packages/loot-core)
+- AaKAK-Hna4-zqrQvUEBh in YashSoni998265/actual: packages/desktop-client/src/components/Notifications.tsx: outside package_path (packages/loot-core)
+- AaKAK9_Ba4-zqrQvUEAd in YashSoni998265/actual: packages/desktop-client/src/components/modals/CreateLocalAccountModal.tsx: outside package_path (packages/loot-core)
+- AaKAK9_Ba4-zqrQvUEAe in YashSoni998265/actual: packages/desktop-client/src/components/modals/CreateLocalAccountModal.tsx: outside package_path (packages/loot-core)
+- AaKAK-bIa4-zqrQvUEFe in YashSoni998265/actual: packages/crdt/src/crdt/timestamp.ts: outside package_path (packages/loot-core)
+- AaKAK-GMa4-zqrQvUEBX in YashSoni998265/actual: packages/desktop-client/src/components/select/DateSelect.tsx: outside package_path (packages/loot-core)
+- AaKAK-Uua4-zqrQvUEEh in YashSoni998265/actual: packages/sync-server/src/app-gocardless/banks/bnp_be_gebabebb.ts: outside package_path (packages/loot-core)
+- AaKAK-bqa4-zqrQvUEFi in YashSoni998265/actual: packages/crdt/src/crdt/merkle.ts: outside package_path (packages/loot-core)
+- AaKAK-bIa4-zqrQvUEFf in YashSoni998265/actual: packages/crdt/src/crdt/timestamp.ts: outside package_path (packages/loot-core)
+- AaKAK-bIa4-zqrQvUEFg in YashSoni998265/actual: packages/crdt/src/crdt/timestamp.ts: outside package_path (packages/loot-core)
+- AaKAK-dRa4-zqrQvUEGU in YashSoni998265/actual: Dockerfile: has a SECURITY impact: a person handles it
+- AaKAK-dIa4-zqrQvUEGK in YashSoni998265/actual: .github/actions/handle-feature-requests.js: outside package_path (packages/loot-core)
+- AaKAK-Zwa4-zqrQvUEFD in YashSoni998265/actual: packages/sync-server/src/app-secrets.ts: has a SECURITY impact: a person handles it
+- AaKAK-Fia4-zqrQvUEBU in YashSoni998265/actual: packages/desktop-client/src/components/select/RecurringSchedulePicker.tsx: outside package_path (packages/loot-core)
+- AaKAK-dla4-zqrQvUEGV in YashSoni998265/actual: sync-server.Dockerfile: has a SECURITY impact: a person handles it
+- AaKAK-Hta4-zqrQvUEBi in YashSoni998265/actual: packages/desktop-client/src/util/versions.ts: outside package_path (packages/loot-core)
+- AaKAK-b_a4-zqrQvUEF1 in YashSoni998265/actual: packages/docs/src/components/Image.jsx: outside package_path (packages/loot-core)
+- AaKAK-Wta4-zqrQvUEEr in YashSoni998265/actual: packages/sync-server/src/app-gocardless/app-gocardless.ts: has a SECURITY impact: a person handles it
+- AaKAK-Xva4-zqrQvUEEv in YashSoni998265/actual: packages/sync-server/src/app.ts: has a SECURITY impact: a person handles it
+- AaKAK-bIa4-zqrQvUEFd in YashSoni998265/actual: packages/crdt/src/crdt/timestamp.ts: outside package_path (packages/loot-core)
+- AaKAK-bqa4-zqrQvUEFh in YashSoni998265/actual: packages/crdt/src/crdt/merkle.ts: outside package_path (packages/loot-core)
+- AaKAK-K4a4-zqrQvUECZ in YashSoni998265/actual: packages/desktop-client/index.html: outside package_path (packages/loot-core)
+- AaKAK-Tra4-zqrQvUEEV in YashSoni998265/actual: packages/loot-core/migrations/1608652596043_parent_field.sql: outside allowed_paths
+- AaKAK-Tpa4-zqrQvUEEQ in YashSoni998265/actual: packages/loot-core/migrations/1632571489012_remove_cache.js: outside allowed_paths
+- AaKAK-Tpa4-zqrQvUEER in YashSoni998265/actual: packages/loot-core/migrations/1632571489012_remove_cache.js: outside allowed_paths
+- AaKAK-Tpa4-zqrQvUEES in YashSoni998265/actual: packages/loot-core/migrations/1632571489012_remove_cache.js: outside allowed_paths
+- AaKAK-Tpa4-zqrQvUEET in YashSoni998265/actual: packages/loot-core/migrations/1632571489012_remove_cache.js: outside allowed_paths
+- AaKAK-Q3a4-zqrQvUEDf in YashSoni998265/actual: packages/loot-core/src/platform/server/connection/index.ts: has a SECURITY impact: a person handles it
+- AaKAK-aXa4-zqrQvUEFG in YashSoni998265/actual: packages/sync-server/src/app-sync.ts: has a SECURITY impact: a person handles it

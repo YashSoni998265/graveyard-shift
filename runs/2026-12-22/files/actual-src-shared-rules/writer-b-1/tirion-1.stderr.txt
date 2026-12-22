@@ -1,0 +1,9 @@
+tirion: session sess_301cf90100d5742f
+
+warning: --timeout elapsed; cancelling the run and finalizing the session
+warning: session finalization is waiting for 1 background task (#3 shell running — shell yielded its task handle after 120000 ms and is still running); stop has been requested for that work; it has one bounded grace to finish its own teardown before the session closes
+warning: background work is still retained after the stop request and its teardown grace (#3 shell running — shell yielded its task handle after 120000 ms and is still running); closing the session now so the terminating signal is honored
+warning: could not close the session, its unfinished work is kept
+tirion: Resume with: tirion --resume sess_301cf90100d5742f
+error: interrupted by termination signal (SIGTERM)
+  next: continue it in the session with `tirion --resume sess_301cf90100d5742f`

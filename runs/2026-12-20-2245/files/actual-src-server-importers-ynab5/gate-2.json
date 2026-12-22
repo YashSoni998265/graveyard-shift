@@ -1,0 +1,96 @@
+{
+  "round": 2,
+  "sha": "2d808bdcffc669f39a2aa1427e12f1561aeed57b",
+  "state": "failed",
+  "checks": {
+    "state": "failed",
+    "waitedFor": [
+      "Tests, mutants and SonarQube Cloud",
+      "SonarCloud Code Analysis"
+    ],
+    "passed": [],
+    "failed": [
+      {
+        "name": "SonarCloud Code Analysis",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/YashSoni998265/actual/runs/156316194883",
+        "summary": "Quality Gate failed"
+      }
+    ],
+    "pending": [
+      "Tests, mutants and SonarQube Cloud"
+    ]
+  },
+  "issues": [
+    {
+      "key": "AaKUju8QRcO1fDCArrM_",
+      "rule": "external_stryker:surviving-mutant",
+      "component": "YashSoni998265_actual:packages/loot-core/src/server/importers/ynab5.ts",
+      "message": "The tests miss a planted bug: changing `[latitude, longitude]` to `[]` (ArrayDeclaration) fails no test. Add a test that catches it.",
+      "line": 506,
+      "textRange": {
+        "startLine": 506,
+        "endLine": 506,
+        "startOffset": 8,
+        "endOffset": 29
+      },
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "type": "BUG",
+      "severity": "MAJOR",
+      "status": "OPEN"
+    }
+  ],
+  "gate": {
+    "status": "ERROR",
+    "conditions": [
+      {
+        "status": "ERROR",
+        "metricKey": "new_reliability_rating",
+        "comparator": "GT",
+        "errorThreshold": "1",
+        "actualValue": "3"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_security_rating",
+        "comparator": "GT",
+        "errorThreshold": "1",
+        "actualValue": "1"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_maintainability_rating",
+        "comparator": "GT",
+        "errorThreshold": "1",
+        "actualValue": "1"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_coverage",
+        "comparator": "LT",
+        "errorThreshold": "80",
+        "actualValue": "0.0"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_duplicated_lines_density",
+        "comparator": "GT",
+        "errorThreshold": "3",
+        "actualValue": "0.0"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_security_hotspots_reviewed",
+        "comparator": "LT",
+        "errorThreshold": "100",
+        "actualValue": "100.0"
+      }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "ranges": [
+    {
+      "startLine": 5,
+      "endLine": 6
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "3ed15b2292e18ac4",
+      "file": "src/server/spreadsheet/globals.ts",
+      "functionName": "number",
+      "mutator": "ConditionalExpression",
+      "original": "isNaN(parsed)",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-F8zNz4/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 6,
+        "column": 9
+      },
+      "end": {
+        "line": 6,
+        "column": 22
+      },
+      "killedBy": [
+        {
+          "id": "284",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "b32e1ca3751162c8",
+      "file": "src/server/spreadsheet/globals.ts",
+      "functionName": "number",
+      "mutator": "ConditionalExpression",
+      "original": "isNaN(parsed)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'opening-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 6,
+        "column": 9
+      },
+      "end": {
+        "line": 6,
+        "column": 22
+      },
+      "killedBy": [
+        {
+          "id": "285",
+          "name": "Budgets > a second request for the budget being loaded waits for that load",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    }
+  ],
+  "invalid": [],
+  "allowed": true,
+  "approved": [],
+  "message": "task B may start on src/server/spreadsheet/globals.ts: all 2 mutants on line 5-6 caught"
+}

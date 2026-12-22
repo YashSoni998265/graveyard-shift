@@ -1,0 +1,31 @@
+{
+  "status": "tirion_timeout",
+  "exitCode": 143,
+  "attempts": [
+    {
+      "status": "tirion_timeout",
+      "exitCode": 143,
+      "durationMs": 901590,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/hono-src-jsx-utils/writer-a-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_c9d138cbe197f1fe",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 104752,
+        "sonarCalls": [],
+        "toolCalls": 9,
+        "outcome": "cancelled",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_c9d138cbe197f1fe\n\nwarning: --timeout elapsed; cancelling the run and finalizing the session\nerror: interrupted by termination signal (SIGTERM)\n  next: continue it in the session with `tirion --resume sess_c9d138cbe197f1fe`\n"
+    }
+  ],
+  "sessionId": "sess_c9d138cbe197f1fe",
+  "costUsdMicros": 104752,
+  "savingsUsdMicros": 303553,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "task": "A",
+  "label": "a-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/hono-src-jsx-utils/writer-a-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/hono-src-jsx-utils/writer-a-1/result.json"
+}

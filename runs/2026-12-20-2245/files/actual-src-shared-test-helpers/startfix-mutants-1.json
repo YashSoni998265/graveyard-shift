@@ -1,0 +1,27 @@
+{
+  "allowed": false,
+  "reason": "nothing_to_prove",
+  "ranges": [
+    {
+      "startLine": 3,
+      "endLine": 3
+    }
+  ],
+  "widened": [
+    {
+      "from": {
+        "startLine": 3,
+        "endLine": 3
+      }
+    }
+  ],
+  "inScope": [],
+  "invalid": [],
+  "emptyRanges": [
+    {
+      "startLine": 3,
+      "endLine": 3
+    }
+  ],
+  "message": "refused src/shared/test-helpers.ts: nothing to prove on line 3 (no mutants, outside every function)"
+}

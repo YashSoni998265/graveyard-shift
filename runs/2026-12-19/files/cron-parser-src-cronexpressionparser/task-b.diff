@@ -1,0 +1,80 @@
+diff --git a/src/CronExpressionParser.ts b/src/CronExpressionParser.ts
+index 1f68eea..a2672e1 100644
+--- a/src/CronExpressionParser.ts
++++ b/src/CronExpressionParser.ts
+@@ -290,9 +290,9 @@ export class CronExpressionParser {
+     return value.replace(/H(?:\((\d+)-(\d+)\))?(?:\/(\d+))?/g, (_, min, max, step) => {
+       // H(range)/step
+       if (min && max && step) {
+-        const minNum = parseInt(min, 10);
+-        const maxNum = parseInt(max, 10);
+-        const stepNum = parseInt(step, 10);
++        const minNum = Number.parseInt(min, 10);
++        const maxNum = Number.parseInt(max, 10);
++        const stepNum = Number.parseInt(step, 10);
+ 
+         if (stepNum <= 0) {
+           throw new Error(`Invalid step: ${stepNum}, must be positive`);
+@@ -305,15 +305,15 @@ export class CronExpressionParser {
+       }
+       // H(range)
+       else if (min && max) {
+-        const minNum = parseInt(min, 10);
+-        const maxNum = parseInt(max, 10);
++        const minNum = Number.parseInt(min, 10);
++        const maxNum = Number.parseInt(max, 10);
+ 
+         const range = CronExpressionParser.#hashedRange(minNum, maxNum, constraints, field, strict);
+         return String(CronExpressionParser.#hashedValue(randomValue, range.min, range.max));
+       }
+       // H/step
+       else if (step) {
+-        const stepNum = parseInt(step, 10);
++        const stepNum = Number.parseInt(step, 10);
+ 
+         // Validate step
+         if (stepNum <= 0) {
+@@ -460,7 +460,7 @@ export class CronExpressionParser {
+         if (CronExpressionParser.#isValidConstraintChar(constraints, result)) {
+           stack.push(result);
+         } else {
+-          const v = parseInt(result.toString(), 10);
++          const v = Number.parseInt(result.toString(), 10);
+           const isValid = v >= constraints.min && v <= constraints.max;
+           if (!isValid) {
+             throw new Error(
+@@ -533,7 +533,7 @@ export class CronExpressionParser {
+    * @throws {Error} Throws an error if the repeat interval is invalid.
+    */
+   static #validateRepeatInterval(repeatInterval: number): void {
+-    if (!(!isNaN(repeatInterval) && repeatInterval > 0)) {
++    if (!(!Number.isNaN(repeatInterval) && repeatInterval > 0)) {
+       throw new Error(`Constraint error, cannot repeat at every ${repeatInterval} time.`);
+     }
+   }
+@@ -577,13 +577,14 @@ export class CronExpressionParser {
+   ): ParseRangeResponse {
+     const atoms: string[] = val.split('-');
+     if (atoms.length <= 1) {
+-      return isNaN(+val) ? val : +val;
++      const num = +val;
++      return Number.isNaN(num) ? val : num;
+     }
+     if (atoms.length > 2) {
+       throw new Error(`Invalid range: ${val}`);
+     }
+     // digits only: parseInt would read 3L as 3, and +'' would be 0
+-    const [min, max] = atoms.map((atom) => (/^\d+$/.test(atom) ? +atom : NaN));
++    const [min, max] = atoms.map((atom) => (/^\d+$/.test(atom) ? +atom : Number.NaN));
+     this.#validateRange(min, max, constraints);
+     this.#validateRepeatInterval(repeatInterval);
+ 
+@@ -609,7 +610,7 @@ export class CronExpressionParser {
+         `Constraint error, invalid dayOfWeek \`#\` and \`${matches?.[0]}\` special characters are incompatible`,
+       );
+     }
+-    if (!(atoms.length <= 2 && !isNaN(nthValue) && nthValue >= 1 && nthValue <= 5)) {
++    if (!(atoms.length <= 2 && !Number.isNaN(nthValue) && nthValue >= 1 && nthValue <= 5)) {
+       throw new Error('Constraint error, invalid dayOfWeek occurrence number (#)');
+     }
+     return { dayOfWeek: atoms[0], nthDayOfWeek: nthValue };

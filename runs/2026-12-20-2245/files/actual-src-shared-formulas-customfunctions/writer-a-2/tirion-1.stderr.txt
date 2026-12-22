@@ -1,0 +1,3 @@
+tirion: session sess_8f5ecfcdeffa9bed
+error: Couldn't start the turn · the required MCP server sonarqube isn't ready · your prompt is kept · check it in /mcp: required MCP server(s) not ready: sonarqube: stale after failure: couldn't connect to https://api.sonarcloud.io/mcp · host not found
+  next: run `tirion doctor` to check configuration, credentials, and sandbox

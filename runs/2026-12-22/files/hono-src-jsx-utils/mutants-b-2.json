@@ -1,0 +1,1477 @@
+{
+  "file": "src/jsx/utils.ts",
+  "label": "mutants-b-2",
+  "ranges": [
+    {
+      "startLine": 21,
+      "endLine": 21
+    },
+    {
+      "startLine": 129,
+      "endLine": 131
+    },
+    {
+      "startLine": 167,
+      "endLine": 167
+    }
+  ],
+  "counts": {
+    "total": 8,
+    "caught": 7,
+    "notCaught": 1,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "8ccc424b63da93d5",
+      "file": "src/jsx/utils.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/(?:^[!?])|[\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+      "replacement": "/(?:^[!?])|[^\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid JSX tag name: div",
+      "start": {
+        "line": 21,
+        "column": 30
+      },
+      "end": {
+        "line": 21,
+        "column": 73
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Common > createElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "660",
+          "name": "JSX context isolation without AsyncLocalStorage > falls back to the default value after await and never leaks across concurrent renders",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "661",
+          "name": "JSX context isolation without AsyncLocalStorage > warns once when a post-await read falls back to the default value",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "662",
+          "name": "JSX context isolation without AsyncLocalStorage > clears the fallback warning window after an async render rejects",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "663",
+          "name": "JSX context isolation without AsyncLocalStorage > finds AsyncLocalStorage via process.mainModule.require (Node < 20.16 CJS)",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps a synchronous render synchronous and does not warn",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "665",
+          "name": "JSX context isolation without AsyncLocalStorage > restores provider values for the subtree returned by a resumed async component",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "666",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "667",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "668",
+          "name": "JSX context isolation without AsyncLocalStorage > renders Suspense fallback with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "669",
+          "name": "JSX context isolation without AsyncLocalStorage > restores nested provider values in a resumed Suspense subtree",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "670",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps sibling Suspense resume contexts isolated when they resolve out of order",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "671",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "672",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "673",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "674",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "675",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "676",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes thenable ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "677",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "678",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "679",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "3f289e216c392302",
+      "file": "src/jsx/utils.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/(?:^[!?])|[\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+      "replacement": "/(?:^[^!?])|[\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid JSX tag name: div",
+      "start": {
+        "line": 21,
+        "column": 30
+      },
+      "end": {
+        "line": 21,
+        "column": 73
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Common > createElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "660",
+          "name": "JSX context isolation without AsyncLocalStorage > falls back to the default value after await and never leaks across concurrent renders",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "661",
+          "name": "JSX context isolation without AsyncLocalStorage > warns once when a post-await read falls back to the default value",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "662",
+          "name": "JSX context isolation without AsyncLocalStorage > clears the fallback warning window after an async render rejects",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "663",
+          "name": "JSX context isolation without AsyncLocalStorage > finds AsyncLocalStorage via process.mainModule.require (Node < 20.16 CJS)",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps a synchronous render synchronous and does not warn",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "665",
+          "name": "JSX context isolation without AsyncLocalStorage > restores provider values for the subtree returned by a resumed async component",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "666",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "667",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "668",
+          "name": "JSX context isolation without AsyncLocalStorage > renders Suspense fallback with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "669",
+          "name": "JSX context isolation without AsyncLocalStorage > restores nested provider values in a resumed Suspense subtree",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "670",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps sibling Suspense resume contexts isolated when they resolve out of order",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "671",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "672",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "673",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "674",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "675",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "676",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes thenable ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "677",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "678",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "679",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9f3eae5ad1492d2e",
+      "file": "src/jsx/utils.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/(?:^[!?])|[\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+      "replacement": "/(?:^[!?])|[\\S\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid JSX tag name: div",
+      "start": {
+        "line": 21,
+        "column": 30
+      },
+      "end": {
+        "line": 21,
+        "column": 73
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Common > createElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "660",
+          "name": "JSX context isolation without AsyncLocalStorage > falls back to the default value after await and never leaks across concurrent renders",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "661",
+          "name": "JSX context isolation without AsyncLocalStorage > warns once when a post-await read falls back to the default value",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "662",
+          "name": "JSX context isolation without AsyncLocalStorage > clears the fallback warning window after an async render rejects",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "663",
+          "name": "JSX context isolation without AsyncLocalStorage > finds AsyncLocalStorage via process.mainModule.require (Node < 20.16 CJS)",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps a synchronous render synchronous and does not warn",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "665",
+          "name": "JSX context isolation without AsyncLocalStorage > restores provider values for the subtree returned by a resumed async component",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "666",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "667",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "668",
+          "name": "JSX context isolation without AsyncLocalStorage > renders Suspense fallback with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "669",
+          "name": "JSX context isolation without AsyncLocalStorage > restores nested provider values in a resumed Suspense subtree",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "670",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps sibling Suspense resume contexts isolated when they resolve out of order",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "671",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "672",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "673",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "674",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "675",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "676",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes thenable ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "677",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "678",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "679",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "8d4ae266a91fd755",
+      "file": "src/jsx/utils.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/(?:^[!?])|[\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+      "replacement": "/(?:[!?])|[\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be true // Object.is equality",
+      "start": {
+        "line": 21,
+        "column": 30
+      },
+      "end": {
+        "line": 21,
+        "column": 73
+      },
+      "killedBy": [
+        {
+          "id": "1320",
+          "name": "isValidTagName > should allow \"!\" and \"?\" when not the first character of \"a!b\"",
+          "file": "src/jsx/utils.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "660",
+          "name": "JSX context isolation without AsyncLocalStorage > falls back to the default value after await and never leaks across concurrent renders",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "661",
+          "name": "JSX context isolation without AsyncLocalStorage > warns once when a post-await read falls back to the default value",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "662",
+          "name": "JSX context isolation without AsyncLocalStorage > clears the fallback warning window after an async render rejects",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "663",
+          "name": "JSX context isolation without AsyncLocalStorage > finds AsyncLocalStorage via process.mainModule.require (Node < 20.16 CJS)",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps a synchronous render synchronous and does not warn",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "665",
+          "name": "JSX context isolation without AsyncLocalStorage > restores provider values for the subtree returned by a resumed async component",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "666",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "667",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "668",
+          "name": "JSX context isolation without AsyncLocalStorage > renders Suspense fallback with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "669",
+          "name": "JSX context isolation without AsyncLocalStorage > restores nested provider values in a resumed Suspense subtree",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "670",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps sibling Suspense resume contexts isolated when they resolve out of order",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "671",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "672",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "673",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "674",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "675",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "676",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes thenable ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "677",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "678",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "679",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e5f357cc0351792b",
+      "file": "src/jsx/utils.ts",
+      "functionName": "hasUnsafeStyleValue",
+      "mutator": "ConditionalExpression",
+      "original": "i < len",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div style=\"color:transparent;backgro…' not to contain 'background:url'",
+      "start": {
+        "line": 131,
+        "column": 10
+      },
+      "end": {
+        "line": 131,
+        "column": 17
+      },
+      "killedBy": [
+        {
+          "id": "897",
+          "name": "render to string > style attribute > CSS injection prevention > should drop style values containing \";\" to prevent CSS injection",
+          "file": "src/jsx/index.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "894",
+          "name": "render to string > style attribute > should convert the object to strings",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "897",
+          "name": "render to string > style attribute > CSS injection prevention > should drop style values containing \";\" to prevent CSS injection",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "898",
+          "name": "render to string > style attribute > CSS injection prevention > should drop only the unsafe property and keep other safe properties",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "899",
+          "name": "render to string > style attribute > CSS injection prevention > should drop style values that try to hide declaration separators in CSS comments",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "900",
+          "name": "render to string > style attribute > CSS injection prevention > should drop style values that try to expose declarations through CSS curly blocks",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "901",
+          "name": "render to string > style attribute > CSS injection prevention > should drop unterminated style values that can swallow following declarations",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "903",
+          "name": "render to string > style attribute > CSS injection prevention > should still HTML-escape safe style values",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "904",
+          "name": "render to string > style attribute > CSS injection prevention > should keep semicolons inside quoted style values",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "905",
+          "name": "render to string > style attribute > CSS injection prevention > should drop quoted style values that use newlines to expose declaration separators",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "907",
+          "name": "render to string > style attribute > CSS injection prevention > should not throw when style values contain \";\"",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1187",
+          "name": "jsx-runtime > Should drop style values containing \";\" in jsxAttr() to prevent CSS injection",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "1188",
+          "name": "jsx-runtime > Should drop style values that hide declaration separators in CSS comments in jsxAttr()",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "1391",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips a value with \";\"",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1392",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps safe siblings while skipping unsafe ones",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1393",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > does not throw for unsafe values",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1394",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps semicolons inside quoted strings",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1395",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips quoted strings that contain LF before a declaration separator",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1396",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips quoted strings that contain CR before a declaration separator",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1397",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips quoted strings that contain FF before a declaration separator",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1398",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps semicolons inside CSS functions",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1399",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps semicolons inside CSS simple blocks with square brackets",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1400",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips CSS values containing opening curly block",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1401",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips CSS values containing closing curly block",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1402",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips top-level semicolons after CSS simple blocks with square brackets",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1403",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips top-level semicolons after CSS simple blocks with curly braces",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1404",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips top-level semicolons after CSS comments",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1405",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS comment that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1406",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS double-quoted string that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1407",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS single-quoted string that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1408",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS function block that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1409",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS square block that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1410",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS curly block that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1411",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS unmatched function closer that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1412",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS unmatched square closer that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1413",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS unmatched curly closer that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1414",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS mismatched simple block closer that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1415",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS escape that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1416",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — comment that closes exactly at end of value",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1417",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — CSS hex escape that decodes to a delimiter byte",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1418",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — vertical tab inside a quoted string",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1419",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — trailing solidus that is not a comment start",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1420",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — asterisk right after a closed comment",
+          "file": "src/jsx/utils.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "b7025bd998a94672",
+      "file": "src/jsx/utils.ts",
+      "functionName": "hasUnsafeStyleValue",
+      "mutator": "EqualityOperator",
+      "original": "i < len",
+      "replacement": "i >= len",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div style=\"color:transparent;backgro…' not to contain 'background:url'",
+      "start": {
+        "line": 131,
+        "column": 10
+      },
+      "end": {
+        "line": 131,
+        "column": 17
+      },
+      "killedBy": [
+        {
+          "id": "897",
+          "name": "render to string > style attribute > CSS injection prevention > should drop style values containing \";\" to prevent CSS injection",
+          "file": "src/jsx/index.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "894",
+          "name": "render to string > style attribute > should convert the object to strings",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "897",
+          "name": "render to string > style attribute > CSS injection prevention > should drop style values containing \";\" to prevent CSS injection",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "898",
+          "name": "render to string > style attribute > CSS injection prevention > should drop only the unsafe property and keep other safe properties",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "899",
+          "name": "render to string > style attribute > CSS injection prevention > should drop style values that try to hide declaration separators in CSS comments",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "900",
+          "name": "render to string > style attribute > CSS injection prevention > should drop style values that try to expose declarations through CSS curly blocks",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "901",
+          "name": "render to string > style attribute > CSS injection prevention > should drop unterminated style values that can swallow following declarations",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "903",
+          "name": "render to string > style attribute > CSS injection prevention > should still HTML-escape safe style values",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "904",
+          "name": "render to string > style attribute > CSS injection prevention > should keep semicolons inside quoted style values",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "905",
+          "name": "render to string > style attribute > CSS injection prevention > should drop quoted style values that use newlines to expose declaration separators",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "907",
+          "name": "render to string > style attribute > CSS injection prevention > should not throw when style values contain \";\"",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1187",
+          "name": "jsx-runtime > Should drop style values containing \";\" in jsxAttr() to prevent CSS injection",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "1188",
+          "name": "jsx-runtime > Should drop style values that hide declaration separators in CSS comments in jsxAttr()",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "1391",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips a value with \";\"",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1392",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps safe siblings while skipping unsafe ones",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1393",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > does not throw for unsafe values",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1394",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps semicolons inside quoted strings",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1395",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips quoted strings that contain LF before a declaration separator",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1396",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips quoted strings that contain CR before a declaration separator",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1397",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips quoted strings that contain FF before a declaration separator",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1398",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps semicolons inside CSS functions",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1399",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps semicolons inside CSS simple blocks with square brackets",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1400",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips CSS values containing opening curly block",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1401",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips CSS values containing closing curly block",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1402",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips top-level semicolons after CSS simple blocks with square brackets",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1403",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips top-level semicolons after CSS simple blocks with curly braces",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1404",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips top-level semicolons after CSS comments",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1405",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS comment that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1406",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS double-quoted string that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1407",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS single-quoted string that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1408",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS function block that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1409",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS square block that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1410",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS curly block that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1411",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS unmatched function closer that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1412",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS unmatched square closer that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1413",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS unmatched curly closer that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1414",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS mismatched simple block closer that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1415",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS escape that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1416",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — comment that closes exactly at end of value",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1417",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — CSS hex escape that decodes to a delimiter byte",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1418",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — vertical tab inside a quoted string",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1419",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — trailing solidus that is not a comment start",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1420",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — asterisk right after a closed comment",
+          "file": "src/jsx/utils.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "668685114188a59f",
+      "file": "src/jsx/utils.ts",
+      "functionName": "hasUnsafeStyleValue",
+      "mutator": "EqualityOperator",
+      "original": "i < len",
+      "replacement": "i <= len",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 131,
+        "column": 10
+      },
+      "end": {
+        "line": 131,
+        "column": 17
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "894",
+          "name": "render to string > style attribute > should convert the object to strings",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "897",
+          "name": "render to string > style attribute > CSS injection prevention > should drop style values containing \";\" to prevent CSS injection",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "898",
+          "name": "render to string > style attribute > CSS injection prevention > should drop only the unsafe property and keep other safe properties",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "899",
+          "name": "render to string > style attribute > CSS injection prevention > should drop style values that try to hide declaration separators in CSS comments",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "900",
+          "name": "render to string > style attribute > CSS injection prevention > should drop style values that try to expose declarations through CSS curly blocks",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "901",
+          "name": "render to string > style attribute > CSS injection prevention > should drop unterminated style values that can swallow following declarations",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "903",
+          "name": "render to string > style attribute > CSS injection prevention > should still HTML-escape safe style values",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "904",
+          "name": "render to string > style attribute > CSS injection prevention > should keep semicolons inside quoted style values",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "905",
+          "name": "render to string > style attribute > CSS injection prevention > should drop quoted style values that use newlines to expose declaration separators",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "907",
+          "name": "render to string > style attribute > CSS injection prevention > should not throw when style values contain \";\"",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1187",
+          "name": "jsx-runtime > Should drop style values containing \";\" in jsxAttr() to prevent CSS injection",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "1188",
+          "name": "jsx-runtime > Should drop style values that hide declaration separators in CSS comments in jsxAttr()",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "1391",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips a value with \";\"",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1392",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps safe siblings while skipping unsafe ones",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1393",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > does not throw for unsafe values",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1394",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps semicolons inside quoted strings",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1395",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips quoted strings that contain LF before a declaration separator",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1396",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips quoted strings that contain CR before a declaration separator",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1397",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips quoted strings that contain FF before a declaration separator",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1398",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps semicolons inside CSS functions",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1399",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps semicolons inside CSS simple blocks with square brackets",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1400",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips CSS values containing opening curly block",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1401",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips CSS values containing closing curly block",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1402",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips top-level semicolons after CSS simple blocks with square brackets",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1403",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips top-level semicolons after CSS simple blocks with curly braces",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1404",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips top-level semicolons after CSS comments",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1405",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS comment that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1406",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS double-quoted string that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1407",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS single-quoted string that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1408",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS function block that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1409",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS square block that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1410",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS curly block that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1411",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS unmatched function closer that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1412",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS unmatched square closer that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1413",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS unmatched curly closer that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1414",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS mismatched simple block closer that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1415",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS escape that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1416",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — comment that closes exactly at end of value",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1417",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — CSS hex escape that decodes to a delimiter byte",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1418",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — vertical tab inside a quoted string",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1419",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — trailing solidus that is not a comment start",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1420",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — asterisk right after a closed comment",
+          "file": "src/jsx/utils.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "30f1f7d84f6b1350",
+      "file": "src/jsx/utils.ts",
+      "functionName": "hasUnsafeStyleValue",
+      "mutator": "UpdateOperator",
+      "original": "i++",
+      "replacement": "i--",
+      "status": "Timeout",
+      "verdict": "caught",
+      "statusReason": "Hit limit reached (31201/31200)",
+      "start": {
+        "line": 167,
+        "column": 5
+      },
+      "end": {
+        "line": 167,
+        "column": 8
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "894",
+          "name": "render to string > style attribute > should convert the object to strings",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "897",
+          "name": "render to string > style attribute > CSS injection prevention > should drop style values containing \";\" to prevent CSS injection",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "898",
+          "name": "render to string > style attribute > CSS injection prevention > should drop only the unsafe property and keep other safe properties",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "899",
+          "name": "render to string > style attribute > CSS injection prevention > should drop style values that try to hide declaration separators in CSS comments",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "900",
+          "name": "render to string > style attribute > CSS injection prevention > should drop style values that try to expose declarations through CSS curly blocks",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "901",
+          "name": "render to string > style attribute > CSS injection prevention > should drop unterminated style values that can swallow following declarations",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "903",
+          "name": "render to string > style attribute > CSS injection prevention > should still HTML-escape safe style values",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "904",
+          "name": "render to string > style attribute > CSS injection prevention > should keep semicolons inside quoted style values",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "905",
+          "name": "render to string > style attribute > CSS injection prevention > should drop quoted style values that use newlines to expose declaration separators",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "907",
+          "name": "render to string > style attribute > CSS injection prevention > should not throw when style values contain \";\"",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1187",
+          "name": "jsx-runtime > Should drop style values containing \";\" in jsxAttr() to prevent CSS injection",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "1188",
+          "name": "jsx-runtime > Should drop style values that hide declaration separators in CSS comments in jsxAttr()",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "1391",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips a value with \";\"",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1392",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps safe siblings while skipping unsafe ones",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1393",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > does not throw for unsafe values",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1394",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps semicolons inside quoted strings",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1395",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips quoted strings that contain LF before a declaration separator",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1396",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips quoted strings that contain CR before a declaration separator",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1397",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips quoted strings that contain FF before a declaration separator",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1398",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps semicolons inside CSS functions",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1399",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps semicolons inside CSS simple blocks with square brackets",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1400",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips CSS values containing opening curly block",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1401",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips CSS values containing closing curly block",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1402",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips top-level semicolons after CSS simple blocks with square brackets",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1403",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips top-level semicolons after CSS simple blocks with curly braces",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1404",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips top-level semicolons after CSS comments",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1405",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS comment that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1406",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS double-quoted string that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1407",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS single-quoted string that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1408",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS function block that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1409",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS square block that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1410",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS curly block that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1411",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS unmatched function closer that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1412",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS unmatched square closer that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1413",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS unmatched curly closer that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1414",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS mismatched simple block closer that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1415",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips unterminated CSS escape that can swallow following declarations",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1416",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — comment that closes exactly at end of value",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1417",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — CSS hex escape that decodes to a delimiter byte",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1418",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — vertical tab inside a quoted string",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1419",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — trailing solidus that is not a comment start",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1420",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — asterisk right after a closed comment",
+          "file": "src/jsx/utils.test.ts"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 196999,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-2036/files/actual-src-shared-months/writer-a-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_feb379d59d071711",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 231812,
+        "sonarCalls": [],
+        "toolCalls": 17,
+        "outcome": "completed",
+        "finalText": "I added six tests to `packages/loot-core/src/shared/months.test.ts` (about 70 lines). I did not run Stryker, so I haven't confirmed each mutant fails against its test. The full `ENV=node corepack yarn vitest --run` passes: 1835 passed, 2 skipped, 0 failed. I didn't repeat the 5-run check; the new tests use no randomness or network.\n\nThe \"Failed to advance schedule id3\" lines in that output are error lines the run logged, not test failures.\n\n| Test | Mutants it should catch |\n|---|---|\n| `_parse` builds local noon dates for day, month, year and timestamp input | Line 72 `month != null → true`, with `'2020'` giving an invalid date. Line 72 block `{}`, line 74 block `{}`, and line 78 block `{}`. For line 78 the test calls `_parse` directly, because `d.format` accepts a number and `dayFromDate` would hide the mutant. |\n| `getMonthIndex` returns the zero-based month | Line 389 `- 1 → + 1` and line 389 `slice(5, 7) → month`. |\n| `weekFromDate` returns the first day of the week | Line 116 block, line 119 `{ weekStartsOn }` → `{}` (Monday start versus the Sunday default), and line 120 format string `→ \"\"`. |\n| `getWeekEnd` returns the last day of the week | Line 436 block, line 439 object literal, and line 440 format string. |\n| `currentWeek` returns the fixed test week while testing | Line 147 `&&` (testing flag true, Playwright false) and line 147 `→ false`. Line 148 `→ true`, `→ false`, `&&` (the value is unset, so it gives `undefined`) and `→ \"\"`. Line 146 block `{}`. |\n| `currentWeek` returns the real week start outside of testing | Line 147 `→ true`. Line 149 block `{}`. Line 152 object literal, using a Monday start versus the Sunday default. Line 153 format string. Line 146 block `{}`. |\n\n- **Real clock:** the last test sets `global.IS_TESTING = false` and restores it in a `finally`. It compares `currentWeek(idx)` with `weekFromDate(new Date(), idx)` taken before and after the call, so a midnight rollover can't make it flaky. I did not stub `Date` or any other built-in.\n- **Left uncaught:** none. Every listed mutant has a test aimed at it, including line 147 `→ true`. I judged it equivalent while the test flag is on, but the non-testing test exercises it with the flag off.\n\nThe final `months.test.ts` passes: 16 of 16 tests, none skipped or failing. The full suite also passed after my last edit (1835 passed, 2 skipped). Only `packages/loot-core/src/shared/months.test.ts` is modified. I did not run Stryker, so I haven't confirmed each mutant fails against its test.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_feb379d59d071711\n"
+    }
+  ],
+  "sessionId": "sess_feb379d59d071711",
+  "costUsdMicros": 231812,
+  "savingsUsdMicros": 277047,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "finalText": "I added six tests to `packages/loot-core/src/shared/months.test.ts` (about 70 lines). I did not run Stryker, so I haven't confirmed each mutant fails against its test. The full `ENV=node corepack yarn vitest --run` passes: 1835 passed, 2 skipped, 0 failed. I didn't repeat the 5-run check; the new tests use no randomness or network.\n\nThe \"Failed to advance schedule id3\" lines in that output are error lines the run logged, not test failures.\n\n| Test | Mutants it should catch |\n|---|---|\n| `_parse` builds local noon dates for day, month, year and timestamp input | Line 72 `month != null → true`, with `'2020'` giving an invalid date. Line 72 block `{}`, line 74 block `{}`, and line 78 block `{}`. For line 78 the test calls `_parse` directly, because `d.format` accepts a number and `dayFromDate` would hide the mutant. |\n| `getMonthIndex` returns the zero-based month | Line 389 `- 1 → + 1` and line 389 `slice(5, 7) → month`. |\n| `weekFromDate` returns the first day of the week | Line 116 block, line 119 `{ weekStartsOn }` → `{}` (Monday start versus the Sunday default), and line 120 format string `→ \"\"`. |\n| `getWeekEnd` returns the last day of the week | Line 436 block, line 439 object literal, and line 440 format string. |\n| `currentWeek` returns the fixed test week while testing | Line 147 `&&` (testing flag true, Playwright false) and line 147 `→ false`. Line 148 `→ true`, `→ false`, `&&` (the value is unset, so it gives `undefined`) and `→ \"\"`. Line 146 block `{}`. |\n| `currentWeek` returns the real week start outside of testing | Line 147 `→ true`. Line 149 block `{}`. Line 152 object literal, using a Monday start versus the Sunday default. Line 153 format string. Line 146 block `{}`. |\n\n- **Real clock:** the last test sets `global.IS_TESTING = false` and restores it in a `finally`. It compares `currentWeek(idx)` with `weekFromDate(new Date(), idx)` taken before and after the call, so a midnight rollover can't make it flaky. I did not stub `Date` or any other built-in.\n- **Left uncaught:** none. Every listed mutant has a test aimed at it, including line 147 `→ true`. I judged it equivalent while the test flag is on, but the non-testing test exercises it with the flag off.\n\nThe final `months.test.ts` passes: 16 of 16 tests, none skipped or failing. The full suite also passed after my last edit (1835 passed, 2 skipped). Only `packages/loot-core/src/shared/months.test.ts` is modified. I did not run Stryker, so I haven't confirmed each mutant fails against its test.",
+  "task": "A",
+  "label": "a-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-2036/files/actual-src-shared-months/writer-a-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-2036/files/actual-src-shared-months/writer-a-1/result.json"
+}

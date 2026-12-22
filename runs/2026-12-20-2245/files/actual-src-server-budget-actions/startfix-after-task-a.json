@@ -1,0 +1,1659 @@
+{
+  "ranges": [
+    {
+      "startLine": 63,
+      "endLine": 63
+    },
+    {
+      "startLine": 804,
+      "endLine": 827
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "9772de755fa70034",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "dbMonth",
+      "mutator": "StringLiteral",
+      "original": "'-'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ 2024 ] to deeply equal [ 202402, 202403, 202404 ]",
+      "start": {
+        "line": 63,
+        "column": 33
+      },
+      "end": {
+        "line": 63,
+        "column": 36
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "161",
+          "name": "set budget average > sets a single category average from complete months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "162",
+          "name": "set budget average > sets a single category average from the first activity month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "163",
+          "name": "set budget average > rounds a single category average to an integer amount",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "164",
+          "name": "set budget average > sets a bulk 3 month average from complete months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "165",
+          "name": "set budget average > sets a bulk 3 month average from the first activity month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "166",
+          "name": "set budget average > sets a bulk 6 month average before resolving",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "167",
+          "name": "set budget average > sets a bulk 12 month average before resolving",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "168",
+          "name": "set budget average > sets a group 3 month average from complete months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "169",
+          "name": "copyGroupPreviousMonth > copies last month budgets for visible categories in the group only",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "170",
+          "name": "copyGroupPreviousMonth > overwrites amounts already budgeted in the month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "171",
+          "name": "copyGroupPreviousMonth > does nothing for a hidden group",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "173",
+          "name": "coverOverbudgeted > fully covers the overbudget when category has sufficient leftover",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "174",
+          "name": "coverOverbudgeted > partially covers the overbudget when category leftover is insufficient",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "175",
+          "name": "transferAvailable > adds the full amount when it is within To Budget",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "176",
+          "name": "transferAvailable > caps the amount at To Budget so it never goes negative",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "transferAvailable > does not change the budget when To Budget is not positive",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "178",
+          "name": "transferAvailable > never lowers the budget for a negative amount",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "227",
+          "name": "Budget > resetting the budget cache computes each cell at most once",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "229",
+          "name": "Categories > requires a transfer when only a budgeted amount is left",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "230",
+          "name": "Categories > transfers properly when deleted",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "231",
+          "name": "Categories > do not count as overspent when deleted",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "377",
+          "name": "API handlers > the last month of the budget range > follows the range when budgeting the last month extends it",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "563",
+          "name": "Base budget > automatic range (tracking) > extends from saved allocations without rebuilding existing months",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "565",
+          "name": "Base budget > automatic range (tracking) > stays extended while open and shrinks on the next load",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "566",
+          "name": "Base budget > automatic range (tracking) > applies bulk changes to every visible month",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "567",
+          "name": "Base budget > automatic range (envelope) > extends from saved allocations without rebuilding existing months",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "569",
+          "name": "Base budget > automatic range (envelope) > stays extended while open and shrinks on the next load",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "570",
+          "name": "Base budget > automatic range (envelope) > applies bulk changes to every visible month",
+          "file": "src/server/budget/base.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "df5016ace566a5bd",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "dbMonth",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ 2024 ] to deeply equal [ 202402, 202403, 202404 ]",
+      "start": {
+        "line": 63,
+        "column": 38
+      },
+      "end": {
+        "line": 63,
+        "column": 40
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "161",
+          "name": "set budget average > sets a single category average from complete months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "162",
+          "name": "set budget average > sets a single category average from the first activity month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "163",
+          "name": "set budget average > rounds a single category average to an integer amount",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "164",
+          "name": "set budget average > sets a bulk 3 month average from complete months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "165",
+          "name": "set budget average > sets a bulk 3 month average from the first activity month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "166",
+          "name": "set budget average > sets a bulk 6 month average before resolving",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "167",
+          "name": "set budget average > sets a bulk 12 month average before resolving",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "168",
+          "name": "set budget average > sets a group 3 month average from complete months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "169",
+          "name": "copyGroupPreviousMonth > copies last month budgets for visible categories in the group only",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "170",
+          "name": "copyGroupPreviousMonth > overwrites amounts already budgeted in the month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "171",
+          "name": "copyGroupPreviousMonth > does nothing for a hidden group",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "173",
+          "name": "coverOverbudgeted > fully covers the overbudget when category has sufficient leftover",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "174",
+          "name": "coverOverbudgeted > partially covers the overbudget when category leftover is insufficient",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "175",
+          "name": "transferAvailable > adds the full amount when it is within To Budget",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "176",
+          "name": "transferAvailable > caps the amount at To Budget so it never goes negative",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "transferAvailable > does not change the budget when To Budget is not positive",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "178",
+          "name": "transferAvailable > never lowers the budget for a negative amount",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "227",
+          "name": "Budget > resetting the budget cache computes each cell at most once",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "229",
+          "name": "Categories > requires a transfer when only a budgeted amount is left",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "230",
+          "name": "Categories > transfers properly when deleted",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "231",
+          "name": "Categories > do not count as overspent when deleted",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "377",
+          "name": "API handlers > the last month of the budget range > follows the range when budgeting the last month extends it",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "563",
+          "name": "Base budget > automatic range (tracking) > extends from saved allocations without rebuilding existing months",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "565",
+          "name": "Base budget > automatic range (tracking) > stays extended while open and shrinks on the next load",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "566",
+          "name": "Base budget > automatic range (tracking) > applies bulk changes to every visible month",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "567",
+          "name": "Base budget > automatic range (envelope) > extends from saved allocations without rebuilding existing months",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "569",
+          "name": "Base budget > automatic range (envelope) > stays extended while open and shrinks on the next load",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "570",
+          "name": "Base budget > automatic range (envelope) > applies bulk changes to every visible month",
+          "file": "src/server/budget/base.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a0e6da05275ac842",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd",
+      "mutator": "BlockStatement",
+      "original": "{\n  const amount = await getSheetValue(\n    monthUtils.sheetForMonth(month),\n    'budget-' + category,\n  );\n\n  const yearEnd = monthUtils.getYearEnd(month);\n  const { createdMonths } = sheet.get().meta();\n  const futureMonths = [...(createdMonths as Set<string>)]\n    .filter(m => m > month && m <= yearEnd)\n    .sort();\n\n  await batchMessages(async () => {\n    for (const futureMonth of futureMonths) {\n      void setBudget({ category, month: futureMonth, amount });\n    }\n  });\n}",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [] to deeply equal [ 202402, 202403, 202404 ]",
+      "start": {
+        "line": 810,
+        "column": 19
+      },
+      "end": {
+        "line": 827,
+        "column": 2
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "3af590ae82f4fd99",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd",
+      "mutator": "StringLiteral",
+      "original": "'budget-'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected +0 to be 5000 // Object.is equality",
+      "start": {
+        "line": 813,
+        "column": 5
+      },
+      "end": {
+        "line": 813,
+        "column": 14
+      },
+      "killedBy": [
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "8a8e468cc347835f",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd",
+      "mutator": "ArrayDeclaration",
+      "original": "[...(createdMonths as Set<string>)]",
+      "replacement": "[]",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [] to deeply equal [ 202402, 202403, 202404 ]",
+      "start": {
+        "line": 818,
+        "column": 24
+      },
+      "end": {
+        "line": 818,
+        "column": 59
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "dc78f18d17e511af",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd",
+      "mutator": "MethodExpression",
+      "original": "[...(createdMonths as Set<string>)]\n    .filter(m => m > month && m <= yearEnd)",
+      "replacement": "[...(createdMonths as Set<string>)]",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ 202401, 202402, 202403, 202404 ] to deeply equal [ 202402, 202403, 202404 ]",
+      "start": {
+        "line": 818,
+        "column": 24
+      },
+      "end": {
+        "line": 819,
+        "column": 44
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "3285b4204cf575b0",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd",
+      "mutator": "MethodExpression",
+      "original": "[...(createdMonths as Set<string>)]\n    .filter(m => m > month && m <= yearEnd)\n    .sort()",
+      "replacement": "[...(createdMonths as Set<string>)].filter(m => m > month && m <= yearEnd)",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ 202404, 202402, 202403 ] to deeply equal [ 202402, 202403, 202404 ]",
+      "start": {
+        "line": 818,
+        "column": 24
+      },
+      "end": {
+        "line": 820,
+        "column": 12
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "c0827e7d7d12c652",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd.<anonymous>",
+      "mutator": "ArrowFunction",
+      "original": "m => m > month && m <= yearEnd",
+      "replacement": "() => undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [] to deeply equal [ 202402, 202403, 202404 ]",
+      "start": {
+        "line": 819,
+        "column": 13
+      },
+      "end": {
+        "line": 819,
+        "column": 43
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "0e2da330f1fd660d",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "m > month && m <= yearEnd",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ 202401, 202402, 202403, 202404 ] to deeply equal [ 202402, 202403, 202404 ]",
+      "start": {
+        "line": 819,
+        "column": 18
+      },
+      "end": {
+        "line": 819,
+        "column": 43
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "566c5d7364aa89c5",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "m > month && m <= yearEnd",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [] to deeply equal [ 202402, 202403, 202404 ]",
+      "start": {
+        "line": 819,
+        "column": 18
+      },
+      "end": {
+        "line": 819,
+        "column": 43
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d497252dac6ef0cd",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "m > month",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ 202401, 202402, 202403, 202404 ] to deeply equal [ 202402, 202403, 202404 ]",
+      "start": {
+        "line": 819,
+        "column": 18
+      },
+      "end": {
+        "line": 819,
+        "column": 27
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e2cc2b00efc48907",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "m > month",
+      "replacement": "m >= month",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ 202401, 202402, 202403, 202404 ] to deeply equal [ 202402, 202403, 202404 ]",
+      "start": {
+        "line": 819,
+        "column": 18
+      },
+      "end": {
+        "line": 819,
+        "column": 27
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4f3fa481af906fcb",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "m > month",
+      "replacement": "m <= month",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ 202401 ] to deeply equal [ 202402, 202403, 202404 ]",
+      "start": {
+        "line": 819,
+        "column": 18
+      },
+      "end": {
+        "line": 819,
+        "column": 27
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "b87df1a5e161e00d",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd.<anonymous>",
+      "mutator": "LogicalOperator",
+      "original": "m > month && m <= yearEnd",
+      "replacement": "m > month || m <= yearEnd",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ 202401, 202402, 202403, 202404 ] to deeply equal [ 202402, 202403, 202404 ]",
+      "start": {
+        "line": 819,
+        "column": 18
+      },
+      "end": {
+        "line": 819,
+        "column": 43
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "fe45382a5261cdd8",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "m <= yearEnd",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 5000 to be 2000 // Object.is equality",
+      "start": {
+        "line": 819,
+        "column": 31
+      },
+      "end": {
+        "line": 819,
+        "column": 43
+      },
+      "killedBy": [
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "ee2008999d434824",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "m <= yearEnd",
+      "replacement": "m > yearEnd",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [] to deeply equal [ 202402, 202403, 202404 ]",
+      "start": {
+        "line": 819,
+        "column": 31
+      },
+      "end": {
+        "line": 819,
+        "column": 43
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "2d3ce58f225269fe",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "m <= yearEnd",
+      "replacement": "m < yearEnd",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1000 to be 5000 // Object.is equality",
+      "start": {
+        "line": 819,
+        "column": 31
+      },
+      "end": {
+        "line": 819,
+        "column": 43
+      },
+      "killedBy": [
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "5825461a07527497",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n    for (const futureMonth of futureMonths) {\n      void setBudget({ category, month: futureMonth, amount });\n    }\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [] to deeply equal [ 202402, 202403, 202404 ]",
+      "start": {
+        "line": 822,
+        "column": 35
+      },
+      "end": {
+        "line": 826,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "2ef9659e9adc5c78",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n      void setBudget({ category, month: futureMonth, amount });\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [] to deeply equal [ 202402, 202403, 202404 ]",
+      "start": {
+        "line": 823,
+        "column": 45
+      },
+      "end": {
+        "line": 825,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "63c0c21ca7025528",
+      "file": "src/server/budget/actions.ts",
+      "functionName": "copyUntilYearEnd.<anonymous>",
+      "mutator": "ObjectLiteral",
+      "original": "{ category, month: futureMonth, amount }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of undefined (reading 'replace')",
+      "start": {
+        "line": 824,
+        "column": 22
+      },
+      "end": {
+        "line": 824,
+        "column": 62
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "copyUntilYearEnd > writes future months in chronological order even if months were created out of order",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "copyUntilYearEnd > does not write a budget row for the month being copied from",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "155",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": true,
+  "approved": [],
+  "message": "task B may start on src/server/budget/actions.ts: all 20 mutants on line 63, 804-827 caught"
+}

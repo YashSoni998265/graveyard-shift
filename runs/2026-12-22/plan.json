@@ -1,0 +1,2420 @@
+{
+  "source": "sonarqube",
+  "dryRun": false,
+  "repos": [
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "project": "YashSoni998265_cron-parser",
+      "configPath": "targets/cron-parser.yml",
+      "openIssues": 2,
+      "files": 1,
+      "skipped": 0,
+      "openPrsByPeople": 0,
+      "coverageMeasured": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "project": "YashSoni998265_actual",
+      "configPath": "targets/actual.yml",
+      "openIssues": 103,
+      "files": 22,
+      "skipped": 62,
+      "openPrsByPeople": 0,
+      "coverageMeasured": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "project": "YashSoni998265_hono",
+      "configPath": "targets/hono.yml",
+      "openIssues": 33,
+      "files": 8,
+      "skipped": 21,
+      "openPrsByPeople": 0,
+      "coverageMeasured": true
+    }
+  ],
+  "files": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-main",
+      "file": "src/server/main.ts",
+      "projectPath": "packages/loot-core/src/server/main.ts",
+      "issues": [
+        {
+          "key": "AaKAK-Qia4-zqrQvUEDQ",
+          "rule": "typescript:S8786",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/main.ts",
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "line": 104,
+          "textRange": {
+            "startLine": 104,
+            "endLine": 104,
+            "startOffset": 22,
+            "endOffset": 28
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 10.8,
+      "cognitiveComplexity": 47,
+      "risk": 41.92,
+      "rank": 1,
+      "reason": "Fixes a backtracking-prone regex at line 104 in a file that is 10.8% covered and has cognitive complexity 47; merge with care.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "fileId": "hono-src-jsx-dom-render",
+      "file": "src/jsx/dom/render.ts",
+      "projectPath": "src/jsx/dom/render.ts",
+      "issues": [
+        {
+          "key": "AaKTD5CdJ7EgO8WEZdLO",
+          "rule": "typescript:S9383",
+          "component": "YashSoni998265_hono:src/jsx/dom/render.ts",
+          "message": "An array of Promises may be unintentional. Consider handling the promises' fulfillment or rejection with Promise.all or similar, or explicitly marking the expression as ignored with the `void` operator.",
+          "line": 634,
+          "textRange": {
+            "startLine": 634,
+            "endLine": 634,
+            "startOffset": 8,
+            "endOffset": 88
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKTD5CdJ7EgO8WEZdLP",
+          "rule": "typescript:S9383",
+          "component": "YashSoni998265_hono:src/jsx/dom/render.ts",
+          "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+          "line": 920,
+          "textRange": {
+            "startLine": 920,
+            "endLine": 922,
+            "startOffset": 8,
+            "endOffset": 58
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 98.6,
+      "cognitiveComplexity": 461,
+      "risk": 6.45,
+      "rank": 2,
+      "reason": "Two promise-handling warnings (lines 634, 920) in a very complex file (complexity 461) that is 98.6% covered; fixing them reduces silent async failure risk.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "fileId": "cron-parser-src-cronexpressionparser",
+      "file": "src/CronExpressionParser.ts",
+      "projectPath": "src/CronExpressionParser.ts",
+      "issues": [
+        {
+          "key": "AaKAKGHhi1fEi6AzsH-C",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpressionParser.ts",
+          "message": "Prefer `Number.isNaN` over `isNaN`.",
+          "line": 519,
+          "textRange": {
+            "startLine": 519,
+            "endLine": 519,
+            "startOffset": 21,
+            "endOffset": 26
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAKGHhi1fEi6AzsH-D",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpressionParser.ts",
+          "message": "Prefer `Number.isNaN` over `isNaN`.",
+          "line": 519,
+          "textRange": {
+            "startLine": 519,
+            "endLine": 519,
+            "startOffset": 36,
+            "endOffset": 41
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 100,
+      "cognitiveComplexity": 85,
+      "risk": 0,
+      "rank": 3,
+      "reason": "Two issues at line 519 use the global isNaN, which coerces its argument; Number.isNaN is stricter, and the file's high complexity (85) and full test coverage make this a safe, contained change.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-importers-ynab4",
+      "file": "src/server/importers/ynab4.ts",
+      "projectPath": "packages/loot-core/src/server/importers/ynab4.ts",
+      "issues": [
+        {
+          "key": "AaKAK-QQa4-zqrQvUEDI",
+          "rule": "typescript:S8786",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/importers/ynab4.ts",
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "line": 511,
+          "textRange": {
+            "startLine": 511,
+            "endLine": 511,
+            "startOffset": 36,
+            "endOffset": 52
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-QQa4-zqrQvUEDH",
+          "rule": "typescript:S8786",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/importers/ynab4.ts",
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "line": 473,
+          "textRange": {
+            "startLine": 473,
+            "endLine": 473,
+            "startOffset": 31,
+            "endOffset": 47
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-QQa4-zqrQvUEDG",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/importers/ynab4.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 389,
+          "textRange": {
+            "startLine": 389,
+            "endLine": 389,
+            "startOffset": 19,
+            "endOffset": 27
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 59.3,
+      "cognitiveComplexity": 88,
+      "risk": 35.82,
+      "rank": 4,
+      "reason": "Fixes two backtracking-prone regexes and a parseInt call in a 59.3% covered file with cognitive complexity 88, so review the parsing logic closely.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "fileId": "hono-src-middleware-ip-restriction-index",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "projectPath": "src/middleware/ip-restriction/index.ts",
+      "issues": [
+        {
+          "key": "AaKTD5FMJ7EgO8WEZdLk",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_hono:src/middleware/ip-restriction/index.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 45,
+          "textRange": {
+            "startLine": 45,
+            "endLine": 45,
+            "startOffset": 23,
+            "endOffset": 31
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 94.2,
+      "cognitiveComplexity": 103,
+      "risk": 5.97,
+      "rank": 5,
+      "reason": "A parseInt call at line 45 in IP restriction middleware, 94.2% covered; switching to Number.parseInt is a small, low-risk cleanup.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-preferences-app",
+      "file": "src/server/preferences/app.ts",
+      "projectPath": "packages/loot-core/src/server/preferences/app.ts",
+      "issues": [
+        {
+          "key": "AaKAK-Qba4-zqrQvUEDM",
+          "rule": "typescript:S3516",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/preferences/app.ts",
+          "message": "Refactor this function to not always return the same value.",
+          "line": 79,
+          "textRange": {
+            "startLine": 79,
+            "endLine": 79,
+            "startOffset": 15,
+            "endOffset": 30
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "BLOCKER"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "BLOCKER",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 28.1,
+      "cognitiveComplexity": 34,
+      "risk": 24.45,
+      "rank": 6,
+      "reason": "Refactors a function at line 79 that always returns the same value, a blocker in a 28.1% covered file with complexity 34.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "fileId": "hono-src-jsx-utils",
+      "file": "src/jsx/utils.ts",
+      "projectPath": "src/jsx/utils.ts",
+      "issues": [
+        {
+          "key": "AaKTD5AHJ7EgO8WEZdLN",
+          "rule": "typescript:S2310",
+          "component": "YashSoni998265_hono:src/jsx/utils.ts",
+          "message": "Remove this assignment of \"i\".",
+          "line": 148,
+          "textRange": {
+            "startLine": 148,
+            "endLine": 148,
+            "startOffset": 6,
+            "endOffset": 7
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKTD5AGJ7EgO8WEZdLM",
+          "rule": "typescript:S5850",
+          "component": "YashSoni998265_hono:src/jsx/utils.ts",
+          "message": "Group parts of the regex together to make the intended operator precedence explicit.",
+          "line": 21,
+          "textRange": {
+            "startLine": 21,
+            "endLine": 21,
+            "startOffset": 30,
+            "endOffset": 67
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 96.4,
+      "cognitiveComplexity": 75,
+      "risk": 2.7,
+      "rank": 7,
+      "reason": "An unused reassignment of 'i' and ambiguous regex precedence at line 21 in this 96.4%-covered file (complexity 75); both are small reliability fixes.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-shared-rules",
+      "file": "src/shared/rules.ts",
+      "projectPath": "packages/loot-core/src/shared/rules.ts",
+      "issues": [
+        {
+          "key": "AaKAK-RCa4-zqrQvUEDn",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/rules.ts",
+          "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+          "line": 200,
+          "textRange": {
+            "startLine": 200,
+            "endLine": 200,
+            "startOffset": 29,
+            "endOffset": 39
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 21.3,
+      "cognitiveComplexity": 28,
+      "risk": 22.04,
+      "rank": 8,
+      "reason": "Switches parseFloat to Number.parseFloat at line 200 in a 21.3% covered shared rules file with cognitive complexity 28; a low-risk change.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "fileId": "hono-src-client-client",
+      "file": "src/client/client.ts",
+      "projectPath": "src/client/client.ts",
+      "issues": [
+        {
+          "key": "AaKTD5HKJ7EgO8WEZdLy",
+          "rule": "typescript:S8786",
+          "component": "YashSoni998265_hono:src/client/client.ts",
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "line": 204,
+          "textRange": {
+            "startLine": 204,
+            "endLine": 204,
+            "startOffset": 42,
+            "endOffset": 48
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 97.2,
+      "cognitiveComplexity": 90,
+      "risk": 2.52,
+      "rank": 9,
+      "reason": "A regex at line 204 with super-linear backtracking in this 97.2%-covered client file (complexity 90); simplifying it reduces that regex's runtime cost.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-rules-condition",
+      "file": "src/server/rules/condition.ts",
+      "projectPath": "packages/loot-core/src/server/rules/condition.ts",
+      "issues": [
+        {
+          "key": "AaKAK-Mza4-zqrQvUECm",
+          "rule": "typescript:S3516",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/rules/condition.ts",
+          "message": "Refactor this function to not always return the same value.",
+          "line": 93,
+          "textRange": {
+            "startLine": 93,
+            "endLine": 93,
+            "startOffset": 4,
+            "endOffset": 9
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "BLOCKER"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "BLOCKER",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 79.4,
+      "cognitiveComplexity": 98,
+      "risk": 20.19,
+      "rank": 10,
+      "reason": "Refactors a function at line 93 that always returns the same value, in a well-covered (79.4%) file with cognitive complexity 98.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "fileId": "hono-src-utils-jwt-jws",
+      "file": "src/utils/jwt/jws.ts",
+      "projectPath": "src/utils/jwt/jws.ts",
+      "issues": [
+        {
+          "key": "AaKTD5FsJ7EgO8WEZdLp",
+          "rule": "typescript:S8786",
+          "component": "YashSoni998265_hono:src/utils/jwt/jws.ts",
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "line": 51,
+          "textRange": {
+            "startLine": 51,
+            "endLine": 51,
+            "startOffset": 34,
+            "endOffset": 55
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 89.7,
+      "cognitiveComplexity": 20,
+      "risk": 2.06,
+      "rank": 11,
+      "reason": "A backtracking-prone regex at line 51 in JWT signing code, 89.7% covered with low complexity (20); a contained fix worth merging.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-shared-schedules",
+      "file": "src/shared/schedules.ts",
+      "projectPath": "packages/loot-core/src/shared/schedules.ts",
+      "issues": [
+        {
+          "key": "AaKAK-RSa4-zqrQvUED6",
+          "rule": "typescript:S6959",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/schedules.ts",
+          "message": "Add an initial value to this \"reduce()\" call.",
+          "line": 126,
+          "textRange": {
+            "startLine": 126,
+            "endLine": 126,
+            "startOffset": 45,
+            "endOffset": 51
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RSa4-zqrQvUED7",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/schedules.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 249,
+          "textRange": {
+            "startLine": 249,
+            "endLine": 249,
+            "startOffset": 21,
+            "endOffset": 29
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RSa4-zqrQvUED8",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/schedules.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 269,
+          "textRange": {
+            "startLine": 269,
+            "endLine": 269,
+            "startOffset": 21,
+            "endOffset": 29
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RSa4-zqrQvUED9",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/schedules.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 356,
+          "textRange": {
+            "startLine": 356,
+            "endLine": 356,
+            "startOffset": 25,
+            "endOffset": 33
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RSa4-zqrQvUED-",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/schedules.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 411,
+          "textRange": {
+            "startLine": 411,
+            "endLine": 411,
+            "startOffset": 25,
+            "endOffset": 33
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RSa4-zqrQvUED_",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/schedules.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 412,
+          "textRange": {
+            "startLine": 412,
+            "endLine": 412,
+            "startOffset": 23,
+            "endOffset": 31
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RSa4-zqrQvUEEA",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/schedules.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 571,
+          "textRange": {
+            "startLine": 571,
+            "endLine": 571,
+            "startOffset": 34,
+            "endOffset": 42
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RSa4-zqrQvUEEB",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/schedules.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 587,
+          "textRange": {
+            "startLine": 587,
+            "endLine": 587,
+            "startOffset": 13,
+            "endOffset": 21
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 95.6,
+      "cognitiveComplexity": 138,
+      "risk": 6.07,
+      "rank": 12,
+      "reason": "Eight low-risk fixes: parseInt calls and one reduce without an initial value, in a 95.6% covered file with complexity 138.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "fileId": "hono-src-helper-streaming-stream",
+      "file": "src/helper/streaming/stream.ts",
+      "projectPath": "src/helper/streaming/stream.ts",
+      "issues": [
+        {
+          "key": "AaKTD5C-J7EgO8WEZdLe",
+          "rule": "typescript:S9383",
+          "component": "YashSoni998265_hono:src/helper/streaming/stream.ts",
+          "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+          "line": 26,
+          "textRange": {
+            "startLine": 26,
+            "endLine": 42,
+            "startOffset": 3,
+            "endOffset": 6
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKTD5C-J7EgO8WEZdLf",
+          "rule": "typescript:S9383",
+          "component": "YashSoni998265_hono:src/helper/streaming/stream.ts",
+          "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+          "line": 40,
+          "textRange": {
+            "startLine": 40,
+            "endLine": 40,
+            "startOffset": 6,
+            "endOffset": 20
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 89.3,
+      "cognitiveComplexity": 12,
+      "risk": 1.28,
+      "rank": 13,
+      "reason": "Two promise-handling warnings at lines 26 and 40 in a streaming helper (complexity 12, 89.3% covered); small, contained reliability fixes.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-transactions-import-qif2json",
+      "file": "src/server/transactions/import/qif2json.ts",
+      "projectPath": "packages/loot-core/src/server/transactions/import/qif2json.ts",
+      "issues": [
+        {
+          "key": "AaKAK-Oba4-zqrQvUECy",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/transactions/import/qif2json.ts",
+          "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+          "line": 100,
+          "textRange": {
+            "startLine": 100,
+            "endLine": 100,
+            "startOffset": 26,
+            "endOffset": 36
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 65.9,
+      "cognitiveComplexity": 17,
+      "risk": 5.8,
+      "rank": 14,
+      "reason": "Switches parseFloat to Number.parseFloat at line 100 in a 65.9% covered QIF parser with cognitive complexity 17; a small, safe change.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "fileId": "hono-src-helper-streaming-sse",
+      "file": "src/helper/streaming/sse.ts",
+      "projectPath": "src/helper/streaming/sse.ts",
+      "issues": [
+        {
+          "key": "AaKTD5ELJ7EgO8WEZdLh",
+          "rule": "typescript:S9383",
+          "component": "YashSoni998265_hono:src/helper/streaming/sse.ts",
+          "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+          "line": 67,
+          "textRange": {
+            "startLine": 67,
+            "endLine": 67,
+            "startOffset": 4,
+            "endOffset": 18
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKTD5ELJ7EgO8WEZdLi",
+          "rule": "typescript:S9383",
+          "component": "YashSoni998265_hono:src/helper/streaming/sse.ts",
+          "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+          "line": 98,
+          "textRange": {
+            "startLine": 98,
+            "endLine": 98,
+            "startOffset": 2,
+            "endOffset": 26
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 94.4,
+      "cognitiveComplexity": 16,
+      "risk": 0.9,
+      "rank": 15,
+      "reason": "Two unhandled promises at lines 67 and 98 in the SSE streaming helper, 94.4% covered with modest complexity (16); fixes improve async error handling.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-budget-base",
+      "file": "src/server/budget/base.ts",
+      "projectPath": "packages/loot-core/src/server/budget/base.ts",
+      "issues": [
+        {
+          "key": "AaKAK-Nla4-zqrQvUECq",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/budget/base.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 155,
+          "textRange": {
+            "startLine": 155,
+            "endLine": 155,
+            "startOffset": 20,
+            "endOffset": 28
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-Nla4-zqrQvUECr",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/budget/base.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 413,
+          "textRange": {
+            "startLine": 413,
+            "endLine": 413,
+            "startOffset": 20,
+            "endOffset": 28
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 93.4,
+      "cognitiveComplexity": 81,
+      "risk": 5.35,
+      "rank": 16,
+      "reason": "Two parseInt-to-Number.parseInt swaps at lines 155 and 413 in a 93.4% covered budget file with cognitive complexity 81.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "fileId": "hono-src-router-reg-exp-router-trie",
+      "file": "src/router/reg-exp-router/trie.ts",
+      "projectPath": "src/router/reg-exp-router/trie.ts",
+      "issues": [
+        {
+          "key": "AaKTD5G7J7EgO8WEZdLv",
+          "rule": "typescript:S8786",
+          "component": "YashSoni998265_hono:src/router/reg-exp-router/trie.ts",
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "line": 29,
+          "textRange": {
+            "startLine": 29,
+            "endLine": 29,
+            "startOffset": 38,
+            "endOffset": 65
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 95,
+      "cognitiveComplexity": 15,
+      "risk": 0.75,
+      "rank": 17,
+      "reason": "A super-linear regex at line 29 in the reg-exp router trie, 95% covered with complexity 15; simplifying it reduces route matching runtime cost.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-migrate-migrations",
+      "file": "src/server/migrate/migrations.ts",
+      "projectPath": "packages/loot-core/src/server/migrate/migrations.ts",
+      "issues": [
+        {
+          "key": "AaKAK-Pwa4-zqrQvUEC8",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/migrate/migrations.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 43,
+          "textRange": {
+            "startLine": 43,
+            "endLine": 43,
+            "startOffset": 9,
+            "endOffset": 17
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 78.6,
+      "cognitiveComplexity": 21,
+      "risk": 4.49,
+      "rank": 18,
+      "reason": "Swaps parseInt for Number.parseInt at line 43 in a 78.6% covered migrations file; a small change to a core migration path.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-transactions-import-xlsx2csv",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "projectPath": "packages/loot-core/src/server/transactions/import/xlsx2csv.ts",
+      "issues": [
+        {
+          "key": "AaKAK-O3a4-zqrQvUEC1",
+          "rule": "typescript:S8786",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/transactions/import/xlsx2csv.ts",
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "line": 40,
+          "textRange": {
+            "startLine": 40,
+            "endLine": 40,
+            "startOffset": 32,
+            "endOffset": 61
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 91.2,
+      "cognitiveComplexity": 49,
+      "risk": 4.31,
+      "rank": 19,
+      "reason": "Simplifies a backtracking-prone regex at line 40 in a 91.2% covered spreadsheet importer with cognitive complexity 49.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-spreadsheet-globals",
+      "file": "src/server/spreadsheet/globals.ts",
+      "projectPath": "packages/loot-core/src/server/spreadsheet/globals.ts",
+      "issues": [
+        {
+          "key": "AaKAK-PQa4-zqrQvUEC4",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/spreadsheet/globals.ts",
+          "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+          "line": 5,
+          "textRange": {
+            "startLine": 5,
+            "endLine": 5,
+            "startOffset": 19,
+            "endOffset": 29
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-PQa4-zqrQvUEC5",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/spreadsheet/globals.ts",
+          "message": "Prefer `Number.isNaN` over `isNaN`.",
+          "line": 6,
+          "textRange": {
+            "startLine": 6,
+            "endLine": 6,
+            "startOffset": 8,
+            "endOffset": 13
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 50,
+      "cognitiveComplexity": 4,
+      "risk": 2,
+      "rank": 20,
+      "reason": "Replaces parseFloat and global isNaN with Number equivalents at lines 5 and 6; file is 50% covered with complexity 4.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-forecast-forecast-projection",
+      "file": "src/server/forecast/forecast-projection.ts",
+      "projectPath": "packages/loot-core/src/server/forecast/forecast-projection.ts",
+      "issues": [
+        {
+          "key": "AaKAK-PZa4-zqrQvUEC7",
+          "rule": "typescript:S6959",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/forecast/forecast-projection.ts",
+          "message": "Add an initial value to this \"reduce()\" call.",
+          "line": 46,
+          "textRange": {
+            "startLine": 46,
+            "endLine": 46,
+            "startOffset": 15,
+            "endOffset": 21
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 93.5,
+      "cognitiveComplexity": 20,
+      "risk": 1.3,
+      "rank": 21,
+      "reason": "Adds an initial value to a reduce() call at line 46, avoiding a TypeError on empty arrays in a 93.5% covered forecast file.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-migrate-schema-diff",
+      "file": "src/server/migrate/schema-diff.ts",
+      "projectPath": "packages/loot-core/src/server/migrate/schema-diff.ts",
+      "issues": [
+        {
+          "key": "AaKAK-Pya4-zqrQvUEC_",
+          "rule": "typescript:S8786",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/migrate/schema-diff.ts",
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "line": 40,
+          "textRange": {
+            "startLine": 40,
+            "endLine": 40,
+            "startOffset": 2,
+            "endOffset": 86
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-Pya4-zqrQvUEDA",
+          "rule": "typescript:S2871",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/migrate/schema-diff.ts",
+          "message": "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+          "line": 84,
+          "textRange": {
+            "startLine": 84,
+            "endLine": 84,
+            "startOffset": 17,
+            "endOffset": 21
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "HIGH"
+            }
+          ],
+          "type": "BUG",
+          "severity": "CRITICAL",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-Pya4-zqrQvUEDB",
+          "rule": "typescript:S2871",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/migrate/schema-diff.ts",
+          "message": "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+          "line": 151,
+          "textRange": {
+            "startLine": 151,
+            "endLine": 151,
+            "startOffset": 15,
+            "endOffset": 19
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "HIGH"
+            }
+          ],
+          "type": "BUG",
+          "severity": "CRITICAL",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 98.2,
+      "cognitiveComplexity": 61,
+      "risk": 1.1,
+      "rank": 22,
+      "reason": "Fixes a backtracking-prone regex at line 40 and adds localeCompare comparators to two sorts at lines 84 and 151 in a 98.2% covered file.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-transactions-import-ofx2json",
+      "file": "src/server/transactions/import/ofx2json.ts",
+      "projectPath": "packages/loot-core/src/server/transactions/import/ofx2json.ts",
+      "issues": [
+        {
+          "key": "AaKAK-OXa4-zqrQvUECu",
+          "rule": "typescript:S8786",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/transactions/import/ofx2json.ts",
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "line": 25,
+          "textRange": {
+            "startLine": 25,
+            "endLine": 25,
+            "startOffset": 13,
+            "endOffset": 20
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-OXa4-zqrQvUECv",
+          "rule": "typescript:S8786",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/transactions/import/ofx2json.ts",
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "line": 27,
+          "textRange": {
+            "startLine": 27,
+            "endLine": 27,
+            "startOffset": 13,
+            "endOffset": 29
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 95.2,
+      "cognitiveComplexity": 14,
+      "risk": 0.67,
+      "rank": 23,
+      "reason": "Simplifies two backtracking-prone regexes at lines 25 and 27 in a 95.2% covered OFX parser with cognitive complexity 14.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-tests-mocksyncserver",
+      "file": "src/server/tests/mockSyncServer.ts",
+      "projectPath": "packages/loot-core/src/server/tests/mockSyncServer.ts",
+      "issues": [
+        {
+          "key": "AaKAK-QZa4-zqrQvUEDL",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/tests/mockSyncServer.ts",
+          "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+          "line": 36,
+          "textRange": {
+            "startLine": 36,
+            "endLine": 36,
+            "startOffset": 13,
+            "endOffset": 23
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 81.1,
+      "cognitiveComplexity": 3,
+      "risk": 0.57,
+      "rank": 24,
+      "reason": "Swaps parseFloat for Number.parseFloat at line 36 in a 81.1% covered test helper; low-risk, as it only touches test code.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-rules-handlebars-helpers",
+      "file": "src/server/rules/handlebars-helpers.ts",
+      "projectPath": "packages/loot-core/src/server/rules/handlebars-helpers.ts",
+      "issues": [
+        {
+          "key": "AaKAK-Mxa4-zqrQvUECl",
+          "rule": "typescript:S7727",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/rules/handlebars-helpers.ts",
+          "message": "Do not pass function `fn` directly to `.reduce(…)`.",
+          "line": 19,
+          "textRange": {
+            "startLine": 19,
+            "endLine": 19,
+            "startOffset": 34,
+            "endOffset": 36
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "HIGH"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "HIGH"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 98.3,
+      "cognitiveComplexity": 33,
+      "risk": 0.56,
+      "rank": 25,
+      "reason": "Stops passing function fn directly to reduce() at line 19 in a 98.3% covered helpers file, a reliability and maintainability fix.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-accounts-title-index",
+      "file": "src/server/accounts/title/index.ts",
+      "projectPath": "packages/loot-core/src/server/accounts/title/index.ts",
+      "issues": [
+        {
+          "key": "AaKAK-Maa4-zqrQvUECd",
+          "rule": "typescript:S7737",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/accounts/title/index.ts",
+          "message": "Do not use an object literal as default for parameter `options`.",
+          "line": 33,
+          "textRange": {
+            "startLine": 33,
+            "endLine": 33,
+            "startOffset": 2,
+            "endOffset": 33
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 90.7,
+      "cognitiveComplexity": 6,
+      "risk": 0.56,
+      "rank": 26,
+      "reason": "Replaces an object literal default for options at line 33 in a 90.7% covered accounts title module with cognitive complexity 6.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-server-sync-serialization",
+      "file": "src/server/sync/serialization.ts",
+      "projectPath": "packages/loot-core/src/server/sync/serialization.ts",
+      "issues": [
+        {
+          "key": "AaKAK-PTa4-zqrQvUEC6",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/server/sync/serialization.ts",
+          "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+          "line": 47,
+          "textRange": {
+            "startLine": 47,
+            "endLine": 47,
+            "startOffset": 15,
+            "endOffset": 25
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 94.7,
+      "cognitiveComplexity": 9,
+      "risk": 0.48,
+      "rank": 27,
+      "reason": "Swaps parseFloat for Number.parseFloat at line 47 in a 94.7% covered sync serialization file with cognitive complexity 9.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-shared-tags",
+      "file": "src/shared/tags.ts",
+      "projectPath": "packages/loot-core/src/shared/tags.ts",
+      "issues": [
+        {
+          "key": "AaKAK-TNa4-zqrQvUEEN",
+          "rule": "typescript:S8786",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/tags.ts",
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "line": 11,
+          "textRange": {
+            "startLine": 11,
+            "endLine": 11,
+            "startOffset": 40,
+            "endOffset": 54
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 95,
+      "cognitiveComplexity": 9,
+      "risk": 0.45,
+      "rank": 28,
+      "reason": "Simplifies a backtracking-prone regex at line 11 in a 95% covered shared tags file with cognitive complexity 9.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-shared-async",
+      "file": "src/shared/async.ts",
+      "projectPath": "packages/loot-core/src/shared/async.ts",
+      "issues": [
+        {
+          "key": "AaKAK-R5a4-zqrQvUEEC",
+          "rule": "typescript:S6544",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/async.ts",
+          "message": "Expected non-Promise value in a boolean conditional.",
+          "line": 50,
+          "textRange": {
+            "startLine": 50,
+            "endLine": 50,
+            "startOffset": 9,
+            "endOffset": 30
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 100,
+      "cognitiveComplexity": 5,
+      "risk": 0,
+      "rank": 29,
+      "reason": "Fixes a non-Promise value used in a boolean conditional at line 50, in a fully covered (100%) shared async helper.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-platform-server-asyncstorage-index",
+      "file": "src/platform/server/asyncStorage/index.ts",
+      "projectPath": "packages/loot-core/src/platform/server/asyncStorage/index.ts",
+      "issues": [
+        {
+          "key": "AaKAK-Q1a4-zqrQvUEDZ",
+          "rule": "typescript:S6671",
+          "component": "YashSoni998265_actual:packages/loot-core/src/platform/server/asyncStorage/index.ts",
+          "message": "Expected the Promise rejection reason to be an Error.",
+          "line": 18,
+          "textRange": {
+            "startLine": 18,
+            "endLine": 18,
+            "startOffset": 23,
+            "endOffset": 32
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-Q1a4-zqrQvUEDa",
+          "rule": "typescript:S6671",
+          "component": "YashSoni998265_actual:packages/loot-core/src/platform/server/asyncStorage/index.ts",
+          "message": "Expected the Promise rejection reason to be an Error.",
+          "line": 31,
+          "textRange": {
+            "startLine": 31,
+            "endLine": 31,
+            "startOffset": 23,
+            "endOffset": 32
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-Q1a4-zqrQvUEDb",
+          "rule": "typescript:S6671",
+          "component": "YashSoni998265_actual:packages/loot-core/src/platform/server/asyncStorage/index.ts",
+          "message": "Expected the Promise rejection reason to be an Error.",
+          "line": 45,
+          "textRange": {
+            "startLine": 45,
+            "endLine": 45,
+            "startOffset": 23,
+            "endOffset": 32
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-Q1a4-zqrQvUEDc",
+          "rule": "typescript:S6671",
+          "component": "YashSoni998265_actual:packages/loot-core/src/platform/server/asyncStorage/index.ts",
+          "message": "Expected the Promise rejection reason to be an Error.",
+          "line": 64,
+          "textRange": {
+            "startLine": 64,
+            "endLine": 64,
+            "startOffset": 29,
+            "endOffset": 38
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-Q1a4-zqrQvUEDd",
+          "rule": "typescript:S6671",
+          "component": "YashSoni998265_actual:packages/loot-core/src/platform/server/asyncStorage/index.ts",
+          "message": "Expected the Promise rejection reason to be an Error.",
+          "line": 96,
+          "textRange": {
+            "startLine": 96,
+            "endLine": 96,
+            "startOffset": 27,
+            "endOffset": 36
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-Q1a4-zqrQvUEDe",
+          "rule": "typescript:S6671",
+          "component": "YashSoni998265_actual:packages/loot-core/src/platform/server/asyncStorage/index.ts",
+          "message": "Expected the Promise rejection reason to be an Error.",
+          "line": 116,
+          "textRange": {
+            "startLine": 116,
+            "endLine": 116,
+            "startOffset": 27,
+            "endOffset": 36
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 0,
+      "cognitiveComplexity": 0,
+      "risk": 0,
+      "rank": 30,
+      "reason": "Six promise rejections at lines 18 to 116 reject with non-Error values; this file has 0% test coverage, so verify behavior by hand.",
+      "reasonBy": "model"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-types-handlers",
+      "file": "src/types/handlers.ts",
+      "projectPath": "packages/loot-core/src/types/handlers.ts",
+      "issues": [
+        {
+          "key": "AaKAK-Tna4-zqrQvUEEO",
+          "rule": "typescript:S4335",
+          "component": "YashSoni998265_actual:packages/loot-core/src/types/handlers.ts",
+          "message": "Remove this type without members or change this type intersection.",
+          "line": 28,
+          "textRange": {
+            "startLine": 28,
+            "endLine": 28,
+            "startOffset": 23,
+            "endOffset": 25
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "HIGH"
+            }
+          ],
+          "type": "BUG",
+          "severity": "CRITICAL",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": null,
+      "cognitiveComplexity": 0,
+      "risk": 0,
+      "rank": 31,
+      "reason": "Removes or corrects a memberless type intersection at line 28 in the handlers type file, a type-level change with no runtime effect.",
+      "reasonBy": "model"
+    }
+  ],
+  "skipped": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Pxa4-zqrQvUEC9",
+      "file": "packages/loot-core/src/server/migrate/cli.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-OBa4-zqrQvUECt",
+      "file": "packages/loot-core/src/server/budget/actions.ts",
+      "why": "waiting for review in #5 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Qda4-zqrQvUEDN",
+      "file": "packages/loot-core/src/server/update.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-POa4-zqrQvUEC2",
+      "file": "packages/loot-core/src/server/schedules/app.ts",
+      "why": "waiting for review in #7 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-POa4-zqrQvUEC3",
+      "file": "packages/loot-core/src/server/schedules/app.ts",
+      "why": "waiting for review in #7 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-P4a4-zqrQvUEDC",
+      "file": "packages/loot-core/src/server/importers/ynab5.ts",
+      "why": "waiting for review in #3 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-P4a4-zqrQvUEDD",
+      "file": "packages/loot-core/src/server/importers/ynab5.ts",
+      "why": "waiting for review in #3 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-P4a4-zqrQvUEDE",
+      "file": "packages/loot-core/src/server/importers/ynab5.ts",
+      "why": "waiting for review in #3 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-P4a4-zqrQvUEDF",
+      "file": "packages/loot-core/src/server/importers/ynab5.ts",
+      "why": "waiting for review in #3 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Pxa4-zqrQvUEC-",
+      "file": "packages/loot-core/src/server/migrate/cli.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Mua4-zqrQvUECe",
+      "file": "packages/loot-core/src/server/rules/action.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-NPa4-zqrQvUECo",
+      "file": "packages/loot-core/src/server/budget/cleanup-template.ts",
+      "why": "waiting for review in #6 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-NPa4-zqrQvUECp",
+      "file": "packages/loot-core/src/server/budget/cleanup-template.ts",
+      "why": "waiting for review in #6 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Q3a4-zqrQvUEDf",
+      "file": "packages/loot-core/src/platform/server/connection/index.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-MYa4-zqrQvUECc",
+      "file": "packages/loot-core/src/server/aql/compiler.ts",
+      "why": "waiting for review in #4 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-OBa4-zqrQvUECs",
+      "file": "packages/loot-core/src/server/budget/actions.ts",
+      "why": "waiting for review in #5 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Qga4-zqrQvUEDO",
+      "file": "packages/loot-core/src/server/models.ts",
+      "why": "waiting for review in #8 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-M6a4-zqrQvUECn",
+      "file": "packages/loot-core/src/server/budget/schedule-template.ts",
+      "why": "waiting for you: approve 1 mutant (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-ROa4-zqrQvUED2",
+      "file": "packages/loot-core/src/shared/formulas/customFunctions.ts",
+      "why": "waiting for you: approve 2 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-ROa4-zqrQvUED3",
+      "file": "packages/loot-core/src/shared/formulas/customFunctions.ts",
+      "why": "waiting for you: approve 2 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-ROa4-zqrQvUED4",
+      "file": "packages/loot-core/src/shared/formulas/customFunctions.ts",
+      "why": "waiting for you: approve 2 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-ROa4-zqrQvUED5",
+      "file": "packages/loot-core/src/shared/formulas/customFunctions.ts",
+      "why": "waiting for you: approve 2 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Mua4-zqrQvUECj",
+      "file": "packages/loot-core/src/server/rules/action.ts",
+      "why": "waiting for you: approve 13 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Mua4-zqrQvUECk",
+      "file": "packages/loot-core/src/server/rules/action.ts",
+      "why": "waiting for you: approve 13 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Mua4-zqrQvUECf",
+      "file": "packages/loot-core/src/server/rules/action.ts",
+      "why": "waiting for you: approve 13 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Mua4-zqrQvUECg",
+      "file": "packages/loot-core/src/server/rules/action.ts",
+      "why": "waiting for you: approve 13 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Mua4-zqrQvUECh",
+      "file": "packages/loot-core/src/server/rules/action.ts",
+      "why": "waiting for you: approve 13 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Mua4-zqrQvUECi",
+      "file": "packages/loot-core/src/server/rules/action.ts",
+      "why": "waiting for you: approve 13 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-QWa4-zqrQvUEDK",
+      "file": "packages/loot-core/src/server/db/index.ts",
+      "why": "waiting for you: approve 1 mutant (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-QWa4-zqrQvUEDJ",
+      "file": "packages/loot-core/src/server/db/index.ts",
+      "why": "waiting for you: approve 1 mutant (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-R8a4-zqrQvUEEG",
+      "file": "packages/loot-core/src/shared/util.ts",
+      "why": "waiting for you: approve 3 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-R8a4-zqrQvUEED",
+      "file": "packages/loot-core/src/shared/util.ts",
+      "why": "waiting for you: approve 3 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-R8a4-zqrQvUEEL",
+      "file": "packages/loot-core/src/shared/util.ts",
+      "why": "waiting for you: approve 3 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-R8a4-zqrQvUEEM",
+      "file": "packages/loot-core/src/shared/util.ts",
+      "why": "waiting for you: approve 3 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-R8a4-zqrQvUEEE",
+      "file": "packages/loot-core/src/shared/util.ts",
+      "why": "waiting for you: approve 3 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-R8a4-zqrQvUEEI",
+      "file": "packages/loot-core/src/shared/util.ts",
+      "why": "waiting for you: approve 3 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-R8a4-zqrQvUEEJ",
+      "file": "packages/loot-core/src/shared/util.ts",
+      "why": "waiting for you: approve 3 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-R8a4-zqrQvUEEK",
+      "file": "packages/loot-core/src/shared/util.ts",
+      "why": "waiting for you: approve 3 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-R8a4-zqrQvUEEF",
+      "file": "packages/loot-core/src/shared/util.ts",
+      "why": "waiting for you: approve 3 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-R8a4-zqrQvUEEH",
+      "file": "packages/loot-core/src/shared/util.ts",
+      "why": "waiting for you: approve 3 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-OZa4-zqrQvUECw",
+      "file": "packages/loot-core/src/server/transactions/import/parse-file.ts",
+      "why": "waiting for you: approve 11 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-OZa4-zqrQvUECx",
+      "file": "packages/loot-core/src/server/transactions/import/parse-file.ts",
+      "why": "waiting for you: approve 11 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Oca4-zqrQvUECz",
+      "file": "packages/loot-core/src/server/transactions/import/xmlcamt2json.ts",
+      "why": "waiting for you: approve 1 mutant (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Oca4-zqrQvUEC0",
+      "file": "packages/loot-core/src/server/transactions/import/xmlcamt2json.ts",
+      "why": "waiting for you: approve 1 mutant (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-RFa4-zqrQvUEDo",
+      "file": "packages/loot-core/src/shared/transactions.ts",
+      "why": "waiting for you: approve 2 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Qxa4-zqrQvUEDW",
+      "file": "packages/loot-core/src/platform/server/sqlite/storage/opfs-sahpool.ts",
+      "why": "no test reaches it (run 2026-12-20-2245: the survey: no tests reach it with this target's test command (corepack yarn vitest --run): Stryker's test run found no test that imports it): its file job would give up at once; a person adds a test first"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Qxa4-zqrQvUEDV",
+      "file": "packages/loot-core/src/platform/server/sqlite/storage/opfs-sahpool.ts",
+      "why": "no test reaches it (run 2026-12-20-2245: the survey: no tests reach it with this target's test command (corepack yarn vitest --run): Stryker's test run found no test that imports it): its file job would give up at once; a person adds a test first"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Qxa4-zqrQvUEDX",
+      "file": "packages/loot-core/src/platform/server/sqlite/storage/opfs-sahpool.ts",
+      "why": "no test reaches it (run 2026-12-20-2245: the survey: no tests reach it with this target's test command (corepack yarn vitest --run): Stryker's test run found no test that imports it): its file job would give up at once; a person adds a test first"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Qxa4-zqrQvUEDY",
+      "file": "packages/loot-core/src/platform/server/sqlite/storage/opfs-sahpool.ts",
+      "why": "no test reaches it (run 2026-12-20-2245: the survey: no tests reach it with this target's test command (corepack yarn vitest --run): Stryker's test run found no test that imports it): its file job would give up at once; a person adds a test first"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Qoa4-zqrQvUEDR",
+      "file": "packages/loot-core/src/platform/server/fs/fs.legacy.ts",
+      "why": "no test reaches it (run 2026-12-20-2245: Stryker: “failed to find test files related to mutated files”): its file job would give up at once; a person adds a test first"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Qta4-zqrQvUEDT",
+      "file": "packages/loot-core/src/platform/server/sqlite/storage/idb-memory.ts",
+      "why": "no test reaches it (run 2026-12-20-2245: Stryker: “failed to find test files related to mutated files”): its file job would give up at once; a person adds a test first"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Qta4-zqrQvUEDU",
+      "file": "packages/loot-core/src/platform/server/sqlite/storage/idb-memory.ts",
+      "why": "no test reaches it (run 2026-12-20-2245: Stryker: “failed to find test files related to mutated files”): its file job would give up at once; a person adds a test first"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Qqa4-zqrQvUEDS",
+      "file": "packages/loot-core/src/platform/server/sqlite/wasm.ts",
+      "why": "no test reaches it (run 2026-12-20-2245: Stryker: “failed to find test files related to mutated files”): its file job would give up at once; a person adds a test first"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Q9a4-zqrQvUEDl",
+      "file": "packages/loot-core/src/platform/client/connection/index.electron.ts",
+      "why": "no test reaches it (run 2026-12-20-2245: Stryker: “failed to find test files related to mutated files”): its file job would give up at once; a person adds a test first"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Q9a4-zqrQvUEDm",
+      "file": "packages/loot-core/src/platform/client/connection/index.electron.ts",
+      "why": "no test reaches it (run 2026-12-20-2245: Stryker: “failed to find test files related to mutated files”): its file job would give up at once; a person adds a test first"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Q8a4-zqrQvUEDj",
+      "file": "packages/loot-core/src/platform/client/connection/index.ts",
+      "why": "no mutant reaches line 205 (run 2026-12-20-2245: no mutants even in the enclosing function): there is nothing to prove there"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Q8a4-zqrQvUEDk",
+      "file": "packages/loot-core/src/platform/client/connection/index.ts",
+      "why": "no mutant reaches line 208 (run 2026-12-20-2245: no mutants even in the enclosing function): there is nothing to prove there"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Q6a4-zqrQvUEDg",
+      "file": "packages/loot-core/src/platform/server/indexeddb/index.ts",
+      "why": "no test reaches it (run 2026-12-20-2245: Stryker: “failed to find test files related to mutated files”): its file job would give up at once; a person adds a test first"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Q6a4-zqrQvUEDh",
+      "file": "packages/loot-core/src/platform/server/indexeddb/index.ts",
+      "why": "no test reaches it (run 2026-12-20-2245: Stryker: “failed to find test files related to mutated files”): its file job would give up at once; a person adds a test first"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Q6a4-zqrQvUEDi",
+      "file": "packages/loot-core/src/platform/server/indexeddb/index.ts",
+      "why": "no test reaches it (run 2026-12-20-2245: Stryker: “failed to find test files related to mutated files”): its file job would give up at once; a person adds a test first"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-RLa4-zqrQvUED1",
+      "file": "packages/loot-core/src/shared/test-helpers.ts",
+      "why": "no mutant reaches line 3 (run 2026-12-20-2245: no mutants, outside every function): there is nothing to prove there"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Qia4-zqrQvUEDP",
+      "file": "packages/loot-core/src/server/main.ts",
+      "why": "no mutant reaches line 53 (run 2026-12-20-2245: no mutants, outside every function): there is nothing to prove there"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5FOJ7EgO8WEZdLm",
+      "file": "src/middleware/body-limit/index.ts",
+      "why": "waiting for review in #3 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5FOJ7EgO8WEZdLl",
+      "file": "src/middleware/body-limit/index.ts",
+      "why": "waiting for review in #3 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5C5J7EgO8WEZdLa",
+      "file": "src/jsx/base.ts",
+      "why": "waiting for review in #4 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5C5J7EgO8WEZdLb",
+      "file": "src/jsx/base.ts",
+      "why": "waiting for review in #4 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5CvJ7EgO8WEZdLR",
+      "file": "src/jsx/dom/css.ts",
+      "why": "waiting for you: approve 1 mutant (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5CvJ7EgO8WEZdLS",
+      "file": "src/jsx/dom/css.ts",
+      "why": "waiting for you: approve 1 mutant (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5G-J7EgO8WEZdLw",
+      "file": "src/router/trie-router/node.ts",
+      "why": "over max_prs_per_night"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5E9J7EgO8WEZdLj",
+      "file": "src/helper/css/index.ts",
+      "why": "over max_prs_per_night"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5GiJ7EgO8WEZdLt",
+      "file": "src/utils/url.ts",
+      "why": "over max_prs_per_night"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5GiJ7EgO8WEZdLs",
+      "file": "src/utils/url.ts",
+      "why": "over max_prs_per_night"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5DxJ7EgO8WEZdLg",
+      "file": "src/helper/streaming/utils.ts",
+      "why": "over max_prs_per_night"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5GfJ7EgO8WEZdLr",
+      "file": "src/utils/html.ts",
+      "why": "over max_prs_per_night"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5CwJ7EgO8WEZdLT",
+      "file": "src/jsx/dom/components.ts",
+      "why": "over max_prs_per_night"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5GHJ7EgO8WEZdLq",
+      "file": "src/utils/cookie.ts",
+      "why": "over max_prs_per_night"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5HEJ7EgO8WEZdLx",
+      "file": "src/hono-base.ts",
+      "why": "over max_prs_per_night"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5FQJ7EgO8WEZdLo",
+      "file": "src/middleware/logger/index.ts",
+      "why": "over max_prs_per_night"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5FQJ7EgO8WEZdLn",
+      "file": "src/middleware/logger/index.ts",
+      "why": "over max_prs_per_night"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5CfJ7EgO8WEZdLQ",
+      "file": "src/jsx/dom/hooks/index.ts",
+      "why": "over max_prs_per_night"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5C6J7EgO8WEZdLc",
+      "file": "src/jsx/children.ts",
+      "why": "over max_prs_per_night"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5C6J7EgO8WEZdLd",
+      "file": "src/jsx/children.ts",
+      "why": "over max_prs_per_night"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5G5J7EgO8WEZdLu",
+      "file": "src/utils/headers.ts",
+      "why": "over max_prs_per_night"
+    }
+  ],
+  "waiting": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "prNumber": 8,
+      "branch": "graveyard/actual-src-server-models",
+      "fileId": "actual-src-server-models",
+      "file": "src/server/models.ts"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "prNumber": 7,
+      "branch": "graveyard/actual-src-server-schedules-app",
+      "fileId": "actual-src-server-schedules-app",
+      "file": "src/server/schedules/app.ts"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "prNumber": 6,
+      "branch": "graveyard/actual-src-server-budget-cleanup-template",
+      "fileId": "actual-src-server-budget-cleanup-template",
+      "file": "src/server/budget/cleanup-template.ts"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "prNumber": 5,
+      "branch": "graveyard/actual-src-server-budget-actions",
+      "fileId": "actual-src-server-budget-actions",
+      "file": "src/server/budget/actions.ts"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "prNumber": 4,
+      "branch": "graveyard/actual-src-server-aql-compiler",
+      "fileId": "actual-src-server-aql-compiler",
+      "file": "src/server/aql/compiler.ts"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "prNumber": 3,
+      "branch": "graveyard/actual-src-server-importers-ynab5",
+      "fileId": "actual-src-server-importers-ynab5",
+      "file": "src/server/importers/ynab5.ts"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "prNumber": 4,
+      "branch": "graveyard/hono-src-jsx-base",
+      "fileId": "hono-src-jsx-base",
+      "file": "src/jsx/base.ts"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "prNumber": 3,
+      "branch": "graveyard/hono-src-middleware-body-limit-index",
+      "fileId": "hono-src-middleware-body-limit-index",
+      "file": "src/middleware/body-limit/index.ts"
+    }
+  ],
+  "fromRecords": {
+    "noTests": [
+      {
+        "repo": "github.com/YashSoni998265/actual",
+        "file": "src/platform/server/sqlite/storage/opfs-sahpool.ts",
+        "run": "2026-12-20-2245",
+        "detail": "the survey: no tests reach it with this target's test command (corepack yarn vitest --run): Stryker's test run found no test that imports it",
+        "issues": 4
+      },
+      {
+        "repo": "github.com/YashSoni998265/actual",
+        "file": "src/platform/server/fs/fs.legacy.ts",
+        "run": "2026-12-20-2245",
+        "detail": "Stryker: “failed to find test files related to mutated files”",
+        "issues": 1
+      },
+      {
+        "repo": "github.com/YashSoni998265/actual",
+        "file": "src/platform/server/sqlite/storage/idb-memory.ts",
+        "run": "2026-12-20-2245",
+        "detail": "Stryker: “failed to find test files related to mutated files”",
+        "issues": 2
+      },
+      {
+        "repo": "github.com/YashSoni998265/actual",
+        "file": "src/platform/server/sqlite/wasm.ts",
+        "run": "2026-12-20-2245",
+        "detail": "Stryker: “failed to find test files related to mutated files”",
+        "issues": 1
+      },
+      {
+        "repo": "github.com/YashSoni998265/actual",
+        "file": "src/platform/client/connection/index.electron.ts",
+        "run": "2026-12-20-2245",
+        "detail": "Stryker: “failed to find test files related to mutated files”",
+        "issues": 2
+      },
+      {
+        "repo": "github.com/YashSoni998265/actual",
+        "file": "src/platform/server/indexeddb/index.ts",
+        "run": "2026-12-20-2245",
+        "detail": "Stryker: “failed to find test files related to mutated files”",
+        "issues": 3
+      }
+    ],
+    "noMutants": [
+      {
+        "repo": "github.com/YashSoni998265/actual",
+        "file": "src/platform/client/connection/index.ts",
+        "range": {
+          "startLine": 205,
+          "endLine": 210
+        },
+        "run": "2026-12-20-2245",
+        "detail": "no mutants even in the enclosing function",
+        "key": "AaKAK-Q8a4-zqrQvUEDj"
+      },
+      {
+        "repo": "github.com/YashSoni998265/actual",
+        "file": "src/platform/client/connection/index.ts",
+        "range": {
+          "startLine": 205,
+          "endLine": 210
+        },
+        "run": "2026-12-20-2245",
+        "detail": "no mutants even in the enclosing function",
+        "key": "AaKAK-Q8a4-zqrQvUEDk"
+      },
+      {
+        "repo": "github.com/YashSoni998265/actual",
+        "file": "src/shared/test-helpers.ts",
+        "range": {
+          "startLine": 3,
+          "endLine": 3
+        },
+        "run": "2026-12-20-2245",
+        "detail": "no mutants, outside every function",
+        "key": "AaKAK-RLa4-zqrQvUED1"
+      },
+      {
+        "repo": "github.com/YashSoni998265/actual",
+        "file": "src/server/main.ts",
+        "range": {
+          "startLine": 53,
+          "endLine": 53
+        },
+        "run": "2026-12-20-2245",
+        "detail": "no mutants, outside every function",
+        "key": "AaKAK-Qia4-zqrQvUEDP"
+      }
+    ]
+  }
+}

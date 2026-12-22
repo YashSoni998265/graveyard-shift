@@ -1,0 +1,57 @@
+{
+  "ranges": [
+    {
+      "startLine": 100,
+      "endLine": 100
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "4d75edf29c5670bf",
+      "file": "src/server/transactions/import/qif2json.ts",
+      "functionName": "qif2json",
+      "mutator": "MethodExpression",
+      "original": "line.substring(1)",
+      "replacement": "line",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 100,
+        "column": 38
+      },
+      "end": {
+        "line": 100,
+        "column": 55
+      },
+      "killedBy": [],
+      "coveredBy": []
+    }
+  ],
+  "invalid": [],
+  "allowed": false,
+  "reason": "not_caught",
+  "notCaught": [
+    {
+      "key": "4d75edf29c5670bf",
+      "file": "src/server/transactions/import/qif2json.ts",
+      "functionName": "qif2json",
+      "mutator": "MethodExpression",
+      "original": "line.substring(1)",
+      "replacement": "line",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 100,
+        "column": 38
+      },
+      "end": {
+        "line": 100,
+        "column": 55
+      },
+      "killedBy": [],
+      "coveredBy": []
+    }
+  ],
+  "message": "the tests miss 1 of 1 planted bugs (mutants) on line 100 of src/server/transactions/import/qif2json.ts, so Writer A writes tests that catch them first: src/server/transactions/import/qif2json.ts:100:38 qif2json MethodExpression: line.substring(1) → line"
+}

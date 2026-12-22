@@ -1,0 +1,33 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 299806,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/actual-src-server-budget-schedule-template/writer-a-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_8c29589357aeca24",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 389701,
+        "sonarCalls": [],
+        "toolCalls": 25,
+        "outcome": "completed",
+        "finalText": "I reran the two mutant checks on their own, and both are caught.\n\n- **`date < earliest` → `false`:** the \"latest first\" case fails. The query filter is `$gt: '2024-09-15'` instead of `'2024-06-25'`.\n- **`date < earliest` → `date >= earliest`:** both orders fail with the same wrong filter.\n\nThe mutants from the first round are also caught: `() => undefined` and `true`. The `<=` mutant is still equivalent, so I left it. The first round's `<=` run passed with no failures, which matches that.\n\nI restored the source file, and `git status` shows only `schedule-template.test.ts` modified. `src/server/budget` passes with 363 of 363 tests across 13 files. The earlier full-suite run, which the first answer reported as 109 test files passed and 1 skipped, is the one I did not rerun.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_8c29589357aeca24\n"
+    }
+  ],
+  "sessionId": "sess_8c29589357aeca24",
+  "costUsdMicros": 389701,
+  "savingsUsdMicros": 347300,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "finalText": "I reran the two mutant checks on their own, and both are caught.\n\n- **`date < earliest` → `false`:** the \"latest first\" case fails. The query filter is `$gt: '2024-09-15'` instead of `'2024-06-25'`.\n- **`date < earliest` → `date >= earliest`:** both orders fail with the same wrong filter.\n\nThe mutants from the first round are also caught: `() => undefined` and `true`. The `<=` mutant is still equivalent, so I left it. The first round's `<=` run passed with no failures, which matches that.\n\nI restored the source file, and `git status` shows only `schedule-template.test.ts` modified. `src/server/budget` passes with 363 of 363 tests across 13 files. The earlier full-suite run, which the first answer reported as 109 test files passed and 1 skipped, is the one I did not rerun.",
+  "task": "A",
+  "label": "a-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/actual-src-server-budget-schedule-template/writer-a-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/actual-src-server-budget-schedule-template/writer-a-1/result.json"
+}

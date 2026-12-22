@@ -1,0 +1,167 @@
+diff --git a/tests/CronExpressionParser.test.ts b/tests/CronExpressionParser.test.ts
+index d1581d5..bc746ee 100644
+--- a/tests/CronExpressionParser.test.ts
++++ b/tests/CronExpressionParser.test.ts
+@@ -414,6 +414,162 @@ describe('CronExpressionParser', () => {
+       expect(() => CronExpressionParser.parse(`${field} * * * * *`)).toThrow('too many values in Second field');
+       expect(() => CronExpressionParser.parse(`* * * * * ${field}`)).toThrow('too many values in DayOfWeek field');
+     });
++
++    describe('hashed value cap is measured from the values each token expands to', () => {
++      const hashSeed = 'cap-seed';
++      const tokens = (token: string, times: number) => Array<string>(times).fill(token).join(',');
++      const secondValues = (field: string) =>
++        CronExpressionParser.parse(`${field} * * * * *`, { hashSeed }).fields.second.values;
++
++      test('H(range)/step counts the steps of the range, rounding up', () => {
++        // 0-9 in steps of 4 counts as 3 values, but this seed only hashes 2 values out of it
++        expect(secondValues('H(0-9)/4')).toHaveLength(2);
++        expect(() => CronExpressionParser.parse(`${tokens('H(0-9)/4', 85)} * * * * *`, { hashSeed })).not.toThrow(
++          'too many values',
++        );
++        expect(() => CronExpressionParser.parse(`${tokens('H(0-9)/4', 86)} * * * * *`, { hashSeed })).toThrow(
++          'too many values in Second field',
++        );
++      });
++
++      test('H(range)/step measures the range as max - min + 1', () => {
++        // 5-9 with a step of 5 counts as 1 value; adding the bounds would count it as 3
++        expect(secondValues('H(5-9)/5')).toHaveLength(1);
++        expect(() => CronExpressionParser.parse(`${tokens('H(5-9)/5', 86)} * * * * *`, { hashSeed })).not.toThrow(
++          'too many values',
++        );
++      });
++
++      test('H/step counts the steps of the whole field, rounding up', () => {
++        expect(secondValues('H/59')).toHaveLength(1);
++        expect(() => CronExpressionParser.parse(`${tokens('H/59', 128)} * * * * *`, { hashSeed })).not.toThrow(
++          'too many values',
++        );
++        expect(() => CronExpressionParser.parse(`${tokens('H/59', 129)} * * * * *`, { hashSeed })).toThrow(
++          'too many values in Second field',
++        );
++      });
++
++      test('H/step measures the field as max - min + 1', () => {
++        // months 1-12 with a step of 12 count as 1 value each; adding the bounds would count 2
++        expect(() => CronExpressionParser.parse(`0 0 0 * ${tokens('H/12', 129)} *`, { hashSeed })).not.toThrow(
++          'too many values',
++        );
++      });
++    });
++  });
++
++  describe('range and value bounds are reported as constraint errors', () => {
++    test('a range starting below the field minimum', () => {
++      expect(() => CronExpressionParser.parse('0 0 0-5 * *')).toThrow(
++        'Constraint error, got range 0-5 expected range 1-31',
++      );
++      expect(() => CronExpressionParser.parse('0 0 * 0-5 *')).toThrow(
++        'Constraint error, got range 0-5 expected range 1-12',
++      );
++      expect(CronExpressionParser.parse('0 0 1-5 * *').fields.dayOfMonth.values).toEqual([1, 2, 3, 4, 5]);
++    });
++
++    test('a range ending above the field maximum', () => {
++      expect(() => CronExpressionParser.parse('1-100 * * * *')).toThrow(
++        'Constraint error, got range 1-100 expected range 0-59',
++      );
++      expect(() => CronExpressionParser.parse('0 0 * 1-13 *')).toThrow(
++        'Constraint error, got range 1-13 expected range 1-12',
++      );
++    });
++
++    test('a range bound that is not a plain number', () => {
++      expect(() => CronExpressionParser.parse('0 0 1-3L * *')).toThrow(
++        'Constraint error, got range 1-NaN expected range 1-31',
++      );
++      expect(() => CronExpressionParser.parse('0 0 1- * *')).toThrow(
++        'Constraint error, got range 1-NaN expected range 1-31',
++      );
++    });
++
++    test('a single value below the field minimum', () => {
++      expect(() => CronExpressionParser.parse('0 0 0 * *')).toThrow(
++        'Constraint error, got value 0 expected range 1-31',
++      );
++      expect(() => CronExpressionParser.parse('0 0 * 0 *')).toThrow(
++        'Constraint error, got value 0 expected range 1-12',
++      );
++      expect(CronExpressionParser.parse('0 0 1 * *').fields.dayOfMonth.values).toEqual([1]);
++    });
++
++    test('a single number is parsed as a positive value', () => {
++      expect(CronExpressionParser.parse('5 * * * *').fields.minute.values).toEqual([5]);
++      expect(CronExpressionParser.parse('0 0 15 * *').fields.dayOfMonth.values).toEqual([15]);
++    });
++  });
++
++  describe('how the parser reads its tokens', () => {
++    // These steps cannot be told apart from their input and output alone, so they are observed from the calls they make.
++    test('every range bound and a plain number are checked with isNaN as written', () => {
++      const spy = jest.spyOn(globalThis, 'isNaN');
++      try {
++        CronExpressionParser.parse('0 7-58 5 5 5 5');
++        expect(spy).toHaveBeenCalledWith(7);
++        expect(spy).toHaveBeenCalledWith(58);
++        expect(spy).not.toHaveBeenCalledWith(-5);
++      } finally {
++        spy.mockRestore();
++      }
++    });
++
++    test('a range bound is tested as digits only, from the first to the last character', () => {
++      const originalTest = RegExp.prototype.test;
++      const calls: { source: string; arg: string }[] = [];
++      const spy = jest.spyOn(RegExp.prototype, 'test').mockImplementation(function (this: RegExp, arg: string) {
++        calls.push({ source: this.source, arg });
++        return originalTest.call(this, arg);
++      });
++      try {
++        CronExpressionParser.parse('0 7-58 5 5 5 5');
++      } finally {
++        spy.mockRestore();
++      }
++      expect(calls).toContainEqual({ source: '^\\d+$', arg: '7' });
++      expect(calls).toContainEqual({ source: '^\\d+$', arg: '58' });
++    });
++
++    describe('a hashed token whose range was not captured', () => {
++      const originalReplace = String.prototype.replace;
++      // hand the hashed token callback a range minimum without its maximum
++      const withoutRangeMax = (expression: string, hashSeed: string) => {
++        const spy = jest.spyOn(String.prototype, 'replace').mockImplementation(function (
++          this: string,
++          pattern: string | RegExp,
++          replacer: any,
++        ) {
++          if (pattern instanceof RegExp && pattern.source.startsWith('H(?:') && typeof replacer === 'function') {
++            return originalReplace.call(this, pattern, (match: string, min: string, _max: string, ...rest: string[]) =>
++              replacer(match, min, undefined, ...rest),
++            );
++          }
++          return originalReplace.call(this, pattern, replacer);
++        });
++        try {
++          return CronExpressionParser.parse(expression, { hashSeed });
++        } finally {
++          spy.mockRestore();
++        }
++      };
++      const hashSeed = 'range-seed';
++
++      test('is read as a plain H with a step', () => {
++        expect(withoutRangeMax('H(1-5)/10 * * * *', hashSeed).fields.minute.values).toEqual(
++          CronExpressionParser.parse('H/10 * * * *', { hashSeed }).fields.minute.values,
++        );
++      });
++
++      test('is read as a plain H without a step', () => {
++        expect(withoutRangeMax('H(1-5) * * * *', hashSeed).fields.minute.values).toEqual(
++          CronExpressionParser.parse('H * * * *', { hashSeed }).fields.minute.values,
++        );
++      });
++    });
+   });
+ 
+   describe('take multiple dates', () => {

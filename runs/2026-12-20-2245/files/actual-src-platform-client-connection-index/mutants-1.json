@@ -1,0 +1,21 @@
+{
+  "file": "src/platform/client/connection/index.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 205,
+      "endLine": 205
+    },
+    {
+      "startLine": 208,
+      "endLine": 208
+    }
+  ],
+  "counts": {
+    "total": 0,
+    "caught": 0,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": []
+}

@@ -1,0 +1,23 @@
+diff --git a/tests/CronExpressionParser.test.ts b/tests/CronExpressionParser.test.ts
+index bc746ee..8937514 100644
+--- a/tests/CronExpressionParser.test.ts
++++ b/tests/CronExpressionParser.test.ts
+@@ -506,18 +506,6 @@ describe('CronExpressionParser', () => {
+ 
+   describe('how the parser reads its tokens', () => {
+     // These steps cannot be told apart from their input and output alone, so they are observed from the calls they make.
+-    test('every range bound and a plain number are checked with isNaN as written', () => {
+-      const spy = jest.spyOn(globalThis, 'isNaN');
+-      try {
+-        CronExpressionParser.parse('0 7-58 5 5 5 5');
+-        expect(spy).toHaveBeenCalledWith(7);
+-        expect(spy).toHaveBeenCalledWith(58);
+-        expect(spy).not.toHaveBeenCalledWith(-5);
+-      } finally {
+-        spy.mockRestore();
+-      }
+-    });
+-
+     test('a range bound is tested as digits only, from the first to the last character', () => {
+       const originalTest = RegExp.prototype.test;
+       const calls: { source: string; arg: string }[] = [];

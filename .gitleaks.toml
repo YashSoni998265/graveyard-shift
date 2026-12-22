@@ -3,12 +3,17 @@ title = "graveyard-shift gitleaks config"
 [extend]
 useDefault = true
 
-# Two public identifiers that the generic-api-key rule mistakes for secrets:
+# Public identifiers that the generic-api-key rule mistakes for secrets:
 # - the SonarQube Cloud project key: "sonar.projectKey=YashSoni998265_graveyard-shift"
 #   (sonar-project.properties), allowed by its exact value;
 # - SonarQube issue keys (20 characters, like AaKAKGGqi1fEi6AzsH90) in the JSON
 #   "key" field of the night's records (runs/<date>/plan.json, events.jsonl),
-#   allowed only as that whole match: `key":"<20 chars>"`.
+#   allowed only as that whole match: `key":"<20 chars>"`;
+# - the crew's mutant keys (src/tools/stryker.ts mutantKey: 16 hex characters of a
+#   SHA-256, "-2", "-3" ... for a repeat) in the "key" field of the night's
+#   mutants-*.json, events.jsonl and Writer results, allowed only as that whole match;
+# - the target forks' public SonarQube project keys (YashSoni998265_actual and the
+#   like) where the night's records name them as projectKey.
 # The regexes test gitleaks' whole match. (gitleaks 8.24 ignores [[allowlists]]
 # and the "condition" key here, so a path filter would allow the whole file.)
 [allowlist]
@@ -17,4 +22,6 @@ regexTarget = "match"
 regexes = [
   '''projectKey=YashSoni998265_graveyard-shift$''',
   '''^key":\s?"[A-Za-z0-9_-]{20}"$''',
+  '''^key":\s?"[0-9a-f]{16}(-[0-9]+)?"$''',
+  '''^projectKey["=:\s]*"?YashSoni998265_[a-z-]+"?$''',
 ]

@@ -1,0 +1,96 @@
+{
+  "ranges": [
+    {
+      "startLine": 200,
+      "endLine": 200
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "19d4360cd536263a",
+      "file": "src/shared/rules.ts",
+      "functionName": "unparse",
+      "mutator": "ConditionalExpression",
+      "original": "item.value && parseFloat(item.value)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-QHNRSD/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 200,
+        "column": 16
+      },
+      "end": {
+        "line": 200,
+        "column": 52
+      },
+      "killedBy": [
+        {
+          "id": "53",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "8076751aaece0143",
+      "file": "src/shared/rules.ts",
+      "functionName": "unparse",
+      "mutator": "ConditionalExpression",
+      "original": "item.value && parseFloat(item.value)",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "ENOENT: no such file or directory, open '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-QHNRSD/src/mocks/files/budgets/test-budget/db.sqlite'",
+      "start": {
+        "line": 200,
+        "column": 16
+      },
+      "end": {
+        "line": 200,
+        "column": 52
+      },
+      "killedBy": [
+        {
+          "id": "53",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "84fdcfac491326c9",
+      "file": "src/shared/rules.ts",
+      "functionName": "unparse",
+      "mutator": "LogicalOperator",
+      "original": "item.value && parseFloat(item.value)",
+      "replacement": "item.value || parseFloat(item.value)",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-QHNRSD/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 200,
+        "column": 16
+      },
+      "end": {
+        "line": 200,
+        "column": 52
+      },
+      "killedBy": [
+        {
+          "id": "53",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    }
+  ],
+  "invalid": [],
+  "allowed": true,
+  "approved": [],
+  "message": "task B may start on src/shared/rules.ts: all 3 mutants on line 200 caught"
+}

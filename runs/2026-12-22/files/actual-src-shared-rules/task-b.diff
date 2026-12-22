@@ -1,0 +1,13 @@
+diff --git a/packages/loot-core/src/shared/rules.ts b/packages/loot-core/src/shared/rules.ts
+index fc6ededf9..b1edcf522 100644
+--- a/packages/loot-core/src/shared/rules.ts
++++ b/packages/loot-core/src/shared/rules.ts
+@@ -197,7 +197,7 @@ export function unparse({ error: _error, inputKey: _inputKey, ...item }) {
+     if (item.options.method === 'fixed-percent') {
+       return {
+         ...item,
+-        value: item.value && parseFloat(item.value),
++        value: item.value && Number.parseFloat(item.value),
+       };
+     }
+     return item;

@@ -1,0 +1,161 @@
+{
+  "ranges": [
+    {
+      "startLine": 490,
+      "endLine": 491
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "9eb71f7476413d59",
+      "file": "src/jsx/base.ts",
+      "functionName": "shallowEqual",
+      "mutator": "MethodExpression",
+      "original": "Object.keys(a).sort()",
+      "replacement": "Object.keys(a)",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 490,
+        "column": 17
+      },
+      "end": {
+        "line": 490,
+        "column": 38
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "163",
+          "name": "DOM > memo > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "164",
+          "name": "DOM > memo > useState",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "521",
+          "name": "DOM > component > should not re-render the memoized child",
+          "file": "src/jsx/signal/index.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "18425a1865861ec6",
+      "file": "src/jsx/base.ts",
+      "functionName": "shallowEqual",
+      "mutator": "MethodExpression",
+      "original": "Object.keys(b).sort()",
+      "replacement": "Object.keys(b)",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 491,
+        "column": 17
+      },
+      "end": {
+        "line": 491,
+        "column": 38
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "163",
+          "name": "DOM > memo > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "164",
+          "name": "DOM > memo > useState",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "521",
+          "name": "DOM > component > should not re-render the memoized child",
+          "file": "src/jsx/signal/index.test.tsx"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": false,
+  "reason": "not_caught",
+  "notCaught": [
+    {
+      "key": "9eb71f7476413d59",
+      "file": "src/jsx/base.ts",
+      "functionName": "shallowEqual",
+      "mutator": "MethodExpression",
+      "original": "Object.keys(a).sort()",
+      "replacement": "Object.keys(a)",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 490,
+        "column": 17
+      },
+      "end": {
+        "line": 490,
+        "column": 38
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "163",
+          "name": "DOM > memo > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "164",
+          "name": "DOM > memo > useState",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "521",
+          "name": "DOM > component > should not re-render the memoized child",
+          "file": "src/jsx/signal/index.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "18425a1865861ec6",
+      "file": "src/jsx/base.ts",
+      "functionName": "shallowEqual",
+      "mutator": "MethodExpression",
+      "original": "Object.keys(b).sort()",
+      "replacement": "Object.keys(b)",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 491,
+        "column": 17
+      },
+      "end": {
+        "line": 491,
+        "column": 38
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "163",
+          "name": "DOM > memo > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "164",
+          "name": "DOM > memo > useState",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "521",
+          "name": "DOM > component > should not re-render the memoized child",
+          "file": "src/jsx/signal/index.test.tsx"
+        }
+      ]
+    }
+  ],
+  "message": "the tests miss 2 of 2 planted bugs (mutants) on line 490-491 of src/jsx/base.ts, so Writer A writes tests that catch them first: src/jsx/base.ts:490:17 shallowEqual MethodExpression: Object.keys(a).sort() → Object.keys(a); src/jsx/base.ts:491:17 shallowEqual MethodExpression: Object.keys(b).sort() → Object.keys(b)"
+}

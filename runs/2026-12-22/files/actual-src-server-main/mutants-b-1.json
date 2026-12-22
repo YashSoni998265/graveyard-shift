@@ -1,0 +1,126 @@
+{
+  "file": "src/server/main.ts",
+  "label": "mutants-b-1",
+  "ranges": [
+    {
+      "startLine": 104,
+      "endLine": 104
+    }
+  ],
+  "counts": {
+    "total": 4,
+    "caught": 4,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "c47208fa5e3e3e24",
+      "file": "src/server/main.ts",
+      "functionName": "handlers['set-server-url']",
+      "mutator": "Regex",
+      "original": "/(?<!\\/)\\/+$/",
+      "replacement": "/(?<=\\/)\\/+$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-vHHw6p/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 104,
+        "column": 23
+      },
+      "end": {
+        "line": 104,
+        "column": 36
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "a5d1a3b453f3c758",
+      "file": "src/server/main.ts",
+      "functionName": "handlers['set-server-url']",
+      "mutator": "Regex",
+      "original": "/(?<!\\/)\\/+$/",
+      "replacement": "/(?<!\\/)\\/$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-vHHw6p/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 104,
+        "column": 23
+      },
+      "end": {
+        "line": 104,
+        "column": 36
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "378ef24bf6182ebd",
+      "file": "src/server/main.ts",
+      "functionName": "handlers['set-server-url']",
+      "mutator": "Regex",
+      "original": "/(?<!\\/)\\/+$/",
+      "replacement": "/(?<!\\/)\\/+/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'loading-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 104,
+        "column": 23
+      },
+      "end": {
+        "line": 104,
+        "column": 36
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "5a91268edf14c0f1",
+      "file": "src/server/main.ts",
+      "functionName": "handlers['set-server-url']",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-vHHw6p/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 104,
+        "column": 38
+      },
+      "end": {
+        "line": 104,
+        "column": 40
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    }
+  ]
+}
