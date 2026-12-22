@@ -54,7 +54,9 @@ export type GitHubPort = Pick<
   | 'addLabel'
   | 'pullRequestState'
   | 'branchHeadSha'
->;
+> &
+  // Why a failed check failed (its annotation), and taking graveyard:ready off a pull request that is no longer ready.
+  Partial<Pick<GitHubRepo, 'checkWhy' | 'removeLabel'>>;
 export type SonarPort = Pick<SonarQubeClient, 'qualityGate' | 'openIssues'>;
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -108,7 +110,8 @@ export interface GateReading {
 export function gateReasons(reading: GateReading): string[] {
   const reasons: string[] = [];
   for (const check of reading.checks.failed) {
-    const summary = check.summary === undefined ? '' : `: ${check.summary}`;
+    const words = check.why ?? check.summary;
+    const summary = words === undefined ? '' : `: ${words}`;
     reasons.push(`the check "${check.name}" ended ${check.conclusion ?? 'without a conclusion'}${summary}`);
   }
   for (const condition of reading.gate?.conditions ?? []) {
@@ -692,10 +695,7 @@ class Gatekeeper {
       prNumber: pr.number,
       sha: reading.sha,
       round: reading.round,
-      state: reading.state,
-      failed: reading.checks.failed.map((check) => check.name),
-      gate: reading.gate?.status ?? null,
-      issues: reading.issues.map((issue) => issue.key),
+      ...readingData(reading),
     });
   }
 
@@ -717,22 +717,64 @@ export function describeReading(reading: GateReading): string {
   return parts.join('; ');
 }
 
-/** Once the checks finished: the pull request's gate and open issues from SonarQube (the details; the check carries the verdict). */
+/**
+ * A reading for the records (`gatekeeper.gate`, `watch.pr`): the CI checks and SonarQube's gate apart, why each failed
+ * check failed, and each open issue as SonarQube words it, so the morning report never has to guess.
+ */
+export function readingData(reading: GateReading): JsonObject {
+  return {
+    state: reading.state,
+    checks: reading.checks.state,
+    failed: reading.checks.failed.map((check) => check.name),
+    failedChecks: reading.checks.failed.map((check) => ({ name: check.name, conclusion: check.conclusion, ...(check.why === undefined ? {} : { why: check.why }) })),
+    gate: reading.gate?.status ?? null,
+    issues: reading.issues.map((issue) => issue.key),
+    issueDetails: reading.issues.map((issue) => {
+      const range = issueRange(issue);
+      return { key: issue.key, rule: issue.rule, ...(range === undefined ? {} : { line: range.startLine }), message: issue.message };
+    }),
+  };
+}
+
+/** The failed checks, each with why it failed in its own words when GitHub says (its annotation). Never throws. */
+async function explainFailed(github: Pick<GitHubPort, 'checkWhy'> | undefined, checks: CheckVerdict): Promise<CheckVerdict> {
+  const checkWhy = github?.checkWhy;
+  if (checkWhy === undefined || checks.failed.length === 0) return checks;
+  const failed = await Promise.all(
+    checks.failed.map(async (check) => {
+      try {
+        const why = await checkWhy.call(github, check);
+        return why === undefined ? check : { ...check, why };
+      } catch {
+        return check;
+      }
+    }),
+  );
+  return { ...checks, failed };
+}
+
+/**
+ * Once the checks finished: why each failed check failed, and the pull request's gate and open issues from SonarQube.
+ * The reading passes only when the checks passed, the gate passed and SonarQube shows no open issue on it: a fix that
+ * brings a new issue (Run 3's #14: a loop that changes its own counter, S2310 twice) is not ready, and goes back to the
+ * Writer like a failed gate.
+ */
 export async function readGateDetails(
-  input: { readonly sonar: SonarPort; readonly sonarProject: string },
+  input: { readonly sonar: SonarPort; readonly sonarProject: string; readonly github?: Pick<GitHubPort, 'checkWhy'> },
   prNumber: number,
   reading: GateReading,
 ): Promise<GateReading> {
   if (reading.checks.state === 'pending') return reading;
+  const checks = await explainFailed(input.github, reading.checks);
   try {
     const scope = { pullRequest: String(prNumber) };
     const gate = await input.sonar.qualityGate(input.sonarProject, scope);
     const issues = await input.sonar.openIssues(input.sonarProject, scope);
-    const state = reading.checks.state === 'passed' && gate.status !== 'ERROR' ? 'passed' : 'failed';
-    return { ...reading, state, gate, issues };
+    const state = checks.state === 'passed' && gate.status !== 'ERROR' && issues.length === 0 ? 'passed' : 'failed';
+    return { ...reading, checks, state, gate, issues };
   } catch (error) {
     // The check on the head commit already carries the gate (sonar.qualitygate.wait=true); the details are extra.
-    return { ...reading, sonarError: errorText(error) };
+    return { ...reading, checks, sonarError: errorText(error) };
   }
 }
 
@@ -768,9 +810,12 @@ export async function pushOnce(
 /** Labels a green pull request graveyard:ready, creating the label when the repo lacks it; each once (the journal). */
 export async function labelReady(
   input: { readonly github: Pick<GitHubPort, 'slug' | 'labelExists' | 'createLabel' | 'pullRequestLabels' | 'addLabel'>; readonly journal: IntentJournal; readonly fileId: string },
-  pr: { readonly number: number },
+  pr: { readonly number: number; readonly sha?: string },
 ): Promise<void> {
   const { github, journal, fileId } = input;
+  // Watch mode labels a head commit: a pull request that lost its label (a new issue in its fix) and got it back on a
+  // newer commit is labelled again, where one fixed key would say "done already".
+  const at = pr.sha === undefined ? '' : `:${pr.sha}`;
   await journal.perform<{ created: boolean }>({
     taskId: github.slug,
     key: `${github.slug}:label:${READY_LABEL}`,
@@ -783,7 +828,7 @@ export async function labelReady(
   });
   await journal.perform<{ prNumber: number }>({
     taskId: fileId,
-    key: `${fileId}:label:${READY_LABEL}`,
+    key: `${fileId}:label:${READY_LABEL}${at}`,
     what: `label pull request #${String(pr.number)} ${READY_LABEL}`,
     check: async () => ((await github.pullRequestLabels(pr.number)).includes(READY_LABEL) ? { prNumber: pr.number } : undefined),
     act: async () => {

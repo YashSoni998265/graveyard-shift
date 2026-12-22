@@ -1,6 +1,8 @@
 // The morning report's email digest (docs/morning-report.md): one email through Resend's HTTP API
 // (POST https://api.resend.com/emails, a bearer key), with no package of its own. The key (RESEND_API_KEY) and the
-// address (REPORT_EMAIL_TO) are secrets from .env: no message or error ever shows either.
+// address (REPORT_EMAIL_TO) are secrets from .env: no message or error ever shows either. The voice note goes with it as
+// an attachment (Resend's `attachments`, each file base64).
+import { readFileSync } from 'node:fs';
 
 export const RESEND_URL = 'https://api.resend.com/emails';
 /** Resend's own sender for an account without a verified domain: it delivers to the account's own address. */
@@ -14,6 +16,8 @@ export interface EmailPost {
   readonly subject: string;
   readonly html: string;
   readonly text: string;
+  /** Files to attach (the voice note), read and sent base64 as Resend expects them. */
+  readonly attachments?: readonly { readonly filename: string; readonly path: string }[];
   readonly fetch?: typeof fetch;
 }
 
@@ -47,10 +51,11 @@ export async function sendEmail(post: EmailPost): Promise<EmailResult> {
     .map((item) => item.trim())
     .filter((item) => item !== '');
   try {
+    const attachments = (post.attachments ?? []).map((file) => ({ filename: file.filename, content: readFileSync(file.path).toString('base64') }));
     const response = await (post.fetch ?? fetch)(RESEND_URL, {
       method: 'POST',
       headers: { Authorization: `Bearer ${post.apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: post.from ?? DEFAULT_FROM, to, subject: post.subject, html: post.html, text: post.text }),
+      body: JSON.stringify({ from: post.from ?? DEFAULT_FROM, to, subject: post.subject, html: post.html, text: post.text, ...(attachments.length === 0 ? {} : { attachments }) }),
     });
     if (response.ok) return { ok: true, status: response.status };
     return { ok: false, status: response.status, error: hidden(`Resend answered ${String(response.status)}${await refusal(response)}`, post) };

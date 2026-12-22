@@ -73,7 +73,14 @@ describe('discordPayload', () => {
     expect(payload.embeds).toHaveLength(1);
     expect(discordPayload('y'.repeat(9000)).embeds).toBeUndefined();
     const long = discordPayload(`a\n${'z'.repeat(2000)}\n${'w'.repeat(5000)}`);
-    expect(long.embeds?.[0]?.description.length).toBe(DISCORD_MAX_EMBED_CHARS);
+    expect(long.embeds?.[0]?.description?.length).toBe(DISCORD_MAX_EMBED_CHARS);
+  });
+
+  it('sends the link card under the text, after any overflow of the text', () => {
+    const card = { title: 'links', color: 1, fields: [{ name: '\u2705 Ready to merge', value: '**actual** [#9](https://github.com/o/actual/pull/9)' }] };
+    expect(discordPayload('short', [card])).toEqual({ content: 'short', embeds: [card] });
+    const over = discordPayload(`${'a'.repeat(1999)}\nrest`, [card]);
+    expect(over.embeds).toEqual([{ description: 'rest' }, card]);
   });
 });
 

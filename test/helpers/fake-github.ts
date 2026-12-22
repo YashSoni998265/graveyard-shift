@@ -93,6 +93,12 @@ export class FakeGitHub implements GitHubPort {
     return Promise.resolve();
   }
 
+  removeLabel(number: number, name: string): Promise<void> {
+    this.prLabels.set(number, (this.prLabels.get(number) ?? []).filter((label) => label !== name));
+    this.note(`gh:label-remove:${String(number)}:${name}`);
+    return Promise.resolve();
+  }
+
   /** Pushed heads by branch, set by tests (the real head comes from git); else the last commit asked about. */
   readonly heads = new Map<string, string>();
   /** Comments by people on each pull request. */
