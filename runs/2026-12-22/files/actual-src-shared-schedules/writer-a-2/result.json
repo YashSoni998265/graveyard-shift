@@ -1,0 +1,33 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 10971,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/actual-src-shared-schedules/writer-a-2/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_e2147a621c3bbae4",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 113313,
+        "sonarCalls": [],
+        "toolCalls": 0,
+        "outcome": "completed",
+        "finalText": "No test changes this time, and nothing has changed since the last run. The only modified file is `src/shared/schedules.test.ts`, with the two `getUpcomingDays` rows from before. Its 126 tests pass.\n\nThe two surviving mutants at line 127 of `getScheduleOccurrenceMatchStartDate` look equivalent to the current code, so I'm leaving both for a person to decide. I didn't run either mutant to confirm that.\n\n- **`day > latest` → `day >= latest`:** the two forms differ only when `day` equals `latest`. Both then return the same date string, so no input can tell them apart.\n- **`day > latest` → `true`:** the mutant makes the reduce return the last element instead of the maximum. These two are the same only if the occurrences are in ascending order. `getOccurrencesBetween` returns them ascending. When `skipWeekend` is on, a Saturday or Sunday moves to the following Monday or the preceding Friday. That keeps the list in order, so the last element is always the maximum. I found no input that reorders it.\n\nAny test for these two would have to depend on how the code is written, which the rules forbid.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_e2147a621c3bbae4\n"
+    }
+  ],
+  "sessionId": "sess_e2147a621c3bbae4",
+  "costUsdMicros": 113313,
+  "savingsUsdMicros": 197262,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "finalText": "No test changes this time, and nothing has changed since the last run. The only modified file is `src/shared/schedules.test.ts`, with the two `getUpcomingDays` rows from before. Its 126 tests pass.\n\nThe two surviving mutants at line 127 of `getScheduleOccurrenceMatchStartDate` look equivalent to the current code, so I'm leaving both for a person to decide. I didn't run either mutant to confirm that.\n\n- **`day > latest` → `day >= latest`:** the two forms differ only when `day` equals `latest`. Both then return the same date string, so no input can tell them apart.\n- **`day > latest` → `true`:** the mutant makes the reduce return the last element instead of the maximum. These two are the same only if the occurrences are in ascending order. `getOccurrencesBetween` returns them ascending. When `skipWeekend` is on, a Saturday or Sunday moves to the following Monday or the preceding Friday. That keeps the list in order, so the last element is always the maximum. I found no input that reorders it.\n\nAny test for these two would have to depend on how the code is written, which the rules forbid.",
+  "task": "A",
+  "label": "a-2",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/actual-src-shared-schedules/writer-a-2/handback.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/actual-src-shared-schedules/writer-a-2/result.json"
+}

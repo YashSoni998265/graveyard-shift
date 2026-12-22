@@ -1,0 +1,33 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 44187,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/hono-src-helper-streaming-stream/writer-a-2/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_7247b13e171c7bad",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 39660,
+        "sonarCalls": [],
+        "toolCalls": 3,
+        "outcome": "completed",
+        "finalText": "I removed the `console.error` spy and every `errorSpy` assertion. The full suite passes (5718 passed, 0 failed, 98 skipped). I ran it once, not five times.\n\nWhat's left in `src/helper/streaming/stream.test.ts` is one test, \"Should not call onError when cb rejects with a non-Error value\", plus a `drain` helper that reads the response to the end. It throws `'boom'` with an `onError` given and checks `onError` was not called.\n\n- **Caught (line 34, `e instanceof Error && onError` → `true`):** with the mutant, `onError('boom', …)` is called.\n- **Caught (line 34, `&&` → `||`):** `onError` is truthy, so the mutant calls it.\n- **Left for a person (line 30, `e === undefined` → `false`):** with this mutant `console.error(undefined)` runs instead of nothing. `onError` isn't called either way and the response body is the same, so the only difference is the console output.\n- **Left for a person (line 36 block removed and line 37 `console.error(e)` → `;`):** the only effect of the `console.error` call is the console output. In the real app, a non-Error throw, or an Error with no `onError`, would stop being logged to the server console.\n\nThe new test prints the `'boom'` log line to stderr when it runs. That is harmless noise.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_7247b13e171c7bad\n"
+    }
+  ],
+  "sessionId": "sess_7247b13e171c7bad",
+  "costUsdMicros": 39660,
+  "savingsUsdMicros": 23622,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "finalText": "I removed the `console.error` spy and every `errorSpy` assertion. The full suite passes (5718 passed, 0 failed, 98 skipped). I ran it once, not five times.\n\nWhat's left in `src/helper/streaming/stream.test.ts` is one test, \"Should not call onError when cb rejects with a non-Error value\", plus a `drain` helper that reads the response to the end. It throws `'boom'` with an `onError` given and checks `onError` was not called.\n\n- **Caught (line 34, `e instanceof Error && onError` → `true`):** with the mutant, `onError('boom', …)` is called.\n- **Caught (line 34, `&&` → `||`):** `onError` is truthy, so the mutant calls it.\n- **Left for a person (line 30, `e === undefined` → `false`):** with this mutant `console.error(undefined)` runs instead of nothing. `onError` isn't called either way and the response body is the same, so the only difference is the console output.\n- **Left for a person (line 36 block removed and line 37 `console.error(e)` → `;`):** the only effect of the `console.error` call is the console output. In the real app, a non-Error throw, or an Error with no `onError`, would stop being logged to the server console.\n\nThe new test prints the `'boom'` log line to stderr when it runs. That is harmless noise.",
+  "task": "A",
+  "label": "a-2",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/hono-src-helper-streaming-stream/writer-a-2/handback.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/hono-src-helper-streaming-stream/writer-a-2/result.json"
+}

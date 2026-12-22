@@ -1,0 +1,5884 @@
+{
+  "file": "src/shared/util.ts",
+  "label": "mutants-2",
+  "ranges": [
+    {
+      "startLine": 234,
+      "endLine": 234
+    },
+    {
+      "startLine": 512,
+      "endLine": 513
+    },
+    {
+      "startLine": 523,
+      "endLine": 531
+    },
+    {
+      "startLine": 553,
+      "endLine": 595
+    },
+    {
+      "startLine": 610,
+      "endLine": 628
+    }
+  ],
+  "counts": {
+    "total": 82,
+    "caught": 79,
+    "notCaught": 3,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "b81d96f2830b5345",
+      "file": "src/shared/util.ts",
+      "functionName": "reapplyThousandSeparators",
+      "mutator": "ConditionalExpression",
+      "original": "isNaN(numericValue)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '1234567' to be '1,234,567' // Object.is equality",
+      "start": {
+        "line": 234,
+        "column": 7
+      },
+      "end": {
+        "line": 234,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "1288",
+          "name": "utility functions > reapplyThousandSeparators formats numbers and keeps non-numeric text",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1288",
+          "name": "utility functions > reapplyThousandSeparators formats numbers and keeps non-numeric text",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "ab06c43584b8994b",
+      "file": "src/shared/util.ts",
+      "functionName": "reapplyThousandSeparators",
+      "mutator": "ConditionalExpression",
+      "original": "isNaN(numericValue)",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'NaN' to be 'abc' // Object.is equality",
+      "start": {
+        "line": 234,
+        "column": 7
+      },
+      "end": {
+        "line": 234,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "1288",
+          "name": "utility functions > reapplyThousandSeparators formats numbers and keeps non-numeric text",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1288",
+          "name": "utility functions > reapplyThousandSeparators formats numbers and keeps non-numeric text",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "6b5a3b75dc274f3e",
+      "file": "src/shared/util.ts",
+      "functionName": "currencyToAmount",
+      "mutator": "StringLiteral",
+      "original": "'.'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 34 to be 3.4 // Object.is equality",
+      "start": {
+        "line": 512,
+        "column": 39
+      },
+      "end": {
+        "line": 512,
+        "column": 42
+      },
+      "killedBy": [
+        {
+          "id": "1277",
+          "name": "utility functions > currencyToAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1277",
+          "name": "utility functions > currencyToAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1278",
+          "name": "utility functions > currencyToAmount works with varied formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1279",
+          "name": "utility functions > currencyToAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1280",
+          "name": "utility functions > currencyToAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1281",
+          "name": "utility functions > currencyToAmount works with non-fractional numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1282",
+          "name": "utility functions > currencyToAmount works with hidden fractions",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1283",
+          "name": "utility functions > currencyToAmount works with apostrophe-dot format",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1284",
+          "name": "utility functions > currencyToAmount works with dot-comma",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1309",
+          "name": "arithmetic > handles negative numbers",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1310",
+          "name": "arithmetic > handles simple addition",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1311",
+          "name": "arithmetic > handles simple subtraction",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1312",
+          "name": "arithmetic > handles multiplication",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1313",
+          "name": "arithmetic > handles division",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1314",
+          "name": "arithmetic > returns the default for a non-finite result from 1/0",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1315",
+          "name": "arithmetic > returns the default for a non-finite result from -1/0",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1316",
+          "name": "arithmetic > returns the default for a non-finite result from 0/0",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1317",
+          "name": "arithmetic > returns the default for a non-finite result from 2^1024",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1318",
+          "name": "arithmetic > returns the default for a non-finite result from (-1)^.5",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1319",
+          "name": "arithmetic > keeps valid arithmetic results instead of the default",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1320",
+          "name": "arithmetic > handles order of operations",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1321",
+          "name": "arithmetic > handles exponent as right-associative",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1322",
+          "name": "arithmetic > handles same-precedence operators left-to-right",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1323",
+          "name": "arithmetic > respects current number format",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1324",
+          "name": "arithmetic > ignores leftover characters",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1325",
+          "name": "arithmetic > handles apostrophe-dot format with keyboard apostrophe (U+0027)",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1326",
+          "name": "arithmetic > handles apostrophe-dot format with typographic apostrophe (U+2019)",
+          "file": "src/shared/arithmetic.test.ts"
+        },
+        {
+          "id": "1327",
+          "name": "arithmetic > handles apostrophe-dot format in arithmetic expressions",
+          "file": "src/shared/arithmetic.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "836509d36a82a402",
+      "file": "src/shared/util.ts",
+      "functionName": "stringToInteger",
+      "mutator": "BlockStatement",
+      "original": "{\n  const amount = parseInt(\n    str.replace(/\\u2212/g, '-').replace(/[^-0-9.,]/g, ''),\n  );\n  if (!isNaN(amount)) {\n    return amount;\n  }\n  return null;\n}",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected undefined to be -3 // Object.is equality",
+      "start": {
+        "line": 523,
+        "column": 61
+      },
+      "end": {
+        "line": 531,
+        "column": 2
+      },
+      "killedBy": [
+        {
+          "id": "1286",
+          "name": "utility functions > stringToInteger works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1286",
+          "name": "utility functions > stringToInteger works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1287",
+          "name": "utility functions > stringToInteger strips non-numeric characters and rejects non-numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e7754b9faac9affe",
+      "file": "src/shared/util.ts",
+      "functionName": "stringToInteger",
+      "mutator": "StringLiteral",
+      "original": "'-'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 3 to be -3 // Object.is equality",
+      "start": {
+        "line": 525,
+        "column": 28
+      },
+      "end": {
+        "line": 525,
+        "column": 31
+      },
+      "killedBy": [
+        {
+          "id": "1286",
+          "name": "utility functions > stringToInteger works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1286",
+          "name": "utility functions > stringToInteger works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1287",
+          "name": "utility functions > stringToInteger strips non-numeric characters and rejects non-numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e8673133a27d52b9",
+      "file": "src/shared/util.ts",
+      "functionName": "stringToInteger",
+      "mutator": "Regex",
+      "original": "/[^-0-9.,]/g",
+      "replacement": "/[-0-9.,]/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected null to be -3 // Object.is equality",
+      "start": {
+        "line": 525,
+        "column": 41
+      },
+      "end": {
+        "line": 525,
+        "column": 53
+      },
+      "killedBy": [
+        {
+          "id": "1286",
+          "name": "utility functions > stringToInteger works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1286",
+          "name": "utility functions > stringToInteger works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1287",
+          "name": "utility functions > stringToInteger strips non-numeric characters and rejects non-numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "227615f35f2edaab",
+      "file": "src/shared/util.ts",
+      "functionName": "stringToInteger",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected null to be 3 // Object.is equality",
+      "start": {
+        "line": 525,
+        "column": 55
+      },
+      "end": {
+        "line": 525,
+        "column": 57
+      },
+      "killedBy": [
+        {
+          "id": "1287",
+          "name": "utility functions > stringToInteger strips non-numeric characters and rejects non-numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1286",
+          "name": "utility functions > stringToInteger works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1287",
+          "name": "utility functions > stringToInteger strips non-numeric characters and rejects non-numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "c1e8880c621e40af",
+      "file": "src/shared/util.ts",
+      "functionName": "stringToInteger",
+      "mutator": "BooleanLiteral",
+      "original": "!isNaN(amount)",
+      "replacement": "isNaN(amount)",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected null to be -3 // Object.is equality",
+      "start": {
+        "line": 527,
+        "column": 7
+      },
+      "end": {
+        "line": 527,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "1286",
+          "name": "utility functions > stringToInteger works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1286",
+          "name": "utility functions > stringToInteger works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1287",
+          "name": "utility functions > stringToInteger strips non-numeric characters and rejects non-numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "8bc44317fa73df05",
+      "file": "src/shared/util.ts",
+      "functionName": "stringToInteger",
+      "mutator": "ConditionalExpression",
+      "original": "!isNaN(amount)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected NaN to be null",
+      "start": {
+        "line": 527,
+        "column": 7
+      },
+      "end": {
+        "line": 527,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "1287",
+          "name": "utility functions > stringToInteger strips non-numeric characters and rejects non-numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1286",
+          "name": "utility functions > stringToInteger works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1287",
+          "name": "utility functions > stringToInteger strips non-numeric characters and rejects non-numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "c37828a05ed88d82",
+      "file": "src/shared/util.ts",
+      "functionName": "stringToInteger",
+      "mutator": "ConditionalExpression",
+      "original": "!isNaN(amount)",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected null to be -3 // Object.is equality",
+      "start": {
+        "line": 527,
+        "column": 7
+      },
+      "end": {
+        "line": 527,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "1286",
+          "name": "utility functions > stringToInteger works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1286",
+          "name": "utility functions > stringToInteger works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1287",
+          "name": "utility functions > stringToInteger strips non-numeric characters and rejects non-numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e8357427f575db0a",
+      "file": "src/shared/util.ts",
+      "functionName": "stringToInteger",
+      "mutator": "BlockStatement",
+      "original": "{\n    return amount;\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected null to be -3 // Object.is equality",
+      "start": {
+        "line": 527,
+        "column": 23
+      },
+      "end": {
+        "line": 529,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "1286",
+          "name": "utility functions > stringToInteger works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1286",
+          "name": "utility functions > stringToInteger works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1287",
+          "name": "utility functions > stringToInteger strips non-numeric characters and rejects non-numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "7b6764f93ec74668",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "BlockStatement",
+      "original": "{\n  function safeNumber(v: number): null | number {\n    if (isNaN(v)) {\n      return null;\n    }\n\n    const value = v * 100;\n    if (value > MAX_SAFE_NUMBER || value < MIN_SAFE_NUMBER) {\n      return null;\n    }\n\n    return v;\n  }\n\n  function extractNumbers(v: string): string {\n    return v.replace(/[^0-9-]/g, '');\n  }\n\n  amount = amount.trim();\n\n  if (amount.startsWith('(') && amount.endsWith(')')) {\n    // Remove Unicode minus inside parentheses before converting to ASCII minus\n    amount = amount.replace(/\\u2212/g, '');\n    amount = amount.replace('(', '-').replace(')', '');\n  } else {\n    // Replace Unicode minus with ASCII minus for non-parenthesized amounts\n    amount = amount.replace(/\\u2212/g, '-');\n  }\n\n  // Look for a decimal marker, then look for either 1-2 or 4-9 decimal places.\n  // This avoids matching against 3 places which may not actually be decimal.\n  // Only digits count as places, so a currency symbol or code after the\n  // number does not change how many there are.\n  const m = amount.match(/[.,](\\d{4,9}|\\d{1,2})[^\\d.,]*$/);\n  if (!m || m.index === undefined) {\n    return safeNumber(parseFloat(extractNumbers(amount)));\n  }\n\n  const left = extractNumbers(amount.slice(0, m.index));\n  const right = extractNumbers(amount.slice(m.index + 1));\n\n  return safeNumber(parseFloat(left + '.' + right));\n}",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected undefined to be 3 // Object.is equality",
+      "start": {
+        "line": 553,
+        "column": 52
+      },
+      "end": {
+        "line": 595,
+        "column": 2
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "ccab14ec2613baa8",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.safeNumber",
+      "mutator": "BlockStatement",
+      "original": "{\n    if (isNaN(v)) {\n      return null;\n    }\n\n    const value = v * 100;\n    if (value > MAX_SAFE_NUMBER || value < MIN_SAFE_NUMBER) {\n      return null;\n    }\n\n    return v;\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected undefined to be 3 // Object.is equality",
+      "start": {
+        "line": 554,
+        "column": 49
+      },
+      "end": {
+        "line": 565,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9ae810fc942be636",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.safeNumber",
+      "mutator": "ConditionalExpression",
+      "original": "isNaN(v)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected null to be 3 // Object.is equality",
+      "start": {
+        "line": 555,
+        "column": 9
+      },
+      "end": {
+        "line": 555,
+        "column": 17
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "59d6cefea20b7aca",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.safeNumber",
+      "mutator": "ConditionalExpression",
+      "original": "isNaN(v)",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected NaN to be null",
+      "start": {
+        "line": 555,
+        "column": 9
+      },
+      "end": {
+        "line": 555,
+        "column": 17
+      },
+      "killedBy": [
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "5ab2cd2f65606af7",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.safeNumber",
+      "mutator": "BlockStatement",
+      "original": "{\n      return null;\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected NaN to be null",
+      "start": {
+        "line": 555,
+        "column": 19
+      },
+      "end": {
+        "line": 557,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9aef06366fef2f61",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.safeNumber",
+      "mutator": "ArithmeticOperator",
+      "original": "v * 100",
+      "replacement": "v / 100",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 22517998136852.48 to be null",
+      "start": {
+        "line": 559,
+        "column": 19
+      },
+      "end": {
+        "line": 559,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "b22bf3c8fb3d3d7e",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.safeNumber",
+      "mutator": "ConditionalExpression",
+      "original": "value > MAX_SAFE_NUMBER || value < MIN_SAFE_NUMBER",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected null to be 3 // Object.is equality",
+      "start": {
+        "line": 560,
+        "column": 9
+      },
+      "end": {
+        "line": 560,
+        "column": 59
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4c052bd1df4f23a7",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.safeNumber",
+      "mutator": "ConditionalExpression",
+      "original": "value > MAX_SAFE_NUMBER || value < MIN_SAFE_NUMBER",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 22517998136852.48 to be null",
+      "start": {
+        "line": 560,
+        "column": 9
+      },
+      "end": {
+        "line": 560,
+        "column": 59
+      },
+      "killedBy": [
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "b9e692d0f65be172",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.safeNumber",
+      "mutator": "ConditionalExpression",
+      "original": "value > MAX_SAFE_NUMBER",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 22517998136852.48 to be null",
+      "start": {
+        "line": 560,
+        "column": 9
+      },
+      "end": {
+        "line": 560,
+        "column": 32
+      },
+      "killedBy": [
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "fef5c04fdcf69104",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.safeNumber",
+      "mutator": "EqualityOperator",
+      "original": "value > MAX_SAFE_NUMBER",
+      "replacement": "value <= MAX_SAFE_NUMBER",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected null to be 3 // Object.is equality",
+      "start": {
+        "line": 560,
+        "column": 9
+      },
+      "end": {
+        "line": 560,
+        "column": 32
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "cde1db665c4e52eb",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.safeNumber",
+      "mutator": "EqualityOperator",
+      "original": "value > MAX_SAFE_NUMBER",
+      "replacement": "value >= MAX_SAFE_NUMBER",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected null to be 22517998136852.47 // Object.is equality",
+      "start": {
+        "line": 560,
+        "column": 9
+      },
+      "end": {
+        "line": 560,
+        "column": 32
+      },
+      "killedBy": [
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "798dad9b186c2032",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.safeNumber",
+      "mutator": "LogicalOperator",
+      "original": "value > MAX_SAFE_NUMBER || value < MIN_SAFE_NUMBER",
+      "replacement": "value > MAX_SAFE_NUMBER && value < MIN_SAFE_NUMBER",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 22517998136852.48 to be null",
+      "start": {
+        "line": 560,
+        "column": 9
+      },
+      "end": {
+        "line": 560,
+        "column": 59
+      },
+      "killedBy": [
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "7a658675bcf64966",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.safeNumber",
+      "mutator": "ConditionalExpression",
+      "original": "value < MIN_SAFE_NUMBER",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected -22517998136852.48 to be null",
+      "start": {
+        "line": 560,
+        "column": 36
+      },
+      "end": {
+        "line": 560,
+        "column": 59
+      },
+      "killedBy": [
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "6a1ebd20bb225102",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.safeNumber",
+      "mutator": "EqualityOperator",
+      "original": "value < MIN_SAFE_NUMBER",
+      "replacement": "value <= MIN_SAFE_NUMBER",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected null to be -22517998136852.47 // Object.is equality",
+      "start": {
+        "line": 560,
+        "column": 36
+      },
+      "end": {
+        "line": 560,
+        "column": 59
+      },
+      "killedBy": [
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "32b98cce71497bd7",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.safeNumber",
+      "mutator": "EqualityOperator",
+      "original": "value < MIN_SAFE_NUMBER",
+      "replacement": "value >= MIN_SAFE_NUMBER",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected null to be 3 // Object.is equality",
+      "start": {
+        "line": 560,
+        "column": 36
+      },
+      "end": {
+        "line": 560,
+        "column": 59
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "5ab2cd2f65606af7-2",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.safeNumber",
+      "mutator": "BlockStatement",
+      "original": "{\n      return null;\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 22517998136852.48 to be null",
+      "start": {
+        "line": 560,
+        "column": 61
+      },
+      "end": {
+        "line": 562,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "cd08b47fc033538d",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.extractNumbers",
+      "mutator": "BlockStatement",
+      "original": "{\n    return v.replace(/[^0-9-]/g, '');\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected null to be 3 // Object.is equality",
+      "start": {
+        "line": 567,
+        "column": 46
+      },
+      "end": {
+        "line": 569,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "23897adc9acc5715",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.extractNumbers",
+      "mutator": "Regex",
+      "original": "/[^0-9-]/g",
+      "replacement": "/[0-9-]/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected null to be 3 // Object.is equality",
+      "start": {
+        "line": 568,
+        "column": 22
+      },
+      "end": {
+        "line": 568,
+        "column": 32
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "069a5ce96e120a78",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount.extractNumbers",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 3 to be 3456 // Object.is equality",
+      "start": {
+        "line": 568,
+        "column": 34
+      },
+      "end": {
+        "line": 568,
+        "column": 36
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "875369d480a654a5",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "MethodExpression",
+      "original": "amount.trim()",
+      "replacement": "amount",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 3.45 to be -3.45 // Object.is equality",
+      "start": {
+        "line": 571,
+        "column": 12
+      },
+      "end": {
+        "line": 571,
+        "column": 25
+      },
+      "killedBy": [
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "8552db9744a63874",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "ConditionalExpression",
+      "original": "amount.startsWith('(') && amount.endsWith(')')",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 3 to be -3 // Object.is equality",
+      "start": {
+        "line": 573,
+        "column": 7
+      },
+      "end": {
+        "line": 573,
+        "column": 53
+      },
+      "killedBy": [
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "3f036f54f92135bc",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "ConditionalExpression",
+      "original": "amount.startsWith('(') && amount.endsWith(')')",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 3.45 to be -3.45 // Object.is equality",
+      "start": {
+        "line": 573,
+        "column": 7
+      },
+      "end": {
+        "line": 573,
+        "column": 53
+      },
+      "killedBy": [
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "6b7fe7b41018a8d6",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "LogicalOperator",
+      "original": "amount.startsWith('(') && amount.endsWith(')')",
+      "replacement": "amount.startsWith('(') || amount.endsWith(')')",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected -3.45 to be 3.45 // Object.is equality",
+      "start": {
+        "line": 573,
+        "column": 7
+      },
+      "end": {
+        "line": 573,
+        "column": 53
+      },
+      "killedBy": [
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "0f0a67901904f1a3",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "MethodExpression",
+      "original": "amount.startsWith('(')",
+      "replacement": "amount.endsWith('(')",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 3.45 to be -3.45 // Object.is equality",
+      "start": {
+        "line": 573,
+        "column": 7
+      },
+      "end": {
+        "line": 573,
+        "column": 29
+      },
+      "killedBy": [
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "cde6b5d1eb5ab018",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "StringLiteral",
+      "original": "'('",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 3.45 to be -3.45 // Object.is equality",
+      "start": {
+        "line": 573,
+        "column": 25
+      },
+      "end": {
+        "line": 573,
+        "column": 28
+      },
+      "killedBy": [
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "571060d0bba19a7b",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "MethodExpression",
+      "original": "amount.endsWith(')')",
+      "replacement": "amount.startsWith(')')",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 3.45 to be -3.45 // Object.is equality",
+      "start": {
+        "line": 573,
+        "column": 33
+      },
+      "end": {
+        "line": 573,
+        "column": 53
+      },
+      "killedBy": [
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a9e5847a64d19e42",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "StringLiteral",
+      "original": "')'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected -3.45 to be 3.45 // Object.is equality",
+      "start": {
+        "line": 573,
+        "column": 49
+      },
+      "end": {
+        "line": 573,
+        "column": 52
+      },
+      "killedBy": [
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "7e34ec97714e44ef",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "BlockStatement",
+      "original": "{\n    // Remove Unicode minus inside parentheses before converting to ASCII minus\n    amount = amount.replace(/\\u2212/g, '');\n    amount = amount.replace('(', '-').replace(')', '');\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 3.45 to be -3.45 // Object.is equality",
+      "start": {
+        "line": 573,
+        "column": 55
+      },
+      "end": {
+        "line": 577,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "abc61e8720f67d2c",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected -345 to be -3.45 // Object.is equality",
+      "start": {
+        "line": 575,
+        "column": 40
+      },
+      "end": {
+        "line": 575,
+        "column": 42
+      },
+      "killedBy": [
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "cde6b5d1eb5ab018-2",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "StringLiteral",
+      "original": "'('",
+      "replacement": "\"\"",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 576,
+        "column": 29
+      },
+      "end": {
+        "line": 576,
+        "column": 32
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d506a7422731a25d",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "StringLiteral",
+      "original": "'-'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 3.45 to be -3.45 // Object.is equality",
+      "start": {
+        "line": 576,
+        "column": 34
+      },
+      "end": {
+        "line": 576,
+        "column": 37
+      },
+      "killedBy": [
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a9e5847a64d19e42-2",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "StringLiteral",
+      "original": "')'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected -345 to be -3.45 // Object.is equality",
+      "start": {
+        "line": 576,
+        "column": 47
+      },
+      "end": {
+        "line": 576,
+        "column": 50
+      },
+      "killedBy": [
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "abc61e8720f67d2c-2",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected -345 to be -3.45 // Object.is equality",
+      "start": {
+        "line": 576,
+        "column": 52
+      },
+      "end": {
+        "line": 576,
+        "column": 54
+      },
+      "killedBy": [
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "69a8b9186e0e204e",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "BlockStatement",
+      "original": "{\n    // Replace Unicode minus with ASCII minus for non-parenthesized amounts\n    amount = amount.replace(/\\u2212/g, '-');\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 3 to be -3 // Object.is equality",
+      "start": {
+        "line": 577,
+        "column": 10
+      },
+      "end": {
+        "line": 580,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d506a7422731a25d-2",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "StringLiteral",
+      "original": "'-'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 3 to be -3 // Object.is equality",
+      "start": {
+        "line": 579,
+        "column": 40
+      },
+      "end": {
+        "line": 579,
+        "column": 43
+      },
+      "killedBy": [
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "296ba9b7e9015e06",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "Regex",
+      "original": "/[.,](\\d{4,9}|\\d{1,2})[^\\d.,]*$/",
+      "replacement": "/[.,](\\d{4,9}|\\d{1,2})[^\\d.,]*/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 3.456 to be 3456 // Object.is equality",
+      "start": {
+        "line": 586,
+        "column": 26
+      },
+      "end": {
+        "line": 586,
+        "column": 58
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "c95121d709d2356e",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "Regex",
+      "original": "/[.,](\\d{4,9}|\\d{1,2})[^\\d.,]*$/",
+      "replacement": "/[.,](\\D{4,9}|\\d{1,2})[^\\d.,]*$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 34500 to be 3.45 // Object.is equality",
+      "start": {
+        "line": 586,
+        "column": 26
+      },
+      "end": {
+        "line": 586,
+        "column": 58
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a26b3f1e75ff36ba",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "Regex",
+      "original": "/[.,](\\d{4,9}|\\d{1,2})[^\\d.,]*$/",
+      "replacement": "/[^.,](\\d{4,9}|\\d{1,2})[^\\d.,]*$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 34 to be 3.4 // Object.is equality",
+      "start": {
+        "line": 586,
+        "column": 26
+      },
+      "end": {
+        "line": 586,
+        "column": 58
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "71abbe8949b7039c",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "Regex",
+      "original": "/[.,](\\d{4,9}|\\d{1,2})[^\\d.,]*$/",
+      "replacement": "/[.,](\\d{4,9}|\\d)[^\\d.,]*$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 345 to be 3.45 // Object.is equality",
+      "start": {
+        "line": 586,
+        "column": 26
+      },
+      "end": {
+        "line": 586,
+        "column": 58
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "37a9c828527f55ab",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "Regex",
+      "original": "/[.,](\\d{4,9}|\\d{1,2})[^\\d.,]*$/",
+      "replacement": "/[.,](\\d{4,9}|\\D{1,2})[^\\d.,]*$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 34 to be 3.4 // Object.is equality",
+      "start": {
+        "line": 586,
+        "column": 26
+      },
+      "end": {
+        "line": 586,
+        "column": 58
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9ef0226397a14d16",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "Regex",
+      "original": "/[.,](\\d{4,9}|\\d{1,2})[^\\d.,]*$/",
+      "replacement": "/[.,](\\d|\\d{1,2})[^\\d.,]*$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 34500 to be 3.45 // Object.is equality",
+      "start": {
+        "line": 586,
+        "column": 26
+      },
+      "end": {
+        "line": 586,
+        "column": 58
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d95c5e5407dcbb99",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "Regex",
+      "original": "/[.,](\\d{4,9}|\\d{1,2})[^\\d.,]*$/",
+      "replacement": "/[.,](\\d{4,9}|\\d{1,2})[^\\d.,]$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 34 to be 3.4 // Object.is equality",
+      "start": {
+        "line": 586,
+        "column": 26
+      },
+      "end": {
+        "line": 586,
+        "column": 58
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "443d861597464c50",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "Regex",
+      "original": "/[.,](\\d{4,9}|\\d{1,2})[^\\d.,]*$/",
+      "replacement": "/[.,](\\d{4,9}|\\d{1,2})[\\d.,]*$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 3.456 to be 3456 // Object.is equality",
+      "start": {
+        "line": 586,
+        "column": 26
+      },
+      "end": {
+        "line": 586,
+        "column": 58
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "838701b0674a3375",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "Regex",
+      "original": "/[.,](\\d{4,9}|\\d{1,2})[^\\d.,]*$/",
+      "replacement": "/[.,](\\d{4,9}|\\d{1,2})[^\\D.,]*$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 3.456 to be 3456 // Object.is equality",
+      "start": {
+        "line": 586,
+        "column": 26
+      },
+      "end": {
+        "line": 586,
+        "column": 58
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "46a66c1946b3f2bc",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "BooleanLiteral",
+      "original": "!m",
+      "replacement": "m",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of null (reading 'index')",
+      "start": {
+        "line": 587,
+        "column": 7
+      },
+      "end": {
+        "line": 587,
+        "column": 9
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "29a5a03417bfedeb",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "ConditionalExpression",
+      "original": "!m || m.index === undefined",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 34 to be 3.4 // Object.is equality",
+      "start": {
+        "line": 587,
+        "column": 7
+      },
+      "end": {
+        "line": 587,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e979f7b5105094fb",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "ConditionalExpression",
+      "original": "!m || m.index === undefined",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of null (reading 'index')",
+      "start": {
+        "line": 587,
+        "column": 7
+      },
+      "end": {
+        "line": 587,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "fb86730894e6c242",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "LogicalOperator",
+      "original": "!m || m.index === undefined",
+      "replacement": "!m && m.index === undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of null (reading 'index')",
+      "start": {
+        "line": 587,
+        "column": 7
+      },
+      "end": {
+        "line": 587,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "41365595901a5446",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "ConditionalExpression",
+      "original": "m.index === undefined",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 587,
+        "column": 13
+      },
+      "end": {
+        "line": 587,
+        "column": 34
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "b03fadd8cc6a4d3e",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "EqualityOperator",
+      "original": "m.index === undefined",
+      "replacement": "m.index !== undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 34 to be 3.4 // Object.is equality",
+      "start": {
+        "line": 587,
+        "column": 13
+      },
+      "end": {
+        "line": 587,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a7e202ac59dd9681",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "BlockStatement",
+      "original": "{\n    return safeNumber(parseFloat(extractNumbers(amount)));\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of null (reading 'index')",
+      "start": {
+        "line": 587,
+        "column": 36
+      },
+      "end": {
+        "line": 589,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1289",
+          "name": "utility functions > looseParseAmount returns null for input without digits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "c96de050c05b36ff",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "MethodExpression",
+      "original": "amount.slice(0, m.index)",
+      "replacement": "amount",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 34.4 to be 3.4 // Object.is equality",
+      "start": {
+        "line": 591,
+        "column": 31
+      },
+      "end": {
+        "line": 591,
+        "column": 55
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a4465d91d3bbcd2a",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "MethodExpression",
+      "original": "amount.slice(m.index + 1)",
+      "replacement": "amount",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 3.34 to be 3.4 // Object.is equality",
+      "start": {
+        "line": 592,
+        "column": 32
+      },
+      "end": {
+        "line": 592,
+        "column": 57
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "fd02206d1d2d6bd5",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "ArithmeticOperator",
+      "original": "m.index + 1",
+      "replacement": "m.index - 1",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 3.34 to be 3.4 // Object.is equality",
+      "start": {
+        "line": 592,
+        "column": 45
+      },
+      "end": {
+        "line": 592,
+        "column": 56
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9b92fbd74db0d8b4",
+      "file": "src/shared/util.ts",
+      "functionName": "looselyParseAmount",
+      "mutator": "StringLiteral",
+      "original": "'.'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 34 to be 3.4 // Object.is equality",
+      "start": {
+        "line": 594,
+        "column": 39
+      },
+      "end": {
+        "line": 594,
+        "column": 42
+      },
+      "killedBy": [
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "336",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "File import > qif import preserves categories",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "1263",
+          "name": "utility functions > looseParseAmount works with basic numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1264",
+          "name": "utility functions > looseParseAmount works with alternate formats",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1265",
+          "name": "utility functions > looseParseAmount works with leading decimal characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1266",
+          "name": "utility functions > looseParseAmount works with negative numbers",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1267",
+          "name": "utility functions > looseParseAmount works with parentheses (negative)",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1268",
+          "name": "utility functions > looseParseAmount ignores non-numeric characters",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1269",
+          "name": "utility functions > looseParseAmount handles trailing whitespace",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1270",
+          "name": "utility functions > looseParseAmount does not count a currency suffix as decimal places",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1290",
+          "name": "utility functions > looseParseAmount enforces the safe number limits",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1291",
+          "name": "utility functions > looseParseAmount only treats fully wrapped parentheses as negative",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "ea271bf986df5545",
+      "file": "src/shared/util.ts",
+      "functionName": "tsToRelativeTime",
+      "mutator": "ObjectLiteral",
+      "original": "{ capitalize: false }",
+      "replacement": "{}",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 615,
+        "column": 7
+      },
+      "end": {
+        "line": 615,
+        "column": 28
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "1292",
+          "name": "utility functions > tsToRelativeTime > returns Unknown without a timestamp",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1293",
+          "name": "utility functions > tsToRelativeTime > formats the distance with a suffix, not capitalized by default",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "7bb7b2fbdf1cbe73",
+      "file": "src/shared/util.ts",
+      "functionName": "tsToRelativeTime",
+      "mutator": "BooleanLiteral",
+      "original": "false",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'Less than a minute ago' to be 'less than a minute ago' // Object.is equality",
+      "start": {
+        "line": 615,
+        "column": 21
+      },
+      "end": {
+        "line": 615,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "1293",
+          "name": "utility functions > tsToRelativeTime > formats the distance with a suffix, not capitalized by default",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1292",
+          "name": "utility functions > tsToRelativeTime > returns Unknown without a timestamp",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1293",
+          "name": "utility functions > tsToRelativeTime > formats the distance with a suffix, not capitalized by default",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "eff51e2b507e28d4",
+      "file": "src/shared/util.ts",
+      "functionName": "tsToRelativeTime",
+      "mutator": "BlockStatement",
+      "original": "{\n  if (!ts) return 'Unknown';\n\n  const parsed = new Date(parseInt(ts, 10));\n\n  let distance = formatDistanceToNow(parsed, { addSuffix: true, locale });\n\n  if (options.capitalize) {\n    distance = distance.charAt(0).toUpperCase() + distance.slice(1);\n  }\n\n  return distance;\n}",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected undefined to be 'Unknown' // Object.is equality",
+      "start": {
+        "line": 616,
+        "column": 11
+      },
+      "end": {
+        "line": 628,
+        "column": 2
+      },
+      "killedBy": [
+        {
+          "id": "1292",
+          "name": "utility functions > tsToRelativeTime > returns Unknown without a timestamp",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1292",
+          "name": "utility functions > tsToRelativeTime > returns Unknown without a timestamp",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1293",
+          "name": "utility functions > tsToRelativeTime > formats the distance with a suffix, not capitalized by default",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9911f8905538eed4",
+      "file": "src/shared/util.ts",
+      "functionName": "tsToRelativeTime",
+      "mutator": "BooleanLiteral",
+      "original": "!ts",
+      "replacement": "ts",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid time value",
+      "start": {
+        "line": 617,
+        "column": 7
+      },
+      "end": {
+        "line": 617,
+        "column": 10
+      },
+      "killedBy": [
+        {
+          "id": "1292",
+          "name": "utility functions > tsToRelativeTime > returns Unknown without a timestamp",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1292",
+          "name": "utility functions > tsToRelativeTime > returns Unknown without a timestamp",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1293",
+          "name": "utility functions > tsToRelativeTime > formats the distance with a suffix, not capitalized by default",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "8b3c32b787e2df27",
+      "file": "src/shared/util.ts",
+      "functionName": "tsToRelativeTime",
+      "mutator": "ConditionalExpression",
+      "original": "!ts",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'Unknown' to be 'less than a minute ago' // Object.is equality",
+      "start": {
+        "line": 617,
+        "column": 7
+      },
+      "end": {
+        "line": 617,
+        "column": 10
+      },
+      "killedBy": [
+        {
+          "id": "1293",
+          "name": "utility functions > tsToRelativeTime > formats the distance with a suffix, not capitalized by default",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1292",
+          "name": "utility functions > tsToRelativeTime > returns Unknown without a timestamp",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1293",
+          "name": "utility functions > tsToRelativeTime > formats the distance with a suffix, not capitalized by default",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "eada0ff57375f4f8",
+      "file": "src/shared/util.ts",
+      "functionName": "tsToRelativeTime",
+      "mutator": "ConditionalExpression",
+      "original": "!ts",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid time value",
+      "start": {
+        "line": 617,
+        "column": 7
+      },
+      "end": {
+        "line": 617,
+        "column": 10
+      },
+      "killedBy": [
+        {
+          "id": "1292",
+          "name": "utility functions > tsToRelativeTime > returns Unknown without a timestamp",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1292",
+          "name": "utility functions > tsToRelativeTime > returns Unknown without a timestamp",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1293",
+          "name": "utility functions > tsToRelativeTime > formats the distance with a suffix, not capitalized by default",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "31d6299a6d7f7785",
+      "file": "src/shared/util.ts",
+      "functionName": "tsToRelativeTime",
+      "mutator": "StringLiteral",
+      "original": "'Unknown'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '' to be 'Unknown' // Object.is equality",
+      "start": {
+        "line": 617,
+        "column": 19
+      },
+      "end": {
+        "line": 617,
+        "column": 28
+      },
+      "killedBy": [
+        {
+          "id": "1292",
+          "name": "utility functions > tsToRelativeTime > returns Unknown without a timestamp",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1292",
+          "name": "utility functions > tsToRelativeTime > returns Unknown without a timestamp",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "bc6adbdf96dce7b2",
+      "file": "src/shared/util.ts",
+      "functionName": "tsToRelativeTime",
+      "mutator": "ObjectLiteral",
+      "original": "{ addSuffix: true, locale }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'less than a minute' to be 'less than a minute ago' // Object.is equality",
+      "start": {
+        "line": 621,
+        "column": 46
+      },
+      "end": {
+        "line": 621,
+        "column": 73
+      },
+      "killedBy": [
+        {
+          "id": "1293",
+          "name": "utility functions > tsToRelativeTime > formats the distance with a suffix, not capitalized by default",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1293",
+          "name": "utility functions > tsToRelativeTime > formats the distance with a suffix, not capitalized by default",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "15261d5eaa386925",
+      "file": "src/shared/util.ts",
+      "functionName": "tsToRelativeTime",
+      "mutator": "BooleanLiteral",
+      "original": "true",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'less than a minute' to be 'less than a minute ago' // Object.is equality",
+      "start": {
+        "line": 621,
+        "column": 59
+      },
+      "end": {
+        "line": 621,
+        "column": 63
+      },
+      "killedBy": [
+        {
+          "id": "1293",
+          "name": "utility functions > tsToRelativeTime > formats the distance with a suffix, not capitalized by default",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1293",
+          "name": "utility functions > tsToRelativeTime > formats the distance with a suffix, not capitalized by default",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "6851cf96cde22f2a",
+      "file": "src/shared/util.ts",
+      "functionName": "tsToRelativeTime",
+      "mutator": "ConditionalExpression",
+      "original": "options.capitalize",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'less than a minute ago' to be 'Less than a minute ago' // Object.is equality",
+      "start": {
+        "line": 623,
+        "column": 7
+      },
+      "end": {
+        "line": 623,
+        "column": 25
+      },
+      "killedBy": [
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1293",
+          "name": "utility functions > tsToRelativeTime > formats the distance with a suffix, not capitalized by default",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "f3fc73564b22fc54",
+      "file": "src/shared/util.ts",
+      "functionName": "tsToRelativeTime",
+      "mutator": "ConditionalExpression",
+      "original": "options.capitalize",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'Less than a minute ago' to be 'less than a minute ago' // Object.is equality",
+      "start": {
+        "line": 623,
+        "column": 7
+      },
+      "end": {
+        "line": 623,
+        "column": 25
+      },
+      "killedBy": [
+        {
+          "id": "1293",
+          "name": "utility functions > tsToRelativeTime > formats the distance with a suffix, not capitalized by default",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1293",
+          "name": "utility functions > tsToRelativeTime > formats the distance with a suffix, not capitalized by default",
+          "file": "src/shared/util.test.ts"
+        },
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "20e7567dff8de34e",
+      "file": "src/shared/util.ts",
+      "functionName": "tsToRelativeTime",
+      "mutator": "BlockStatement",
+      "original": "{\n    distance = distance.charAt(0).toUpperCase() + distance.slice(1);\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'less than a minute ago' to be 'Less than a minute ago' // Object.is equality",
+      "start": {
+        "line": 623,
+        "column": 27
+      },
+      "end": {
+        "line": 625,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "249f03b75537950f",
+      "file": "src/shared/util.ts",
+      "functionName": "tsToRelativeTime",
+      "mutator": "ArithmeticOperator",
+      "original": "distance.charAt(0).toUpperCase() + distance.slice(1)",
+      "replacement": "distance.charAt(0).toUpperCase() - distance.slice(1)",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected NaN to be 'Less than a minute ago' // Object.is equality",
+      "start": {
+        "line": 624,
+        "column": 16
+      },
+      "end": {
+        "line": 624,
+        "column": 68
+      },
+      "killedBy": [
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "3b047908bff04036",
+      "file": "src/shared/util.ts",
+      "functionName": "tsToRelativeTime",
+      "mutator": "MethodExpression",
+      "original": "distance.charAt(0).toUpperCase()",
+      "replacement": "distance.charAt(0).toLowerCase()",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'less than a minute ago' to be 'Less than a minute ago' // Object.is equality",
+      "start": {
+        "line": 624,
+        "column": 16
+      },
+      "end": {
+        "line": 624,
+        "column": 48
+      },
+      "killedBy": [
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "ea54b8ae6f7e4539",
+      "file": "src/shared/util.ts",
+      "functionName": "tsToRelativeTime",
+      "mutator": "MethodExpression",
+      "original": "distance.charAt(0)",
+      "replacement": "distance",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'LESS THAN A MINUTE AGOess than a minu…' to be 'Less than a minute ago' // Object.is equality",
+      "start": {
+        "line": 624,
+        "column": 16
+      },
+      "end": {
+        "line": 624,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "231b80af53a5ef08",
+      "file": "src/shared/util.ts",
+      "functionName": "tsToRelativeTime",
+      "mutator": "MethodExpression",
+      "original": "distance.slice(1)",
+      "replacement": "distance",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'Lless than a minute ago' to be 'Less than a minute ago' // Object.is equality",
+      "start": {
+        "line": 624,
+        "column": 51
+      },
+      "end": {
+        "line": 624,
+        "column": 68
+      },
+      "killedBy": [
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1294",
+          "name": "utility functions > tsToRelativeTime > capitalizes only the first letter when asked",
+          "file": "src/shared/util.test.ts"
+        }
+      ]
+    }
+  ]
+}

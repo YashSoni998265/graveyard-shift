@@ -1,0 +1,2093 @@
+{
+  "source": "sonarqube",
+  "dryRun": false,
+  "repos": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "project": "YashSoni998265_actual",
+      "configPath": "targets/actual.yml",
+      "openIssues": 401,
+      "files": 1,
+      "skipped": 291,
+      "openPrsByPeople": 0,
+      "coverageMeasured": false
+    }
+  ],
+  "files": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-shared-months",
+      "file": "src/shared/months.ts",
+      "projectPath": "packages/loot-core/src/shared/months.ts",
+      "issues": [
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDv",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 117,
+          "textRange": {
+            "startLine": 117,
+            "endLine": 117,
+            "startOffset": 20,
+            "endOffset": 28
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDw",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 150,
+          "textRange": {
+            "startLine": 150,
+            "endLine": 150,
+            "startOffset": 22,
+            "endOffset": 30
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUED0",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 437,
+          "textRange": {
+            "startLine": 437,
+            "endLine": 437,
+            "startOffset": 20,
+            "endOffset": 28
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDy",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 271,
+          "textRange": {
+            "startLine": 271,
+            "endLine": 271,
+            "startOffset": 9,
+            "endOffset": 17
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDp",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 71,
+          "textRange": {
+            "startLine": 71,
+            "endLine": 71,
+            "startOffset": 22,
+            "endOffset": 30
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDq",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 71,
+          "textRange": {
+            "startLine": 71,
+            "endLine": 71,
+            "startOffset": 38,
+            "endOffset": 46
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDr",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 71,
+          "textRange": {
+            "startLine": 71,
+            "endLine": 71,
+            "startOffset": 59,
+            "endOffset": 67
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDs",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 73,
+          "textRange": {
+            "startLine": 73,
+            "endLine": 73,
+            "startOffset": 22,
+            "endOffset": 30
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDt",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 73,
+          "textRange": {
+            "startLine": 73,
+            "endLine": 73,
+            "startOffset": 38,
+            "endOffset": 46
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDu",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 75,
+          "textRange": {
+            "startLine": 75,
+            "endLine": 75,
+            "startOffset": 22,
+            "endOffset": 30
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDx",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 270,
+          "textRange": {
+            "startLine": 270,
+            "endLine": 270,
+            "startOffset": 11,
+            "endOffset": 19
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDz",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 389,
+          "textRange": {
+            "startLine": 389,
+            "endLine": 389,
+            "startOffset": 9,
+            "endOffset": 17
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": null,
+      "cognitiveComplexity": 34,
+      "risk": 34,
+      "rank": 1,
+      "reason": "All 12 issues are the same low-risk rule, preferring Number.parseInt over parseInt, but the file's cognitive complexity of 34 makes it a hard place to review, and test coverage is unknown.",
+      "reasonBy": "model"
+    }
+  ],
+  "skipped": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KZa4-zqrQvUECT",
+      "file": "packages/desktop-client/e2e/page-models/reports-page.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-UAa4-zqrQvUEEa",
+      "file": "packages/desktop-electron/server-certificates.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Pxa4-zqrQvUEC9",
+      "file": "packages/loot-core/src/server/migrate/cli.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Fia4-zqrQvUEBV",
+      "file": "packages/desktop-client/src/components/select/RecurringSchedulePicker.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_wa4-zqrQvUEAg",
+      "file": "packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_wa4-zqrQvUEAh",
+      "file": "packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_wa4-zqrQvUEAi",
+      "file": "packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_wa4-zqrQvUEAj",
+      "file": "packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_wa4-zqrQvUEAk",
+      "file": "packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_wa4-zqrQvUEAl",
+      "file": "packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dEa4-zqrQvUEGH",
+      "file": ".github/workflows/publish-stores.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dEa4-zqrQvUEGD",
+      "file": ".github/workflows/publish-stores.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dEa4-zqrQvUEGE",
+      "file": ".github/workflows/publish-stores.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dEa4-zqrQvUEGF",
+      "file": ".github/workflows/publish-stores.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dEa4-zqrQvUEGG",
+      "file": ".github/workflows/publish-stores.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK98da4-zqrQvUEAJ",
+      "file": "packages/desktop-client/src/components/mobile/transactions/CalculatorAmountInput.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK98da4-zqrQvUEAK",
+      "file": "packages/desktop-client/src/components/mobile/transactions/CalculatorAmountInput.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK98da4-zqrQvUEAL",
+      "file": "packages/desktop-client/src/components/mobile/transactions/CalculatorAmountInput.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Yfa4-zqrQvUEEy",
+      "file": "packages/sync-server/src/app-enablebanking/banks/ing_it.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Yfa4-zqrQvUEEz",
+      "file": "packages/sync-server/src/app-enablebanking/banks/ing_it.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Yfa4-zqrQvUEE0",
+      "file": "packages/sync-server/src/app-enablebanking/banks/ing_it.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Yfa4-zqrQvUEE1",
+      "file": "packages/sync-server/src/app-enablebanking/banks/ing_it.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-ZSa4-zqrQvUEE7",
+      "file": "packages/sync-server/src/app-cors-proxy.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-b2a4-zqrQvUEFs",
+      "file": "packages/ci-actions/src/pr-description/check.mjs",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-b2a4-zqrQvUEFt",
+      "file": "packages/ci-actions/src/pr-description/check.mjs",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-b2a4-zqrQvUEFu",
+      "file": "packages/ci-actions/src/pr-description/check.mjs",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-bCa4-zqrQvUEFa",
+      "file": "packages/eslint-plugin-actual/lib/rules/__tests__/no-color-literals.test.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-bBa4-zqrQvUEFZ",
+      "file": "packages/eslint-plugin-actual/lib/rules/__tests__/no-raw-color-variables.test.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-a5a4-zqrQvUEFP",
+      "file": "packages/eslint-plugin-actual/lib/rules/__tests__/theme-token-roles.test.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-bEa4-zqrQvUEFb",
+      "file": "packages/eslint-plugin-actual/lib/rules/theme-token-roles.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-bEa4-zqrQvUEFc",
+      "file": "packages/eslint-plugin-actual/lib/rules/theme-token-roles.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9-da4-zqrQvUEAS",
+      "file": "packages/desktop-client/src/components/modals/EnableBankingInitialiseModal.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KHa4-zqrQvUEB9",
+      "file": "packages/desktop-client/src/queries/liveQuery.test.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-MFa4-zqrQvUECa",
+      "file": "packages/component-library/src/themes/source/resolve.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-CEa4-zqrQvUEBA",
+      "file": "packages/desktop-client/src/components/reports/spreadsheets/sankey-spreadsheet.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-CEa4-zqrQvUEBB",
+      "file": "packages/desktop-client/src/components/reports/spreadsheets/sankey-spreadsheet.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-CEa4-zqrQvUEBC",
+      "file": "packages/desktop-client/src/components/reports/spreadsheets/sankey-spreadsheet.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-VDa4-zqrQvUEEi",
+      "file": "packages/sync-server/src/app-gocardless/banks/alior_albpplpw.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK99Sa4-zqrQvUEAN",
+      "file": "packages/desktop-client/src/components/mobile/tags/utils.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Kaa4-zqrQvUECU",
+      "file": "packages/desktop-client/e2e/page-models/storage-inspector.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Kaa4-zqrQvUECV",
+      "file": "packages/desktop-client/e2e/page-models/storage-inspector.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-ZQa4-zqrQvUEE5",
+      "file": "packages/sync-server/src/app-api-keys.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-JTa4-zqrQvUEB3",
+      "file": "packages/desktop-client/src/notes/linkParser.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Bia4-zqrQvUEA1",
+      "file": "packages/desktop-client/src/components/reports/graphs/donutColors.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Bia4-zqrQvUEA2",
+      "file": "packages/desktop-client/src/components/reports/graphs/donutColors.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Bia4-zqrQvUEA3",
+      "file": "packages/desktop-client/src/components/reports/graphs/donutColors.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Bia4-zqrQvUEA4",
+      "file": "packages/desktop-client/src/components/reports/graphs/donutColors.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Bia4-zqrQvUEA5",
+      "file": "packages/desktop-client/src/components/reports/graphs/donutColors.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Bia4-zqrQvUEA6",
+      "file": "packages/desktop-client/src/components/reports/graphs/donutColors.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Bia4-zqrQvUEA7",
+      "file": "packages/desktop-client/src/components/reports/graphs/donutColors.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Bia4-zqrQvUEA8",
+      "file": "packages/desktop-client/src/components/reports/graphs/donutColors.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Bia4-zqrQvUEA-",
+      "file": "packages/desktop-client/src/components/reports/graphs/donutColors.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Bia4-zqrQvUEA9",
+      "file": "packages/desktop-client/src/components/reports/graphs/donutColors.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Bia4-zqrQvUEA_",
+      "file": "packages/desktop-client/src/components/reports/graphs/donutColors.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-I3a4-zqrQvUEBt",
+      "file": "packages/desktop-client/src/hooks/useResizeObserver.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-I3a4-zqrQvUEBu",
+      "file": "packages/desktop-client/src/hooks/useResizeObserver.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-I3a4-zqrQvUEBv",
+      "file": "packages/desktop-client/src/hooks/useResizeObserver.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-I3a4-zqrQvUEBw",
+      "file": "packages/desktop-client/src/hooks/useResizeObserver.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-I3a4-zqrQvUEBx",
+      "file": "packages/desktop-client/src/hooks/useResizeObserver.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-I3a4-zqrQvUEBy",
+      "file": "packages/desktop-client/src/hooks/useResizeObserver.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-I3a4-zqrQvUEB0",
+      "file": "packages/desktop-client/src/hooks/useResizeObserver.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-I3a4-zqrQvUEBz",
+      "file": "packages/desktop-client/src/hooks/useResizeObserver.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Tqa4-zqrQvUEEU",
+      "file": "packages/loot-core/migrations/1792441821604_dashboard_page_sort_order.sql",
+      "why": "outside allowed_paths"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Eva4-zqrQvUEBR",
+      "file": "packages/desktop-client/src/components/accounts/Account.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Dga4-zqrQvUEBN",
+      "file": "packages/desktop-client/src/components/util/AmountInput.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Cea4-zqrQvUEBG",
+      "file": "packages/desktop-client/src/components/reports/spreadsheets/spending-spreadsheet.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_Na4-zqrQvUEAf",
+      "file": "packages/desktop-client/src/components/reports/reports/monte-carlo/MonteCarloInvestmentPhaseRow.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Kna4-zqrQvUECY",
+      "file": "packages/desktop-client/vite.config.mts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Wqa4-zqrQvUEEq",
+      "file": "packages/sync-server/src/app-gocardless/util/handle-error.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Y7a4-zqrQvUEE3",
+      "file": "packages/sync-server/src/util/ssrf.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK99fa4-zqrQvUEAO",
+      "file": "packages/desktop-client/src/components/banksync/AutomaticSyncSettings.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-I0a4-zqrQvUEBr",
+      "file": "packages/desktop-client/src/hooks/useAutomaticBankSync.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-I0a4-zqrQvUEBs",
+      "file": "packages/desktop-client/src/hooks/useAutomaticBankSync.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KAa4-zqrQvUEB6",
+      "file": "packages/desktop-client/src/news/changelog.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-aCa4-zqrQvUEFF",
+      "file": "packages/sync-server/src/migrations.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-T6a4-zqrQvUEEX",
+      "file": "packages/desktop-electron/index.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-b0a4-zqrQvUEFn",
+      "file": "packages/ci-actions/src/news-feed/parse.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-b0a4-zqrQvUEFo",
+      "file": "packages/ci-actions/src/news-feed/parse.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-b0a4-zqrQvUEFp",
+      "file": "packages/ci-actions/src/news-feed/parse.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-b0a4-zqrQvUEFq",
+      "file": "packages/ci-actions/src/news-feed/parse.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-b0a4-zqrQvUEFr",
+      "file": "packages/ci-actions/src/news-feed/parse.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-J_a4-zqrQvUEB4",
+      "file": "packages/desktop-client/src/news/admonitions.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-J_a4-zqrQvUEB5",
+      "file": "packages/desktop-client/src/news/admonitions.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_0a4-zqrQvUEAo",
+      "file": "packages/desktop-client/src/components/reports/reports/monte-carlo/MonteCarloPotConfiguration.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Gia4-zqrQvUEBZ",
+      "file": "packages/desktop-client/src/components/formula/FormulaEditor.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_1a4-zqrQvUEAp",
+      "file": "packages/desktop-client/src/components/reports/reports/monte-carlo/MonteCarloNumberInput.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_wa4-zqrQvUEAm",
+      "file": "packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_wa4-zqrQvUEAn",
+      "file": "packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-IYa4-zqrQvUEBm",
+      "file": "packages/desktop-client/src/hooks/useAccountBalances.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Gga4-zqrQvUEBY",
+      "file": "packages/desktop-client/src/components/select/getFirstDayOfWeek.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dRa4-zqrQvUEGT",
+      "file": "Dockerfile",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-XHa4-zqrQvUEEu",
+      "file": "packages/sync-server/src/app-simplefin/app-simplefin.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-bva4-zqrQvUEFl",
+      "file": "packages/mobile-client/android/build.gradle",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KSa4-zqrQvUECN",
+      "file": "packages/desktop-client/src/browser-preload.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Axa4-zqrQvUEAw",
+      "file": "packages/desktop-client/src/components/reports/reports/balanceForecastChartData.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-b4a4-zqrQvUEFv",
+      "file": "packages/ci-actions/bin/check-migrations.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK986a4-zqrQvUEAM",
+      "file": "packages/desktop-client/src/components/mobile/accounts/AccountTransactions.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9-ia4-zqrQvUEAV",
+      "file": "packages/desktop-client/src/components/modals/AccountReconcileModal.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Gia4-zqrQvUEBa",
+      "file": "packages/desktop-client/src/components/formula/FormulaEditor.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-G-a4-zqrQvUEBb",
+      "file": "packages/desktop-client/src/components/formula/codeMirror-excelLanguage.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-bua4-zqrQvUEFj",
+      "file": "packages/mobile-client/android/app/src/main/AndroidManifest.xml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-bua4-zqrQvUEFk",
+      "file": "packages/mobile-client/android/app/src/main/AndroidManifest.xml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-bxa4-zqrQvUEFm",
+      "file": "packages/mobile-client/capacitor.config.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-cDa4-zqrQvUEF2",
+      "file": "packages/api/e2e/harness.html",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9-ha4-zqrQvUEAU",
+      "file": "packages/desktop-client/src/components/modals/BudgetAutomationsModal/AutomationEditorPane.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-b-a4-zqrQvUEF0",
+      "file": "packages/docs/src/remark/enforce-doc-links.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Y8a4-zqrQvUEE4",
+      "file": "packages/sync-server/src/util/mutex.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9-ha4-zqrQvUEAT",
+      "file": "packages/desktop-client/src/components/modals/BudgetAutomationsModal/AutomationEditorPane.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Zaa4-zqrQvUEFA",
+      "file": "packages/sync-server/src/app-akahu/app-akahu.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dPa4-zqrQvUEGS",
+      "file": "bin/release-note-generator.mts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dPa4-zqrQvUEGQ",
+      "file": "bin/release-note-generator.mts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-c5a4-zqrQvUEF7",
+      "file": ".github/workflows/size-compare.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-c-a4-zqrQvUEGB",
+      "file": ".github/workflows/vrt-update-apply.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-VYa4-zqrQvUEEj",
+      "file": "packages/sync-server/src/app-gocardless/banks/easybank_bawaatww.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-VYa4-zqrQvUEEk",
+      "file": "packages/sync-server/src/app-gocardless/banks/easybank_bawaatww.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-UCa4-zqrQvUEEb",
+      "file": "packages/sync-server/src/app-gocardless/banks/ing_ingddeff.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-UCa4-zqrQvUEEc",
+      "file": "packages/sync-server/src/app-gocardless/banks/ing_ingddeff.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-CEa4-zqrQvUEBD",
+      "file": "packages/desktop-client/src/components/reports/spreadsheets/sankey-spreadsheet.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK993a4-zqrQvUEAQ",
+      "file": "packages/desktop-client/src/components/budget/goals/editor/BySaveAutomation.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Y4a4-zqrQvUEE2",
+      "file": "packages/sync-server/src/app-enablebanking/app-enablebanking.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-YMa4-zqrQvUEEx",
+      "file": "packages/sync-server/src/app-enablebanking/services/enablebanking-service.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-GMa4-zqrQvUEBW",
+      "file": "packages/desktop-client/src/components/select/DateSelect.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-a7a4-zqrQvUEFR",
+      "file": "packages/eslint-plugin-actual/lib/rules/__tests__/enforce-boundaries.test.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-T6a4-zqrQvUEEY",
+      "file": "packages/desktop-electron/index.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-bBa4-zqrQvUEFY",
+      "file": "packages/eslint-plugin-actual/lib/rules/__tests__/no-anchor-tag.test.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-a6a4-zqrQvUEFQ",
+      "file": "packages/eslint-plugin-actual/lib/rules/__tests__/no-extraneous-dependencies.test.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-a_a4-zqrQvUEFW",
+      "file": "packages/eslint-plugin-actual/lib/rules/__tests__/no-react-default-import.test.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-a-a4-zqrQvUEFV",
+      "file": "packages/eslint-plugin-actual/lib/rules/__tests__/object-shorthand-properties.test.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-bAa4-zqrQvUEFX",
+      "file": "packages/eslint-plugin-actual/lib/rules/__tests__/prefer-const.test.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-a9a4-zqrQvUEFT",
+      "file": "packages/eslint-plugin-actual/lib/rules/__tests__/prefer-if-statement.test.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-a8a4-zqrQvUEFS",
+      "file": "packages/eslint-plugin-actual/lib/rules/__tests__/prefer-logger-over-console.test.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-a9a4-zqrQvUEFU",
+      "file": "packages/eslint-plugin-actual/lib/rules/__tests__/typography.test.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KSa4-zqrQvUECO",
+      "file": "packages/desktop-client/src/browser-preload.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-C3a4-zqrQvUEBH",
+      "file": "packages/desktop-client/src/components/reports/spreadsheets/custom-spreadsheet.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-b8a4-zqrQvUEFz",
+      "file": "packages/ci-actions/bin/release-notes-check.mjs",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-FWa4-zqrQvUEBS",
+      "file": "packages/desktop-client/src/components/transactions/TransactionsTable.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Qda4-zqrQvUEDN",
+      "file": "packages/loot-core/src/server/update.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-a1a4-zqrQvUEFO",
+      "file": "packages/cli/src/utils.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-b5a4-zqrQvUEFw",
+      "file": "packages/ci-actions/bin/get-next-package-version.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-b5a4-zqrQvUEFx",
+      "file": "packages/ci-actions/bin/get-next-package-version.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9-ja4-zqrQvUEAW",
+      "file": "packages/desktop-client/src/components/modals/ImportTransactionsModal/SelectField.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-cFa4-zqrQvUEF3",
+      "file": "packages/api/index.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-HPa4-zqrQvUEBf",
+      "file": "packages/desktop-client/src/components/alerts.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-T6a4-zqrQvUEEZ",
+      "file": "packages/desktop-electron/index.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Pxa4-zqrQvUEC-",
+      "file": "packages/loot-core/src/server/migrate/cli.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dNa4-zqrQvUEGN",
+      "file": ".github/scripts/count-points.mjs",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dNa4-zqrQvUEGO",
+      "file": ".github/scripts/count-points.mjs",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_-a4-zqrQvUEAt",
+      "file": "packages/desktop-client/src/components/reports/reports/Crossover.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_-a4-zqrQvUEAu",
+      "file": "packages/desktop-client/src/components/reports/reports/Crossover.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_-a4-zqrQvUEAv",
+      "file": "packages/desktop-client/src/components/reports/reports/Crossover.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-b6a4-zqrQvUEFy",
+      "file": "packages/ci-actions/bin/update-bundle-stats-comment.mjs",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KOa4-zqrQvUECJ",
+      "file": "packages/desktop-client/src/style/customThemes.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KOa4-zqrQvUECK",
+      "file": "packages/desktop-client/src/style/customThemes.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KOa4-zqrQvUECL",
+      "file": "packages/desktop-client/src/style/customThemes.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KOa4-zqrQvUECM",
+      "file": "packages/desktop-client/src/style/customThemes.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-IFa4-zqrQvUEBj",
+      "file": "packages/desktop-client/src/hooks/useTagCSS.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-IFa4-zqrQvUEBk",
+      "file": "packages/desktop-client/src/hooks/useTagCSS.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-IFa4-zqrQvUEBl",
+      "file": "packages/desktop-client/src/hooks/useTagCSS.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_-a4-zqrQvUEAr",
+      "file": "packages/desktop-client/src/components/reports/reports/Crossover.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dAa4-zqrQvUEGC",
+      "file": ".github/workflows/vrt-update-generate.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-JTa4-zqrQvUEB1",
+      "file": "packages/desktop-client/src/notes/linkParser.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-JTa4-zqrQvUEB2",
+      "file": "packages/desktop-client/src/notes/linkParser.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-c9a4-zqrQvUEF_",
+      "file": ".github/workflows/publish-nightly-electron.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-c9a4-zqrQvUEGA",
+      "file": ".github/workflows/publish-nightly-electron.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK96_a4-zqrQvUEAH",
+      "file": "packages/desktop-client/src/components/mobile/transactions/TransactionEdit.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK96_a4-zqrQvUEAI",
+      "file": "packages/desktop-client/src/components/mobile/transactions/TransactionEdit.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_-a4-zqrQvUEAq",
+      "file": "packages/desktop-client/src/components/reports/reports/Crossover.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_-a4-zqrQvUEAs",
+      "file": "packages/desktop-client/src/components/reports/reports/Crossover.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Cca4-zqrQvUEBE",
+      "file": "packages/desktop-client/src/components/reports/spreadsheets/crossover-spreadsheet.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Cca4-zqrQvUEBF",
+      "file": "packages/desktop-client/src/components/reports/spreadsheets/crossover-spreadsheet.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9-sa4-zqrQvUEAZ",
+      "file": "packages/desktop-client/src/components/modals/ImportTransactionsModal/ImportTransactionsModal.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9-sa4-zqrQvUEAa",
+      "file": "packages/desktop-client/src/components/modals/ImportTransactionsModal/ImportTransactionsModal.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9-sa4-zqrQvUEAb",
+      "file": "packages/desktop-client/src/components/modals/ImportTransactionsModal/ImportTransactionsModal.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9-sa4-zqrQvUEAc",
+      "file": "packages/desktop-client/src/components/modals/ImportTransactionsModal/ImportTransactionsModal.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-WAa4-zqrQvUEEn",
+      "file": "packages/sync-server/src/app-gocardless/banks/cetelem_cetmptp1xxx.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Mua4-zqrQvUECe",
+      "file": "packages/loot-core/src/server/rules/action.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-ZSa4-zqrQvUEE6",
+      "file": "packages/sync-server/src/app-cors-proxy.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-ZSa4-zqrQvUEE8",
+      "file": "packages/sync-server/src/app-cors-proxy.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Uaa4-zqrQvUEEf",
+      "file": "packages/sync-server/src/app-gocardless/banks/bper_retail_bpmoit22.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Uaa4-zqrQvUEEg",
+      "file": "packages/sync-server/src/app-gocardless/banks/bper_retail_bpmoit22.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Ela4-zqrQvUEBQ",
+      "file": "packages/desktop-client/src/components/accounts/Header.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-ENa4-zqrQvUEBP",
+      "file": "packages/desktop-client/src/components/accounts/Reconcile.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK99za4-zqrQvUEAP",
+      "file": "packages/desktop-client/src/components/banksync/AccountRow.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dNa4-zqrQvUEGP",
+      "file": ".github/scripts/count-points.mjs",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Iaa4-zqrQvUEBn",
+      "file": "packages/desktop-client/src/hooks/useFormat.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Iaa4-zqrQvUEBo",
+      "file": "packages/desktop-client/src/hooks/useFormat.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Iaa4-zqrQvUEBp",
+      "file": "packages/desktop-client/src/hooks/useFormat.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Iaa4-zqrQvUEBq",
+      "file": "packages/desktop-client/src/hooks/useFormat.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Fda4-zqrQvUEBT",
+      "file": "packages/desktop-client/src/components/common/Modal.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-EFa4-zqrQvUEBO",
+      "file": "packages/desktop-client/src/components/schedules/CustomUpcomingLength.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KHa4-zqrQvUEB8",
+      "file": "packages/desktop-client/src/queries/liveQuery.test.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KHa4-zqrQvUEB-",
+      "file": "packages/desktop-client/src/queries/liveQuery.test.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KHa4-zqrQvUEB_",
+      "file": "packages/desktop-client/src/queries/liveQuery.test.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KHa4-zqrQvUECA",
+      "file": "packages/desktop-client/src/queries/liveQuery.test.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KHa4-zqrQvUECB",
+      "file": "packages/desktop-client/src/queries/liveQuery.test.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KKa4-zqrQvUECC",
+      "file": "packages/desktop-client/src/queries/pagedQuery.test.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KKa4-zqrQvUECD",
+      "file": "packages/desktop-client/src/queries/pagedQuery.test.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KKa4-zqrQvUECE",
+      "file": "packages/desktop-client/src/queries/pagedQuery.test.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KKa4-zqrQvUECF",
+      "file": "packages/desktop-client/src/queries/pagedQuery.test.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KKa4-zqrQvUECG",
+      "file": "packages/desktop-client/src/queries/pagedQuery.test.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KKa4-zqrQvUECH",
+      "file": "packages/desktop-client/src/queries/pagedQuery.test.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KKa4-zqrQvUECI",
+      "file": "packages/desktop-client/src/queries/pagedQuery.test.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-HJa4-zqrQvUEBd",
+      "file": "packages/desktop-client/src/components/manager/ConfigServer.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Xva4-zqrQvUEEw",
+      "file": "packages/sync-server/src/app.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-aya4-zqrQvUEFN",
+      "file": "packages/sync-server/bin/actual-server.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dPa4-zqrQvUEGR",
+      "file": "bin/release-note-generator.mts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-awa4-zqrQvUEFL",
+      "file": "packages/sync-server/docker/ubuntu.Dockerfile",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-awa4-zqrQvUEFM",
+      "file": "packages/sync-server/docker/ubuntu.Dockerfile",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dla4-zqrQvUEGW",
+      "file": "sync-server.Dockerfile",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dla4-zqrQvUEGX",
+      "file": "sync-server.Dockerfile",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Zva4-zqrQvUEFB",
+      "file": "packages/sync-server/src/app-pluggyai/app-pluggyai.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Zva4-zqrQvUEFC",
+      "file": "packages/sync-server/src/app-pluggyai/app-pluggyai.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KXa4-zqrQvUECP",
+      "file": "packages/desktop-client/e2e/page-models/budget-page.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KXa4-zqrQvUECQ",
+      "file": "packages/desktop-client/e2e/page-models/budget-page.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KXa4-zqrQvUECR",
+      "file": "packages/desktop-client/e2e/page-models/budget-page.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KXa4-zqrQvUECS",
+      "file": "packages/desktop-client/e2e/page-models/budget-page.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Kea4-zqrQvUECW",
+      "file": "packages/desktop-client/e2e/page-models/mobile-account-page.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Kfa4-zqrQvUECX",
+      "file": "packages/desktop-client/e2e/page-models/mobile-navigation.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-ZXa4-zqrQvUEE-",
+      "file": "packages/sync-server/src/app-account.js",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-ZXa4-zqrQvUEE_",
+      "file": "packages/sync-server/src/app-account.js",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-ZWa4-zqrQvUEE9",
+      "file": "packages/sync-server/src/app-admin.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-aAa4-zqrQvUEFE",
+      "file": "packages/sync-server/src/app-openid.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-WUa4-zqrQvUEEo",
+      "file": "packages/sync-server/src/app-gocardless/banks/abnamro_abnanl2a.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-cJa4-zqrQvUEF4",
+      "file": "packages/api/methods.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Txa4-zqrQvUEEW",
+      "file": "packages/loot-core/migrations/1736640000000_custom_report_sorting.sql",
+      "why": "outside allowed_paths"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dKa4-zqrQvUEGL",
+      "file": ".github/actions/setup/action.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dKa4-zqrQvUEGM",
+      "file": ".github/actions/setup/action.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-c6a4-zqrQvUEF8",
+      "file": ".github/workflows/i18n-string-extract-master.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-c6a4-zqrQvUEF9",
+      "file": ".github/workflows/i18n-string-extract-master.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-VZa4-zqrQvUEEl",
+      "file": "packages/sync-server/src/app-gocardless/banks/hype_hyeeit22.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-BKa4-zqrQvUEAx",
+      "file": "packages/desktop-client/src/components/reports/graphs/CalendarGraph.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-BKa4-zqrQvUEAy",
+      "file": "packages/desktop-client/src/components/reports/graphs/CalendarGraph.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-BKa4-zqrQvUEAz",
+      "file": "packages/desktop-client/src/components/reports/graphs/CalendarGraph.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-BKa4-zqrQvUEA0",
+      "file": "packages/desktop-client/src/components/reports/graphs/CalendarGraph.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-C6a4-zqrQvUEBI",
+      "file": "packages/desktop-client/src/components/reports/spreadsheets/calendar-spreadsheet.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-C6a4-zqrQvUEBJ",
+      "file": "packages/desktop-client/src/components/reports/spreadsheets/calendar-spreadsheet.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-C6a4-zqrQvUEBK",
+      "file": "packages/desktop-client/src/components/reports/spreadsheets/calendar-spreadsheet.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-C6a4-zqrQvUEBL",
+      "file": "packages/desktop-client/src/components/reports/spreadsheets/calendar-spreadsheet.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9-la4-zqrQvUEAX",
+      "file": "packages/desktop-client/src/components/modals/ImportTransactionsModal/utils.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9-la4-zqrQvUEAY",
+      "file": "packages/desktop-client/src/components/modals/ImportTransactionsModal/utils.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-HNa4-zqrQvUEBe",
+      "file": "packages/desktop-client/src/components/FinancesApp.tsx",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9-Ca4-zqrQvUEAR",
+      "file": "packages/desktop-client/src/components/budget/BalanceWithCarryover.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-XHa4-zqrQvUEEt",
+      "file": "packages/sync-server/src/app-simplefin/app-simplefin.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-WVa4-zqrQvUEEp",
+      "file": "packages/sync-server/src/app-gocardless/banks/fortuneo_ftnofrp1xxx.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-c7a4-zqrQvUEF-",
+      "file": ".github/workflows/netlify-release.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-aZa4-zqrQvUEFH",
+      "file": "packages/sync-server/src/load-config.js",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-aZa4-zqrQvUEFI",
+      "file": "packages/sync-server/src/load-config.js",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-aZa4-zqrQvUEFJ",
+      "file": "packages/sync-server/src/load-config.js",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-aZa4-zqrQvUEFK",
+      "file": "packages/sync-server/src/load-config.js",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-cga4-zqrQvUEF5",
+      "file": ".github/workflows/electron-pr.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-cga4-zqrQvUEF6",
+      "file": ".github/workflows/electron-pr.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dFa4-zqrQvUEGI",
+      "file": ".github/workflows/release-builds.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dFa4-zqrQvUEGJ",
+      "file": ".github/workflows/release-builds.yml",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-KEa4-zqrQvUEB7",
+      "file": "packages/desktop-client/src/browser-server.js",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Vua4-zqrQvUEEm",
+      "file": "packages/sync-server/src/app-gocardless/banks/seb_kort_bank_ab.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-C9a4-zqrQvUEBM",
+      "file": "packages/desktop-client/src/components/reports/CategorySelector.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-MMa4-zqrQvUECb",
+      "file": "packages/component-library/src/Toggle.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-XHa4-zqrQvUEEs",
+      "file": "packages/sync-server/src/app-simplefin/app-simplefin.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-HFa4-zqrQvUEBc",
+      "file": "packages/desktop-client/src/components/manager/subscribe/Error.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-UCa4-zqrQvUEEd",
+      "file": "packages/sync-server/src/app-gocardless/banks/ing_ingddeff.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-UCa4-zqrQvUEEe",
+      "file": "packages/sync-server/src/app-gocardless/banks/ing_ingddeff.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Tpa4-zqrQvUEEP",
+      "file": "packages/loot-core/migrations/1632571489012_remove_cache.js",
+      "why": "outside allowed_paths"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Hna4-zqrQvUEBg",
+      "file": "packages/desktop-client/src/components/Notifications.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Hna4-zqrQvUEBh",
+      "file": "packages/desktop-client/src/components/Notifications.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_Ba4-zqrQvUEAd",
+      "file": "packages/desktop-client/src/components/modals/CreateLocalAccountModal.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK9_Ba4-zqrQvUEAe",
+      "file": "packages/desktop-client/src/components/modals/CreateLocalAccountModal.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-bIa4-zqrQvUEFe",
+      "file": "packages/crdt/src/crdt/timestamp.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-GMa4-zqrQvUEBX",
+      "file": "packages/desktop-client/src/components/select/DateSelect.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Uua4-zqrQvUEEh",
+      "file": "packages/sync-server/src/app-gocardless/banks/bnp_be_gebabebb.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-bqa4-zqrQvUEFi",
+      "file": "packages/crdt/src/crdt/merkle.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-bIa4-zqrQvUEFf",
+      "file": "packages/crdt/src/crdt/timestamp.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-bIa4-zqrQvUEFg",
+      "file": "packages/crdt/src/crdt/timestamp.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dRa4-zqrQvUEGU",
+      "file": "Dockerfile",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dIa4-zqrQvUEGK",
+      "file": ".github/actions/handle-feature-requests.js",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Zwa4-zqrQvUEFD",
+      "file": "packages/sync-server/src/app-secrets.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Fia4-zqrQvUEBU",
+      "file": "packages/desktop-client/src/components/select/RecurringSchedulePicker.tsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-dla4-zqrQvUEGV",
+      "file": "sync-server.Dockerfile",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Hta4-zqrQvUEBi",
+      "file": "packages/desktop-client/src/util/versions.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-b_a4-zqrQvUEF1",
+      "file": "packages/docs/src/components/Image.jsx",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Wta4-zqrQvUEEr",
+      "file": "packages/sync-server/src/app-gocardless/app-gocardless.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Xva4-zqrQvUEEv",
+      "file": "packages/sync-server/src/app.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-bIa4-zqrQvUEFd",
+      "file": "packages/crdt/src/crdt/timestamp.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-bqa4-zqrQvUEFh",
+      "file": "packages/crdt/src/crdt/merkle.ts",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-K4a4-zqrQvUECZ",
+      "file": "packages/desktop-client/index.html",
+      "why": "outside package_path (packages/loot-core)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Tra4-zqrQvUEEV",
+      "file": "packages/loot-core/migrations/1608652596043_parent_field.sql",
+      "why": "outside allowed_paths"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Tpa4-zqrQvUEEQ",
+      "file": "packages/loot-core/migrations/1632571489012_remove_cache.js",
+      "why": "outside allowed_paths"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Tpa4-zqrQvUEER",
+      "file": "packages/loot-core/migrations/1632571489012_remove_cache.js",
+      "why": "outside allowed_paths"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Tpa4-zqrQvUEES",
+      "file": "packages/loot-core/migrations/1632571489012_remove_cache.js",
+      "why": "outside allowed_paths"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Tpa4-zqrQvUEET",
+      "file": "packages/loot-core/migrations/1632571489012_remove_cache.js",
+      "why": "outside allowed_paths"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Q3a4-zqrQvUEDf",
+      "file": "packages/loot-core/src/platform/server/connection/index.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-aXa4-zqrQvUEFG",
+      "file": "packages/sync-server/src/app-sync.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    }
+  ],
+  "waiting": []
+}

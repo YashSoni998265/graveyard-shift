@@ -1,0 +1,33 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 25693,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19/files/cron-parser-src-fields-cronfield/writer-a-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_4b2679c3e71468d5",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 91502,
+        "sonarCalls": [],
+        "toolCalls": 7,
+        "outcome": "completed",
+        "finalText": "I added tests, but none of them can catch the line 95 mutant, because it is equivalent to the original code. The full suite passes with `TZ=UTC npx jest` (2145 tests). I ran it once, not five times.\n\n**Why it can't be caught:** the mutant changes the default `options` from `{ rawValue: '' }` to `{}`. Lines 104–107 then build `this.options = { ...options, rawValue: options.rawValue ?? '' }`. That makes `rawValue` `''` and gives the same resulting object either way. Nothing outside the constructor ever sees the default. I could not change `src/fields/CronField.ts`, so I did not try to remove the redundancy.\n\n**File changed:** `tests/CronField.test.ts` (+16 lines, one new `describe('default options')` block). Both tests pass on the current code and would also pass with the mutant, so they pin the behaviour but do not fail on it.\n- **No options:** a field built with no options ends up with `options` equal to `{ rawValue: '' }`, `hasLastChar` and `hasQuestionMarkChar` are `false`, and an all-values day-of-week field is still a wildcard.\n- **Options without `rawValue`:** `rawValue` defaults to `''` and `hasLastChar` is `false`.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_4b2679c3e71468d5\n"
+    }
+  ],
+  "sessionId": "sess_4b2679c3e71468d5",
+  "costUsdMicros": 91502,
+  "savingsUsdMicros": 228346,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "finalText": "I added tests, but none of them can catch the line 95 mutant, because it is equivalent to the original code. The full suite passes with `TZ=UTC npx jest` (2145 tests). I ran it once, not five times.\n\n**Why it can't be caught:** the mutant changes the default `options` from `{ rawValue: '' }` to `{}`. Lines 104–107 then build `this.options = { ...options, rawValue: options.rawValue ?? '' }`. That makes `rawValue` `''` and gives the same resulting object either way. Nothing outside the constructor ever sees the default. I could not change `src/fields/CronField.ts`, so I did not try to remove the redundancy.\n\n**File changed:** `tests/CronField.test.ts` (+16 lines, one new `describe('default options')` block). Both tests pass on the current code and would also pass with the mutant, so they pin the behaviour but do not fail on it.\n- **No options:** a field built with no options ends up with `options` equal to `{ rawValue: '' }`, `hasLastChar` and `hasQuestionMarkChar` are `false`, and an all-values day-of-week field is still a wildcard.\n- **Options without `rawValue`:** `rawValue` defaults to `''` and `hasLastChar` is `false`.",
+  "task": "A",
+  "label": "a-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19/files/cron-parser-src-fields-cronfield/writer-a-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19/files/cron-parser-src-fields-cronfield/writer-a-1/result.json"
+}

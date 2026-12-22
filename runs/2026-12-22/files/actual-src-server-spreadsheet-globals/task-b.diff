@@ -1,0 +1,15 @@
+diff --git a/packages/loot-core/src/server/spreadsheet/globals.ts b/packages/loot-core/src/server/spreadsheet/globals.ts
+index 8bc525674..6df65dab8 100644
+--- a/packages/loot-core/src/server/spreadsheet/globals.ts
++++ b/packages/loot-core/src/server/spreadsheet/globals.ts
+@@ -2,8 +2,8 @@ export function number(v: unknown): number {
+   if (typeof v === 'number') {
+     return v;
+   } else if (typeof v === 'string') {
+-    const parsed = parseFloat(v);
+-    if (isNaN(parsed)) {
++    const parsed = Number.parseFloat(v);
++    if (Number.isNaN(parsed)) {
+       return 0;
+     }
+     return parsed;

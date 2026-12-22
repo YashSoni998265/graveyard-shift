@@ -1,0 +1,19 @@
+{
+  "content": "## ☀️ Good morning\nHere is what happened while you were asleep.\n-# Sun 20 Dec 2026 · 22:46 – Mon 21 Dec 2026, 07:05 IST · cron-parser, actual and hono\n\n### ✅ Done\n- **10 SonarQube issues fixed** in 6 pull requests, ready to merge\n- SonarQube's quality gate passed on 6 of 7 pull requests\n- Tests: 51 of 59 planted bugs caught before, **59 of 59** after; then CI found 1 more on [#3](<https://github.com/YashSoni998265/actual/pull/3>)'s changed lines that no test catches\n\n### ⚠️ What went wrong\n- [#3](<https://github.com/YashSoni998265/actual/pull/3>) fails its SonarQube gate on a planted bug the fix left uncaught\n- The tests could not catch 35 planted bugs in 9 files\n- Stryker failed on 6 files: no test reaches any of the 6\n-# 6 more causes in the full report.\n\n### 🙋 Needs you · about 2 h 20 min\n- Review and merge 6 pull requests (links in the card below)\n- Add the test or close actual #3\n- Decide on 35 planted bugs in 9 files: `npm run approve`\n\n### 🕐 Every hour\n🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 Tirion · 68 runs\n🟩🟩🟩🟩🟩🟩⬜⬜🟩⬜ SonarQube · 8 gate reads\n🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 Omega agents · 220 calls\n-# One square per hour, 22:00–07:05; ⬜ = idle.\n\n### 🎞️ The night in 4 panels\n🌙 **22:46** I clocked in on cron-parser, actual and hono with 39 files on the list.\n⛈️ **05:31–06:06** The network went dark for 35 min and took 5 files with it; I stared at the wall until it came back.\n🛠️ **actual #6** 2 SonarQube issues fixed in `cleanup-template.ts`; the tests went from catching 0 of 4 planted bugs to 4, and it is ready to merge.\n☕ **07:05** 6 pull requests are ready. I never merge, so the button is yours; 16 things need you, about 2 h 20 min.\n\n-# 🎧 Voice note attached · 📄 Full report: runs/2026-12-20-2245/morning-report.md · 1 restart (22:46) · cost $10.45",
+  "embeds": [
+    {
+      "title": "🔗 Tonight’s pull requests",
+      "color": 14917640,
+      "fields": [
+        {
+          "name": "✅ Ready to merge",
+          "value": "**actual** [#4](https://github.com/YashSoni998265/actual/pull/4) [#5](https://github.com/YashSoni998265/actual/pull/5) [#6](https://github.com/YashSoni998265/actual/pull/6) [#7](https://github.com/YashSoni998265/actual/pull/7) [#8](https://github.com/YashSoni998265/actual/pull/8)\n**hono** [#4](https://github.com/YashSoni998265/hono/pull/4)"
+        },
+        {
+          "name": "⚠️ Needs a look",
+          "value": "**actual** [#3](https://github.com/YashSoni998265/actual/pull/3) its quality gate failed"
+        }
+      ]
+    }
+  ]
+}

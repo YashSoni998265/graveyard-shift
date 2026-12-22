@@ -1,0 +1,230 @@
+{
+  "file": "src/jsx/base.ts",
+  "label": "mutants-b-2",
+  "ranges": [
+    {
+      "startLine": 490,
+      "endLine": 491
+    }
+  ],
+  "counts": {
+    "total": 4,
+    "caught": 4,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "7eb7e8cde5275619",
+      "file": "src/jsx/base.ts",
+      "functionName": "shallowEqual",
+      "mutator": "MethodExpression",
+      "original": "Object.keys(a).sort((x, y) => x.localeCompare(y))",
+      "replacement": "Object.keys(a)",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be true // Object.is equality",
+      "start": {
+        "line": 490,
+        "column": 17
+      },
+      "end": {
+        "line": 490,
+        "column": 66
+      },
+      "killedBy": [
+        {
+          "id": "1322",
+          "name": "shallowEqual > should ignore key order when children are empty on both sides",
+          "file": "src/jsx/base.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "131",
+          "name": "DOM > memo > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "132",
+          "name": "DOM > memo > useState",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "549",
+          "name": "DOM > component > should not re-render the memoized child",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "1322",
+          "name": "shallowEqual > should ignore key order when children are empty on both sides",
+          "file": "src/jsx/base.test.tsx"
+        },
+        {
+          "id": "1323",
+          "name": "shallowEqual > should still detect differing values regardless of key order",
+          "file": "src/jsx/base.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "34a90b944af8e79e",
+      "file": "src/jsx/base.ts",
+      "functionName": "shallowEqual.<anonymous>",
+      "mutator": "ArrowFunction",
+      "original": "(x, y) => x.localeCompare(y)",
+      "replacement": "() => undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be true // Object.is equality",
+      "start": {
+        "line": 490,
+        "column": 37
+      },
+      "end": {
+        "line": 490,
+        "column": 65
+      },
+      "killedBy": [
+        {
+          "id": "1322",
+          "name": "shallowEqual > should ignore key order when children are empty on both sides",
+          "file": "src/jsx/base.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "131",
+          "name": "DOM > memo > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "132",
+          "name": "DOM > memo > useState",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "549",
+          "name": "DOM > component > should not re-render the memoized child",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "1322",
+          "name": "shallowEqual > should ignore key order when children are empty on both sides",
+          "file": "src/jsx/base.test.tsx"
+        },
+        {
+          "id": "1323",
+          "name": "shallowEqual > should still detect differing values regardless of key order",
+          "file": "src/jsx/base.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "e959c559e4035012",
+      "file": "src/jsx/base.ts",
+      "functionName": "shallowEqual",
+      "mutator": "MethodExpression",
+      "original": "Object.keys(b).sort((x, y) => x.localeCompare(y))",
+      "replacement": "Object.keys(b)",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be true // Object.is equality",
+      "start": {
+        "line": 491,
+        "column": 17
+      },
+      "end": {
+        "line": 491,
+        "column": 66
+      },
+      "killedBy": [
+        {
+          "id": "1322",
+          "name": "shallowEqual > should ignore key order when children are empty on both sides",
+          "file": "src/jsx/base.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "131",
+          "name": "DOM > memo > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "132",
+          "name": "DOM > memo > useState",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "549",
+          "name": "DOM > component > should not re-render the memoized child",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "1322",
+          "name": "shallowEqual > should ignore key order when children are empty on both sides",
+          "file": "src/jsx/base.test.tsx"
+        },
+        {
+          "id": "1323",
+          "name": "shallowEqual > should still detect differing values regardless of key order",
+          "file": "src/jsx/base.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "34a90b944af8e79e-2",
+      "file": "src/jsx/base.ts",
+      "functionName": "shallowEqual.<anonymous>",
+      "mutator": "ArrowFunction",
+      "original": "(x, y) => x.localeCompare(y)",
+      "replacement": "() => undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be true // Object.is equality",
+      "start": {
+        "line": 491,
+        "column": 37
+      },
+      "end": {
+        "line": 491,
+        "column": 65
+      },
+      "killedBy": [
+        {
+          "id": "1322",
+          "name": "shallowEqual > should ignore key order when children are empty on both sides",
+          "file": "src/jsx/base.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "131",
+          "name": "DOM > memo > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "132",
+          "name": "DOM > memo > useState",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "549",
+          "name": "DOM > component > should not re-render the memoized child",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "1322",
+          "name": "shallowEqual > should ignore key order when children are empty on both sides",
+          "file": "src/jsx/base.test.tsx"
+        },
+        {
+          "id": "1323",
+          "name": "shallowEqual > should still detect differing values regardless of key order",
+          "file": "src/jsx/base.test.tsx"
+        }
+      ]
+    }
+  ]
+}

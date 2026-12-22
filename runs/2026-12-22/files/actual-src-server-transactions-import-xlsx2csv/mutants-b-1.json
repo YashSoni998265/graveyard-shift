@@ -1,0 +1,1278 @@
+{
+  "file": "src/server/transactions/import/xlsx2csv.ts",
+  "label": "mutants-b-1",
+  "ranges": [
+    {
+      "startLine": 40,
+      "endLine": 50
+    }
+  ],
+  "counts": {
+    "total": 31,
+    "caught": 30,
+    "notCaught": 1,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "183cfafde8b1508a",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "MethodExpression",
+      "original": "code.slice(0, code.split('').lastIndexOf(']') + 1)",
+      "replacement": "code",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 42,
+        "column": 28
+      },
+      "end": {
+        "line": 42,
+        "column": 78
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9389ef51ec4d2a37",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "ArithmeticOperator",
+      "original": "code.split('').lastIndexOf(']') + 1",
+      "replacement": "code.split('').lastIndexOf(']') - 1",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '46027,2026-01-05,2026-01-05,2026-01-0…' to be '46027,46027,2026-01-05,2026-01-05,460…' // Object.is equality",
+      "start": {
+        "line": 42,
+        "column": 42
+      },
+      "end": {
+        "line": 42,
+        "column": 77
+      },
+      "killedBy": [
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "07eeb9fd41303941",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '46027,2026-01-05,2026-01-05,2026-01-0…' to be '46027,46027,2026-01-05,2026-01-05,460…' // Object.is equality",
+      "start": {
+        "line": 42,
+        "column": 53
+      },
+      "end": {
+        "line": 42,
+        "column": 55
+      },
+      "killedBy": [
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "48c580a343a3c085",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "StringLiteral",
+      "original": "']'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '46027,2026-01-05,2026-01-05,2026-01-0…' to be '46027,46027,2026-01-05,2026-01-05,460…' // Object.is equality",
+      "start": {
+        "line": 42,
+        "column": 69
+      },
+      "end": {
+        "line": 42,
+        "column": 72
+      },
+      "killedBy": [
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4774d98356e8e237",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "ConditionalExpression",
+      "original": "i < code.length",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { Date: '46027', …(3) }, …(3) ] to deeply equal [ { Date: '2026-01-05', …(3) }, …(3) ]",
+      "start": {
+        "line": 43,
+        "column": 19
+      },
+      "end": {
+        "line": 43,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9435d263119ac506",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "EqualityOperator",
+      "original": "i < code.length",
+      "replacement": "i >= code.length",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { Date: '46027', …(3) }, …(3) ] to deeply equal [ { Date: '2026-01-05', …(3) }, …(3) ]",
+      "start": {
+        "line": 43,
+        "column": 19
+      },
+      "end": {
+        "line": 43,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "f3a69a16f85d4eb9",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "EqualityOperator",
+      "original": "i < code.length",
+      "replacement": "i <= code.length",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { Date: '2026-01-05', …(3) }, …(3) ] to deeply equal [ { Date: '2026-01-05', …(3) }, …(3) ]",
+      "start": {
+        "line": 43,
+        "column": 19
+      },
+      "end": {
+        "line": 43,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "173d21f358b1f455",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "UpdateOperator",
+      "original": "i++",
+      "replacement": "i--",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { Date: '2026-01-05', …(3) }, …(3) ] to deeply equal [ { Date: '2026-01-05', …(3) }, …(3) ]",
+      "start": {
+        "line": 43,
+        "column": 36
+      },
+      "end": {
+        "line": 43,
+        "column": 39
+      },
+      "killedBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "cffd0e22f68e753b",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "BlockStatement",
+      "original": "{\n    const char = code[i];\n    if (char === '\"') i = Math.max(i, code.indexOf('\"', i + 1));\n    else if (char === '[') i = Math.max(i, untilLastBracket.indexOf(']', i));\n    else if ('\\\\_*'.includes(char)) i++;\n    else if (/[dy]/i.test(char)) return true;\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { Date: '46027', …(3) }, …(3) ] to deeply equal [ { Date: '2026-01-05', …(3) }, …(3) ]",
+      "start": {
+        "line": 43,
+        "column": 41
+      },
+      "end": {
+        "line": 49,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "cbf664eb9f939534",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "ConditionalExpression",
+      "original": "char === '\"'",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { Date: '46027', …(3) }, …(3) ] to deeply equal [ { Date: '2026-01-05', …(3) }, …(3) ]",
+      "start": {
+        "line": 45,
+        "column": 9
+      },
+      "end": {
+        "line": 45,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "74b715f9a00b7c4a",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "ConditionalExpression",
+      "original": "char === '\"'",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '2026-01-05,46027,2026-01-05,2026-01-0…' to be '46027,46027,2026-01-05,2026-01-05,460…' // Object.is equality",
+      "start": {
+        "line": 45,
+        "column": 9
+      },
+      "end": {
+        "line": 45,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "320cfd1b2058610c",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "EqualityOperator",
+      "original": "char === '\"'",
+      "replacement": "char !== '\"'",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { Date: '46027', …(3) }, …(3) ] to deeply equal [ { Date: '2026-01-05', …(3) }, …(3) ]",
+      "start": {
+        "line": 45,
+        "column": 9
+      },
+      "end": {
+        "line": 45,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "af2a47595a44cac2",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "StringLiteral",
+      "original": "'\"'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '2026-01-05,46027,2026-01-05,2026-01-0…' to be '46027,46027,2026-01-05,2026-01-05,460…' // Object.is equality",
+      "start": {
+        "line": 45,
+        "column": 18
+      },
+      "end": {
+        "line": 45,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "dd16a14be5e471c8",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "MethodExpression",
+      "original": "Math.max(i, code.indexOf('\"', i + 1))",
+      "replacement": "Math.min(i, code.indexOf('\"', i + 1))",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '2026-01-05,46027,2026-01-05,2026-01-0…' to be '46027,46027,2026-01-05,2026-01-05,460…' // Object.is equality",
+      "start": {
+        "line": 45,
+        "column": 27
+      },
+      "end": {
+        "line": 45,
+        "column": 64
+      },
+      "killedBy": [
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "af2a47595a44cac2-2",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "StringLiteral",
+      "original": "'\"'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '2026-01-05,46027,2026-01-05,2026-01-0…' to be '46027,46027,2026-01-05,2026-01-05,460…' // Object.is equality",
+      "start": {
+        "line": 45,
+        "column": 52
+      },
+      "end": {
+        "line": 45,
+        "column": 55
+      },
+      "killedBy": [
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "0ada8c3e4a2a01d5",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "ArithmeticOperator",
+      "original": "i + 1",
+      "replacement": "i - 1",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '2026-01-05,46027,2026-01-05,2026-01-0…' to be '46027,46027,2026-01-05,2026-01-05,460…' // Object.is equality",
+      "start": {
+        "line": 45,
+        "column": 57
+      },
+      "end": {
+        "line": 45,
+        "column": 62
+      },
+      "killedBy": [
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9ee484f839def536",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "ConditionalExpression",
+      "original": "char === '['",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { Date: '46027', …(3) }, …(3) ] to deeply equal [ { Date: '2026-01-05', …(3) }, …(3) ]",
+      "start": {
+        "line": 46,
+        "column": 14
+      },
+      "end": {
+        "line": 46,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "7ec0920722da78cd",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "ConditionalExpression",
+      "original": "char === '['",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '46027,2026-01-05,2026-01-05,2026-01-0…' to be '46027,46027,2026-01-05,2026-01-05,460…' // Object.is equality",
+      "start": {
+        "line": 46,
+        "column": 14
+      },
+      "end": {
+        "line": 46,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "327e1a8a1e48268b",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "EqualityOperator",
+      "original": "char === '['",
+      "replacement": "char !== '['",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { Date: '46027', …(3) }, …(3) ] to deeply equal [ { Date: '2026-01-05', …(3) }, …(3) ]",
+      "start": {
+        "line": 46,
+        "column": 14
+      },
+      "end": {
+        "line": 46,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "7604ccbb4fae9b05",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "StringLiteral",
+      "original": "'['",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '46027,2026-01-05,2026-01-05,2026-01-0…' to be '46027,46027,2026-01-05,2026-01-05,460…' // Object.is equality",
+      "start": {
+        "line": 46,
+        "column": 23
+      },
+      "end": {
+        "line": 46,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "dbf158350f813738",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "MethodExpression",
+      "original": "Math.max(i, untilLastBracket.indexOf(']', i))",
+      "replacement": "Math.min(i, untilLastBracket.indexOf(']', i))",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '46027,2026-01-05,2026-01-05,2026-01-0…' to be '46027,46027,2026-01-05,2026-01-05,460…' // Object.is equality",
+      "start": {
+        "line": 46,
+        "column": 32
+      },
+      "end": {
+        "line": 46,
+        "column": 77
+      },
+      "killedBy": [
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "48c580a343a3c085-2",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "StringLiteral",
+      "original": "']'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '46027,2026-01-05,2026-01-05,2026-01-0…' to be '46027,46027,2026-01-05,2026-01-05,460…' // Object.is equality",
+      "start": {
+        "line": 46,
+        "column": 69
+      },
+      "end": {
+        "line": 46,
+        "column": 72
+      },
+      "killedBy": [
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "f2d4f3b0591da8fa",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "ConditionalExpression",
+      "original": "'\\\\_*'.includes(char)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { Date: '46027', …(3) }, …(3) ] to deeply equal [ { Date: '2026-01-05', …(3) }, …(3) ]",
+      "start": {
+        "line": 47,
+        "column": 14
+      },
+      "end": {
+        "line": 47,
+        "column": 35
+      },
+      "killedBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "ce743b2a6b089dcc",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "ConditionalExpression",
+      "original": "'\\\\_*'.includes(char)",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '2026-01-05,2026-01-05,1903-05-18\\n' to be '2026-01-05,2026-01-05,1234.5\\n' // Object.is equality",
+      "start": {
+        "line": 47,
+        "column": 14
+      },
+      "end": {
+        "line": 47,
+        "column": 35
+      },
+      "killedBy": [
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "580f640b332855ec",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "StringLiteral",
+      "original": "'\\\\_*'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '2026-01-05,2026-01-05,1903-05-18\\n' to be '2026-01-05,2026-01-05,1234.5\\n' // Object.is equality",
+      "start": {
+        "line": 47,
+        "column": 14
+      },
+      "end": {
+        "line": 47,
+        "column": 20
+      },
+      "killedBy": [
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "173d21f358b1f455-2",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "UpdateOperator",
+      "original": "i++",
+      "replacement": "i--",
+      "status": "Timeout",
+      "verdict": "caught",
+      "statusReason": "Hit limit reached (601/600)",
+      "start": {
+        "line": 47,
+        "column": 37
+      },
+      "end": {
+        "line": 47,
+        "column": 40
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "884fdaaaaa5c9764",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "ConditionalExpression",
+      "original": "/[dy]/i.test(char)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { Date: '2026-01-05', …(3) }, …(3) ] to deeply equal [ { Date: '2026-01-05', …(3) }, …(3) ]",
+      "start": {
+        "line": 48,
+        "column": 14
+      },
+      "end": {
+        "line": 48,
+        "column": 32
+      },
+      "killedBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "092e8e9c98f264e5",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "ConditionalExpression",
+      "original": "/[dy]/i.test(char)",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { Date: '46027', …(3) }, …(3) ] to deeply equal [ { Date: '2026-01-05', …(3) }, …(3) ]",
+      "start": {
+        "line": 48,
+        "column": 14
+      },
+      "end": {
+        "line": 48,
+        "column": 32
+      },
+      "killedBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "c9a5f6fa97e8bc6d",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "Regex",
+      "original": "/[dy]/i",
+      "replacement": "/[^dy]/i",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { Date: '2026-01-05', …(3) }, …(3) ] to deeply equal [ { Date: '2026-01-05', …(3) }, …(3) ]",
+      "start": {
+        "line": 48,
+        "column": 14
+      },
+      "end": {
+        "line": 48,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d4340d9f333e53d6",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "BooleanLiteral",
+      "original": "true",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { Date: '46027', …(3) }, …(3) ] to deeply equal [ { Date: '2026-01-05', …(3) }, …(3) ]",
+      "start": {
+        "line": 48,
+        "column": 41
+      },
+      "end": {
+        "line": 48,
+        "column": 45
+      },
+      "killedBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "fbfd461dae4420e1",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "functionName": "isDateFormat",
+      "mutator": "BooleanLiteral",
+      "original": "false",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { Date: '2026-01-05', …(3) }, …(3) ] to deeply equal [ { Date: '2026-01-05', …(3) }, …(3) ]",
+      "start": {
+        "line": 50,
+        "column": 10
+      },
+      "end": {
+        "line": 50,
+        "column": 15
+      },
+      "killedBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "39",
+          "name": "File import > xlsx import reads the first sheet like a csv file",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xlsx2csv > turns date cells into yyyy-mm-dd, also in the 1904 system",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xlsx2csv > ignores d and y in quoted text and in [colors] of number formats",
+          "file": "src/server/transactions/import/xlsx2csv.test.ts"
+        }
+      ]
+    }
+  ]
+}

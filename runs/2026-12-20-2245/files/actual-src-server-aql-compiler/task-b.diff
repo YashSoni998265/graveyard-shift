@@ -1,0 +1,13 @@
+diff --git a/packages/loot-core/src/server/aql/compiler.ts b/packages/loot-core/src/server/aql/compiler.ts
+index 4eccb5ef9..21f19db9e 100644
+--- a/packages/loot-core/src/server/aql/compiler.ts
++++ b/packages/loot-core/src/server/aql/compiler.ts
+@@ -21,7 +21,7 @@ function nativeDateToInt(date) {
+ }
+ 
+ function dateToInt(date) {
+-  return parseInt(date.replace(/-/g, ''));
++  return Number.parseInt(date.replace(/-/g, ''));
+ }
+ 
+ function addTombstone(schema, tableName, tableId, whereStr) {

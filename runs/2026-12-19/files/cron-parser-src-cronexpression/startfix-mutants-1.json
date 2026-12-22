@@ -1,0 +1,667 @@
+{
+  "ranges": [
+    {
+      "startLine": 219,
+      "endLine": 219
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "8ab22d6a24a60ca6",
+      "file": "src/CronExpression.ts",
+      "functionName": "CronExpression.#isLastWeekdayOfMonthMatch",
+      "mutator": "MethodExpression",
+      "original": "expressions.some((expression) => day === parseInt(expression.toString().charAt(0), 10) % 7)",
+      "replacement": "expressions.every(expression => day === parseInt(expression.toString().charAt(0), 10) % 7)",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Error: Out of the time span range\n    at CronExpression.#validateTimeSpan (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/src/CronExpression.ts:544:13)\n    at CronExpression.#findSchedule (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/src/CronExpression.ts:567:29)\n    at CronExpression.next (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/src/CronExpression.ts:279:30)\n    at Object.<anonymous> (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/tests/CronExpressionParser.test.ts:2456:23)\n    at Promise.finally.completed (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)\n    at _callCircusTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)\n    at _runTestInContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)\n    at runTestWithContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:996:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at run (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:789:3)\n    at runAndTransformResultsToJestFormat (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)\n    at jestAdapter (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/runner.js:111:19)\n    at runTestInternal (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:247:16)\n    at runTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:315:7)",
+      "start": {
+        "line": 219,
+        "column": 12
+      },
+      "end": {
+        "line": 219,
+        "column": 103
+      },
+      "killedBy": [
+        {
+          "id": "262",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses expression that runs on both last monday and friday of the month",
+          "file": "tests/CronExpressionParser.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "240",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 1L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "241",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 2L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "242",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 3L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "243",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 4L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "244",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 5L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "245",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 6L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "246",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 0L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "247",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 7L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "262",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses expression that runs on both last monday and friday of the month",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "263",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses expression that runs on both every monday and last friday of month",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "365",
+          "name": "CronExpression includesDate should support last weekday of month",
+          "file": "tests/CronExpression.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "2436951880ceb09b",
+      "file": "src/CronExpression.ts",
+      "functionName": "CronExpression.#isLastWeekdayOfMonthMatch.<anonymous>",
+      "mutator": "ArrowFunction",
+      "original": "(expression) => day === parseInt(expression.toString().charAt(0), 10) % 7",
+      "replacement": "() => undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Error: Out of the time span range\n    at CronExpression.#validateTimeSpan (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/src/CronExpression.ts:544:13)\n    at CronExpression.#findSchedule (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/src/CronExpression.ts:567:29)\n    at CronExpression.next (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/src/CronExpression.ts:279:30)\n    at Object.<anonymous> (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/tests/CronExpressionParser.test.ts:2351:25)\n    at Promise.finally.completed (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)\n    at _callCircusTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)\n    at _runTestInContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)\n    at runTestWithContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:996:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at run (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:789:3)\n    at runAndTransformResultsToJestFormat (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)\n    at jestAdapter (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/runner.js:111:19)\n    at runTestInternal (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:247:16)\n    at runTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:315:7)",
+      "start": {
+        "line": 219,
+        "column": 29
+      },
+      "end": {
+        "line": 219,
+        "column": 102
+      },
+      "killedBy": [
+        {
+          "id": "240",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 1L",
+          "file": "tests/CronExpressionParser.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "240",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 1L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "241",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 2L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "242",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 3L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "243",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 4L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "244",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 5L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "245",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 6L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "246",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 0L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "247",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 7L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "262",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses expression that runs on both last monday and friday of the month",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "263",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses expression that runs on both every monday and last friday of month",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "365",
+          "name": "CronExpression includesDate should support last weekday of month",
+          "file": "tests/CronExpression.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "138603360a2ce4b2",
+      "file": "src/CronExpression.ts",
+      "functionName": "CronExpression.#isLastWeekdayOfMonthMatch.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "day === parseInt(expression.toString().charAt(0), 10) % 7",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 27\nReceived: 24\n    at Object.<anonymous> (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/tests/CronExpressionParser.test.ts:2351:43)\n    at Promise.finally.completed (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)\n    at _callCircusTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)\n    at _runTestInContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)\n    at runTestWithContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:996:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at run (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:789:3)\n    at runAndTransformResultsToJestFormat (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)\n    at jestAdapter (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/runner.js:111:19)\n    at runTestInternal (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:247:16)\n    at runTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:315:7)",
+      "start": {
+        "line": 219,
+        "column": 45
+      },
+      "end": {
+        "line": 219,
+        "column": 102
+      },
+      "killedBy": [
+        {
+          "id": "240",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 1L",
+          "file": "tests/CronExpressionParser.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "240",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 1L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "241",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 2L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "242",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 3L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "243",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 4L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "244",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 5L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "245",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 6L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "246",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 0L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "247",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 7L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "262",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses expression that runs on both last monday and friday of the month",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "263",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses expression that runs on both every monday and last friday of month",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "365",
+          "name": "CronExpression includesDate should support last weekday of month",
+          "file": "tests/CronExpression.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "37dc6546ed3dd297",
+      "file": "src/CronExpression.ts",
+      "functionName": "CronExpression.#isLastWeekdayOfMonthMatch.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "day === parseInt(expression.toString().charAt(0), 10) % 7",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Error: Out of the time span range\n    at CronExpression.#validateTimeSpan (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/src/CronExpression.ts:544:13)\n    at CronExpression.#findSchedule (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/src/CronExpression.ts:567:29)\n    at CronExpression.next (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/src/CronExpression.ts:279:30)\n    at Object.<anonymous> (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/tests/CronExpressionParser.test.ts:2351:25)\n    at Promise.finally.completed (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)\n    at _callCircusTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)\n    at _runTestInContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)\n    at runTestWithContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:996:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at run (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:789:3)\n    at runAndTransformResultsToJestFormat (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)\n    at jestAdapter (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/runner.js:111:19)\n    at runTestInternal (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:247:16)\n    at runTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:315:7)",
+      "start": {
+        "line": 219,
+        "column": 45
+      },
+      "end": {
+        "line": 219,
+        "column": 102
+      },
+      "killedBy": [
+        {
+          "id": "240",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 1L",
+          "file": "tests/CronExpressionParser.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "240",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 1L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "241",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 2L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "242",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 3L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "243",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 4L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "244",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 5L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "245",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 6L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "246",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 0L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "247",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 7L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "262",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses expression that runs on both last monday and friday of the month",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "263",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses expression that runs on both every monday and last friday of month",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "365",
+          "name": "CronExpression includesDate should support last weekday of month",
+          "file": "tests/CronExpression.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "0f27c4004505d959",
+      "file": "src/CronExpression.ts",
+      "functionName": "CronExpression.#isLastWeekdayOfMonthMatch.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "day === parseInt(expression.toString().charAt(0), 10) % 7",
+      "replacement": "day !== parseInt(expression.toString().charAt(0), 10) % 7",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 27\nReceived: 24\n    at Object.<anonymous> (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/tests/CronExpressionParser.test.ts:2351:43)\n    at Promise.finally.completed (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)\n    at _callCircusTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)\n    at _runTestInContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)\n    at runTestWithContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:996:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at run (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:789:3)\n    at runAndTransformResultsToJestFormat (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)\n    at jestAdapter (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/runner.js:111:19)\n    at runTestInternal (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:247:16)\n    at runTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:315:7)",
+      "start": {
+        "line": 219,
+        "column": 45
+      },
+      "end": {
+        "line": 219,
+        "column": 102
+      },
+      "killedBy": [
+        {
+          "id": "240",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 1L",
+          "file": "tests/CronExpressionParser.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "240",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 1L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "241",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 2L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "242",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 3L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "243",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 4L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "244",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 5L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "245",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 6L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "246",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 0L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "247",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 7L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "262",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses expression that runs on both last monday and friday of the month",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "263",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses expression that runs on both every monday and last friday of month",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "365",
+          "name": "CronExpression includesDate should support last weekday of month",
+          "file": "tests/CronExpression.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "52a18edc95cec882",
+      "file": "src/CronExpression.ts",
+      "functionName": "CronExpression.#isLastWeekdayOfMonthMatch.<anonymous>",
+      "mutator": "ArithmeticOperator",
+      "original": "parseInt(expression.toString().charAt(0), 10) % 7",
+      "replacement": "parseInt(expression.toString().charAt(0), 10) * 7",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Error: Out of the time span range\n    at CronExpression.#validateTimeSpan (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/src/CronExpression.ts:544:13)\n    at CronExpression.#findSchedule (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/src/CronExpression.ts:567:29)\n    at CronExpression.next (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/src/CronExpression.ts:279:30)\n    at Object.<anonymous> (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-3oGyN5/tests/CronExpressionParser.test.ts:2351:25)\n    at Promise.finally.completed (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)\n    at _callCircusTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)\n    at _runTestInContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)\n    at runTestWithContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:996:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at run (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:789:3)\n    at runAndTransformResultsToJestFormat (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)\n    at jestAdapter (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/runner.js:111:19)\n    at runTestInternal (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:247:16)\n    at runTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:315:7)",
+      "start": {
+        "line": 219,
+        "column": 53
+      },
+      "end": {
+        "line": 219,
+        "column": 102
+      },
+      "killedBy": [
+        {
+          "id": "240",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 1L",
+          "file": "tests/CronExpressionParser.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "240",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 1L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "241",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 2L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "242",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 3L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "243",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 4L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "244",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 5L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "245",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 6L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "246",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 0L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "247",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 7L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "262",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses expression that runs on both last monday and friday of the month",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "263",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses expression that runs on both every monday and last friday of month",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "365",
+          "name": "CronExpression includesDate should support last weekday of month",
+          "file": "tests/CronExpression.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "2a2336ed075f0ece",
+      "file": "src/CronExpression.ts",
+      "functionName": "CronExpression.#isLastWeekdayOfMonthMatch.<anonymous>",
+      "mutator": "MethodExpression",
+      "original": "expression.toString().charAt(0)",
+      "replacement": "expression.toString()",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 219,
+        "column": 62
+      },
+      "end": {
+        "line": 219,
+        "column": 93
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "240",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 1L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "241",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 2L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "242",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 3L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "243",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 4L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "244",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 5L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "245",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 6L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "246",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 0L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "247",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 7L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "262",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses expression that runs on both last monday and friday of the month",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "263",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses expression that runs on both every monday and last friday of month",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "365",
+          "name": "CronExpression includesDate should support last weekday of month",
+          "file": "tests/CronExpression.test.ts"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": false,
+  "reason": "not_caught",
+  "notCaught": [
+    {
+      "key": "2a2336ed075f0ece",
+      "file": "src/CronExpression.ts",
+      "functionName": "CronExpression.#isLastWeekdayOfMonthMatch.<anonymous>",
+      "mutator": "MethodExpression",
+      "original": "expression.toString().charAt(0)",
+      "replacement": "expression.toString()",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 219,
+        "column": 62
+      },
+      "end": {
+        "line": 219,
+        "column": 93
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "240",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 1L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "241",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 2L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "242",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 3L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "243",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 4L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "244",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 5L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "245",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 6L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "246",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 0L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "247",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses cron with last weekday of the month: 0 0 0 * * 7L",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "262",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses expression that runs on both last monday and friday of the month",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "263",
+          "name": "CronExpressionParser test expressions with \"L\" last of flag parses expression that runs on both every monday and last friday of month",
+          "file": "tests/CronExpressionParser.test.ts"
+        },
+        {
+          "id": "365",
+          "name": "CronExpression includesDate should support last weekday of month",
+          "file": "tests/CronExpression.test.ts"
+        }
+      ]
+    }
+  ],
+  "message": "refused src/CronExpression.ts: 1 of 7 mutants on line 219 not caught: src/CronExpression.ts:219:62 CronExpression.#isLastWeekdayOfMonthMatch.<anonymous> MethodExpression: expression.toString().charAt(0) → expression.toString()"
+}

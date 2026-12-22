@@ -1,0 +1,17 @@
+{
+  "file": "src/client/client.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 204,
+      "endLine": 204
+    }
+  ],
+  "counts": {
+    "total": 0,
+    "caught": 0,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": []
+}

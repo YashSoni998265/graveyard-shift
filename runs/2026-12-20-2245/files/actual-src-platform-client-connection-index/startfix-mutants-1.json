@@ -1,0 +1,43 @@
+{
+  "ranges": [
+    {
+      "startLine": 205,
+      "endLine": 210
+    }
+  ],
+  "widened": [
+    {
+      "from": {
+        "startLine": 205,
+        "endLine": 205
+      },
+      "to": {
+        "startLine": 205,
+        "endLine": 207
+      },
+      "functionName": "initServer"
+    },
+    {
+      "from": {
+        "startLine": 208,
+        "endLine": 208
+      },
+      "to": {
+        "startLine": 208,
+        "endLine": 210
+      },
+      "functionName": "serverPush"
+    }
+  ],
+  "inScope": [],
+  "invalid": [],
+  "allowed": false,
+  "reason": "nothing_to_prove",
+  "emptyRanges": [
+    {
+      "startLine": 205,
+      "endLine": 210
+    }
+  ],
+  "message": "refused src/platform/client/connection/index.ts: nothing to prove on line 205-210 (no mutants even in the enclosing function)"
+}

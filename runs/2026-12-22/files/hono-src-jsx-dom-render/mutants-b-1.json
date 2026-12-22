@@ -1,0 +1,21 @@
+{
+  "file": "src/jsx/dom/render.ts",
+  "label": "mutants-b-1",
+  "ranges": [
+    {
+      "startLine": 634,
+      "endLine": 634
+    },
+    {
+      "startLine": 920,
+      "endLine": 920
+    }
+  ],
+  "counts": {
+    "total": 0,
+    "caught": 0,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": []
+}

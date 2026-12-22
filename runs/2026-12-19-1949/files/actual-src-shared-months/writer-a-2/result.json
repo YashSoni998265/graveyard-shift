@@ -1,0 +1,33 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 25723,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-1949/files/actual-src-shared-months/writer-a-2/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_bb233e3e4d9a3d92",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 129468,
+        "sonarCalls": [],
+        "toolCalls": 2,
+        "outcome": "completed",
+        "finalText": "I made both changes in `packages/loot-core/src/shared/months.test.ts`. The file now passes all 16 tests. I didn't rerun the full suite after this edit.\n\n- **Kept the default-value test:** the test is now `currentWeek returns the fixed test week by default`. It only checks that `currentWeek()` and `currentWeek('3')` return `'2017-01-01'`. I removed the part that assigned `global.currentWeek` and restored it.\n- **Deleted the outside-tests test:** I removed `currentWeek returns the start of the real current week outside tests`, which set `global.IS_TESTING` and `global.currentWeek`.\n\nAs the hand-back said to, I left the `currentWeek` mutants unkilled where only changing those globals reaches the code. No input or output reaches the branch outside test mode without that. A person needs to decide on them. They are:\n- the real-date branch, lines 149-153: the emptied block, `{ weekStartsOn }` → `{}`, and `'yyyy-MM-dd'` → `\"\"`\n- the `IS_TESTING || isPlaywright` mutants on line 147 (`false`, `&&`, and the `true` mutant for the non-test path)\n- the `global.currentWeek` mutants on line 148, other than the emptied blocks: `||` → `true`, `false` and `&&`, and `'2017-01-01'` → `\"\"`. The default `'2017-01-01'` assertion still catches those that change the default value.\n\nThe other new tests are unchanged: `parseDate`, `getMonthIndex`, `weekFromDate` and `getWeekEnd`.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_bb233e3e4d9a3d92\n"
+    }
+  ],
+  "sessionId": "sess_bb233e3e4d9a3d92",
+  "costUsdMicros": 129468,
+  "savingsUsdMicros": 213392,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "finalText": "I made both changes in `packages/loot-core/src/shared/months.test.ts`. The file now passes all 16 tests. I didn't rerun the full suite after this edit.\n\n- **Kept the default-value test:** the test is now `currentWeek returns the fixed test week by default`. It only checks that `currentWeek()` and `currentWeek('3')` return `'2017-01-01'`. I removed the part that assigned `global.currentWeek` and restored it.\n- **Deleted the outside-tests test:** I removed `currentWeek returns the start of the real current week outside tests`, which set `global.IS_TESTING` and `global.currentWeek`.\n\nAs the hand-back said to, I left the `currentWeek` mutants unkilled where only changing those globals reaches the code. No input or output reaches the branch outside test mode without that. A person needs to decide on them. They are:\n- the real-date branch, lines 149-153: the emptied block, `{ weekStartsOn }` → `{}`, and `'yyyy-MM-dd'` → `\"\"`\n- the `IS_TESTING || isPlaywright` mutants on line 147 (`false`, `&&`, and the `true` mutant for the non-test path)\n- the `global.currentWeek` mutants on line 148, other than the emptied blocks: `||` → `true`, `false` and `&&`, and `'2017-01-01'` → `\"\"`. The default `'2017-01-01'` assertion still catches those that change the default value.\n\nThe other new tests are unchanged: `parseDate`, `getMonthIndex`, `weekFromDate` and `getWeekEnd`.",
+  "task": "A",
+  "label": "a-2",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-1949/files/actual-src-shared-months/writer-a-2/handback.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-1949/files/actual-src-shared-months/writer-a-2/result.json"
+}

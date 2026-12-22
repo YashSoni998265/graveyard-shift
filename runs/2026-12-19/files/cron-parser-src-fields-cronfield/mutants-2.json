@@ -1,0 +1,1327 @@
+{
+  "file": "src/fields/CronField.ts",
+  "label": "mutants-2",
+  "ranges": [
+    {
+      "startLine": 95,
+      "endLine": 95
+    }
+  ],
+  "counts": {
+    "total": 2,
+    "caught": 1,
+    "notCaught": 1,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "953d72969f2773f2",
+      "file": "src/fields/CronField.ts",
+      "functionName": "CronField.constructor",
+      "mutator": "ObjectLiteral",
+      "original": "{ rawValue: '' }",
+      "replacement": "{}",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 95,
+        "column": 82
+      },
+      "end": {
+        "line": 95,
+        "column": 98
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "289",
+          "name": "CronExpression should create a new CronExpression instance",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "290",
+          "name": "CronExpression should return the next scheduled date",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "291",
+          "name": "CronExpression should return the previous scheduled date",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "292",
+          "name": "CronExpression should return true if there is a next scheduled date within bounds",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "293",
+          "name": "CronExpression should return false if there is no next scheduled date within bounds",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "294",
+          "name": "CronExpression should check if there is a previous scheduled date",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "295",
+          "name": "CronExpression should take a specified number of steps forward",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "296",
+          "name": "CronExpression should take a specified number of steps backward",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "297",
+          "name": "CronExpression should reset the current date to a new date",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "298",
+          "name": "CronExpression should reset to startDate when no currentDate was provided",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "299",
+          "name": "CronExpression should reset to the clamped initial currentDate",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "300",
+          "name": "CronExpression should preserve timezone after reset (issue #406)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "301",
+          "name": "CronExpression should preserve timezone after reset with explicit new date (issue #406)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "302",
+          "name": "CronExpression should return the string representation of the cron expression",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "303",
+          "name": "CronExpression should set milliseconds to 0 on next scheduled date (issue #363)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "304",
+          "name": "CronExpression should set milliseconds to 0 on previous scheduled date (issue #363)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "305",
+          "name": "CronExpression iteration jump flows jumps to next allowed second without stepping via applyDateOperation()",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "306",
+          "name": "CronExpression iteration jump flows jumps to previous allowed second without stepping via applyDateOperation()",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "307",
+          "name": "CronExpression iteration jump flows jumps to next allowed minute and resets seconds to minimum allowed",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "308",
+          "name": "CronExpression iteration jump flows when there is no later allowed minute, rolls to next hour then sets minute/second",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "309",
+          "name": "CronExpression iteration jump flows when past the last scheduled hour for the day, jumps a full day first",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "310",
+          "name": "CronExpression iteration jump flows jumps to next allowed hour without stepping via applyDateOperation()",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "311",
+          "name": "CronExpression iteration jump flows skips non-scheduled months instead of crawling day-by-day for sparse day-restricted schedules",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "312",
+          "name": "CronExpression iteration jump flows does not exhaust the loop limit when the next match is decades away",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "313",
+          "name": "CronExpression iteration jump flows skips non-scheduled months when iterating backwards for sparse day-restricted schedules",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "314",
+          "name": "CronExpression iteration exclusivity when currentDate is exactly on a schedule, returns the next occurrence",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "315",
+          "name": "CronExpression iteration exclusivity when currentDate is exactly on a schedule, returns the previous occurrence",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "316",
+          "name": "CronExpression next schedule bounds validation should use startDate as currentDate when currentDate is not provided",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "317",
+          "name": "CronExpression next schedule bounds validation should clamp currentDate to startDate when currentDate is before startDate",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "318",
+          "name": "CronExpression next schedule bounds validation should clamp currentDate to endDate when currentDate is after endDate",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "319",
+          "name": "CronExpression next schedule bounds validation should retain the current date when it is within the bounds",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "320",
+          "name": "CronExpression next schedule bounds validation should throw an error if the current date is after end date",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "321",
+          "name": "CronExpression next schedule bounds validation should throw an error if the current date is before start date",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "322",
+          "name": "CronExpression next schedule bounds validation should throw when the previous occurrence would land inside a sub-second start date",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "323",
+          "name": "CronExpression next schedule bounds validation should throw when no occurrence exists within the loop limit",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "324",
+          "name": "CronExpression returns an occurrence on the end date when the current date carries milliseconds",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "325",
+          "name": "CronExpression keeps interleaved forward and backward iteration anchored to the last result",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "326",
+          "name": "CronExpression stringify stringify cron expression all stars no seconds 0 * * * * *",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "327",
+          "name": "CronExpression stringify stringify cron expression all stars no seconds (discard seconds)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "328",
+          "name": "CronExpression stringify stringify cron expression all stars with seconds",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "329",
+          "name": "CronExpression stringify stringify cron expression all stars with seconds (discard seconds)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "330",
+          "name": "CronExpression stringify stringify cron expression",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "331",
+          "name": "CronExpression stringify stringify cron expression (discard seconds)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "332",
+          "name": "CronExpression stringify stringify cron expression with star range step",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "333",
+          "name": "CronExpression stringify stringify cron expression with multiple values and retain original value",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "334",
+          "name": "CronExpression stringify correctly stringify cron expression * * * * 0,2,4 and convert value to range step",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "335",
+          "name": "CronExpression stringify correctly stringify cron expression * * * * 0,2,4,6 convert value to */2 step",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "336",
+          "name": "CronExpression stringify correctly stringify cron expression * * * * */2",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "CronExpression stringify stringify cron expression with star range step (discard seconds)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "338",
+          "name": "CronExpression stringify stringify cron expression with semi range step",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "339",
+          "name": "CronExpression stringify stringify cron expression with semi range step (discard seconds)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "340",
+          "name": "CronExpression stringify stringify keeps explicit range bounds for stepped ranges not starting at min",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "341",
+          "name": "CronExpression stringify stringify cron expression with L",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "CronExpression stringify stringify cron expression with L (discard seconds)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "343",
+          "name": "CronExpression stringify stringify cron expression with weekday L",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "344",
+          "name": "CronExpression stringify stringify cron expression with multiple weekday, one of them with an L",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "345",
+          "name": "CronExpression stringify stringify cron expression with multiple weekday, two of them with an L",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "346",
+          "name": "CronExpression stringify stringify cron expression with day of week #",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "347",
+          "name": "CronExpression stringify stringify cron expression with ?",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "348",
+          "name": "CronExpression stringify stringify cron expression with wildcard day of month and single month value",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "349",
+          "name": "CronExpression stringify stringify cron expression with wildcard day of month and month range",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "350",
+          "name": "CronExpression stringify stringify cron expression with day of month range and single month value",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "351",
+          "name": "CronExpression stringify stringify from fields out of order",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "352",
+          "name": "CronExpression stringify stringify from fields out of order (discard seconds)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "353",
+          "name": "CronExpression stringify stringify cron expression with extended day of week range (0,7)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "354",
+          "name": "CronExpression stringify stringify day of week that covers the whole week without collapsing it",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "355",
+          "name": "CronExpression stringify stringify day of month that covers the whole month without collapsing it",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "356",
+          "name": "CronExpression stringify stringify day field written as a wildcard collapses it",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "357",
+          "name": "CronExpression stringify stringify question mark day of week is unchanged",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "358",
+          "name": "CronExpression stringify parsing an expression from its own rendered form keeps the schedule",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "359",
+          "name": "CronExpression stringify throw validation error - missing field (seconds)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "360",
+          "name": "CronExpression includesDate should check if the cron expression includes a given date",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "361",
+          "name": "CronExpression includesDate should accept only the first occurrence of a time repeated by a fall-back",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "362",
+          "name": "CronExpression includesDate should accept both occurrences of a repeated time when every hour is scheduled - Europe/Berlin",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "363",
+          "name": "CronExpression includesDate should accept both occurrences of a repeated time when every hour is scheduled - Australia/Lord_Howe",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "364",
+          "name": "CronExpression includesDate should accept both occurrences of a repeated time when every hour is scheduled - Antarctica/Troll",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "365",
+          "name": "CronExpression includesDate should support last weekday of month",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "366",
+          "name": "CronExpression includesDate should support nth day of week",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "367",
+          "name": "CronExpression includesDate honors day of month when combined with an nth day of week",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "368",
+          "name": "CronExpression DST handling - America/Nuuk (prev() across a change late in the evening) should find the run on 30 March for 0 12 30 * *",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "369",
+          "name": "CronExpression DST handling - America/Nuuk (prev() across a change late in the evening) should find the run on 30 March for 0 12 * * 6",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "370",
+          "name": "CronExpression DST handling - America/Nuuk (prev() across a change late in the evening) should find the run on 30 March for 0 12 29,30 * *",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "371",
+          "name": "CronExpression DST handling - America/Nuuk (prev() across a change late in the evening) should step back from the day after the change to an earlier day",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "372",
+          "name": "CronExpression DST handling - Europe/Rome (Spring Forward) should handle DST gap (02:30 does not exist)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "373",
+          "name": "CronExpression DST handling - Europe/Rome (Spring Forward) should return valid occurrence after DST gap (03:00)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "374",
+          "name": "CronExpression DST handling - Europe/Rome (Spring Forward) should return valid occurrence after DST gap (04:00)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "375",
+          "name": "CronExpression DST handling - Europe/Rome (Spring Forward) should return valid occurrence after DST gap (05:00)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "376",
+          "name": "CronExpression DST handling - Europe/Rome (Spring Forward) should not stop iteration after DST boundary",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "377",
+          "name": "CronExpression DST handling - Europe/Rome (Spring Forward) should NOT return undefined after DST gap",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "378",
+          "name": "CronExpression DST handling - Europe/Rome (Spring Forward) iterator should remain stable across DST gap",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "379",
+          "name": "CronExpression DST handling - Europe/Rome (Spring Forward) Europe/Rome vs UTC should differ correctly",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "380",
+          "name": "CronFieldCollection getters should access fields and assert correct types",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "381",
+          "name": "CronFieldCollection serialize should serialize collection",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "382",
+          "name": "CronFieldCollection serialize should serialize fields to an object",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "383",
+          "name": "CronFieldCollection constructor validation should throw error when second field is missing",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "384",
+          "name": "CronFieldCollection constructor validation should throw error when minute field is missing",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "385",
+          "name": "CronFieldCollection constructor validation should throw error when hour field is missing",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "386",
+          "name": "CronFieldCollection constructor validation should throw error when dayOfMonth field is missing",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "387",
+          "name": "CronFieldCollection constructor validation should throw error when month field is missing",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "388",
+          "name": "CronFieldCollection constructor validation should throw error when dayOfWeek field is missing",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "389",
+          "name": "CronFieldCollection constructor validation should throw error for invalid day of month definition",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "390",
+          "name": "CronFieldCollection constructor validation should throw error for a day of month that none of several months have",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "391",
+          "name": "CronFieldCollection constructor validation should not throw when one of several months has the day of month",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "392",
+          "name": "CronFieldCollection constructor validation should not throw when an out-of-range day of month is rescued by the day of week",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "405",
+          "name": "CronFieldCollection from should return same fields when no overrides provided",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "406",
+          "name": "CronFieldCollection from should use provided CronField instances",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "407",
+          "name": "CronFieldCollection from should create new fields from raw values",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "408",
+          "name": "CronFieldCollection from should handle special characters (L)",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "409",
+          "name": "CronFieldCollection from should throw when day of week is a standalone L",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "410",
+          "name": "CronFieldCollection from should handle mix of CronField instances and raw values",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "411",
+          "name": "CronFieldCollection from should handle multiple values in raw array",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "447",
+          "name": "CronField wildcard detection should detect wildcard based on input values",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "449",
+          "name": "CronField default options should treat a field built without options as having an empty raw value",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "451",
+          "name": "CronField validate should throw error when values is not an array",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "452",
+          "name": "CronField validate should throw error when values contains no values",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "453",
+          "name": "CronField validate should throw an error when input value is out of the defined range",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "454",
+          "name": "CronField validate should throw an error when duplicate value is provided as a range",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "455",
+          "name": "CronField validate should throw an error when the duplicated value is zero",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "456",
+          "name": "CronField validate should not throw an error when a non-duplicate set contains zero",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "457",
+          "name": "CronField validate should not reorder the values array provided by the caller",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "458",
+          "name": "CronField validate should not keep a reference to the values array provided by the caller",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "459",
+          "name": "CronField validate should throw an error when day of week is a standalone L",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "460",
+          "name": "CronField validate should throw an error when day of week contains a standalone L in a list",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "461",
+          "name": "CronField validate should accept a day of week L qualified by a weekday",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "462",
+          "name": "CronField validate should throw an error when a day of week L is qualified by something other than a weekday",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "463",
+          "name": "CronField validate should throw an error when a day of month L is qualified by a number",
+          "file": "tests/CronField.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "3090e82e87d88dc1",
+      "file": "src/fields/CronField.ts",
+      "functionName": "CronField.constructor",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Error: expect(received).toEqual(expected) // deep equality\n\nExpected: \"* * * * *\"\nReceived: \"* * * * 0-6\"\n    at Object.<anonymous> (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-KTP7vn/tests/CronExpression.test.ts:695:19)\n    at Promise.finally.completed (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)\n    at _callCircusTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)\n    at _runTestInContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)\n    at runTestWithContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:996:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at run (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:789:3)\n    at runAndTransformResultsToJestFormat (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)\n    at jestAdapter (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/runner.js:111:19)\n    at runTestInternal (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:247:16)\n    at runTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:315:7)",
+      "start": {
+        "line": 95,
+        "column": 94
+      },
+      "end": {
+        "line": 95,
+        "column": 96
+      },
+      "killedBy": [
+        {
+          "id": "353",
+          "name": "CronExpression stringify stringify cron expression with extended day of week range (0,7)",
+          "file": "tests/CronExpression.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "289",
+          "name": "CronExpression should create a new CronExpression instance",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "290",
+          "name": "CronExpression should return the next scheduled date",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "291",
+          "name": "CronExpression should return the previous scheduled date",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "292",
+          "name": "CronExpression should return true if there is a next scheduled date within bounds",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "293",
+          "name": "CronExpression should return false if there is no next scheduled date within bounds",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "294",
+          "name": "CronExpression should check if there is a previous scheduled date",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "295",
+          "name": "CronExpression should take a specified number of steps forward",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "296",
+          "name": "CronExpression should take a specified number of steps backward",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "297",
+          "name": "CronExpression should reset the current date to a new date",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "298",
+          "name": "CronExpression should reset to startDate when no currentDate was provided",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "299",
+          "name": "CronExpression should reset to the clamped initial currentDate",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "300",
+          "name": "CronExpression should preserve timezone after reset (issue #406)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "301",
+          "name": "CronExpression should preserve timezone after reset with explicit new date (issue #406)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "302",
+          "name": "CronExpression should return the string representation of the cron expression",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "303",
+          "name": "CronExpression should set milliseconds to 0 on next scheduled date (issue #363)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "304",
+          "name": "CronExpression should set milliseconds to 0 on previous scheduled date (issue #363)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "305",
+          "name": "CronExpression iteration jump flows jumps to next allowed second without stepping via applyDateOperation()",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "306",
+          "name": "CronExpression iteration jump flows jumps to previous allowed second without stepping via applyDateOperation()",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "307",
+          "name": "CronExpression iteration jump flows jumps to next allowed minute and resets seconds to minimum allowed",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "308",
+          "name": "CronExpression iteration jump flows when there is no later allowed minute, rolls to next hour then sets minute/second",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "309",
+          "name": "CronExpression iteration jump flows when past the last scheduled hour for the day, jumps a full day first",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "310",
+          "name": "CronExpression iteration jump flows jumps to next allowed hour without stepping via applyDateOperation()",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "311",
+          "name": "CronExpression iteration jump flows skips non-scheduled months instead of crawling day-by-day for sparse day-restricted schedules",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "312",
+          "name": "CronExpression iteration jump flows does not exhaust the loop limit when the next match is decades away",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "313",
+          "name": "CronExpression iteration jump flows skips non-scheduled months when iterating backwards for sparse day-restricted schedules",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "314",
+          "name": "CronExpression iteration exclusivity when currentDate is exactly on a schedule, returns the next occurrence",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "315",
+          "name": "CronExpression iteration exclusivity when currentDate is exactly on a schedule, returns the previous occurrence",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "316",
+          "name": "CronExpression next schedule bounds validation should use startDate as currentDate when currentDate is not provided",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "317",
+          "name": "CronExpression next schedule bounds validation should clamp currentDate to startDate when currentDate is before startDate",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "318",
+          "name": "CronExpression next schedule bounds validation should clamp currentDate to endDate when currentDate is after endDate",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "319",
+          "name": "CronExpression next schedule bounds validation should retain the current date when it is within the bounds",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "320",
+          "name": "CronExpression next schedule bounds validation should throw an error if the current date is after end date",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "321",
+          "name": "CronExpression next schedule bounds validation should throw an error if the current date is before start date",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "322",
+          "name": "CronExpression next schedule bounds validation should throw when the previous occurrence would land inside a sub-second start date",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "323",
+          "name": "CronExpression next schedule bounds validation should throw when no occurrence exists within the loop limit",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "324",
+          "name": "CronExpression returns an occurrence on the end date when the current date carries milliseconds",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "325",
+          "name": "CronExpression keeps interleaved forward and backward iteration anchored to the last result",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "326",
+          "name": "CronExpression stringify stringify cron expression all stars no seconds 0 * * * * *",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "327",
+          "name": "CronExpression stringify stringify cron expression all stars no seconds (discard seconds)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "328",
+          "name": "CronExpression stringify stringify cron expression all stars with seconds",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "329",
+          "name": "CronExpression stringify stringify cron expression all stars with seconds (discard seconds)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "330",
+          "name": "CronExpression stringify stringify cron expression",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "331",
+          "name": "CronExpression stringify stringify cron expression (discard seconds)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "332",
+          "name": "CronExpression stringify stringify cron expression with star range step",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "333",
+          "name": "CronExpression stringify stringify cron expression with multiple values and retain original value",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "334",
+          "name": "CronExpression stringify correctly stringify cron expression * * * * 0,2,4 and convert value to range step",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "335",
+          "name": "CronExpression stringify correctly stringify cron expression * * * * 0,2,4,6 convert value to */2 step",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "336",
+          "name": "CronExpression stringify correctly stringify cron expression * * * * */2",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "337",
+          "name": "CronExpression stringify stringify cron expression with star range step (discard seconds)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "338",
+          "name": "CronExpression stringify stringify cron expression with semi range step",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "339",
+          "name": "CronExpression stringify stringify cron expression with semi range step (discard seconds)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "340",
+          "name": "CronExpression stringify stringify keeps explicit range bounds for stepped ranges not starting at min",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "341",
+          "name": "CronExpression stringify stringify cron expression with L",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "342",
+          "name": "CronExpression stringify stringify cron expression with L (discard seconds)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "343",
+          "name": "CronExpression stringify stringify cron expression with weekday L",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "344",
+          "name": "CronExpression stringify stringify cron expression with multiple weekday, one of them with an L",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "345",
+          "name": "CronExpression stringify stringify cron expression with multiple weekday, two of them with an L",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "346",
+          "name": "CronExpression stringify stringify cron expression with day of week #",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "347",
+          "name": "CronExpression stringify stringify cron expression with ?",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "348",
+          "name": "CronExpression stringify stringify cron expression with wildcard day of month and single month value",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "349",
+          "name": "CronExpression stringify stringify cron expression with wildcard day of month and month range",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "350",
+          "name": "CronExpression stringify stringify cron expression with day of month range and single month value",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "351",
+          "name": "CronExpression stringify stringify from fields out of order",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "352",
+          "name": "CronExpression stringify stringify from fields out of order (discard seconds)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "353",
+          "name": "CronExpression stringify stringify cron expression with extended day of week range (0,7)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "354",
+          "name": "CronExpression stringify stringify day of week that covers the whole week without collapsing it",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "355",
+          "name": "CronExpression stringify stringify day of month that covers the whole month without collapsing it",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "356",
+          "name": "CronExpression stringify stringify day field written as a wildcard collapses it",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "357",
+          "name": "CronExpression stringify stringify question mark day of week is unchanged",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "358",
+          "name": "CronExpression stringify parsing an expression from its own rendered form keeps the schedule",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "359",
+          "name": "CronExpression stringify throw validation error - missing field (seconds)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "360",
+          "name": "CronExpression includesDate should check if the cron expression includes a given date",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "361",
+          "name": "CronExpression includesDate should accept only the first occurrence of a time repeated by a fall-back",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "362",
+          "name": "CronExpression includesDate should accept both occurrences of a repeated time when every hour is scheduled - Europe/Berlin",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "363",
+          "name": "CronExpression includesDate should accept both occurrences of a repeated time when every hour is scheduled - Australia/Lord_Howe",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "364",
+          "name": "CronExpression includesDate should accept both occurrences of a repeated time when every hour is scheduled - Antarctica/Troll",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "365",
+          "name": "CronExpression includesDate should support last weekday of month",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "366",
+          "name": "CronExpression includesDate should support nth day of week",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "367",
+          "name": "CronExpression includesDate honors day of month when combined with an nth day of week",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "368",
+          "name": "CronExpression DST handling - America/Nuuk (prev() across a change late in the evening) should find the run on 30 March for 0 12 30 * *",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "369",
+          "name": "CronExpression DST handling - America/Nuuk (prev() across a change late in the evening) should find the run on 30 March for 0 12 * * 6",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "370",
+          "name": "CronExpression DST handling - America/Nuuk (prev() across a change late in the evening) should find the run on 30 March for 0 12 29,30 * *",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "371",
+          "name": "CronExpression DST handling - America/Nuuk (prev() across a change late in the evening) should step back from the day after the change to an earlier day",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "372",
+          "name": "CronExpression DST handling - Europe/Rome (Spring Forward) should handle DST gap (02:30 does not exist)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "373",
+          "name": "CronExpression DST handling - Europe/Rome (Spring Forward) should return valid occurrence after DST gap (03:00)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "374",
+          "name": "CronExpression DST handling - Europe/Rome (Spring Forward) should return valid occurrence after DST gap (04:00)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "375",
+          "name": "CronExpression DST handling - Europe/Rome (Spring Forward) should return valid occurrence after DST gap (05:00)",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "376",
+          "name": "CronExpression DST handling - Europe/Rome (Spring Forward) should not stop iteration after DST boundary",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "377",
+          "name": "CronExpression DST handling - Europe/Rome (Spring Forward) should NOT return undefined after DST gap",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "378",
+          "name": "CronExpression DST handling - Europe/Rome (Spring Forward) iterator should remain stable across DST gap",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "379",
+          "name": "CronExpression DST handling - Europe/Rome (Spring Forward) Europe/Rome vs UTC should differ correctly",
+          "file": "tests/CronExpression.test.ts"
+        },
+        {
+          "id": "380",
+          "name": "CronFieldCollection getters should access fields and assert correct types",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "381",
+          "name": "CronFieldCollection serialize should serialize collection",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "382",
+          "name": "CronFieldCollection serialize should serialize fields to an object",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "383",
+          "name": "CronFieldCollection constructor validation should throw error when second field is missing",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "384",
+          "name": "CronFieldCollection constructor validation should throw error when minute field is missing",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "385",
+          "name": "CronFieldCollection constructor validation should throw error when hour field is missing",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "386",
+          "name": "CronFieldCollection constructor validation should throw error when dayOfMonth field is missing",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "387",
+          "name": "CronFieldCollection constructor validation should throw error when month field is missing",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "388",
+          "name": "CronFieldCollection constructor validation should throw error when dayOfWeek field is missing",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "389",
+          "name": "CronFieldCollection constructor validation should throw error for invalid day of month definition",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "390",
+          "name": "CronFieldCollection constructor validation should throw error for a day of month that none of several months have",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "391",
+          "name": "CronFieldCollection constructor validation should not throw when one of several months has the day of month",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "392",
+          "name": "CronFieldCollection constructor validation should not throw when an out-of-range day of month is rescued by the day of week",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "405",
+          "name": "CronFieldCollection from should return same fields when no overrides provided",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "406",
+          "name": "CronFieldCollection from should use provided CronField instances",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "407",
+          "name": "CronFieldCollection from should create new fields from raw values",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "408",
+          "name": "CronFieldCollection from should handle special characters (L)",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "409",
+          "name": "CronFieldCollection from should throw when day of week is a standalone L",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "410",
+          "name": "CronFieldCollection from should handle mix of CronField instances and raw values",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "411",
+          "name": "CronFieldCollection from should handle multiple values in raw array",
+          "file": "tests/CronFieldCollection.test.ts"
+        },
+        {
+          "id": "447",
+          "name": "CronField wildcard detection should detect wildcard based on input values",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "449",
+          "name": "CronField default options should treat a field built without options as having an empty raw value",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "451",
+          "name": "CronField validate should throw error when values is not an array",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "452",
+          "name": "CronField validate should throw error when values contains no values",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "453",
+          "name": "CronField validate should throw an error when input value is out of the defined range",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "454",
+          "name": "CronField validate should throw an error when duplicate value is provided as a range",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "455",
+          "name": "CronField validate should throw an error when the duplicated value is zero",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "456",
+          "name": "CronField validate should not throw an error when a non-duplicate set contains zero",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "457",
+          "name": "CronField validate should not reorder the values array provided by the caller",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "458",
+          "name": "CronField validate should not keep a reference to the values array provided by the caller",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "459",
+          "name": "CronField validate should throw an error when day of week is a standalone L",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "460",
+          "name": "CronField validate should throw an error when day of week contains a standalone L in a list",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "461",
+          "name": "CronField validate should accept a day of week L qualified by a weekday",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "462",
+          "name": "CronField validate should throw an error when a day of week L is qualified by something other than a weekday",
+          "file": "tests/CronField.test.ts"
+        },
+        {
+          "id": "463",
+          "name": "CronField validate should throw an error when a day of month L is qualified by a number",
+          "file": "tests/CronField.test.ts"
+        }
+      ]
+    }
+  ]
+}

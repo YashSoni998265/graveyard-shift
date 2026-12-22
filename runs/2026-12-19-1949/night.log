@@ -1,0 +1,358 @@
+19:49  night       night started (real night: one pull request per proven file, never merged; github.com/YashSoni998265/actual; only src/shared/months.ts); thread night-2026-12-19-real-7ec11a3c; a short test run (--only), not a night: it ends when its files are done, with no survey and no 6-hour wait; runs from graveyard-shift d0b4de2
+19:49  night       traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env
+19:49  night       preflight: ok — SONARQUBE_TOKEN in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+19:49  night       preflight: ok — ANTHROPIC_API_KEY in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+19:49  night       preflight: ok — gh auth status for YashSoni998265/actual (signed in (gh's own login))
+19:50  night       work folder /Users/yashsoni/.graveyard/work/actual: a fresh clone of github.com/YashSoni998265/actual master, base 0558bb8
+19:51  night       preflight: ok — install github.com/YashSoni998265/actual (corepack yarn install) (corepack yarn install done; Stryker installed)
+19:51  night       preflight: ok — tirion mcp test sonarqube (the sonarqube server answered)
+19:51  night       preflight: ok — tirion permissions check mcp --target mcp__sonarqube__show_rule (Allow)
+19:51  scout       github.com/YashSoni998265/actual: --only src/shared/months.ts: kept its 12 issues, left out 44 other files
+19:51  scout       github.com/YashSoni998265/actual: 401 open issues in SonarQube (YashSoni998265_actual), measures for 2671 files (SonarQube has no coverage for this project, so files rank by complexity alone), 0 open pull requests by people; 1 file kept (max_prs_per_night 30), 291 issues left out
+19:51  scout       budget: charged $0.000159 for one scout-claude-haiku-5-5 call (1144 input, 90 output tokens)
+19:51  scout       github.com/YashSoni998265/actual: claude-haiku-5-5 wrote 1 of 1 reason lines
+19:51  scout       plan: 1 file from 1 repo, 291 issues left out (plan.md)
+19:51  scout       #1 packages/loot-core/src/shared/months.ts (YashSoni998265/actual): 12 issues, coverage unknown, cognitive complexity 34, risk 34 — All 12 issues are the same low-risk rule, preferring Number.parseInt over parseInt, but the file's cognitive complexity of 34 makes it a hard place to review, and test coverage is unknown.
+19:51  scout       left out AaKAK-KZa4-zqrQvUECT in packages/desktop-client/e2e/page-models/reports-page.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-UAa4-zqrQvUEEa in packages/desktop-electron/server-certificates.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-Pxa4-zqrQvUEC9 in packages/loot-core/src/server/migrate/cli.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-Fia4-zqrQvUEBV in packages/desktop-client/src/components/select/RecurringSchedulePicker.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_wa4-zqrQvUEAg in packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_wa4-zqrQvUEAh in packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_wa4-zqrQvUEAi in packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_wa4-zqrQvUEAj in packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_wa4-zqrQvUEAk in packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_wa4-zqrQvUEAl in packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-dEa4-zqrQvUEGH in .github/workflows/publish-stores.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-dEa4-zqrQvUEGD in .github/workflows/publish-stores.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-dEa4-zqrQvUEGE in .github/workflows/publish-stores.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-dEa4-zqrQvUEGF in .github/workflows/publish-stores.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-dEa4-zqrQvUEGG in .github/workflows/publish-stores.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK98da4-zqrQvUEAJ in packages/desktop-client/src/components/mobile/transactions/CalculatorAmountInput.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK98da4-zqrQvUEAK in packages/desktop-client/src/components/mobile/transactions/CalculatorAmountInput.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK98da4-zqrQvUEAL in packages/desktop-client/src/components/mobile/transactions/CalculatorAmountInput.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Yfa4-zqrQvUEEy in packages/sync-server/src/app-enablebanking/banks/ing_it.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Yfa4-zqrQvUEEz in packages/sync-server/src/app-enablebanking/banks/ing_it.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Yfa4-zqrQvUEE0 in packages/sync-server/src/app-enablebanking/banks/ing_it.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Yfa4-zqrQvUEE1 in packages/sync-server/src/app-enablebanking/banks/ing_it.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-ZSa4-zqrQvUEE7 in packages/sync-server/src/app-cors-proxy.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-b2a4-zqrQvUEFs in packages/ci-actions/src/pr-description/check.mjs: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-b2a4-zqrQvUEFt in packages/ci-actions/src/pr-description/check.mjs: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-b2a4-zqrQvUEFu in packages/ci-actions/src/pr-description/check.mjs: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-bCa4-zqrQvUEFa in packages/eslint-plugin-actual/lib/rules/__tests__/no-color-literals.test.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-bBa4-zqrQvUEFZ in packages/eslint-plugin-actual/lib/rules/__tests__/no-raw-color-variables.test.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-a5a4-zqrQvUEFP in packages/eslint-plugin-actual/lib/rules/__tests__/theme-token-roles.test.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-bEa4-zqrQvUEFb in packages/eslint-plugin-actual/lib/rules/theme-token-roles.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-bEa4-zqrQvUEFc in packages/eslint-plugin-actual/lib/rules/theme-token-roles.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9-da4-zqrQvUEAS in packages/desktop-client/src/components/modals/EnableBankingInitialiseModal.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KHa4-zqrQvUEB9 in packages/desktop-client/src/queries/liveQuery.test.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-MFa4-zqrQvUECa in packages/component-library/src/themes/source/resolve.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-CEa4-zqrQvUEBA in packages/desktop-client/src/components/reports/spreadsheets/sankey-spreadsheet.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-CEa4-zqrQvUEBB in packages/desktop-client/src/components/reports/spreadsheets/sankey-spreadsheet.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-CEa4-zqrQvUEBC in packages/desktop-client/src/components/reports/spreadsheets/sankey-spreadsheet.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-VDa4-zqrQvUEEi in packages/sync-server/src/app-gocardless/banks/alior_albpplpw.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK99Sa4-zqrQvUEAN in packages/desktop-client/src/components/mobile/tags/utils.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Kaa4-zqrQvUECU in packages/desktop-client/e2e/page-models/storage-inspector.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Kaa4-zqrQvUECV in packages/desktop-client/e2e/page-models/storage-inspector.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-ZQa4-zqrQvUEE5 in packages/sync-server/src/app-api-keys.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-JTa4-zqrQvUEB3 in packages/desktop-client/src/notes/linkParser.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Bia4-zqrQvUEA1 in packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Bia4-zqrQvUEA2 in packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Bia4-zqrQvUEA3 in packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Bia4-zqrQvUEA4 in packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Bia4-zqrQvUEA5 in packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Bia4-zqrQvUEA6 in packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Bia4-zqrQvUEA7 in packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Bia4-zqrQvUEA8 in packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Bia4-zqrQvUEA- in packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Bia4-zqrQvUEA9 in packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Bia4-zqrQvUEA_ in packages/desktop-client/src/components/reports/graphs/donutColors.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-I3a4-zqrQvUEBt in packages/desktop-client/src/hooks/useResizeObserver.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-I3a4-zqrQvUEBu in packages/desktop-client/src/hooks/useResizeObserver.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-I3a4-zqrQvUEBv in packages/desktop-client/src/hooks/useResizeObserver.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-I3a4-zqrQvUEBw in packages/desktop-client/src/hooks/useResizeObserver.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-I3a4-zqrQvUEBx in packages/desktop-client/src/hooks/useResizeObserver.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-I3a4-zqrQvUEBy in packages/desktop-client/src/hooks/useResizeObserver.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-I3a4-zqrQvUEB0 in packages/desktop-client/src/hooks/useResizeObserver.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-I3a4-zqrQvUEBz in packages/desktop-client/src/hooks/useResizeObserver.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Tqa4-zqrQvUEEU in packages/loot-core/migrations/1792441821604_dashboard_page_sort_order.sql: outside allowed_paths
+19:51  scout       left out AaKAK-Eva4-zqrQvUEBR in packages/desktop-client/src/components/accounts/Account.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Dga4-zqrQvUEBN in packages/desktop-client/src/components/util/AmountInput.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Cea4-zqrQvUEBG in packages/desktop-client/src/components/reports/spreadsheets/spending-spreadsheet.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_Na4-zqrQvUEAf in packages/desktop-client/src/components/reports/reports/monte-carlo/MonteCarloInvestmentPhaseRow.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Kna4-zqrQvUECY in packages/desktop-client/vite.config.mts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Wqa4-zqrQvUEEq in packages/sync-server/src/app-gocardless/util/handle-error.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-Y7a4-zqrQvUEE3 in packages/sync-server/src/util/ssrf.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK99fa4-zqrQvUEAO in packages/desktop-client/src/components/banksync/AutomaticSyncSettings.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-I0a4-zqrQvUEBr in packages/desktop-client/src/hooks/useAutomaticBankSync.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-I0a4-zqrQvUEBs in packages/desktop-client/src/hooks/useAutomaticBankSync.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KAa4-zqrQvUEB6 in packages/desktop-client/src/news/changelog.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-aCa4-zqrQvUEFF in packages/sync-server/src/migrations.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-T6a4-zqrQvUEEX in packages/desktop-electron/index.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-b0a4-zqrQvUEFn in packages/ci-actions/src/news-feed/parse.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-b0a4-zqrQvUEFo in packages/ci-actions/src/news-feed/parse.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-b0a4-zqrQvUEFp in packages/ci-actions/src/news-feed/parse.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-b0a4-zqrQvUEFq in packages/ci-actions/src/news-feed/parse.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-b0a4-zqrQvUEFr in packages/ci-actions/src/news-feed/parse.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-J_a4-zqrQvUEB4 in packages/desktop-client/src/news/admonitions.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-J_a4-zqrQvUEB5 in packages/desktop-client/src/news/admonitions.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_0a4-zqrQvUEAo in packages/desktop-client/src/components/reports/reports/monte-carlo/MonteCarloPotConfiguration.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Gia4-zqrQvUEBZ in packages/desktop-client/src/components/formula/FormulaEditor.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_1a4-zqrQvUEAp in packages/desktop-client/src/components/reports/reports/monte-carlo/MonteCarloNumberInput.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_wa4-zqrQvUEAm in packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_wa4-zqrQvUEAn in packages/desktop-client/src/components/reports/reports/monte-carlo/monteCarloSimulation.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-IYa4-zqrQvUEBm in packages/desktop-client/src/hooks/useAccountBalances.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Gga4-zqrQvUEBY in packages/desktop-client/src/components/select/getFirstDayOfWeek.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-dRa4-zqrQvUEGT in Dockerfile: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-XHa4-zqrQvUEEu in packages/sync-server/src/app-simplefin/app-simplefin.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-bva4-zqrQvUEFl in packages/mobile-client/android/build.gradle: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-KSa4-zqrQvUECN in packages/desktop-client/src/browser-preload.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Axa4-zqrQvUEAw in packages/desktop-client/src/components/reports/reports/balanceForecastChartData.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-b4a4-zqrQvUEFv in packages/ci-actions/bin/check-migrations.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK986a4-zqrQvUEAM in packages/desktop-client/src/components/mobile/accounts/AccountTransactions.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9-ia4-zqrQvUEAV in packages/desktop-client/src/components/modals/AccountReconcileModal.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Gia4-zqrQvUEBa in packages/desktop-client/src/components/formula/FormulaEditor.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-G-a4-zqrQvUEBb in packages/desktop-client/src/components/formula/codeMirror-excelLanguage.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-bua4-zqrQvUEFj in packages/mobile-client/android/app/src/main/AndroidManifest.xml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-bua4-zqrQvUEFk in packages/mobile-client/android/app/src/main/AndroidManifest.xml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-bxa4-zqrQvUEFm in packages/mobile-client/capacitor.config.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-cDa4-zqrQvUEF2 in packages/api/e2e/harness.html: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9-ha4-zqrQvUEAU in packages/desktop-client/src/components/modals/BudgetAutomationsModal/AutomationEditorPane.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-b-a4-zqrQvUEF0 in packages/docs/src/remark/enforce-doc-links.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Y8a4-zqrQvUEE4 in packages/sync-server/src/util/mutex.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9-ha4-zqrQvUEAT in packages/desktop-client/src/components/modals/BudgetAutomationsModal/AutomationEditorPane.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Zaa4-zqrQvUEFA in packages/sync-server/src/app-akahu/app-akahu.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-dPa4-zqrQvUEGS in bin/release-note-generator.mts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-dPa4-zqrQvUEGQ in bin/release-note-generator.mts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-c5a4-zqrQvUEF7 in .github/workflows/size-compare.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-c-a4-zqrQvUEGB in .github/workflows/vrt-update-apply.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-VYa4-zqrQvUEEj in packages/sync-server/src/app-gocardless/banks/easybank_bawaatww.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-VYa4-zqrQvUEEk in packages/sync-server/src/app-gocardless/banks/easybank_bawaatww.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-UCa4-zqrQvUEEb in packages/sync-server/src/app-gocardless/banks/ing_ingddeff.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-UCa4-zqrQvUEEc in packages/sync-server/src/app-gocardless/banks/ing_ingddeff.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-CEa4-zqrQvUEBD in packages/desktop-client/src/components/reports/spreadsheets/sankey-spreadsheet.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK993a4-zqrQvUEAQ in packages/desktop-client/src/components/budget/goals/editor/BySaveAutomation.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Y4a4-zqrQvUEE2 in packages/sync-server/src/app-enablebanking/app-enablebanking.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-YMa4-zqrQvUEEx in packages/sync-server/src/app-enablebanking/services/enablebanking-service.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-GMa4-zqrQvUEBW in packages/desktop-client/src/components/select/DateSelect.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-a7a4-zqrQvUEFR in packages/eslint-plugin-actual/lib/rules/__tests__/enforce-boundaries.test.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-T6a4-zqrQvUEEY in packages/desktop-electron/index.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-bBa4-zqrQvUEFY in packages/eslint-plugin-actual/lib/rules/__tests__/no-anchor-tag.test.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-a6a4-zqrQvUEFQ in packages/eslint-plugin-actual/lib/rules/__tests__/no-extraneous-dependencies.test.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-a_a4-zqrQvUEFW in packages/eslint-plugin-actual/lib/rules/__tests__/no-react-default-import.test.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-a-a4-zqrQvUEFV in packages/eslint-plugin-actual/lib/rules/__tests__/object-shorthand-properties.test.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-bAa4-zqrQvUEFX in packages/eslint-plugin-actual/lib/rules/__tests__/prefer-const.test.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-a9a4-zqrQvUEFT in packages/eslint-plugin-actual/lib/rules/__tests__/prefer-if-statement.test.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-a8a4-zqrQvUEFS in packages/eslint-plugin-actual/lib/rules/__tests__/prefer-logger-over-console.test.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-a9a4-zqrQvUEFU in packages/eslint-plugin-actual/lib/rules/__tests__/typography.test.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KSa4-zqrQvUECO in packages/desktop-client/src/browser-preload.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-C3a4-zqrQvUEBH in packages/desktop-client/src/components/reports/spreadsheets/custom-spreadsheet.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-b8a4-zqrQvUEFz in packages/ci-actions/bin/release-notes-check.mjs: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-FWa4-zqrQvUEBS in packages/desktop-client/src/components/transactions/TransactionsTable.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Qda4-zqrQvUEDN in packages/loot-core/src/server/update.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-a1a4-zqrQvUEFO in packages/cli/src/utils.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-b5a4-zqrQvUEFw in packages/ci-actions/bin/get-next-package-version.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-b5a4-zqrQvUEFx in packages/ci-actions/bin/get-next-package-version.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK9-ja4-zqrQvUEAW in packages/desktop-client/src/components/modals/ImportTransactionsModal/SelectField.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-cFa4-zqrQvUEF3 in packages/api/index.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-HPa4-zqrQvUEBf in packages/desktop-client/src/components/alerts.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-T6a4-zqrQvUEEZ in packages/desktop-electron/index.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-Pxa4-zqrQvUEC- in packages/loot-core/src/server/migrate/cli.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-dNa4-zqrQvUEGN in .github/scripts/count-points.mjs: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-dNa4-zqrQvUEGO in .github/scripts/count-points.mjs: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_-a4-zqrQvUEAt in packages/desktop-client/src/components/reports/reports/Crossover.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_-a4-zqrQvUEAu in packages/desktop-client/src/components/reports/reports/Crossover.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_-a4-zqrQvUEAv in packages/desktop-client/src/components/reports/reports/Crossover.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-b6a4-zqrQvUEFy in packages/ci-actions/bin/update-bundle-stats-comment.mjs: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-KOa4-zqrQvUECJ in packages/desktop-client/src/style/customThemes.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KOa4-zqrQvUECK in packages/desktop-client/src/style/customThemes.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KOa4-zqrQvUECL in packages/desktop-client/src/style/customThemes.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KOa4-zqrQvUECM in packages/desktop-client/src/style/customThemes.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-IFa4-zqrQvUEBj in packages/desktop-client/src/hooks/useTagCSS.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-IFa4-zqrQvUEBk in packages/desktop-client/src/hooks/useTagCSS.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-IFa4-zqrQvUEBl in packages/desktop-client/src/hooks/useTagCSS.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_-a4-zqrQvUEAr in packages/desktop-client/src/components/reports/reports/Crossover.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-dAa4-zqrQvUEGC in .github/workflows/vrt-update-generate.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-JTa4-zqrQvUEB1 in packages/desktop-client/src/notes/linkParser.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-JTa4-zqrQvUEB2 in packages/desktop-client/src/notes/linkParser.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-c9a4-zqrQvUEF_ in .github/workflows/publish-nightly-electron.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-c9a4-zqrQvUEGA in .github/workflows/publish-nightly-electron.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK96_a4-zqrQvUEAH in packages/desktop-client/src/components/mobile/transactions/TransactionEdit.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK96_a4-zqrQvUEAI in packages/desktop-client/src/components/mobile/transactions/TransactionEdit.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_-a4-zqrQvUEAq in packages/desktop-client/src/components/reports/reports/Crossover.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_-a4-zqrQvUEAs in packages/desktop-client/src/components/reports/reports/Crossover.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Cca4-zqrQvUEBE in packages/desktop-client/src/components/reports/spreadsheets/crossover-spreadsheet.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Cca4-zqrQvUEBF in packages/desktop-client/src/components/reports/spreadsheets/crossover-spreadsheet.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9-sa4-zqrQvUEAZ in packages/desktop-client/src/components/modals/ImportTransactionsModal/ImportTransactionsModal.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9-sa4-zqrQvUEAa in packages/desktop-client/src/components/modals/ImportTransactionsModal/ImportTransactionsModal.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9-sa4-zqrQvUEAb in packages/desktop-client/src/components/modals/ImportTransactionsModal/ImportTransactionsModal.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9-sa4-zqrQvUEAc in packages/desktop-client/src/components/modals/ImportTransactionsModal/ImportTransactionsModal.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-WAa4-zqrQvUEEn in packages/sync-server/src/app-gocardless/banks/cetelem_cetmptp1xxx.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Mua4-zqrQvUECe in packages/loot-core/src/server/rules/action.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-ZSa4-zqrQvUEE6 in packages/sync-server/src/app-cors-proxy.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-ZSa4-zqrQvUEE8 in packages/sync-server/src/app-cors-proxy.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-Uaa4-zqrQvUEEf in packages/sync-server/src/app-gocardless/banks/bper_retail_bpmoit22.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Uaa4-zqrQvUEEg in packages/sync-server/src/app-gocardless/banks/bper_retail_bpmoit22.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Ela4-zqrQvUEBQ in packages/desktop-client/src/components/accounts/Header.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-ENa4-zqrQvUEBP in packages/desktop-client/src/components/accounts/Reconcile.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK99za4-zqrQvUEAP in packages/desktop-client/src/components/banksync/AccountRow.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-dNa4-zqrQvUEGP in .github/scripts/count-points.mjs: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Iaa4-zqrQvUEBn in packages/desktop-client/src/hooks/useFormat.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Iaa4-zqrQvUEBo in packages/desktop-client/src/hooks/useFormat.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Iaa4-zqrQvUEBp in packages/desktop-client/src/hooks/useFormat.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Iaa4-zqrQvUEBq in packages/desktop-client/src/hooks/useFormat.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Fda4-zqrQvUEBT in packages/desktop-client/src/components/common/Modal.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-EFa4-zqrQvUEBO in packages/desktop-client/src/components/schedules/CustomUpcomingLength.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KHa4-zqrQvUEB8 in packages/desktop-client/src/queries/liveQuery.test.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KHa4-zqrQvUEB- in packages/desktop-client/src/queries/liveQuery.test.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KHa4-zqrQvUEB_ in packages/desktop-client/src/queries/liveQuery.test.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KHa4-zqrQvUECA in packages/desktop-client/src/queries/liveQuery.test.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KHa4-zqrQvUECB in packages/desktop-client/src/queries/liveQuery.test.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KKa4-zqrQvUECC in packages/desktop-client/src/queries/pagedQuery.test.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KKa4-zqrQvUECD in packages/desktop-client/src/queries/pagedQuery.test.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KKa4-zqrQvUECE in packages/desktop-client/src/queries/pagedQuery.test.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KKa4-zqrQvUECF in packages/desktop-client/src/queries/pagedQuery.test.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KKa4-zqrQvUECG in packages/desktop-client/src/queries/pagedQuery.test.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KKa4-zqrQvUECH in packages/desktop-client/src/queries/pagedQuery.test.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KKa4-zqrQvUECI in packages/desktop-client/src/queries/pagedQuery.test.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-HJa4-zqrQvUEBd in packages/desktop-client/src/components/manager/ConfigServer.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Xva4-zqrQvUEEw in packages/sync-server/src/app.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-aya4-zqrQvUEFN in packages/sync-server/bin/actual-server.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-dPa4-zqrQvUEGR in bin/release-note-generator.mts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-awa4-zqrQvUEFL in packages/sync-server/docker/ubuntu.Dockerfile: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-awa4-zqrQvUEFM in packages/sync-server/docker/ubuntu.Dockerfile: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-dla4-zqrQvUEGW in sync-server.Dockerfile: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-dla4-zqrQvUEGX in sync-server.Dockerfile: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-Zva4-zqrQvUEFB in packages/sync-server/src/app-pluggyai/app-pluggyai.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-Zva4-zqrQvUEFC in packages/sync-server/src/app-pluggyai/app-pluggyai.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KXa4-zqrQvUECP in packages/desktop-client/e2e/page-models/budget-page.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KXa4-zqrQvUECQ in packages/desktop-client/e2e/page-models/budget-page.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KXa4-zqrQvUECR in packages/desktop-client/e2e/page-models/budget-page.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-KXa4-zqrQvUECS in packages/desktop-client/e2e/page-models/budget-page.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Kea4-zqrQvUECW in packages/desktop-client/e2e/page-models/mobile-account-page.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Kfa4-zqrQvUECX in packages/desktop-client/e2e/page-models/mobile-navigation.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-ZXa4-zqrQvUEE- in packages/sync-server/src/app-account.js: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-ZXa4-zqrQvUEE_ in packages/sync-server/src/app-account.js: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-ZWa4-zqrQvUEE9 in packages/sync-server/src/app-admin.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-aAa4-zqrQvUEFE in packages/sync-server/src/app-openid.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-WUa4-zqrQvUEEo in packages/sync-server/src/app-gocardless/banks/abnamro_abnanl2a.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-cJa4-zqrQvUEF4 in packages/api/methods.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Txa4-zqrQvUEEW in packages/loot-core/migrations/1736640000000_custom_report_sorting.sql: outside allowed_paths
+19:51  scout       left out AaKAK-dKa4-zqrQvUEGL in .github/actions/setup/action.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-dKa4-zqrQvUEGM in .github/actions/setup/action.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-c6a4-zqrQvUEF8 in .github/workflows/i18n-string-extract-master.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-c6a4-zqrQvUEF9 in .github/workflows/i18n-string-extract-master.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-VZa4-zqrQvUEEl in packages/sync-server/src/app-gocardless/banks/hype_hyeeit22.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-BKa4-zqrQvUEAx in packages/desktop-client/src/components/reports/graphs/CalendarGraph.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-BKa4-zqrQvUEAy in packages/desktop-client/src/components/reports/graphs/CalendarGraph.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-BKa4-zqrQvUEAz in packages/desktop-client/src/components/reports/graphs/CalendarGraph.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-BKa4-zqrQvUEA0 in packages/desktop-client/src/components/reports/graphs/CalendarGraph.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-C6a4-zqrQvUEBI in packages/desktop-client/src/components/reports/spreadsheets/calendar-spreadsheet.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-C6a4-zqrQvUEBJ in packages/desktop-client/src/components/reports/spreadsheets/calendar-spreadsheet.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-C6a4-zqrQvUEBK in packages/desktop-client/src/components/reports/spreadsheets/calendar-spreadsheet.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-C6a4-zqrQvUEBL in packages/desktop-client/src/components/reports/spreadsheets/calendar-spreadsheet.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9-la4-zqrQvUEAX in packages/desktop-client/src/components/modals/ImportTransactionsModal/utils.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9-la4-zqrQvUEAY in packages/desktop-client/src/components/modals/ImportTransactionsModal/utils.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-HNa4-zqrQvUEBe in packages/desktop-client/src/components/FinancesApp.tsx: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK9-Ca4-zqrQvUEAR in packages/desktop-client/src/components/budget/BalanceWithCarryover.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-XHa4-zqrQvUEEt in packages/sync-server/src/app-simplefin/app-simplefin.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-WVa4-zqrQvUEEp in packages/sync-server/src/app-gocardless/banks/fortuneo_ftnofrp1xxx.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-c7a4-zqrQvUEF- in .github/workflows/netlify-release.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-aZa4-zqrQvUEFH in packages/sync-server/src/load-config.js: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-aZa4-zqrQvUEFI in packages/sync-server/src/load-config.js: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-aZa4-zqrQvUEFJ in packages/sync-server/src/load-config.js: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-aZa4-zqrQvUEFK in packages/sync-server/src/load-config.js: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-cga4-zqrQvUEF5 in .github/workflows/electron-pr.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-cga4-zqrQvUEF6 in .github/workflows/electron-pr.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-dFa4-zqrQvUEGI in .github/workflows/release-builds.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-dFa4-zqrQvUEGJ in .github/workflows/release-builds.yml: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-KEa4-zqrQvUEB7 in packages/desktop-client/src/browser-server.js: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-Vua4-zqrQvUEEm in packages/sync-server/src/app-gocardless/banks/seb_kort_bank_ab.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-C9a4-zqrQvUEBM in packages/desktop-client/src/components/reports/CategorySelector.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-MMa4-zqrQvUECb in packages/component-library/src/Toggle.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-XHa4-zqrQvUEEs in packages/sync-server/src/app-simplefin/app-simplefin.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-HFa4-zqrQvUEBc in packages/desktop-client/src/components/manager/subscribe/Error.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-UCa4-zqrQvUEEd in packages/sync-server/src/app-gocardless/banks/ing_ingddeff.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-UCa4-zqrQvUEEe in packages/sync-server/src/app-gocardless/banks/ing_ingddeff.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Tpa4-zqrQvUEEP in packages/loot-core/migrations/1632571489012_remove_cache.js: outside allowed_paths
+19:51  scout       left out AaKAK-Hna4-zqrQvUEBg in packages/desktop-client/src/components/Notifications.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Hna4-zqrQvUEBh in packages/desktop-client/src/components/Notifications.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_Ba4-zqrQvUEAd in packages/desktop-client/src/components/modals/CreateLocalAccountModal.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK9_Ba4-zqrQvUEAe in packages/desktop-client/src/components/modals/CreateLocalAccountModal.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-bIa4-zqrQvUEFe in packages/crdt/src/crdt/timestamp.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-GMa4-zqrQvUEBX in packages/desktop-client/src/components/select/DateSelect.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Uua4-zqrQvUEEh in packages/sync-server/src/app-gocardless/banks/bnp_be_gebabebb.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-bqa4-zqrQvUEFi in packages/crdt/src/crdt/merkle.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-bIa4-zqrQvUEFf in packages/crdt/src/crdt/timestamp.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-bIa4-zqrQvUEFg in packages/crdt/src/crdt/timestamp.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-dRa4-zqrQvUEGU in Dockerfile: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-dIa4-zqrQvUEGK in .github/actions/handle-feature-requests.js: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Zwa4-zqrQvUEFD in packages/sync-server/src/app-secrets.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-Fia4-zqrQvUEBU in packages/desktop-client/src/components/select/RecurringSchedulePicker.tsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-dla4-zqrQvUEGV in sync-server.Dockerfile: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-Hta4-zqrQvUEBi in packages/desktop-client/src/util/versions.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-b_a4-zqrQvUEF1 in packages/docs/src/components/Image.jsx: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Wta4-zqrQvUEEr in packages/sync-server/src/app-gocardless/app-gocardless.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-Xva4-zqrQvUEEv in packages/sync-server/src/app.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-bIa4-zqrQvUEFd in packages/crdt/src/crdt/timestamp.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-bqa4-zqrQvUEFh in packages/crdt/src/crdt/merkle.ts: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-K4a4-zqrQvUECZ in packages/desktop-client/index.html: outside package_path (packages/loot-core)
+19:51  scout       left out AaKAK-Tra4-zqrQvUEEV in packages/loot-core/migrations/1608652596043_parent_field.sql: outside allowed_paths
+19:51  scout       left out AaKAK-Tpa4-zqrQvUEEQ in packages/loot-core/migrations/1632571489012_remove_cache.js: outside allowed_paths
+19:51  scout       left out AaKAK-Tpa4-zqrQvUEER in packages/loot-core/migrations/1632571489012_remove_cache.js: outside allowed_paths
+19:51  scout       left out AaKAK-Tpa4-zqrQvUEES in packages/loot-core/migrations/1632571489012_remove_cache.js: outside allowed_paths
+19:51  scout       left out AaKAK-Tpa4-zqrQvUEET in packages/loot-core/migrations/1632571489012_remove_cache.js: outside allowed_paths
+19:51  scout       left out AaKAK-Q3a4-zqrQvUEDf in packages/loot-core/src/platform/server/connection/index.ts: has a SECURITY impact: a person handles it
+19:51  scout       left out AaKAK-aXa4-zqrQvUEFG in packages/sync-server/src/app-sync.ts: has a SECURITY impact: a person handles it
+19:51  night       src/shared/months.ts: started (12 issues)
+19:55  breaker     mutants-1: src/shared/months.ts lines 71, 73, 75, 117, 150, 270-271, 389, 437: 6 mutants, 4 caught, 2 not caught, 0 invalid
+20:00  breaker     mutants-1-widened: src/shared/months.ts lines 13-82, 113-122, 144-156, 433-442: 41 mutants, 19 caught, 22 not caught, 0 invalid
+20:00  night       the tests miss 24 of 45 planted bugs (mutants) on line 13-82, 113-122, 144-156, 270-271, 389, 433-442 of src/shared/months.ts, so Writer A writes tests that catch them first: src/shared/months.ts:389:10 getMonthIndex ArithmeticOperator: parseInt(month.slice(5, 7)) - 1 → parseInt(month.slice(5, 7)) + 1; src/shared/months.ts:389:19 getMonthIndex MethodExpression: month.slice(5, 7) → month; src/shared/months.ts:72:16 _parse ConditionalExpression: month != null → true; src/shared/months.ts:72:31 _parse BlockStatement: { return new Date(parseInt(year), parseInt(month) - 1, 1, 12); } → {}; src/shared/months.ts:74:12 _parse BlockStatement: { return new Date(parseInt(year), 0, 1, 12); } → {}; src/shared/months.ts:78:34 _parse BlockStatement: { return new Date(value); } → {}; src/shared/months.ts:116:11 weekFromDate BlockStatement: { const converted = parseInt(firstDayOfWeekIdx || '0') as Day; return d.format( _parse(d.startOfWeek(_parse(date), { weekStartsOn: converted })), 'yyyy-MM-dd', ); } → {}; src/shared/months.ts:119:40 weekFromDate ObjectLiteral: { weekStartsOn: converted } → {}; src/shared/months.ts:120:5 weekFromDate StringLiteral: 'yyyy-MM-dd' → ""; src/shared/months.ts:146:11 currentWeek BlockStatement: { if (global.IS_TESTING || Platform.isPlaywright) { return global.currentWeek || '2017-01-01'; } else { const converted = parseInt(firstDayOfWeekIdx || '0') as Day; return d.format( _parse(d.startOfWeek(new Date(), { weekStartsOn: converted })), 'yyyy-MM-dd', ); } } → {}; src/shared/months.ts:147:7 currentWeek ConditionalExpression: global.IS_TESTING || Platform.isPlaywright → true; src/shared/months.ts:147:7 currentWeek ConditionalExpression: global.IS_TESTING || Platform.isPlaywright → false; src/shared/months.ts:147:7 currentWeek LogicalOperator: global.IS_TESTING || Platform.isPlaywright → global.IS_TESTING && Platform.isPlaywright; src/shared/months.ts:147:51 currentWeek BlockStatement: { return global.currentWeek || '2017-01-01'; } → {}; src/shared/months.ts:148:12 currentWeek ConditionalExpression: global.currentWeek || '2017-01-01' → true; src/shared/months.ts:148:12 currentWeek ConditionalExpression: global.currentWeek || '2017-01-01' → false; src/shared/months.ts:148:12 currentWeek LogicalOperator: global.currentWeek || '2017-01-01' → global.currentWeek && '2017-01-01'; src/shared/months.ts:148:34 currentWeek StringLiteral: '2017-01-01' → ""; src/shared/months.ts:149:10 currentWeek BlockStatement: { const converted = parseInt(firstDayOfWeekIdx || '0') as Day; return d.format( _parse(d.startOfWeek(new Date(), { weekStartsOn: converted })), 'yyyy-MM-dd', ); } → {}; src/shared/months.ts:152:40 currentWeek ObjectLiteral: { weekStartsOn: converted } → {}; src/shared/months.ts:153:7 currentWeek StringLiteral: 'yyyy-MM-dd' → ""; src/shared/months.ts:436:11 getWeekEnd BlockStatement: { const converted = parseInt(firstDayOfWeekIdx || '0') as Day; return d.format( _parse(d.endOfWeek(_parse(date), { weekStartsOn: converted })), 'yyyy-MM-dd', ); } → {}; src/shared/months.ts:439:38 getWeekEnd ObjectLiteral: { weekStartsOn: converted } → {}; src/shared/months.ts:440:5 getWeekEnd StringLiteral: 'yyyy-MM-dd' → ""
+20:00  writer      task A run a-1: Tirion on src/shared/months.ts (claude-sonnet-5-5, new session)
+20:03  writer      task A run a-1: Tirion finished (exit 0), session sess_bb233e3e4d9a3d92, cost $0.1677, saved $0.2370, 0 SonarQube calls
+20:03  prover      budget: charged $0.003028 for one prover-claude-sonnet-5-5 call (1249 input, 53 output tokens)
+20:08  night       still working: src/shared/months.ts (its file job: Breaker, Writer, Prover or the gate wait) (16 min so far)
+20:10  breaker     mutants-2: src/shared/months.ts lines 13-82, 113-122, 144-156, 270-271, 389, 433-442: 45 mutants, 45 caught, 0 not caught, 0 invalid
+20:10  prover      task A: passed — only allowed files changed (1 file(s), 70 lines changed)
+20:10  prover      task A: failed — the new tests check behaviour, not how the code is written (packages/loot-core/src/shared/months.test.ts: `global.currentWeek = '2020-02-02';` replaces the built-in global.currentWeek; packages/loot-core/src/shared/months.test.ts: `global.currentWeek = previous;` replaces the built-in global.currentWeek; packages/loot-core/src/shared/months.test.ts: `global.IS_TESTING = false;` replaces the built-in global.IS_TESTING; packages/loot-core/src/shared/months.test.ts: `global.currentWeek = '2020-02-02';` replaces the built-in global.currentWeek; packages/loot-core/src/shared/months.test.ts: `global.IS_TESTING = previous;` replaces the built-in global.IS_TESTING; packages/loot-core/src/shared/months.test.ts: `global.currentWeek = previousWeek;` replaces the built-in global.currentWeek. A test must catch a mutant through the code's inputs and outputs; a mutant no test can catch that way is possibly harmless: leave it, and it goes to a person)
+20:10  prover      task A: passed — new tests pass 5 runs in a row (src/shared/months.test.ts: 5 runs in a row passed)
+20:10  prover      task A: passed — full suite passes (the whole suite passed)
+20:10  prover      task A: passed — every surviving mutant is killed by a new test (all 24 killed by the new tests)
+20:10  prover      task A on src/shared/months.ts: FAILED (4 passed, 1 failed, 0 skipped)
+20:11  prover      budget: charged $0.024150 for one prover-claude-sonnet-5-5 call (8195 input, 776 output tokens)
+20:11  prover      the Prover agent (claude-sonnet-5-5) wrote 2 hand-back reason(s) for task A on src/shared/months.ts: packages/loot-core/src/shared/months.test.ts, test 'currentWeek returns the fixed test week unless one is configured': remove the part that assigns `global.currentWeek` and restores it. Keep only the default-value assertions, `currentWeek()` and `currentWeek('3')` both returning '2017-01-01'. / packages/loot-core/src/shared/months.test.ts, test 'currentWeek returns the start of the real current week outside tests': delete it. It sets `global.IS_TESTING = false` and `global.currentWeek = '2020-02-02'`, which replaces globals, and no input or output can reach that branch without doing so. Leave the mutants on the `currentWeek` branches that need those globals (lines 147-153) unkilled so a…
+20:11  prover      task A: skipped — the Prover agent's review of the new tests in src/shared/months.ts (not decisive: a check failed (The `tests_observe_behaviour` check failed. Two `currentWeek` tests overwrite `global.currentWeek` and `global.IS_TESTING`. That ties the tests to how `currentWeek` reads those globals rather than to its inputs and outputs, so a fix that changes how they are read would break the tests.; The mutants reachable only by setting those globals may be harmless, or at least cannot be caught through inputs and outputs. They go to a person and not to a test that replaces globals.; The other new tests are meaningful, readable and not duplicates of each other or of existing tests. These are `parseDate` (two tests), `getMonthIndex`, `weekFromDate`, and `getWeekEnd`. Each asserts concrete outputs for given inputs. Keep them.; The default-value assertions in the first `currentWeek` test are fine to keep, since they only call the function.))
+20:11  writer      task A run a-2: Tirion on src/shared/months.ts (claude-sonnet-5-5, hand-back, resuming sess_bb233e3e4d9a3d92)
+20:11  writer      task A run a-2: Tirion finished (exit 0), session sess_bb233e3e4d9a3d92, cost $0.1295, saved $0.2134, 0 SonarQube calls
+20:11  prover      budget: charged $0.000663 for one prover-claude-sonnet-5-5 call (1249 input, 53 output tokens)
+20:16  night       still working: src/shared/months.ts (its file job: Breaker, Writer, Prover or the gate wait) (24 min so far)
+20:19  breaker     mutants-3: src/shared/months.ts lines 13-82, 113-122, 144-156, 270-271, 389, 433-442: 45 mutants, 41 caught, 4 not caught, 0 invalid
+20:19  prover      task A: passed — only allowed files changed (1 file(s), 43 lines changed)
+20:19  prover      task A: passed — the new tests check behaviour, not how the code is written (no new test spies on, stubs or replaces a global or a built-in)
+20:19  prover      task A: passed — new tests pass 5 runs in a row (src/shared/months.test.ts: 5 runs in a row passed)
+20:19  prover      task A: passed — full suite passes (the whole suite passed)
+20:19  prover      task A: failed — every surviving mutant is killed by a new test (still not caught (Survived): src/shared/months.ts:147:7 currentWeek ConditionalExpression: global.IS_TESTING || Platform.isPlaywright → true; still not caught (NoCoverage): src/shared/months.ts:149:10 currentWeek BlockStatement: { const converted = parseInt(firstDayOfWeekIdx || '0') as Day; return d.format( _parse(d.startOfWeek(new Date(), { weekStartsOn: converted })), 'yyyy-MM-dd', ); } → {}; still not caught (NoCoverage): src/shared/months.ts:152:40 currentWeek ObjectLiteral: { weekStartsOn: converted } → {}; still not caught (NoCoverage): src/shared/months.ts:153:7 currentWeek StringLiteral: 'yyyy-MM-dd' → "")
+20:19  prover      task A on src/shared/months.ts: FAILED (4 passed, 1 failed, 0 skipped)
+20:19  prover      budget: charged $0.019868 for one prover-claude-sonnet-5-5 call (6849 input, 617 output tokens)
+20:19  prover      the Prover agent (claude-sonnet-5-5) wrote 1 hand-back reason(s) for task A on src/shared/months.ts: The survivors at src/shared/months.ts:147 (ConditionalExpression → true) and 149, 152 and 153 (the emptied block, `{ weekStartsOn }` → `{}`, and `'yyyy-MM-dd'` → `""`) are only reachable by changing `global.IS_TESTING` or `Platform.isPlaywright`. Don't add a test that replaces those globals. These mutants can't be caught through inputs and outputs, so they are possibly harmless and go to a person.
+20:19  prover      task A: skipped — the Prover agent's review of the new tests in src/shared/months.ts (not decisive: a check failed (The new tests (parseDate, getMonthIndex, weekFromDate, getWeekEnd, and currentWeek's fixed test week) each assert a behaviour through inputs and outputs. None spies on or replaces a global or a built-in.; Names are clear and the expected values are explained (the Wednesday comment). I found no duplicates of each other or of the existing tests.; Leaving the currentWeek real-date branch (lines 147-153) uncovered is correct. Covering it would need a test that overwrites `global.IS_TESTING`, which locks in how the code is written.))
+20:19  writer      task A run a-3: Tirion on src/shared/months.ts (claude-sonnet-5-5, hand-back, resuming sess_bb233e3e4d9a3d92)
+20:19  writer      task A run a-3: Tirion finished (exit 0), session sess_bb233e3e4d9a3d92, cost $0.1152, saved $0.2089, 0 SonarQube calls
+20:19  prover      budget: charged $0.000663 for one prover-claude-sonnet-5-5 call (1249 input, 53 output tokens)
+20:24  night       still working: src/shared/months.ts (its file job: Breaker, Writer, Prover or the gate wait) (33 min so far)
+20:27  breaker     mutants-4: src/shared/months.ts lines 13-82, 113-122, 144-156, 270-271, 389, 433-442: 45 mutants, 41 caught, 4 not caught, 0 invalid
+20:27  prover      task A: passed — only allowed files changed (1 file(s), 43 lines changed)
+20:27  prover      task A: passed — the new tests check behaviour, not how the code is written (no new test spies on, stubs or replaces a global or a built-in)
+20:27  prover      task A: passed — new tests pass 5 runs in a row (src/shared/months.test.ts: 5 runs in a row passed)
+20:27  prover      task A: passed — full suite passes (the whole suite passed)
+20:27  prover      task A: failed — every surviving mutant is killed by a new test (still not caught (Survived): src/shared/months.ts:147:7 currentWeek ConditionalExpression: global.IS_TESTING || Platform.isPlaywright → true; still not caught (NoCoverage): src/shared/months.ts:149:10 currentWeek BlockStatement: { const converted = parseInt(firstDayOfWeekIdx || '0') as Day; return d.format( _parse(d.startOfWeek(new Date(), { weekStartsOn: converted })), 'yyyy-MM-dd', ); } → {}; still not caught (NoCoverage): src/shared/months.ts:152:40 currentWeek ObjectLiteral: { weekStartsOn: converted } → {}; still not caught (NoCoverage): src/shared/months.ts:153:7 currentWeek StringLiteral: 'yyyy-MM-dd' → "")
+20:27  prover      task A on src/shared/months.ts: FAILED (4 passed, 1 failed, 0 skipped)
+20:27  prover      budget: charged $0.020402 for one prover-claude-sonnet-5-5 call (6711 input, 698 output tokens)
+20:27  prover      the Prover agent (claude-sonnet-5-5) wrote 1 hand-back reason(s) for task A on src/shared/months.ts: src/shared/months.ts lines 147, 149, 152 and 153 (the `currentWeek` mutants) still survive. Inputs and outputs can't reach them, because the real-date branch only runs when `global.IS_TESTING` and `Platform.isPlaywright` are both false. Don't write a test that replaces those globals. Hand these four mutants to a person as possibly harmless.
+20:27  prover      task A: skipped — the Prover agent's review of the new tests in src/shared/months.ts (not decisive: a check failed (The new tests are meaningful. Each one asserts concrete outputs: `parseDate` for string, timestamp and Date inputs, `getMonthIndex`, `weekFromDate` and `getWeekEnd` with different week-start days, and `currentWeek` in test mode.; The names are clear, and none of the tests duplicates another test or an existing one in the file.; No new test spies on, stubs or replaces a global or a built-in. The `tests_observe_behaviour` check passed, and the tests were stable over 5 runs.; The Writer's decision not to force the `currentWeek` survivors is correct. Killing them would mean overriding `global.IS_TESTING` or `Platform.isPlaywright`, which locks in how the code is written.; Minor: the Writer says it didn't recheck the other `currentWeek` mutants on lines 147 and 148, but the check output doesn't list them as surviving.))
+20:27  night       src/shared/months.ts: 4 possibly harmless mutant(s) the new tests could not kill went to the morning approval inbox (npm run approve); the crew never accepts them itself
+20:27  night       src/shared/months.ts: gave_up: task A not proven: src/shared/months.ts lines 147, 149, 152 and 153 (the `currentWeek` mutants) still survive. Inputs and outputs can't reach them, because the real-date branch only runs when `global.IS_TESTING` and `Platform.isPlaywright` are both false. Don't write a test that replaces those glob…
+20:27  watch       test run (--only): not a night, so it ends now that its files are done: no survey of other files, no watch mode until an end time and no 6-hour wait
+20:27  reporter    1 file: 0 pull requests ready, 0 gate pending, 0 refused, 1 gave up, 0 stopped; no pull requests (the morning report comes in docs/plan.md §5 step 11)
+20:27  reporter    ran 37 min unattended (19:49 to 20:27); active 37 min; longest quiet gap 5 min (from 20:03)
+20:27  night       night finished: run workflow_run_a3653993-92f5-4cf0-9e4b-8dffc3bb2996 succeeded

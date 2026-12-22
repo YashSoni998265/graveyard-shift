@@ -1,0 +1,21 @@
+{
+  "file": "src/server/transactions/import/xmlcamt2json.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 85,
+      "endLine": 85
+    },
+    {
+      "startLine": 99,
+      "endLine": 99
+    }
+  ],
+  "counts": {
+    "total": 0,
+    "caught": 0,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": []
+}

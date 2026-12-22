@@ -1,0 +1,418 @@
+{
+  "ranges": [
+    {
+      "startLine": 634,
+      "endLine": 634
+    },
+    {
+      "startLine": 920,
+      "endLine": 922
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "35cc5a7b1934d212",
+      "file": "src/jsx/dom/render.ts",
+      "functionName": "build",
+      "mutator": "CallExpression",
+      "original": "children.splice(i, 1, ...((children[i] as unknown[]).flat(Infinity) as Child[]))",
+      "replacement": ";",
+      "status": "Timeout",
+      "verdict": "caught",
+      "statusReason": "Hit limit reached (5001/5000)",
+      "start": {
+        "line": 634,
+        "column": 9
+      },
+      "end": {
+        "line": 634,
+        "column": 89
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "43",
+          "name": "DOM > performance > preserves keyed children during common updates: same-order",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "44",
+          "name": "DOM > performance > preserves keyed children during common updates: remove-second",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "45",
+          "name": "DOM > performance > preserves keyed children during common updates: adjacent-swap",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "64",
+          "name": "DOM > large keyed updates > preserves state and cleanup order after indexing followed by keyed children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "65",
+          "name": "DOM > large keyed updates > preserves state and cleanup order after indexing followed by unkeyed children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "66",
+          "name": "DOM > large keyed updates > preserves state and cleanup order after indexing followed by text children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "89",
+          "name": "DOM > child component > returning an array",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "90",
+          "name": "DOM > child component > typed as FC returning an array",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "108",
+          "name": "DOM > children > empty array and non-empty array",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "109",
+          "name": "DOM > children > nested array",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "110",
+          "name": "DOM > children > sparse array with nested child",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "111",
+          "name": "DOM > children > toggle empty array and non-empty array on update",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "112",
+          "name": "DOM > children > reshape nested array on update",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "144",
+          "name": "DOM > add/remove/swap item",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "146",
+          "name": "DOM > preserves keyed child identity and state when reordering",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "147",
+          "name": "DOM > reuses duplicate keyed children in their previous order",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "148",
+          "name": "DOM > does not reuse children already consumed by an earlier keyed child",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "149",
+          "name": "DOM > does not reuse children already consumed by an earlier unkeyed child",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "150",
+          "name": "DOM > preserves existing keyed children when prepending",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "151",
+          "name": "DOM > unmounts a keyed child removed from the middle",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "152",
+          "name": "DOM > cleans up removed keyed children in their previous order",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "153",
+          "name": "DOM > allows an unkeyed child to reuse a keyed child with the same tag",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "154",
+          "name": "DOM > preserves unkeyed elements and text when removing a leading sibling",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "155",
+          "name": "DOM > resumes unkeyed matching after a keyed sibling consumes the next candidate",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "500",
+          "name": "DOM > child > should update the signals in an array and next to each other",
+          "file": "src/jsx/signal/index.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "9a75dd42daedf232",
+      "file": "src/jsx/dom/render.ts",
+      "functionName": "update.<anonymous>",
+      "mutator": "CallExpression",
+      "original": "context[2](context, node, (context) => {\n          updateSync(context, node)\n        }).then(() => (resolve as UpdateMapResolve)(node))",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<button>0</button>' to be '<button>1</button>' // Object.is equality",
+      "start": {
+        "line": 920,
+        "column": 9
+      },
+      "end": {
+        "line": 922,
+        "column": 59
+      },
+      "killedBy": [
+        {
+          "id": "627",
+          "name": "Hooks > useDeferredValue() > applies the deferred value when nothing suspends",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "627",
+          "name": "Hooks > useDeferredValue() > applies the deferred value when nothing suspends",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "628",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "629",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "630",
+          "name": "Hooks > startViewTransition() > supported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "631",
+          "name": "Hooks > startViewTransition() > unsupported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "632",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "633",
+          "name": "Hooks > useViewTransition() > supported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "f6b3426e1e401c95",
+      "file": "src/jsx/dom/render.ts",
+      "functionName": "update.<anonymous>.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n          updateSync(context, node)\n        }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<button>0</button>' to be '<button>1</button>' // Object.is equality",
+      "start": {
+        "line": 920,
+        "column": 48
+      },
+      "end": {
+        "line": 922,
+        "column": 10
+      },
+      "killedBy": [
+        {
+          "id": "627",
+          "name": "Hooks > useDeferredValue() > applies the deferred value when nothing suspends",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "627",
+          "name": "Hooks > useDeferredValue() > applies the deferred value when nothing suspends",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "628",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "629",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "630",
+          "name": "Hooks > startViewTransition() > supported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "631",
+          "name": "Hooks > startViewTransition() > unsupported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "632",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "633",
+          "name": "Hooks > useViewTransition() > supported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "107f3a7d3348dd21",
+      "file": "src/jsx/dom/render.ts",
+      "functionName": "update.<anonymous>.<anonymous>",
+      "mutator": "CallExpression",
+      "original": "updateSync(context, node)",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<button>0</button>' to be '<button>1</button>' // Object.is equality",
+      "start": {
+        "line": 921,
+        "column": 11
+      },
+      "end": {
+        "line": 921,
+        "column": 36
+      },
+      "killedBy": [
+        {
+          "id": "627",
+          "name": "Hooks > useDeferredValue() > applies the deferred value when nothing suspends",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "627",
+          "name": "Hooks > useDeferredValue() > applies the deferred value when nothing suspends",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "628",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "629",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "630",
+          "name": "Hooks > startViewTransition() > supported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "631",
+          "name": "Hooks > startViewTransition() > unsupported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "632",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "633",
+          "name": "Hooks > useViewTransition() > supported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "001c3024f0d00004",
+      "file": "src/jsx/dom/render.ts",
+      "functionName": "update.<anonymous>.<anonymous>",
+      "mutator": "ArrowFunction",
+      "original": "() => (resolve as UpdateMapResolve)(node)",
+      "replacement": "() => undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>Pending...</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 922,
+        "column": 17
+      },
+      "end": {
+        "line": 922,
+        "column": 58
+      },
+      "killedBy": [
+        {
+          "id": "632",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "627",
+          "name": "Hooks > useDeferredValue() > applies the deferred value when nothing suspends",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "628",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "629",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "630",
+          "name": "Hooks > startViewTransition() > supported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "631",
+          "name": "Hooks > startViewTransition() > unsupported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "632",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "633",
+          "name": "Hooks > useViewTransition() > supported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": true,
+  "approved": [],
+  "message": "task B may start on src/jsx/dom/render.ts: all 5 mutants on line 634, 920-922 caught"
+}

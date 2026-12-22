@@ -1,0 +1,99 @@
+{
+  "file": "src/server/importers/ynab5.ts",
+  "label": "mutants-g-1",
+  "ranges": [
+    {
+      "startLine": 506,
+      "endLine": 506
+    }
+  ],
+  "counts": {
+    "total": 3,
+    "caught": 3,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "343b12c53bfb5d3f",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "ArrayDeclaration",
+      "original": "[latitude, longitude]",
+      "replacement": "[]",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "ENOENT: no such file or directory, open '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-m152xn/src/mocks/files/budgets/test-budget/db.sqlite'",
+      "start": {
+        "line": 506,
+        "column": 9
+      },
+      "end": {
+        "line": 506,
+        "column": 30
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "504e804162004310",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "ConditionalExpression",
+      "original": "[latitude, longitude].includes(Number.NaN)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-m152xn/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 506,
+        "column": 9
+      },
+      "end": {
+        "line": 506,
+        "column": 51
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "241e6506f2c24129",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "ConditionalExpression",
+      "original": "[latitude, longitude].includes(Number.NaN)",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-m152xn/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 506,
+        "column": 9
+      },
+      "end": {
+        "line": 506,
+        "column": 51
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+diff --git a/tests/CronExpressionParser.test.ts b/tests/CronExpressionParser.test.ts
+index bc746ee..ff6e4a0 100644
+--- a/tests/CronExpressionParser.test.ts
++++ b/tests/CronExpressionParser.test.ts
+@@ -505,17 +505,15 @@ describe('CronExpressionParser', () => {
+   });
+ 
+   describe('how the parser reads its tokens', () => {
+-    // These steps cannot be told apart from their input and output alone, so they are observed from the calls they make.
+-    test('every range bound and a plain number are checked with isNaN as written', () => {
+-      const spy = jest.spyOn(globalThis, 'isNaN');
+-      try {
+-        CronExpressionParser.parse('0 7-58 5 5 5 5');
+-        expect(spy).toHaveBeenCalledWith(7);
+-        expect(spy).toHaveBeenCalledWith(58);
+-        expect(spy).not.toHaveBeenCalledWith(-5);
+-      } finally {
+-        spy.mockRestore();
+-      }
++    test('numeric range bounds are accepted and a non-numeric bound is rejected', () => {
++      expect(CronExpressionParser.parse('0 7-9 5 5 5 5').fields.minute.values).toEqual([7, 8, 9]);
++      expect(CronExpressionParser.parse('0 57-59 5 5 5 5').fields.minute.values).toEqual([57, 58, 59]);
++      expect(() => CronExpressionParser.parse('0 -5 * * * *')).toThrow(
++        'Constraint error, got range NaN-5 expected range 0-59',
++      );
++      expect(() => CronExpressionParser.parse('0 5- * * * *')).toThrow(
++        'Constraint error, got range 5-NaN expected range 0-59',
++      );
+     });
+ 
+     test('a range bound is tested as digits only, from the first to the last character', () => {

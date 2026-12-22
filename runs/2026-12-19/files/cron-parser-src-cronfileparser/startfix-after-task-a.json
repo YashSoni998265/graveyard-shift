@@ -1,0 +1,2095 @@
+{
+  "ranges": [
+    {
+      "startLine": 60,
+      "endLine": 60
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "3791f5f0054efc21",
+      "file": "src/CronFileParser.ts",
+      "functionName": "CronFileParser.#parseContent",
+      "mutator": "Regex",
+      "original": "/^([^\\s=]+)\\s*=\\s*(.*)$/",
+      "replacement": "/^([^\\s=]+)\\s*=\\S*(.*)$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"JAVA_OPTS\": \"-Dfoo=bar\",\n+   \"JAVA_OPTS\": \"\",\n  }\n    at Object.<anonymous> (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-abJsPU/tests/CronFileParser.test.ts:99:32)\n    at Promise.finally.completed (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)\n    at _callCircusTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)\n    at _runTestInContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)\n    at runTestWithContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:996:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at run (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:789:3)\n    at runAndTransformResultsToJestFormat (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)\n    at jestAdapter (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/runner.js:111:19)\n    at runTestInternal (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:247:16)\n    at runTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:315:7)",
+      "start": {
+        "line": 60,
+        "column": 41
+      },
+      "end": {
+        "line": 60,
+        "column": 65
+      },
+      "killedBy": [
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "91",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "92",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "93",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "94",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "95",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "96",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "97",
+          "name": "CronFileParser variable detection keeps a schedule whose command has a --option=value argument",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "98",
+          "name": "CronFileParser variable detection keeps a schedule whose command has an inline FOO=bar assignment",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "100",
+          "name": "CronFileParser variable detection allows spaces around the = of a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "101",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "102",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an apostrophe inside double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes inside single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: blanks inside the quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an empty quoted value",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: a quote that has no match",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: quotes of different kinds",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "CronFileParser parseFile reads and parses a valid crontab file",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "CronFileParser parseFileSync reads and parses a valid crontab file synchronously",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "CronFileParser parseFileSync keeps a line named __proto__ as an own property instead of replacing the prototype",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "114",
+          "name": "CronFileParser parseFileSync handles invalid expressions",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "115",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \"\\r\" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "116",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "117",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "118",
+          "name": "CronFileParser nickname schedules parses @yearly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "119",
+          "name": "CronFileParser nickname schedules parses @annually followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "120",
+          "name": "CronFileParser nickname schedules parses @monthly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "121",
+          "name": "CronFileParser nickname schedules parses @weekly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "122",
+          "name": "CronFileParser nickname schedules parses @daily followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "123",
+          "name": "CronFileParser nickname schedules parses @hourly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "124",
+          "name": "CronFileParser nickname schedules parses @minutely followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "125",
+          "name": "CronFileParser nickname schedules parses @secondly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "126",
+          "name": "CronFileParser nickname schedules parses @weekdays followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "127",
+          "name": "CronFileParser nickname schedules parses @weekends followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "128",
+          "name": "CronFileParser nickname schedules reports @reboot as an error because it has no schedule",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "09a8eac47be1e129",
+      "file": "src/CronFileParser.ts",
+      "functionName": "CronFileParser.#parseContent",
+      "mutator": "Regex",
+      "original": "/^([^\\s=]+)\\s*=\\s*(.*)$/",
+      "replacement": "/^([^\\s=]+)\\s*=\\s*(.)$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n- Object {\n-   \"JAVA_OPTS\": \"-Dfoo=bar\",\n- }\n+ Object {}\n    at Object.<anonymous> (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-abJsPU/tests/CronFileParser.test.ts:99:32)\n    at Promise.finally.completed (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)\n    at _callCircusTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)\n    at _runTestInContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)\n    at runTestWithContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:996:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at run (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:789:3)\n    at runAndTransformResultsToJestFormat (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)\n    at jestAdapter (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/runner.js:111:19)\n    at runTestInternal (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:247:16)\n    at runTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:315:7)",
+      "start": {
+        "line": 60,
+        "column": 41
+      },
+      "end": {
+        "line": 60,
+        "column": 65
+      },
+      "killedBy": [
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "91",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "92",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "93",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "94",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "95",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "96",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "97",
+          "name": "CronFileParser variable detection keeps a schedule whose command has a --option=value argument",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "98",
+          "name": "CronFileParser variable detection keeps a schedule whose command has an inline FOO=bar assignment",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "100",
+          "name": "CronFileParser variable detection allows spaces around the = of a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "101",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "102",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an apostrophe inside double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes inside single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: blanks inside the quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an empty quoted value",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: a quote that has no match",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: quotes of different kinds",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "CronFileParser parseFile reads and parses a valid crontab file",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "CronFileParser parseFileSync reads and parses a valid crontab file synchronously",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "CronFileParser parseFileSync keeps a line named __proto__ as an own property instead of replacing the prototype",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "114",
+          "name": "CronFileParser parseFileSync handles invalid expressions",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "115",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \"\\r\" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "116",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "117",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "118",
+          "name": "CronFileParser nickname schedules parses @yearly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "119",
+          "name": "CronFileParser nickname schedules parses @annually followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "120",
+          "name": "CronFileParser nickname schedules parses @monthly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "121",
+          "name": "CronFileParser nickname schedules parses @weekly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "122",
+          "name": "CronFileParser nickname schedules parses @daily followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "123",
+          "name": "CronFileParser nickname schedules parses @hourly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "124",
+          "name": "CronFileParser nickname schedules parses @minutely followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "125",
+          "name": "CronFileParser nickname schedules parses @secondly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "126",
+          "name": "CronFileParser nickname schedules parses @weekdays followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "127",
+          "name": "CronFileParser nickname schedules parses @weekends followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "128",
+          "name": "CronFileParser nickname schedules reports @reboot as an error because it has no schedule",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d9f1e27cc352ce25",
+      "file": "src/CronFileParser.ts",
+      "functionName": "CronFileParser.#parseContent",
+      "mutator": "Regex",
+      "original": "/^([^\\s=]+)\\s*=\\s*(.*)$/",
+      "replacement": "/^([^\\s=]+)\\s*=\\s(.*)$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n- Object {\n-   \"JAVA_OPTS\": \"-Dfoo=bar\",\n- }\n+ Object {}\n    at Object.<anonymous> (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-abJsPU/tests/CronFileParser.test.ts:99:32)\n    at Promise.finally.completed (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)\n    at _callCircusTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)\n    at _runTestInContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)\n    at runTestWithContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:996:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at run (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:789:3)\n    at runAndTransformResultsToJestFormat (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)\n    at jestAdapter (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/runner.js:111:19)\n    at runTestInternal (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:247:16)\n    at runTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:315:7)",
+      "start": {
+        "line": 60,
+        "column": 41
+      },
+      "end": {
+        "line": 60,
+        "column": 65
+      },
+      "killedBy": [
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "91",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "92",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "93",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "94",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "95",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "96",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "97",
+          "name": "CronFileParser variable detection keeps a schedule whose command has a --option=value argument",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "98",
+          "name": "CronFileParser variable detection keeps a schedule whose command has an inline FOO=bar assignment",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "100",
+          "name": "CronFileParser variable detection allows spaces around the = of a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "101",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "102",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an apostrophe inside double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes inside single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: blanks inside the quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an empty quoted value",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: a quote that has no match",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: quotes of different kinds",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "CronFileParser parseFile reads and parses a valid crontab file",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "CronFileParser parseFileSync reads and parses a valid crontab file synchronously",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "CronFileParser parseFileSync keeps a line named __proto__ as an own property instead of replacing the prototype",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "114",
+          "name": "CronFileParser parseFileSync handles invalid expressions",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "115",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \"\\r\" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "116",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "117",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "118",
+          "name": "CronFileParser nickname schedules parses @yearly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "119",
+          "name": "CronFileParser nickname schedules parses @annually followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "120",
+          "name": "CronFileParser nickname schedules parses @monthly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "121",
+          "name": "CronFileParser nickname schedules parses @weekly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "122",
+          "name": "CronFileParser nickname schedules parses @daily followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "123",
+          "name": "CronFileParser nickname schedules parses @hourly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "124",
+          "name": "CronFileParser nickname schedules parses @minutely followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "125",
+          "name": "CronFileParser nickname schedules parses @secondly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "126",
+          "name": "CronFileParser nickname schedules parses @weekdays followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "127",
+          "name": "CronFileParser nickname schedules parses @weekends followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "128",
+          "name": "CronFileParser nickname schedules reports @reboot as an error because it has no schedule",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "709be3a76c23b32a",
+      "file": "src/CronFileParser.ts",
+      "functionName": "CronFileParser.#parseContent",
+      "mutator": "Regex",
+      "original": "/^([^\\s=]+)\\s*=\\s*(.*)$/",
+      "replacement": "/^([^\\s=]+)\\S*=\\s*(.*)$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"JAVA_OPTS\": \"-Dfoo=bar\",\n+   \"JAVA_OPTS\": \"bar\",\n  }\n    at Object.<anonymous> (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-abJsPU/tests/CronFileParser.test.ts:99:32)\n    at Promise.finally.completed (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)\n    at _callCircusTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)\n    at _runTestInContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)\n    at runTestWithContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:996:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at run (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:789:3)\n    at runAndTransformResultsToJestFormat (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)\n    at jestAdapter (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/runner.js:111:19)\n    at runTestInternal (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:247:16)\n    at runTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:315:7)",
+      "start": {
+        "line": 60,
+        "column": 41
+      },
+      "end": {
+        "line": 60,
+        "column": 65
+      },
+      "killedBy": [
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "91",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "92",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "93",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "94",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "95",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "96",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "97",
+          "name": "CronFileParser variable detection keeps a schedule whose command has a --option=value argument",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "98",
+          "name": "CronFileParser variable detection keeps a schedule whose command has an inline FOO=bar assignment",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "100",
+          "name": "CronFileParser variable detection allows spaces around the = of a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "101",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "102",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an apostrophe inside double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes inside single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: blanks inside the quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an empty quoted value",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: a quote that has no match",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: quotes of different kinds",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "CronFileParser parseFile reads and parses a valid crontab file",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "CronFileParser parseFileSync reads and parses a valid crontab file synchronously",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "CronFileParser parseFileSync keeps a line named __proto__ as an own property instead of replacing the prototype",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "114",
+          "name": "CronFileParser parseFileSync handles invalid expressions",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "115",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \"\\r\" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "116",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "117",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "118",
+          "name": "CronFileParser nickname schedules parses @yearly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "119",
+          "name": "CronFileParser nickname schedules parses @annually followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "120",
+          "name": "CronFileParser nickname schedules parses @monthly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "121",
+          "name": "CronFileParser nickname schedules parses @weekly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "122",
+          "name": "CronFileParser nickname schedules parses @daily followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "123",
+          "name": "CronFileParser nickname schedules parses @hourly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "124",
+          "name": "CronFileParser nickname schedules parses @minutely followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "125",
+          "name": "CronFileParser nickname schedules parses @secondly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "126",
+          "name": "CronFileParser nickname schedules parses @weekdays followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "127",
+          "name": "CronFileParser nickname schedules parses @weekends followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "128",
+          "name": "CronFileParser nickname schedules reports @reboot as an error because it has no schedule",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9308869b3fd2c222",
+      "file": "src/CronFileParser.ts",
+      "functionName": "CronFileParser.#parseContent",
+      "mutator": "Regex",
+      "original": "/^([^\\s=]+)\\s*=\\s*(.*)$/",
+      "replacement": "/^([^\\s=]+)\\s=\\s*(.*)$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n- Object {\n-   \"JAVA_OPTS\": \"-Dfoo=bar\",\n- }\n+ Object {}\n    at Object.<anonymous> (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-abJsPU/tests/CronFileParser.test.ts:99:32)\n    at Promise.finally.completed (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)\n    at _callCircusTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)\n    at _runTestInContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)\n    at runTestWithContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:996:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at run (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:789:3)\n    at runAndTransformResultsToJestFormat (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)\n    at jestAdapter (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/runner.js:111:19)\n    at runTestInternal (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:247:16)\n    at runTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:315:7)",
+      "start": {
+        "line": 60,
+        "column": 41
+      },
+      "end": {
+        "line": 60,
+        "column": 65
+      },
+      "killedBy": [
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "91",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "92",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "93",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "94",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "95",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "96",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "97",
+          "name": "CronFileParser variable detection keeps a schedule whose command has a --option=value argument",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "98",
+          "name": "CronFileParser variable detection keeps a schedule whose command has an inline FOO=bar assignment",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "100",
+          "name": "CronFileParser variable detection allows spaces around the = of a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "101",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "102",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an apostrophe inside double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes inside single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: blanks inside the quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an empty quoted value",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: a quote that has no match",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: quotes of different kinds",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "CronFileParser parseFile reads and parses a valid crontab file",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "CronFileParser parseFileSync reads and parses a valid crontab file synchronously",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "CronFileParser parseFileSync keeps a line named __proto__ as an own property instead of replacing the prototype",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "114",
+          "name": "CronFileParser parseFileSync handles invalid expressions",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "115",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \"\\r\" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "116",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "117",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "118",
+          "name": "CronFileParser nickname schedules parses @yearly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "119",
+          "name": "CronFileParser nickname schedules parses @annually followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "120",
+          "name": "CronFileParser nickname schedules parses @monthly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "121",
+          "name": "CronFileParser nickname schedules parses @weekly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "122",
+          "name": "CronFileParser nickname schedules parses @daily followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "123",
+          "name": "CronFileParser nickname schedules parses @hourly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "124",
+          "name": "CronFileParser nickname schedules parses @minutely followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "125",
+          "name": "CronFileParser nickname schedules parses @secondly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "126",
+          "name": "CronFileParser nickname schedules parses @weekdays followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "127",
+          "name": "CronFileParser nickname schedules parses @weekends followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "128",
+          "name": "CronFileParser nickname schedules reports @reboot as an error because it has no schedule",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "ed52d8ea0f9de2c8",
+      "file": "src/CronFileParser.ts",
+      "functionName": "CronFileParser.#parseContent",
+      "mutator": "Regex",
+      "original": "/^([^\\s=]+)\\s*=\\s*(.*)$/",
+      "replacement": "/^([^\\s=]+)\\s*=\\s*(.*)/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Object {}\n+ Object {\n+   \"FOO\": \"bar\",\n+ }\n    at /Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-abJsPU/tests/CronFileParser.test.ts:206:32\n    at Object.<anonymous> (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-each/build/index.js:80:140)\n    at Promise.finally.completed (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)\n    at _callCircusTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)\n    at _runTestInContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)\n    at runTestWithContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:996:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at run (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:789:3)\n    at runAndTransformResultsToJestFormat (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)\n    at jestAdapter (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/runner.js:111:19)\n    at runTestInternal (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:247:16)\n    at runTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:315:7)",
+      "start": {
+        "line": 60,
+        "column": 41
+      },
+      "end": {
+        "line": 60,
+        "column": 65
+      },
+      "killedBy": [
+        {
+          "id": "115",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \"\\r\" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "91",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "92",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "93",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "94",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "95",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "96",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "97",
+          "name": "CronFileParser variable detection keeps a schedule whose command has a --option=value argument",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "98",
+          "name": "CronFileParser variable detection keeps a schedule whose command has an inline FOO=bar assignment",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "100",
+          "name": "CronFileParser variable detection allows spaces around the = of a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "101",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "102",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an apostrophe inside double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes inside single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: blanks inside the quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an empty quoted value",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: a quote that has no match",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: quotes of different kinds",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "CronFileParser parseFile reads and parses a valid crontab file",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "CronFileParser parseFileSync reads and parses a valid crontab file synchronously",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "CronFileParser parseFileSync keeps a line named __proto__ as an own property instead of replacing the prototype",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "114",
+          "name": "CronFileParser parseFileSync handles invalid expressions",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "115",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \"\\r\" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "116",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "117",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "118",
+          "name": "CronFileParser nickname schedules parses @yearly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "119",
+          "name": "CronFileParser nickname schedules parses @annually followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "120",
+          "name": "CronFileParser nickname schedules parses @monthly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "121",
+          "name": "CronFileParser nickname schedules parses @weekly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "122",
+          "name": "CronFileParser nickname schedules parses @daily followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "123",
+          "name": "CronFileParser nickname schedules parses @hourly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "124",
+          "name": "CronFileParser nickname schedules parses @minutely followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "125",
+          "name": "CronFileParser nickname schedules parses @secondly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "126",
+          "name": "CronFileParser nickname schedules parses @weekdays followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "127",
+          "name": "CronFileParser nickname schedules parses @weekends followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "128",
+          "name": "CronFileParser nickname schedules reports @reboot as an error because it has no schedule",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "6b574db337eeed66",
+      "file": "src/CronFileParser.ts",
+      "functionName": "CronFileParser.#parseContent",
+      "mutator": "Regex",
+      "original": "/^([^\\s=]+)\\s*=\\s*(.*)$/",
+      "replacement": "/^([^\\s=])\\s*=\\s*(.*)$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n- Object {\n-   \"JAVA_OPTS\": \"-Dfoo=bar\",\n- }\n+ Object {}\n    at Object.<anonymous> (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-abJsPU/tests/CronFileParser.test.ts:99:32)\n    at Promise.finally.completed (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)\n    at _callCircusTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)\n    at _runTestInContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)\n    at runTestWithContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:996:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at run (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:789:3)\n    at runAndTransformResultsToJestFormat (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)\n    at jestAdapter (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/runner.js:111:19)\n    at runTestInternal (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:247:16)\n    at runTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:315:7)",
+      "start": {
+        "line": 60,
+        "column": 41
+      },
+      "end": {
+        "line": 60,
+        "column": 65
+      },
+      "killedBy": [
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "91",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "92",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "93",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "94",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "95",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "96",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "97",
+          "name": "CronFileParser variable detection keeps a schedule whose command has a --option=value argument",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "98",
+          "name": "CronFileParser variable detection keeps a schedule whose command has an inline FOO=bar assignment",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "100",
+          "name": "CronFileParser variable detection allows spaces around the = of a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "101",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "102",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an apostrophe inside double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes inside single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: blanks inside the quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an empty quoted value",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: a quote that has no match",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: quotes of different kinds",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "CronFileParser parseFile reads and parses a valid crontab file",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "CronFileParser parseFileSync reads and parses a valid crontab file synchronously",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "CronFileParser parseFileSync keeps a line named __proto__ as an own property instead of replacing the prototype",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "114",
+          "name": "CronFileParser parseFileSync handles invalid expressions",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "115",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \"\\r\" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "116",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "117",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "118",
+          "name": "CronFileParser nickname schedules parses @yearly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "119",
+          "name": "CronFileParser nickname schedules parses @annually followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "120",
+          "name": "CronFileParser nickname schedules parses @monthly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "121",
+          "name": "CronFileParser nickname schedules parses @weekly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "122",
+          "name": "CronFileParser nickname schedules parses @daily followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "123",
+          "name": "CronFileParser nickname schedules parses @hourly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "124",
+          "name": "CronFileParser nickname schedules parses @minutely followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "125",
+          "name": "CronFileParser nickname schedules parses @secondly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "126",
+          "name": "CronFileParser nickname schedules parses @weekdays followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "127",
+          "name": "CronFileParser nickname schedules parses @weekends followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "128",
+          "name": "CronFileParser nickname schedules reports @reboot as an error because it has no schedule",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9381fbc572608201",
+      "file": "src/CronFileParser.ts",
+      "functionName": "CronFileParser.#parseContent",
+      "mutator": "Regex",
+      "original": "/^([^\\s=]+)\\s*=\\s*(.*)$/",
+      "replacement": "/^([^\\S=]+)\\s*=\\s*(.*)$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n- Object {\n-   \"JAVA_OPTS\": \"-Dfoo=bar\",\n- }\n+ Object {}\n    at Object.<anonymous> (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-abJsPU/tests/CronFileParser.test.ts:99:32)\n    at Promise.finally.completed (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)\n    at _callCircusTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)\n    at _runTestInContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)\n    at runTestWithContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:996:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at run (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:789:3)\n    at runAndTransformResultsToJestFormat (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)\n    at jestAdapter (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/runner.js:111:19)\n    at runTestInternal (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:247:16)\n    at runTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:315:7)",
+      "start": {
+        "line": 60,
+        "column": 41
+      },
+      "end": {
+        "line": 60,
+        "column": 65
+      },
+      "killedBy": [
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "91",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "92",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "93",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "94",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "95",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "96",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "97",
+          "name": "CronFileParser variable detection keeps a schedule whose command has a --option=value argument",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "98",
+          "name": "CronFileParser variable detection keeps a schedule whose command has an inline FOO=bar assignment",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "100",
+          "name": "CronFileParser variable detection allows spaces around the = of a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "101",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "102",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an apostrophe inside double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes inside single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: blanks inside the quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an empty quoted value",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: a quote that has no match",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: quotes of different kinds",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "CronFileParser parseFile reads and parses a valid crontab file",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "CronFileParser parseFileSync reads and parses a valid crontab file synchronously",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "CronFileParser parseFileSync keeps a line named __proto__ as an own property instead of replacing the prototype",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "114",
+          "name": "CronFileParser parseFileSync handles invalid expressions",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "115",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \"\\r\" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "116",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "117",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "118",
+          "name": "CronFileParser nickname schedules parses @yearly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "119",
+          "name": "CronFileParser nickname schedules parses @annually followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "120",
+          "name": "CronFileParser nickname schedules parses @monthly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "121",
+          "name": "CronFileParser nickname schedules parses @weekly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "122",
+          "name": "CronFileParser nickname schedules parses @daily followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "123",
+          "name": "CronFileParser nickname schedules parses @hourly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "124",
+          "name": "CronFileParser nickname schedules parses @minutely followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "125",
+          "name": "CronFileParser nickname schedules parses @secondly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "126",
+          "name": "CronFileParser nickname schedules parses @weekdays followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "127",
+          "name": "CronFileParser nickname schedules parses @weekends followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "128",
+          "name": "CronFileParser nickname schedules reports @reboot as an error because it has no schedule",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "39b761c063c80f96",
+      "file": "src/CronFileParser.ts",
+      "functionName": "CronFileParser.#parseContent",
+      "mutator": "Regex",
+      "original": "/^([^\\s=]+)\\s*=\\s*(.*)$/",
+      "replacement": "/([^\\s=]+)\\s*=\\s*(.*)$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Object {}\n+ Object {\n+   \"--dest\": \"/mnt/x\",\n+ }\n    at /Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-abJsPU/tests/CronFileParser.test.ts:92:32\n    at Object.<anonymous> (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-each/build/index.js:80:140)\n    at Promise.finally.completed (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)\n    at _callCircusTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)\n    at _runTestInContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)\n    at runTestWithContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:996:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at run (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:789:3)\n    at runAndTransformResultsToJestFormat (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)\n    at jestAdapter (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/runner.js:111:19)\n    at runTestInternal (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:247:16)\n    at runTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:315:7)",
+      "start": {
+        "line": 60,
+        "column": 41
+      },
+      "end": {
+        "line": 60,
+        "column": 65
+      },
+      "killedBy": [
+        {
+          "id": "97",
+          "name": "CronFileParser variable detection keeps a schedule whose command has a --option=value argument",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "91",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "92",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "93",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "94",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "95",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "96",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "97",
+          "name": "CronFileParser variable detection keeps a schedule whose command has a --option=value argument",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "98",
+          "name": "CronFileParser variable detection keeps a schedule whose command has an inline FOO=bar assignment",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "100",
+          "name": "CronFileParser variable detection allows spaces around the = of a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "101",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "102",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an apostrophe inside double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes inside single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: blanks inside the quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an empty quoted value",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: a quote that has no match",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: quotes of different kinds",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "CronFileParser parseFile reads and parses a valid crontab file",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "CronFileParser parseFileSync reads and parses a valid crontab file synchronously",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "CronFileParser parseFileSync keeps a line named __proto__ as an own property instead of replacing the prototype",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "114",
+          "name": "CronFileParser parseFileSync handles invalid expressions",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "115",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \"\\r\" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "116",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "117",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "118",
+          "name": "CronFileParser nickname schedules parses @yearly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "119",
+          "name": "CronFileParser nickname schedules parses @annually followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "120",
+          "name": "CronFileParser nickname schedules parses @monthly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "121",
+          "name": "CronFileParser nickname schedules parses @weekly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "122",
+          "name": "CronFileParser nickname schedules parses @daily followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "123",
+          "name": "CronFileParser nickname schedules parses @hourly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "124",
+          "name": "CronFileParser nickname schedules parses @minutely followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "125",
+          "name": "CronFileParser nickname schedules parses @secondly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "126",
+          "name": "CronFileParser nickname schedules parses @weekdays followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "127",
+          "name": "CronFileParser nickname schedules parses @weekends followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "128",
+          "name": "CronFileParser nickname schedules reports @reboot as an error because it has no schedule",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "2860198487721f10",
+      "file": "src/CronFileParser.ts",
+      "functionName": "CronFileParser.#parseContent",
+      "mutator": "Regex",
+      "original": "/^([^\\s=]+)\\s*=\\s*(.*)$/",
+      "replacement": "/^([\\s=]+)\\s*=\\s*(.*)$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n- Object {\n-   \"JAVA_OPTS\": \"-Dfoo=bar\",\n- }\n+ Object {}\n    at Object.<anonymous> (/Users/yashsoni/.graveyard/work/cron-parser/.stryker-tmp/sandbox-abJsPU/tests/CronFileParser.test.ts:99:32)\n    at Promise.finally.completed (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)\n    at _callCircusTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)\n    at _runTestInContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)\n    at runTestWithContext (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:996:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at _runTestsForDescribeBlockOnce (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)\n    at _runTestsForDescribeBlock (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:824:5)\n    at run (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:789:3)\n    at runAndTransformResultsToJestFormat (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)\n    at jestAdapter (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-circus/build/runner.js:111:19)\n    at runTestInternal (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:247:16)\n    at runTest (/Users/yashsoni/.graveyard/work/cron-parser/node_modules/jest-runner/build/index.js:315:7)",
+      "start": {
+        "line": 60,
+        "column": 41
+      },
+      "end": {
+        "line": 60,
+        "column": 65
+      },
+      "killedBy": [
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "91",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "92",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "93",
+          "name": "CronFileParser parseFile field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "94",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with repeated spaces",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "95",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "96",
+          "name": "CronFileParser parseFileSync field separators preserves a weekday schedule with mixed spaces and tabs",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "97",
+          "name": "CronFileParser variable detection keeps a schedule whose command has a --option=value argument",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "98",
+          "name": "CronFileParser variable detection keeps a schedule whose command has an inline FOO=bar assignment",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "99",
+          "name": "CronFileParser variable detection splits a variable at the first =",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "100",
+          "name": "CronFileParser variable detection allows spaces around the = of a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "101",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "102",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an apostrophe inside double quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: double quotes inside single quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: blanks inside the quotes",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: an empty quoted value",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: a quote that has no match",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "CronFileParser variable quotes only removes the quotes around the whole value: quotes of different kinds",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "CronFileParser parseFile reads and parses a valid crontab file",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "CronFileParser parseFileSync reads and parses a valid crontab file synchronously",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "CronFileParser parseFileSync keeps a line named __proto__ as an own property instead of replacing the prototype",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "114",
+          "name": "CronFileParser parseFileSync handles invalid expressions",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "115",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \"\\r\" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "116",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "117",
+          "name": "CronFileParser variable line end anchor does not treat a line with an inner \" \" as a variable",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "118",
+          "name": "CronFileParser nickname schedules parses @yearly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "119",
+          "name": "CronFileParser nickname schedules parses @annually followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "120",
+          "name": "CronFileParser nickname schedules parses @monthly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "121",
+          "name": "CronFileParser nickname schedules parses @weekly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "122",
+          "name": "CronFileParser nickname schedules parses @daily followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "123",
+          "name": "CronFileParser nickname schedules parses @hourly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "124",
+          "name": "CronFileParser nickname schedules parses @minutely followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "125",
+          "name": "CronFileParser nickname schedules parses @secondly followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "126",
+          "name": "CronFileParser nickname schedules parses @weekdays followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "127",
+          "name": "CronFileParser nickname schedules parses @weekends followed by a command",
+          "file": "tests/CronFileParser.test.ts"
+        },
+        {
+          "id": "128",
+          "name": "CronFileParser nickname schedules reports @reboot as an error because it has no schedule",
+          "file": "tests/CronFileParser.test.ts"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": true,
+  "approved": [],
+  "message": "task B may start on src/CronFileParser.ts: all 10 mutants on line 60 caught"
+}

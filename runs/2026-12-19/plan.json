@@ -1,0 +1,497 @@
+{
+  "source": "sonarqube",
+  "dryRun": false,
+  "repos": [
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "project": "YashSoni998265_cron-parser",
+      "configPath": "targets/cron-parser.yml",
+      "openIssues": 16,
+      "files": 4,
+      "skipped": 0,
+      "openPrsByPeople": 0,
+      "coverageMeasured": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "project": "YashSoni998265_actual",
+      "configPath": "targets/actual.yml",
+      "openIssues": 401,
+      "files": 0,
+      "skipped": 0,
+      "openPrsByPeople": 0,
+      "coverageMeasured": false
+    }
+  ],
+  "files": [
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "fileId": "cron-parser-src-cronexpression",
+      "file": "src/CronExpression.ts",
+      "projectPath": "src/CronExpression.ts",
+      "issues": [
+        {
+          "key": "AaKAKGHIi1fEi6AzsH95",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpression.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 219,
+          "textRange": {
+            "startLine": 219,
+            "endLine": 219,
+            "startOffset": 52,
+            "endOffset": 60
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 100,
+      "cognitiveComplexity": 96,
+      "risk": 0,
+      "rank": 1,
+      "reason": "1 maintainability/reliability issue in code with cognitive complexity 96, 100% covered.",
+      "reasonBy": "code"
+    },
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "fileId": "cron-parser-src-cronexpressionparser",
+      "file": "src/CronExpressionParser.ts",
+      "projectPath": "src/CronExpressionParser.ts",
+      "issues": [
+        {
+          "key": "AaKAKGHhi1fEi6AzsH-G",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpressionParser.ts",
+          "message": "Prefer `Number.NaN` over `NaN`.",
+          "line": 586,
+          "textRange": {
+            "startLine": 586,
+            "endLine": 586,
+            "startOffset": 73,
+            "endOffset": 76
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAKGHhi1fEi6AzsH97",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpressionParser.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 293,
+          "textRange": {
+            "startLine": 293,
+            "endLine": 293,
+            "startOffset": 23,
+            "endOffset": 31
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAKGHhi1fEi6AzsH98",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpressionParser.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 294,
+          "textRange": {
+            "startLine": 294,
+            "endLine": 294,
+            "startOffset": 23,
+            "endOffset": 31
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAKGHhi1fEi6AzsH99",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpressionParser.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 295,
+          "textRange": {
+            "startLine": 295,
+            "endLine": 295,
+            "startOffset": 24,
+            "endOffset": 32
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAKGHhi1fEi6AzsH9-",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpressionParser.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 308,
+          "textRange": {
+            "startLine": 308,
+            "endLine": 308,
+            "startOffset": 23,
+            "endOffset": 31
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAKGHhi1fEi6AzsH9_",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpressionParser.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 309,
+          "textRange": {
+            "startLine": 309,
+            "endLine": 309,
+            "startOffset": 23,
+            "endOffset": 31
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAKGHhi1fEi6AzsH-A",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpressionParser.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 316,
+          "textRange": {
+            "startLine": 316,
+            "endLine": 316,
+            "startOffset": 24,
+            "endOffset": 32
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAKGHhi1fEi6AzsH-E",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpressionParser.ts",
+          "message": "Prefer `Number.isNaN` over `isNaN`.",
+          "line": 536,
+          "textRange": {
+            "startLine": 536,
+            "endLine": 536,
+            "startOffset": 11,
+            "endOffset": 16
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAKGHhi1fEi6AzsH-H",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpressionParser.ts",
+          "message": "Prefer `Number.isNaN` over `isNaN`.",
+          "line": 612,
+          "textRange": {
+            "startLine": 612,
+            "endLine": 612,
+            "startOffset": 32,
+            "endOffset": 37
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAKGHhi1fEi6AzsH-B",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpressionParser.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 463,
+          "textRange": {
+            "startLine": 463,
+            "endLine": 463,
+            "startOffset": 20,
+            "endOffset": 28
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAKGHhi1fEi6AzsH-C",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpressionParser.ts",
+          "message": "Prefer `Number.isNaN` over `isNaN`.",
+          "line": 519,
+          "textRange": {
+            "startLine": 519,
+            "endLine": 519,
+            "startOffset": 21,
+            "endOffset": 26
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAKGHhi1fEi6AzsH-D",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpressionParser.ts",
+          "message": "Prefer `Number.isNaN` over `isNaN`.",
+          "line": 519,
+          "textRange": {
+            "startLine": 519,
+            "endLine": 519,
+            "startOffset": 36,
+            "endOffset": 41
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAKGHhi1fEi6AzsH-F",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_cron-parser:src/CronExpressionParser.ts",
+          "message": "Prefer `Number.isNaN` over `isNaN`.",
+          "line": 580,
+          "textRange": {
+            "startLine": 580,
+            "endLine": 580,
+            "startOffset": 13,
+            "endOffset": 18
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 100,
+      "cognitiveComplexity": 85,
+      "risk": 0,
+      "rank": 2,
+      "reason": "13 maintainability/reliability issues in code with cognitive complexity 85, 100% covered.",
+      "reasonBy": "code"
+    },
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "fileId": "cron-parser-src-fields-cronfield",
+      "file": "src/fields/CronField.ts",
+      "projectPath": "src/fields/CronField.ts",
+      "issues": [
+        {
+          "key": "AaKAKGGvi1fEi6AzsH93",
+          "rule": "typescript:S7737",
+          "component": "YashSoni998265_cron-parser:src/fields/CronField.ts",
+          "message": "Do not use an object literal as default for parameter `options`.",
+          "line": 95,
+          "textRange": {
+            "startLine": 95,
+            "endLine": 95,
+            "startOffset": 53,
+            "endOffset": 78
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "MEDIUM"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 100,
+      "cognitiveComplexity": 24,
+      "risk": 0,
+      "rank": 3,
+      "reason": "1 maintainability/reliability issue in code with cognitive complexity 24, 100% covered.",
+      "reasonBy": "code"
+    },
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "fileId": "cron-parser-src-cronfileparser",
+      "file": "src/CronFileParser.ts",
+      "projectPath": "src/CronFileParser.ts",
+      "issues": [
+        {
+          "key": "AaKAKGHJi1fEi6AzsH96",
+          "rule": "typescript:S8786",
+          "component": "YashSoni998265_cron-parser:src/CronFileParser.ts",
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "line": 60,
+          "textRange": {
+            "startLine": 60,
+            "endLine": 60,
+            "startOffset": 40,
+            "endOffset": 64
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 100,
+      "cognitiveComplexity": 8,
+      "risk": 0,
+      "rank": 4,
+      "reason": "1 reliability issue in code with cognitive complexity 8, 100% covered.",
+      "reasonBy": "code"
+    }
+  ],
+  "skipped": []
+}

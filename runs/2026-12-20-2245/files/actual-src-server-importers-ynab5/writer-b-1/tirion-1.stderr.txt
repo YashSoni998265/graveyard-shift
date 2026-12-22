@@ -1,0 +1,2 @@
+warning: ~/.graveyard/work/hono is registered as new workspace 55cfe94d90281c5cba83892c7c3a4d3e: the directory there replaced the one workspace f037d1001d375282730517bdc8d9f98b was recorded for, and nothing shows it is the same checkout. f037d1001d375282730517bdc8d9f98b keeps its sessions; to continue it here instead, run `tirion workspaces relink f037d1001d375282730517bdc8d9f98b ~/.graveyard/work/hono --allow-cross-volume`, workspace 55cfe94d90281c5cba83892c7c3a4d3e, path ~/.graveyard/work/hono
+tirion: session sess_09a95a2b2f436bb7

@@ -1,0 +1,85 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 136549,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/actual-src-server-spreadsheet-globals/writer-b-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_83d11c377aa87081",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 120387,
+        "sonarCalls": [
+          {
+            "callId": "toolu_01W72tFFRJT1MZghK58oCwyW",
+            "tool": "search_sonar_issues_in_projects",
+            "arguments": {
+              "files": [
+                "YashSoni998265_actual:packages/loot-core/src/server/spreadsheet/globals.ts"
+              ],
+              "issueStatuses": [
+                "OPEN"
+              ]
+            },
+            "status": "Success",
+            "isError": false,
+            "resultPreview": "{\"issues\":[{\"key\":\"AaKAK-PQa4-zqrQvUEC4\",\"rule\":\"typescript:S7773\",\"project\":\"YashSoni998265_actual\",\"component\":\"YashSoni998265_actual:packages/loot-core/src/server/spreadsheet/globals.ts\",\"severity\":\"MINOR\",\"status\":\"OPEN\",\"message\":\"Prefer `Number.parseFloat` over `parseFloat`.\",\"cleanCodeAttribute\":\"CONVENTIONAL\",\"cleanCodeAttributeCategory\":\"CONSISTENT\",\"author\":\"(author)\",\"creationDate\":\"2022-04-29T02:44:38+0000\",\"textRange\":{\"startLine\":5,\"endLine\":5}},{\"key\":\"AaKAK-PQa4-zqrQvUEC5\",\"rule\":\"typescript:S7773\",\"project\":\"YashSoni998265_actual\",\"component\":\"YashSoni998265_actual:p"
+          },
+          {
+            "callId": "toolu_01U8uBcziieWtovk3PCuBL6V",
+            "tool": "show_rule",
+            "arguments": {
+              "key": "typescript:S7773"
+            },
+            "status": "Success",
+            "isError": false,
+            "resultPreview": "{\"key\":\"typescript:S7773\",\"name\":\"Number static methods and properties should be preferred over global equivalents\",\"severity\":\"MINOR\",\"type\":\"CODE_SMELL\",\"lang\":\"ts\",\"langName\":\"TypeScript\",\"htmlDesc\":\"<p>This rule raises an issue when global functions like <code>parseInt()</code>, <code>parseFloat()</code>, <code>isNaN()</code>,\\n<code>isFinite()</code> or global values like <code>NaN</code>, <code>Infinity</code> are used instead of their <code>Number</code> constructor\\nequivalents.</p>\\n<h2>Why is this an issue?</h2>\\n<p>ECMAScript 2015 introduced static methods and properties on the <cod"
+          }
+        ],
+        "toolCalls": 6,
+        "outcome": "completed",
+        "finalText": "Both issues are fixed in `packages/loot-core/src/server/spreadsheet/globals.ts`. That is the only file I changed (2 lines).\n\n- **`AaKAK-PQa4-zqrQvUEC4`** (typescript:S7773, line 5): `parseFloat(v)` is now `Number.parseFloat(v)`. The rule describes this swap as identical in behaviour.\n- **`AaKAK-PQa4-zqrQvUEC5`** (typescript:S7773, line 6): `isNaN(parsed)` is now `Number.isNaN(parsed)`. `parsed` is always a number there, because it is the return value of `parseFloat`. So the global version's type coercion never applied, and results are the same for every input.\n\nThe full suite passes: 1836 passed, 2 skipped, 0 failed. No tests fail because of how the code is written. Output from a test (a schedule-advance error) was hidden by my output filter; the run still reported 0 failures. I made no commit.\n\nI re-ran the tests after the edit and they pass.\n\n- **Spreadsheet tests:** `ENV=node corepack yarn vitest --run src/server/spreadsheet` exited 0 with 12 of 12 passing in 2 test files.\n- **Full suite:** the earlier full run, made after the edit, had 1836 passed, 2 skipped and 0 failed.\n- **Changed files:** `git status` shows only `src/server/spreadsheet/globals.ts` modified, and nothing is committed.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_83d11c377aa87081\n"
+    }
+  ],
+  "sessionId": "sess_83d11c377aa87081",
+  "costUsdMicros": 120387,
+  "savingsUsdMicros": 228536,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [
+    {
+      "callId": "toolu_01W72tFFRJT1MZghK58oCwyW",
+      "tool": "search_sonar_issues_in_projects",
+      "arguments": {
+        "files": [
+          "YashSoni998265_actual:packages/loot-core/src/server/spreadsheet/globals.ts"
+        ],
+        "issueStatuses": [
+          "OPEN"
+        ]
+      },
+      "status": "Success",
+      "isError": false,
+      "resultPreview": "{\"issues\":[{\"key\":\"AaKAK-PQa4-zqrQvUEC4\",\"rule\":\"typescript:S7773\",\"project\":\"YashSoni998265_actual\",\"component\":\"YashSoni998265_actual:packages/loot-core/src/server/spreadsheet/globals.ts\",\"severity\":\"MINOR\",\"status\":\"OPEN\",\"message\":\"Prefer `Number.parseFloat` over `parseFloat`.\",\"cleanCodeAttribute\":\"CONVENTIONAL\",\"cleanCodeAttributeCategory\":\"CONSISTENT\",\"author\":\"(author)\",\"creationDate\":\"2022-04-29T02:44:38+0000\",\"textRange\":{\"startLine\":5,\"endLine\":5}},{\"key\":\"AaKAK-PQa4-zqrQvUEC5\",\"rule\":\"typescript:S7773\",\"project\":\"YashSoni998265_actual\",\"component\":\"YashSoni998265_actual:p"
+    },
+    {
+      "callId": "toolu_01U8uBcziieWtovk3PCuBL6V",
+      "tool": "show_rule",
+      "arguments": {
+        "key": "typescript:S7773"
+      },
+      "status": "Success",
+      "isError": false,
+      "resultPreview": "{\"key\":\"typescript:S7773\",\"name\":\"Number static methods and properties should be preferred over global equivalents\",\"severity\":\"MINOR\",\"type\":\"CODE_SMELL\",\"lang\":\"ts\",\"langName\":\"TypeScript\",\"htmlDesc\":\"<p>This rule raises an issue when global functions like <code>parseInt()</code>, <code>parseFloat()</code>, <code>isNaN()</code>,\\n<code>isFinite()</code> or global values like <code>NaN</code>, <code>Infinity</code> are used instead of their <code>Number</code> constructor\\nequivalents.</p>\\n<h2>Why is this an issue?</h2>\\n<p>ECMAScript 2015 introduced static methods and properties on the <cod"
+    }
+  ],
+  "finalText": "Both issues are fixed in `packages/loot-core/src/server/spreadsheet/globals.ts`. That is the only file I changed (2 lines).\n\n- **`AaKAK-PQa4-zqrQvUEC4`** (typescript:S7773, line 5): `parseFloat(v)` is now `Number.parseFloat(v)`. The rule describes this swap as identical in behaviour.\n- **`AaKAK-PQa4-zqrQvUEC5`** (typescript:S7773, line 6): `isNaN(parsed)` is now `Number.isNaN(parsed)`. `parsed` is always a number there, because it is the return value of `parseFloat`. So the global version's type coercion never applied, and results are the same for every input.\n\nThe full suite passes: 1836 passed, 2 skipped, 0 failed. No tests fail because of how the code is written. Output from a test (a schedule-advance error) was hidden by my output filter; the run still reported 0 failures. I made no commit.\n\nI re-ran the tests after the edit and they pass.\n\n- **Spreadsheet tests:** `ENV=node corepack yarn vitest --run src/server/spreadsheet` exited 0 with 12 of 12 passing in 2 test files.\n- **Full suite:** the earlier full run, made after the edit, had 1836 passed, 2 skipped and 0 failed.\n- **Changed files:** `git status` shows only `src/server/spreadsheet/globals.ts` modified, and nothing is committed.",
+  "task": "B",
+  "label": "b-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/actual-src-server-spreadsheet-globals/writer-b-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/actual-src-server-spreadsheet-globals/writer-b-1/result.json"
+}

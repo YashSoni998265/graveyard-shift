@@ -1,0 +1,38 @@
+{
+  "file": "src/server/transactions/import/qif2json.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 100,
+      "endLine": 100
+    }
+  ],
+  "counts": {
+    "total": 1,
+    "caught": 0,
+    "notCaught": 1,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "4d75edf29c5670bf",
+      "file": "src/server/transactions/import/qif2json.ts",
+      "functionName": "qif2json",
+      "mutator": "MethodExpression",
+      "original": "line.substring(1)",
+      "replacement": "line",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 100,
+        "column": 38
+      },
+      "end": {
+        "line": 100,
+        "column": 55
+      },
+      "killedBy": [],
+      "coveredBy": []
+    }
+  ]
+}

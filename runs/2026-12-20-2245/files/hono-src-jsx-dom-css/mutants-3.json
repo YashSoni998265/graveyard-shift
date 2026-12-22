@@ -1,0 +1,1226 @@
+{
+  "file": "src/jsx/dom/css.ts",
+  "label": "mutants-3",
+  "ranges": [
+    {
+      "startLine": 39,
+      "endLine": 39
+    },
+    {
+      "startLine": 95,
+      "endLine": 100
+    }
+  ],
+  "counts": {
+    "total": 11,
+    "caught": 10,
+    "notCaught": 1,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "377bc857d30c6960",
+      "file": "src/jsx/dom/css.ts",
+      "functionName": "splitRule",
+      "mutator": "ConditionalExpression",
+      "original": "i < len",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected +0 to be 2 // Object.is equality",
+      "start": {
+        "line": 39,
+        "column": 14
+      },
+      "end": {
+        "line": 39,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "4",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a double quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "4",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a double quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "5",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a single quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "6",
+          "name": "Style and css for jsx/dom > global style skips an escaped quote inside a quoted string",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "d237989ab614cdea",
+      "file": "src/jsx/dom/css.ts",
+      "functionName": "splitRule",
+      "mutator": "EqualityOperator",
+      "original": "i < len",
+      "replacement": "i >= len",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected +0 to be 2 // Object.is equality",
+      "start": {
+        "line": 39,
+        "column": 14
+      },
+      "end": {
+        "line": 39,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "4",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a double quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "4",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a double quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "5",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a single quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "6",
+          "name": "Style and css for jsx/dom > global style skips an escaped quote inside a quoted string",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "612e74aca486f5fe",
+      "file": "src/jsx/dom/css.ts",
+      "functionName": "splitRule",
+      "mutator": "EqualityOperator",
+      "original": "i < len",
+      "replacement": "i <= len",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 39,
+        "column": 14
+      },
+      "end": {
+        "line": 39,
+        "column": 21
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "4",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a double quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "5",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a single quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "6",
+          "name": "Style and css for jsx/dom > global style skips an escaped quote inside a quoted string",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "49fd53b83ba7afc2",
+      "file": "src/jsx/dom/css.ts",
+      "functionName": "splitRule",
+      "mutator": "UpdateOperator",
+      "original": "i++",
+      "replacement": "i--",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected +0 to be 2 // Object.is equality",
+      "start": {
+        "line": 39,
+        "column": 23
+      },
+      "end": {
+        "line": 39,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "4",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a double quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "4",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a double quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "5",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a single quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "6",
+          "name": "Style and css for jsx/dom > global style skips an escaped quote inside a quoted string",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "e3e98636d9db2271",
+      "file": "src/jsx/dom/css.ts",
+      "functionName": "createCssJsxDomObjects.insertRule.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n        if (!findStyleSheet()[0]) {\n          throw new Error('style sheet not found')\n        }\n        insertRule(className, styleString)\n      }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of undefined (reading 'cssText')",
+      "start": {
+        "line": 95,
+        "column": 36
+      },
+      "end": {
+        "line": 100,
+        "column": 8
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Style and css for jsx/dom > <Style />",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "Style and css for jsx/dom > <Style />",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "3",
+          "name": "Style and css for jsx/dom > classNameSlug with createCssContext",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "4",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a double quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "5",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a single quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "6",
+          "name": "Style and css for jsx/dom > global style skips an escaped quote inside a quoted string",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "7",
+          "name": "Style and css for jsx/dom > throws \"style sheet not found\" when the style element never appears",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "8",
+          "name": "render > render css > Should render CSS styles with JSX",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "9",
+          "name": "render > render css > Should render CSS with keyframes",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "10",
+          "name": "render > render css > Should not output the same class name multiple times.",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "11",
+          "name": "render > render css > Should render CSS with variable",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "12",
+          "name": "render > render css > Should escape </style>",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "13",
+          "name": "render > render css > Should escape </style> split between the template and a value",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "14",
+          "name": "render > render css > Should escape </style> split between a value and the template",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "15",
+          "name": "render > render css > Should escape </style> formed after CSS comments are removed",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "16",
+          "name": "render > render css > Should escape </style> split between the template and a nested css",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "17",
+          "name": "render > render css > Should escape </style> split between two values",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "18",
+          "name": "render > render css > Should escape </style> split between array values",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "19",
+          "name": "render > render css > Should not escape URL",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "20",
+          "name": "render > render css > Should render CSS with escaped variable",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "21",
+          "name": "render > render css > Should render CSS with number",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "22",
+          "name": "render > render css > Should render CSS with array",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "23",
+          "name": "render > render css > Should be inserted to global if style string starts with :-hono-root",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "24",
+          "name": "render > render css > Should be inserted as global css if passed css`` to Style component",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "25",
+          "name": "render > render css > Should be ignored :-hono-root inside Style component",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "26",
+          "name": "render > render css > viewTransition > Should render CSS with unique view-transition-name",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "27",
+          "name": "render > render css > viewTransition > Should render CSS with css and keyframes",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "28",
+          "name": "render > render css > viewTransition > Should works as a template tag function",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "29",
+          "name": "render > render css > Should be generated deferent class name for deferent first line comment even if the content is the same",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "30",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > true",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "31",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > false",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "32",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > undefined",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "33",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > null",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "34",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > falsy value",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "35",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > Should render CSS styles with CSP nonce",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "e5c9d15dce5cfba3",
+      "file": "src/jsx/dom/css.ts",
+      "functionName": "createCssJsxDomObjects.insertRule.<anonymous>",
+      "mutator": "BooleanLiteral",
+      "original": "!findStyleSheet()[0]",
+      "replacement": "findStyleSheet()[0]",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of undefined (reading 'cssText')",
+      "start": {
+        "line": 96,
+        "column": 13
+      },
+      "end": {
+        "line": 96,
+        "column": 33
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Style and css for jsx/dom > <Style />",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "Style and css for jsx/dom > <Style />",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "3",
+          "name": "Style and css for jsx/dom > classNameSlug with createCssContext",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "4",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a double quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "5",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a single quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "6",
+          "name": "Style and css for jsx/dom > global style skips an escaped quote inside a quoted string",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "7",
+          "name": "Style and css for jsx/dom > throws \"style sheet not found\" when the style element never appears",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "8",
+          "name": "render > render css > Should render CSS styles with JSX",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "9",
+          "name": "render > render css > Should render CSS with keyframes",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "10",
+          "name": "render > render css > Should not output the same class name multiple times.",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "11",
+          "name": "render > render css > Should render CSS with variable",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "12",
+          "name": "render > render css > Should escape </style>",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "13",
+          "name": "render > render css > Should escape </style> split between the template and a value",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "14",
+          "name": "render > render css > Should escape </style> split between a value and the template",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "15",
+          "name": "render > render css > Should escape </style> formed after CSS comments are removed",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "16",
+          "name": "render > render css > Should escape </style> split between the template and a nested css",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "17",
+          "name": "render > render css > Should escape </style> split between two values",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "18",
+          "name": "render > render css > Should escape </style> split between array values",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "19",
+          "name": "render > render css > Should not escape URL",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "20",
+          "name": "render > render css > Should render CSS with escaped variable",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "21",
+          "name": "render > render css > Should render CSS with number",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "22",
+          "name": "render > render css > Should render CSS with array",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "23",
+          "name": "render > render css > Should be inserted to global if style string starts with :-hono-root",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "24",
+          "name": "render > render css > Should be inserted as global css if passed css`` to Style component",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "25",
+          "name": "render > render css > Should be ignored :-hono-root inside Style component",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "26",
+          "name": "render > render css > viewTransition > Should render CSS with unique view-transition-name",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "27",
+          "name": "render > render css > viewTransition > Should render CSS with css and keyframes",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "28",
+          "name": "render > render css > viewTransition > Should works as a template tag function",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "29",
+          "name": "render > render css > Should be generated deferent class name for deferent first line comment even if the content is the same",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "30",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > true",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "31",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > false",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "32",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > undefined",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "33",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > null",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "34",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > falsy value",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "35",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > Should render CSS styles with CSP nonce",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "1eabd2049e0b1837",
+      "file": "src/jsx/dom/css.ts",
+      "functionName": "createCssJsxDomObjects.insertRule.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "!findStyleSheet()[0]",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of undefined (reading 'cssText')",
+      "start": {
+        "line": 96,
+        "column": 13
+      },
+      "end": {
+        "line": 96,
+        "column": 33
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Style and css for jsx/dom > <Style />",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "Style and css for jsx/dom > <Style />",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "3",
+          "name": "Style and css for jsx/dom > classNameSlug with createCssContext",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "4",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a double quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "5",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a single quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "6",
+          "name": "Style and css for jsx/dom > global style skips an escaped quote inside a quoted string",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "7",
+          "name": "Style and css for jsx/dom > throws \"style sheet not found\" when the style element never appears",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "8",
+          "name": "render > render css > Should render CSS styles with JSX",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "9",
+          "name": "render > render css > Should render CSS with keyframes",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "10",
+          "name": "render > render css > Should not output the same class name multiple times.",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "11",
+          "name": "render > render css > Should render CSS with variable",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "12",
+          "name": "render > render css > Should escape </style>",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "13",
+          "name": "render > render css > Should escape </style> split between the template and a value",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "14",
+          "name": "render > render css > Should escape </style> split between a value and the template",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "15",
+          "name": "render > render css > Should escape </style> formed after CSS comments are removed",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "16",
+          "name": "render > render css > Should escape </style> split between the template and a nested css",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "17",
+          "name": "render > render css > Should escape </style> split between two values",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "18",
+          "name": "render > render css > Should escape </style> split between array values",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "19",
+          "name": "render > render css > Should not escape URL",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "20",
+          "name": "render > render css > Should render CSS with escaped variable",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "21",
+          "name": "render > render css > Should render CSS with number",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "22",
+          "name": "render > render css > Should render CSS with array",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "23",
+          "name": "render > render css > Should be inserted to global if style string starts with :-hono-root",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "24",
+          "name": "render > render css > Should be inserted as global css if passed css`` to Style component",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "25",
+          "name": "render > render css > Should be ignored :-hono-root inside Style component",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "26",
+          "name": "render > render css > viewTransition > Should render CSS with unique view-transition-name",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "27",
+          "name": "render > render css > viewTransition > Should render CSS with css and keyframes",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "28",
+          "name": "render > render css > viewTransition > Should works as a template tag function",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "29",
+          "name": "render > render css > Should be generated deferent class name for deferent first line comment even if the content is the same",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "30",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > true",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "31",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > false",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "32",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > undefined",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "33",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > null",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "34",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > falsy value",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "35",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > Should render CSS styles with CSP nonce",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "9d3677f0e54d061e",
+      "file": "src/jsx/dom/css.ts",
+      "functionName": "createCssJsxDomObjects.insertRule.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "!findStyleSheet()[0]",
+      "replacement": "false",
+      "status": "Timeout",
+      "verdict": "caught",
+      "statusReason": "Hit limit reached (4501/4500)",
+      "start": {
+        "line": 96,
+        "column": 13
+      },
+      "end": {
+        "line": 96,
+        "column": 33
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "Style and css for jsx/dom > <Style />",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "3",
+          "name": "Style and css for jsx/dom > classNameSlug with createCssContext",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "4",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a double quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "5",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a single quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "6",
+          "name": "Style and css for jsx/dom > global style skips an escaped quote inside a quoted string",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "7",
+          "name": "Style and css for jsx/dom > throws \"style sheet not found\" when the style element never appears",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "8",
+          "name": "render > render css > Should render CSS styles with JSX",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "9",
+          "name": "render > render css > Should render CSS with keyframes",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "10",
+          "name": "render > render css > Should not output the same class name multiple times.",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "11",
+          "name": "render > render css > Should render CSS with variable",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "12",
+          "name": "render > render css > Should escape </style>",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "13",
+          "name": "render > render css > Should escape </style> split between the template and a value",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "14",
+          "name": "render > render css > Should escape </style> split between a value and the template",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "15",
+          "name": "render > render css > Should escape </style> formed after CSS comments are removed",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "16",
+          "name": "render > render css > Should escape </style> split between the template and a nested css",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "17",
+          "name": "render > render css > Should escape </style> split between two values",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "18",
+          "name": "render > render css > Should escape </style> split between array values",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "19",
+          "name": "render > render css > Should not escape URL",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "20",
+          "name": "render > render css > Should render CSS with escaped variable",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "21",
+          "name": "render > render css > Should render CSS with number",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "22",
+          "name": "render > render css > Should render CSS with array",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "23",
+          "name": "render > render css > Should be inserted to global if style string starts with :-hono-root",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "24",
+          "name": "render > render css > Should be inserted as global css if passed css`` to Style component",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "25",
+          "name": "render > render css > Should be ignored :-hono-root inside Style component",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "26",
+          "name": "render > render css > viewTransition > Should render CSS with unique view-transition-name",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "27",
+          "name": "render > render css > viewTransition > Should render CSS with css and keyframes",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "28",
+          "name": "render > render css > viewTransition > Should works as a template tag function",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "29",
+          "name": "render > render css > Should be generated deferent class name for deferent first line comment even if the content is the same",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "30",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > true",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "31",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > false",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "32",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > undefined",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "33",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > null",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "34",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > falsy value",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "35",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > Should render CSS styles with CSP nonce",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "6e1d9401c227f180",
+      "file": "src/jsx/dom/css.ts",
+      "functionName": "createCssJsxDomObjects.insertRule.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n          throw new Error('style sheet not found')\n        }",
+      "replacement": "{}",
+      "status": "Timeout",
+      "verdict": "caught",
+      "statusReason": "Hit limit reached (101/100)",
+      "start": {
+        "line": 96,
+        "column": 35
+      },
+      "end": {
+        "line": 98,
+        "column": 10
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "7",
+          "name": "Style and css for jsx/dom > throws \"style sheet not found\" when the style element never appears",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "16f35d3fa362e80a",
+      "file": "src/jsx/dom/css.ts",
+      "functionName": "createCssJsxDomObjects.insertRule.<anonymous>",
+      "mutator": "StringLiteral",
+      "original": "'style sheet not found'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '' to be 'style sheet not found' // Object.is equality",
+      "start": {
+        "line": 97,
+        "column": 27
+      },
+      "end": {
+        "line": 97,
+        "column": 50
+      },
+      "killedBy": [
+        {
+          "id": "7",
+          "name": "Style and css for jsx/dom > throws \"style sheet not found\" when the style element never appears",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "7",
+          "name": "Style and css for jsx/dom > throws \"style sheet not found\" when the style element never appears",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "cf6e2b7b8c14886e",
+      "file": "src/jsx/dom/css.ts",
+      "functionName": "createCssJsxDomObjects.insertRule.<anonymous>",
+      "mutator": "CallExpression",
+      "original": "insertRule(className, styleString)",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of undefined (reading 'cssText')",
+      "start": {
+        "line": 99,
+        "column": 9
+      },
+      "end": {
+        "line": 99,
+        "column": 43
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Style and css for jsx/dom > <Style />",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "Style and css for jsx/dom > <Style />",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "3",
+          "name": "Style and css for jsx/dom > classNameSlug with createCssContext",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "4",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a double quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "5",
+          "name": "Style and css for jsx/dom > global style keeps a closing brace inside a single quote string in one rule",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "6",
+          "name": "Style and css for jsx/dom > global style skips an escaped quote inside a quoted string",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "8",
+          "name": "render > render css > Should render CSS styles with JSX",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "9",
+          "name": "render > render css > Should render CSS with keyframes",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "10",
+          "name": "render > render css > Should not output the same class name multiple times.",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "11",
+          "name": "render > render css > Should render CSS with variable",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "12",
+          "name": "render > render css > Should escape </style>",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "13",
+          "name": "render > render css > Should escape </style> split between the template and a value",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "14",
+          "name": "render > render css > Should escape </style> split between a value and the template",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "15",
+          "name": "render > render css > Should escape </style> formed after CSS comments are removed",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "16",
+          "name": "render > render css > Should escape </style> split between the template and a nested css",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "17",
+          "name": "render > render css > Should escape </style> split between two values",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "18",
+          "name": "render > render css > Should escape </style> split between array values",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "19",
+          "name": "render > render css > Should not escape URL",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "20",
+          "name": "render > render css > Should render CSS with escaped variable",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "21",
+          "name": "render > render css > Should render CSS with number",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "22",
+          "name": "render > render css > Should render CSS with array",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "23",
+          "name": "render > render css > Should be inserted to global if style string starts with :-hono-root",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "24",
+          "name": "render > render css > Should be inserted as global css if passed css`` to Style component",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "25",
+          "name": "render > render css > Should be ignored :-hono-root inside Style component",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "26",
+          "name": "render > render css > viewTransition > Should render CSS with unique view-transition-name",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "27",
+          "name": "render > render css > viewTransition > Should render CSS with css and keyframes",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "28",
+          "name": "render > render css > viewTransition > Should works as a template tag function",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "29",
+          "name": "render > render css > Should be generated deferent class name for deferent first line comment even if the content is the same",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "30",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > true",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "31",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > false",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "32",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > undefined",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "33",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > null",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "34",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > falsy value",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "35",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > Should render CSS styles with CSP nonce",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ]
+    }
+  ]
+}

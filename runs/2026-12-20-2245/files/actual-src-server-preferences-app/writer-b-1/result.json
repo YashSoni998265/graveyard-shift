@@ -1,0 +1,29 @@
+{
+  "status": "failed",
+  "exitCode": 1,
+  "attempts": [
+    {
+      "status": "failed",
+      "exitCode": 1,
+      "durationMs": 39138,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/actual-src-server-preferences-app/writer-b-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_45b61b27b2bccae4",
+        "model": "claude-sonnet-5-5",
+        "sonarCalls": [],
+        "toolCalls": 0,
+        "outcome": "failed",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_45b61b27b2bccae4\nerror: Couldn't start the turn · the required MCP server sonarqube isn't ready · your prompt is kept · check it in /mcp: required MCP server(s) not ready: sonarqube: stale after failure: Client error: error sending request for url (https://api.sonarcloud.io/mcp) · if no MCP endpoint answers at https://api.sonarcloud.io/mcp, check the path, or set transport = \"sse\" for a server that speaks the older HTTP+SSE transport\n  next: run `tirion doctor` to check configuration, credentials, and sandbox\n"
+    }
+  ],
+  "sessionId": "sess_45b61b27b2bccae4",
+  "savingsUsdMicros": 0,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "task": "B",
+  "label": "b-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/actual-src-server-preferences-app/writer-b-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/actual-src-server-preferences-app/writer-b-1/result.json"
+}

@@ -1,0 +1,17 @@
+{
+  "file": "src/server/forecast/forecast-projection.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 46,
+      "endLine": 46
+    }
+  ],
+  "counts": {
+    "total": 0,
+    "caught": 0,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": []
+}

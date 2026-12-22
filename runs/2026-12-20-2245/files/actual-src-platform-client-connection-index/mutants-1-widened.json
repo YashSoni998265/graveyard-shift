@@ -1,0 +1,17 @@
+{
+  "file": "src/platform/client/connection/index.ts",
+  "label": "mutants-1-widened",
+  "ranges": [
+    {
+      "startLine": 205,
+      "endLine": 210
+    }
+  ],
+  "counts": {
+    "total": 0,
+    "caught": 0,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": []
+}

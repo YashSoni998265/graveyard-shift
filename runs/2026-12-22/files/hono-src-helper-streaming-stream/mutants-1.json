@@ -1,0 +1,613 @@
+{
+  "file": "src/helper/streaming/stream.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 26,
+      "endLine": 42
+    }
+  ],
+  "counts": {
+    "total": 14,
+    "caught": 9,
+    "notCaught": 5,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "763ec5e9a2c4c83d",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n    try {\n      await cb(stream)\n    } catch (e) {\n      if (e === undefined) {\n        // If reading is canceled without a reason value (e.g. by StreamingApi)\n        // then the .pipeTo() promise will reject with undefined.\n        // In this case, do nothing because the stream is already closed.\n      } else if (e instanceof Error && onError) {\n        await onError(e, stream)\n      } else {\n        console.error(e)\n      }\n    } finally {\n      stream.close()\n    }\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected null to be 'gzip' // Object.is equality",
+      "start": {
+        "line": 26,
+        "column": 17
+      },
+      "end": {
+        "line": 42,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "73",
+          "name": "Basic Streaming Helper > Check stream Response",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by client",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "Basic Streaming Helper > Check stream Response if pipe is aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Text Streaming Helper > Check streamText Response",
+          "file": "src/helper/streaming/text.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "78e366c6a3342749",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n      await cb(stream)\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected null to be 'gzip' // Object.is equality",
+      "start": {
+        "line": 27,
+        "column": 9
+      },
+      "end": {
+        "line": 29,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "73",
+          "name": "Basic Streaming Helper > Check stream Response",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by client",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "Basic Streaming Helper > Check stream Response if pipe is aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Text Streaming Helper > Check streamText Response",
+          "file": "src/helper/streaming/text.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "7907e1239c2cf431",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n      if (e === undefined) {\n        // If reading is canceled without a reason value (e.g. by StreamingApi)\n        // then the .pipeTo() promise will reject with undefined.\n        // In this case, do nothing because the stream is already closed.\n      } else if (e instanceof Error && onError) {\n        await onError(e, stream)\n      } else {\n        console.error(e)\n      }\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called 1 times, but got 0 times",
+      "start": {
+        "line": 29,
+        "column": 17
+      },
+      "end": {
+        "line": 39,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "76",
+          "name": "Basic Streaming Helper > Check stream Response if pipe is aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "520d23708e425c65",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "e === undefined",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 30,
+        "column": 11
+      },
+      "end": {
+        "line": 30,
+        "column": 26
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "76",
+          "name": "Basic Streaming Helper > Check stream Response if pipe is aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "41abaa1ea706356f",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "e === undefined",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called 1 times, but got 0 times",
+      "start": {
+        "line": 30,
+        "column": 11
+      },
+      "end": {
+        "line": 30,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "76",
+          "name": "Basic Streaming Helper > Check stream Response if pipe is aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "ab75c41cc2cca713",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "e === undefined",
+      "replacement": "e !== undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called 1 times, but got 0 times",
+      "start": {
+        "line": 30,
+        "column": 11
+      },
+      "end": {
+        "line": 30,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "76",
+          "name": "Basic Streaming Helper > Check stream Response if pipe is aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "0e3018ee6dd6a356",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "e instanceof Error && onError",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 34,
+        "column": 18
+      },
+      "end": {
+        "line": 34,
+        "column": 47
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "06ac0ac8013fef0f",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "e instanceof Error && onError",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called 1 times, but got 0 times",
+      "start": {
+        "line": 34,
+        "column": 18
+      },
+      "end": {
+        "line": 34,
+        "column": 47
+      },
+      "killedBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a1b67be9086fc0d0",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "LogicalOperator",
+      "original": "e instanceof Error && onError",
+      "replacement": "e instanceof Error || onError",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 34,
+        "column": 18
+      },
+      "end": {
+        "line": 34,
+        "column": 47
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "34b95cdb77f5eac0",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n        await onError(e, stream)\n      }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called 1 times, but got 0 times",
+      "start": {
+        "line": 34,
+        "column": 49
+      },
+      "end": {
+        "line": 36,
+        "column": 8
+      },
+      "killedBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a7f5e8778d90b46a",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n        console.error(e)\n      }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 36,
+        "column": 14
+      },
+      "end": {
+        "line": 38,
+        "column": 8
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "4e3e3ddf5c290fc7",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "CallExpression",
+      "original": "console.error(e)",
+      "replacement": ";",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 37,
+        "column": 9
+      },
+      "end": {
+        "line": 37,
+        "column": 25
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "5a4e1d604153d207",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n      stream.close()\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".",
+      "start": {
+        "line": 39,
+        "column": 15
+      },
+      "end": {
+        "line": 41,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "Basic Streaming Helper > Check stream Response if pipe is aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "98155afcd3f66b33",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "CallExpression",
+      "original": "stream.close()",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".",
+      "start": {
+        "line": 40,
+        "column": 7
+      },
+      "end": {
+        "line": 40,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "Basic Streaming Helper > Check stream Response if pipe is aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    }
+  ]
+}

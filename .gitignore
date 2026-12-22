@@ -3,6 +3,10 @@
 runs/practice/
 # The survey's raw Stryker reports (megabytes per file); survey.md and survey.json keep the map.
 runs/*/survey/
+# Stryker's raw reports beside each file's records (tens of MB a night; rebuilt by running Stryker again); the
+# mutants-N.json summaries and every other record are kept.
+*.report.json
+*.stryker.json
 node_modules/
 coverage/
 # Settings files the tests write inside the repo (loadConfig only reads files inside it).

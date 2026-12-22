@@ -1,0 +1,343 @@
+{
+  "file": "src/server/importers/ynab4.ts",
+  "label": "mutants-b-1",
+  "ranges": [
+    {
+      "startLine": 389,
+      "endLine": 389
+    },
+    {
+      "startLine": 473,
+      "endLine": 473
+    },
+    {
+      "startLine": 511,
+      "endLine": 511
+    }
+  ],
+  "counts": {
+    "total": 12,
+    "caught": 11,
+    "notCaught": 1,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "968c920be38d3bec",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "estimateRecentness.<anonymous>",
+      "mutator": "ArithmeticOperator",
+      "original": "total + Number.parseInt(number)",
+      "replacement": "total - Number.parseInt(number)",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-EOZh5F/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 389,
+        "column": 12
+      },
+      "end": {
+        "line": 389,
+        "column": 43
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "1d64c314dd3b218d",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "getBudgetName",
+      "mutator": "Regex",
+      "original": "/(?:^|\\/)~*([^/~]+)(?:~[^/]*)?$/",
+      "replacement": "/(?:^|\\/)~*([^/~])(?:~[^/]*)?$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-EOZh5F/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 473,
+        "column": 32
+      },
+      "end": {
+        "line": 473,
+        "column": 64
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "2e0205d550be0cd5",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "getBudgetName",
+      "mutator": "Regex",
+      "original": "/(?:^|\\/)~*([^/~]+)(?:~[^/]*)?$/",
+      "replacement": "/(?:^|\\/)~*([^/~]+)(?:~[/]*)?$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'opening-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 473,
+        "column": 32
+      },
+      "end": {
+        "line": 473,
+        "column": 64
+      },
+      "killedBy": [
+        {
+          "id": "1",
+          "name": "Budgets > a second request for the budget being loaded waits for that load",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "500eb917a001ea63",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "getBudgetName",
+      "mutator": "Regex",
+      "original": "/(?:^|\\/)~*([^/~]+)(?:~[^/]*)?$/",
+      "replacement": "/(?:^|\\/)~*([^/~]+)(?:~[^/])?$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-EOZh5F/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 473,
+        "column": 32
+      },
+      "end": {
+        "line": 473,
+        "column": 64
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "349c84f78d28b8d5",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "getBudgetName",
+      "mutator": "Regex",
+      "original": "/(?:^|\\/)~*([^/~]+)(?:~[^/]*)?$/",
+      "replacement": "/(?:^|\\/)~*([^/~]+)(?:~[^/]*)$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-EOZh5F/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 473,
+        "column": 32
+      },
+      "end": {
+        "line": 473,
+        "column": 64
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "50995757a067d0f9",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "getBudgetName",
+      "mutator": "Regex",
+      "original": "/(?:^|\\/)~*([^/~]+)(?:~[^/]*)?$/",
+      "replacement": "/(?:^|\\/)~([^/~]+)(?:~[^/]*)?$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'loading-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 473,
+        "column": 32
+      },
+      "end": {
+        "line": 473,
+        "column": 64
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "0d2f847adbe595d9",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "getBudgetName",
+      "mutator": "Regex",
+      "original": "/(?:^|\\/)~*([^/~]+)(?:~[^/]*)?$/",
+      "replacement": "/(?:^|\\/)~*([^/~]+)(?:~[^/]*)?/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'loading-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 473,
+        "column": 32
+      },
+      "end": {
+        "line": 473,
+        "column": 64
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "912e8c970bf9fa33",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "getBudgetName",
+      "mutator": "Regex",
+      "original": "/(?:^|\\/)~*([^/~]+)(?:~[^/]*)?$/",
+      "replacement": "/(?:\\/)~*([^/~]+)(?:~[^/]*)?$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-EOZh5F/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 473,
+        "column": 32
+      },
+      "end": {
+        "line": 473,
+        "column": 64
+      },
+      "killedBy": [
+        {
+          "id": "1",
+          "name": "Budgets > a second request for the budget being loaded waits for that load",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "8dc9c27ac8c04d60",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "getBudgetName",
+      "mutator": "Regex",
+      "original": "/(?:^|\\/)~*([^/~]+)(?:~[^/]*)?$/",
+      "replacement": "/(?:^|\\/)~*([/~]+)(?:~[^/]*)?$/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'opening-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 473,
+        "column": 32
+      },
+      "end": {
+        "line": 473,
+        "column": 64
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "8400f1e59e9634d6",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "parseFile",
+      "mutator": "Regex",
+      "original": "/(?:^|\\/)([^/]*\\.ynab4)/",
+      "replacement": "/(?:\\/)([^/]*\\.ynab4)/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "ENOENT: no such file or directory, open '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-EOZh5F/src/mocks/files/budgets/test-budget/db.sqlite'",
+      "start": {
+        "line": 511,
+        "column": 37
+      },
+      "end": {
+        "line": 511,
+        "column": 61
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "76f02c2634af1a5e",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "parseFile",
+      "mutator": "Regex",
+      "original": "/(?:^|\\/)([^/]*\\.ynab4)/",
+      "replacement": "/(?:^|\\/)([^/]\\.ynab4)/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-EOZh5F/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 511,
+        "column": 37
+      },
+      "end": {
+        "line": 511,
+        "column": 61
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "1345c19ec25795b8",
+      "file": "src/server/importers/ynab4.ts",
+      "functionName": "parseFile",
+      "mutator": "Regex",
+      "original": "/(?:^|\\/)([^/]*\\.ynab4)/",
+      "replacement": "/(?:^|\\/)([/]*\\.ynab4)/",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 511,
+        "column": 37
+      },
+      "end": {
+        "line": 511,
+        "column": 61
+      },
+      "killedBy": [],
+      "coveredBy": []
+    }
+  ]
+}

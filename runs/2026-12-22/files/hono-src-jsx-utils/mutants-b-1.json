@@ -1,0 +1,680 @@
+{
+  "file": "src/jsx/utils.ts",
+  "label": "mutants-b-1",
+  "ranges": [
+    {
+      "startLine": 21,
+      "endLine": 21
+    },
+    {
+      "startLine": 148,
+      "endLine": 148
+    }
+  ],
+  "counts": {
+    "total": 7,
+    "caught": 6,
+    "notCaught": 1,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "3f289e216c392302",
+      "file": "src/jsx/utils.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/(?:^[!?])|[\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+      "replacement": "/(?:^[^!?])|[\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid JSX tag name: div",
+      "start": {
+        "line": 21,
+        "column": 30
+      },
+      "end": {
+        "line": 21,
+        "column": 73
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Common > createElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "660",
+          "name": "JSX context isolation without AsyncLocalStorage > falls back to the default value after await and never leaks across concurrent renders",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "661",
+          "name": "JSX context isolation without AsyncLocalStorage > warns once when a post-await read falls back to the default value",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "662",
+          "name": "JSX context isolation without AsyncLocalStorage > clears the fallback warning window after an async render rejects",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "663",
+          "name": "JSX context isolation without AsyncLocalStorage > finds AsyncLocalStorage via process.mainModule.require (Node < 20.16 CJS)",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps a synchronous render synchronous and does not warn",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "665",
+          "name": "JSX context isolation without AsyncLocalStorage > restores provider values for the subtree returned by a resumed async component",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "666",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "667",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "668",
+          "name": "JSX context isolation without AsyncLocalStorage > renders Suspense fallback with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "669",
+          "name": "JSX context isolation without AsyncLocalStorage > restores nested provider values in a resumed Suspense subtree",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "670",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps sibling Suspense resume contexts isolated when they resolve out of order",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "671",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "672",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "673",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "674",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "675",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "676",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes thenable ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "677",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "678",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "679",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9f3eae5ad1492d2e",
+      "file": "src/jsx/utils.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/(?:^[!?])|[\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+      "replacement": "/(?:^[!?])|[\\S\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid JSX tag name: div",
+      "start": {
+        "line": 21,
+        "column": 30
+      },
+      "end": {
+        "line": 21,
+        "column": 73
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Common > createElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "660",
+          "name": "JSX context isolation without AsyncLocalStorage > falls back to the default value after await and never leaks across concurrent renders",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "661",
+          "name": "JSX context isolation without AsyncLocalStorage > warns once when a post-await read falls back to the default value",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "662",
+          "name": "JSX context isolation without AsyncLocalStorage > clears the fallback warning window after an async render rejects",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "663",
+          "name": "JSX context isolation without AsyncLocalStorage > finds AsyncLocalStorage via process.mainModule.require (Node < 20.16 CJS)",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps a synchronous render synchronous and does not warn",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "665",
+          "name": "JSX context isolation without AsyncLocalStorage > restores provider values for the subtree returned by a resumed async component",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "666",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "667",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "668",
+          "name": "JSX context isolation without AsyncLocalStorage > renders Suspense fallback with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "669",
+          "name": "JSX context isolation without AsyncLocalStorage > restores nested provider values in a resumed Suspense subtree",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "670",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps sibling Suspense resume contexts isolated when they resolve out of order",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "671",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "672",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "673",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "674",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "675",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "676",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes thenable ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "677",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "678",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "679",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "8ccc424b63da93d5",
+      "file": "src/jsx/utils.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/(?:^[!?])|[\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+      "replacement": "/(?:^[!?])|[^\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Invalid JSX tag name: div",
+      "start": {
+        "line": 21,
+        "column": 30
+      },
+      "end": {
+        "line": 21,
+        "column": 73
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Common > createElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "660",
+          "name": "JSX context isolation without AsyncLocalStorage > falls back to the default value after await and never leaks across concurrent renders",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "661",
+          "name": "JSX context isolation without AsyncLocalStorage > warns once when a post-await read falls back to the default value",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "662",
+          "name": "JSX context isolation without AsyncLocalStorage > clears the fallback warning window after an async render rejects",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "663",
+          "name": "JSX context isolation without AsyncLocalStorage > finds AsyncLocalStorage via process.mainModule.require (Node < 20.16 CJS)",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps a synchronous render synchronous and does not warn",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "665",
+          "name": "JSX context isolation without AsyncLocalStorage > restores provider values for the subtree returned by a resumed async component",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "666",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "667",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "668",
+          "name": "JSX context isolation without AsyncLocalStorage > renders Suspense fallback with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "669",
+          "name": "JSX context isolation without AsyncLocalStorage > restores nested provider values in a resumed Suspense subtree",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "670",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps sibling Suspense resume contexts isolated when they resolve out of order",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "671",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "672",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "673",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "674",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "675",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "676",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes thenable ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "677",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "678",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "679",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "8d4ae266a91fd755",
+      "file": "src/jsx/utils.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/(?:^[!?])|[\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+      "replacement": "/(?:[!?])|[\\s\"'<>/=`\\\\\\x00-\\x1f\\x7f-\\x9f]/",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be true // Object.is equality",
+      "start": {
+        "line": 21,
+        "column": 30
+      },
+      "end": {
+        "line": 21,
+        "column": 73
+      },
+      "killedBy": [
+        {
+          "id": "1225",
+          "name": "isValidTagName > should allow \"!\" and \"?\" when not the first character of \"a!b\"",
+          "file": "src/jsx/utils.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "660",
+          "name": "JSX context isolation without AsyncLocalStorage > falls back to the default value after await and never leaks across concurrent renders",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "661",
+          "name": "JSX context isolation without AsyncLocalStorage > warns once when a post-await read falls back to the default value",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "662",
+          "name": "JSX context isolation without AsyncLocalStorage > clears the fallback warning window after an async render rejects",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "663",
+          "name": "JSX context isolation without AsyncLocalStorage > finds AsyncLocalStorage via process.mainModule.require (Node < 20.16 CJS)",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps a synchronous render synchronous and does not warn",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "665",
+          "name": "JSX context isolation without AsyncLocalStorage > restores provider values for the subtree returned by a resumed async component",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "666",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "667",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "668",
+          "name": "JSX context isolation without AsyncLocalStorage > renders Suspense fallback with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "669",
+          "name": "JSX context isolation without AsyncLocalStorage > restores nested provider values in a resumed Suspense subtree",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "670",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps sibling Suspense resume contexts isolated when they resolve out of order",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "671",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "672",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "673",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "674",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "675",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "676",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes thenable ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "677",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "678",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "679",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes synchronous ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "21e816b07667bd1c",
+      "file": "src/jsx/utils.ts",
+      "functionName": "hasUnsafeStyleValue",
+      "mutator": "AssignmentOperator",
+      "original": "i += end + 1 - i",
+      "replacement": "i -= end + 1 - i",
+      "status": "Timeout",
+      "verdict": "caught",
+      "statusReason": "Hit limit reached (501/500)",
+      "start": {
+        "line": 148,
+        "column": 7
+      },
+      "end": {
+        "line": 148,
+        "column": 23
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "891",
+          "name": "render to string > style attribute > CSS injection prevention > should drop style values that try to hide declaration separators in CSS comments",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1309",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips top-level semicolons after CSS comments",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1321",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — comment that closes exactly at end of value",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1325",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — asterisk right after a closed comment",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1462",
+          "name": "jsx-runtime > Should drop style values that hide declaration separators in CSS comments in jsxAttr()",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "832374cc890f0538",
+      "file": "src/jsx/utils.ts",
+      "functionName": "hasUnsafeStyleValue",
+      "mutator": "ArithmeticOperator",
+      "original": "end + 1",
+      "replacement": "end - 1",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called with arguments: [ 'color', 'red/* hi */*' ]\u001b[90m\n\nNumber of calls: \u001b[1m0\u001b[22m\n\u001b[39m",
+      "start": {
+        "line": 148,
+        "column": 12
+      },
+      "end": {
+        "line": 148,
+        "column": 19
+      },
+      "killedBy": [
+        {
+          "id": "1325",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — asterisk right after a closed comment",
+          "file": "src/jsx/utils.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "891",
+          "name": "render to string > style attribute > CSS injection prevention > should drop style values that try to hide declaration separators in CSS comments",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1309",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips top-level semicolons after CSS comments",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1321",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — comment that closes exactly at end of value",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1325",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — asterisk right after a closed comment",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1462",
+          "name": "jsx-runtime > Should drop style values that hide declaration separators in CSS comments in jsxAttr()",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "2d02aa3e7d4cff33",
+      "file": "src/jsx/utils.ts",
+      "functionName": "hasUnsafeStyleValue",
+      "mutator": "ArithmeticOperator",
+      "original": "end + 1 - i",
+      "replacement": "end + 1 + i",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 148,
+        "column": 12
+      },
+      "end": {
+        "line": 148,
+        "column": 23
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "891",
+          "name": "render to string > style attribute > CSS injection prevention > should drop style values that try to hide declaration separators in CSS comments",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1309",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > skips top-level semicolons after CSS comments",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1321",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — comment that closes exactly at end of value",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1325",
+          "name": "styleObjectForEach > Should skip values containing \";\" to prevent CSS injection > keeps CSS-safe edge case — asterisk right after a closed comment",
+          "file": "src/jsx/utils.test.ts"
+        },
+        {
+          "id": "1462",
+          "name": "jsx-runtime > Should drop style values that hide declaration separators in CSS comments in jsxAttr()",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        }
+      ]
+    }
+  ]
+}

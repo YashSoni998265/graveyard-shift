@@ -1,0 +1,50 @@
+diff --git a/packages/loot-core/src/server/budget/actions.test.ts b/packages/loot-core/src/server/budget/actions.test.ts
+index eb8240398..4284094e1 100644
+--- a/packages/loot-core/src/server/budget/actions.test.ts
++++ b/packages/loot-core/src/server/budget/actions.test.ts
+@@ -26,7 +26,9 @@ describe('copyUntilYearEnd', () => {
+   beforeEach(global.emptyDatabase());
+   afterEach(global.emptyDatabase());
+ 
+-  async function setupDatabase() {
++  async function setupDatabase(
++    months: string[] = ['2024-01', '2024-02', '2024-03'],
++  ) {
+     await db.insertCategoryGroup({
+       id: 'income-group',
+       name: 'Income',
+@@ -50,9 +52,33 @@ describe('copyUntilYearEnd', () => {
+       is_income: 0,
+     });
+     await sheet.loadSpreadsheet(db);
+-    await budget.createBudget(['2024-01', '2024-02', '2024-03']);
++    await budget.createBudget(months);
+   }
+ 
++  it('writes future months in chronological order even if months were created out of order', async () => {
++    await setupDatabase(['2024-04', '2024-02', '2024-03', '2024-01']);
++
++    await copyUntilYearEnd({ month: '2024-01', category: 'cat1' });
++    await sheet.waitOnSpreadsheet();
++
++    const rows = await db.all<{ month: number }>(
++      `SELECT month FROM zero_budgets WHERE category = 'cat1' ORDER BY rowid`,
++    );
++    expect(rows.map(r => r.month)).toEqual([202402, 202403, 202404]);
++  });
++
++  it('does not write a budget row for the month being copied from', async () => {
++    await setupDatabase();
++
++    await copyUntilYearEnd({ month: '2024-01', category: 'cat1' });
++    await sheet.waitOnSpreadsheet();
++
++    const rows = await db.all<{ month: number }>(
++      `SELECT month FROM zero_budgets WHERE category = 'cat1' ORDER BY month`,
++    );
++    expect(rows.map(r => r.month)).toEqual([202402, 202403]);
++  });
++
+   it('copies the current month budget to all future months in the same year', async () => {
+     await setupDatabase();
+ 

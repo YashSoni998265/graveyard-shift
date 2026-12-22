@@ -1,0 +1,22 @@
+diff --git a/packages/loot-core/src/server/budget/cleanup-template.ts b/packages/loot-core/src/server/budget/cleanup-template.ts
+index 8875062d4..958fc2693 100644
+--- a/packages/loot-core/src/server/budget/cleanup-template.ts
++++ b/packages/loot-core/src/server/budget/cleanup-template.ts
+@@ -24,7 +24,7 @@ async function applyGroupCleanups(
+ ) {
+   const sheetName = monthUtils.sheetForMonth(month);
+   const warnings = [];
+-  const db_month = parseInt(month.replace('-', ''));
++  const db_month = Number.parseInt(month.replace('-', ''));
+   let groupLength = sourceGroups.length;
+   while (groupLength > 0) {
+     //function for each unique group
+@@ -158,7 +158,7 @@ async function processCleanup(month: string): Promise<TemplateNotification> {
+     weight: number;
+   };
+   const sinkCategory: SinkCategoryRow[] = [];
+-  const db_month = parseInt(month.replace('-', ''));
++  const db_month = Number.parseInt(month.replace('-', ''));
+ 
+   const categories = await db.all<db.DbViewCategory>(
+     'SELECT * FROM v_categories WHERE tombstone = 0',

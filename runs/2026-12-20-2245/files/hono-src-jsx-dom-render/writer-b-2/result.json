@@ -1,0 +1,29 @@
+{
+  "status": "failed",
+  "exitCode": 1,
+  "attempts": [
+    {
+      "status": "failed",
+      "exitCode": 1,
+      "durationMs": 614,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/hono-src-jsx-dom-render/writer-b-2/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_584816e95a03b3aa",
+        "model": "claude-sonnet-5-5",
+        "sonarCalls": [],
+        "toolCalls": 0,
+        "outcome": "failed",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_584816e95a03b3aa\nerror: Couldn't start the turn · the required MCP server sonarqube isn't ready · your prompt is kept · check it in /mcp: required MCP server(s) not ready: sonarqube: stale after failure: couldn't connect to https://api.sonarcloud.io/mcp · host not found\n  next: run `tirion doctor` to check configuration, credentials, and sandbox\n"
+    }
+  ],
+  "sessionId": "sess_584816e95a03b3aa",
+  "savingsUsdMicros": 0,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "task": "B",
+  "label": "b-2",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/hono-src-jsx-dom-render/writer-b-2/handback.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/hono-src-jsx-dom-render/writer-b-2/result.json"
+}

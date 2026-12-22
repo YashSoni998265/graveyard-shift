@@ -1,0 +1,33 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 13218,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-2036/files/actual-src-shared-months/writer-a-3/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_feb379d59d071711",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 141579,
+        "sonarCalls": [],
+        "toolCalls": 2,
+        "outcome": "completed",
+        "finalText": "I changed nothing this time. The work folder already matches what the hand-back asks for. `months.test.ts` has no `IS_TESTING`, `isPlaywright`, spy, stub or fake-timer code. Its diff is 37 added lines and no deletions. After the last deletion, the file passed 15 of 15 and the full suite passed (1834 passed, 2 skipped, 0 failed).\n\n**Mutants left uncaught, for a person to review.** No input or output can tell these apart from the code while the testing flag is on, and reaching the code would mean replacing `IS_TESTING`, `Platform` or `Date`, which the rules forbid:\n- **Line 147:** `global.IS_TESTING || Platform.isPlaywright → true`. It is equivalent here because `IS_TESTING` is always true in the suite.\n- **Line 146:** the part of the `{}` block mutant that empties the non-testing branch.\n- **Line 149:** block emptied to `{}`.\n- **Line 152:** `{ weekStartsOn: converted }` → `{}`.\n- **Line 153:** `'yyyy-MM-dd'` → `\"\"`.\n\nLines 149, 152 and 153 only run when both `IS_TESTING` and `isPlaywright` are false.\n\n**Still caught by tests:**\n- **`_parse`:** the mutants on lines 72, 74 and 78.\n- **`getMonthIndex`:** both mutants on line 389.\n- **`weekFromDate`:** the mutants on lines 116, 119 and 120.\n- **`getWeekEnd`:** the mutants on lines 436, 439 and 440.\n- **`currentWeek`, testing branch:** the line 147 mutants `→ false` and `&&`, and all the line 148 mutants. The block mutant on line 146 should also be caught here, because the function would return `undefined`.\n\nI haven't run Stryker to confirm any of these.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_feb379d59d071711\n"
+    }
+  ],
+  "sessionId": "sess_feb379d59d071711",
+  "costUsdMicros": 141579,
+  "savingsUsdMicros": 207524,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "finalText": "I changed nothing this time. The work folder already matches what the hand-back asks for. `months.test.ts` has no `IS_TESTING`, `isPlaywright`, spy, stub or fake-timer code. Its diff is 37 added lines and no deletions. After the last deletion, the file passed 15 of 15 and the full suite passed (1834 passed, 2 skipped, 0 failed).\n\n**Mutants left uncaught, for a person to review.** No input or output can tell these apart from the code while the testing flag is on, and reaching the code would mean replacing `IS_TESTING`, `Platform` or `Date`, which the rules forbid:\n- **Line 147:** `global.IS_TESTING || Platform.isPlaywright → true`. It is equivalent here because `IS_TESTING` is always true in the suite.\n- **Line 146:** the part of the `{}` block mutant that empties the non-testing branch.\n- **Line 149:** block emptied to `{}`.\n- **Line 152:** `{ weekStartsOn: converted }` → `{}`.\n- **Line 153:** `'yyyy-MM-dd'` → `\"\"`.\n\nLines 149, 152 and 153 only run when both `IS_TESTING` and `isPlaywright` are false.\n\n**Still caught by tests:**\n- **`_parse`:** the mutants on lines 72, 74 and 78.\n- **`getMonthIndex`:** both mutants on line 389.\n- **`weekFromDate`:** the mutants on lines 116, 119 and 120.\n- **`getWeekEnd`:** the mutants on lines 436, 439 and 440.\n- **`currentWeek`, testing branch:** the line 147 mutants `→ false` and `&&`, and all the line 148 mutants. The block mutant on line 146 should also be caught here, because the function would return `undefined`.\n\nI haven't run Stryker to confirm any of these.",
+  "task": "A",
+  "label": "a-3",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-2036/files/actual-src-shared-months/writer-a-3/handback.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-2036/files/actual-src-shared-months/writer-a-3/result.json"
+}

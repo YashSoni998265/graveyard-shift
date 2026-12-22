@@ -1,0 +1,377 @@
+{
+  "source": "sonarqube",
+  "dryRun": false,
+  "repos": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "project": "YashSoni998265_actual",
+      "configPath": "targets/actual.yml",
+      "openIssues": 115,
+      "files": 1,
+      "skipped": 5,
+      "openPrsByPeople": 0,
+      "coverageMeasured": true
+    }
+  ],
+  "files": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "fileId": "actual-src-shared-months",
+      "file": "src/shared/months.ts",
+      "projectPath": "packages/loot-core/src/shared/months.ts",
+      "issues": [
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDv",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 117,
+          "textRange": {
+            "startLine": 117,
+            "endLine": 117,
+            "startOffset": 20,
+            "endOffset": 28
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDw",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 150,
+          "textRange": {
+            "startLine": 150,
+            "endLine": 150,
+            "startOffset": 22,
+            "endOffset": 30
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUED0",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 437,
+          "textRange": {
+            "startLine": 437,
+            "endLine": 437,
+            "startOffset": 20,
+            "endOffset": 28
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDy",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 271,
+          "textRange": {
+            "startLine": 271,
+            "endLine": 271,
+            "startOffset": 9,
+            "endOffset": 17
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDp",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 71,
+          "textRange": {
+            "startLine": 71,
+            "endLine": 71,
+            "startOffset": 22,
+            "endOffset": 30
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDq",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 71,
+          "textRange": {
+            "startLine": 71,
+            "endLine": 71,
+            "startOffset": 38,
+            "endOffset": 46
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDr",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 71,
+          "textRange": {
+            "startLine": 71,
+            "endLine": 71,
+            "startOffset": 59,
+            "endOffset": 67
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDs",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 73,
+          "textRange": {
+            "startLine": 73,
+            "endLine": 73,
+            "startOffset": 22,
+            "endOffset": 30
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDt",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 73,
+          "textRange": {
+            "startLine": 73,
+            "endLine": 73,
+            "startOffset": 38,
+            "endOffset": 46
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDu",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 75,
+          "textRange": {
+            "startLine": 75,
+            "endLine": 75,
+            "startOffset": 22,
+            "endOffset": 30
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDx",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 270,
+          "textRange": {
+            "startLine": 270,
+            "endLine": 270,
+            "startOffset": 11,
+            "endOffset": 19
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKAK-RJa4-zqrQvUEDz",
+          "rule": "typescript:S7773",
+          "component": "YashSoni998265_actual:packages/loot-core/src/shared/months.ts",
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "line": 389,
+          "textRange": {
+            "startLine": 389,
+            "endLine": 389,
+            "startOffset": 9,
+            "endOffset": 17
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "LOW"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 61.2,
+      "cognitiveComplexity": 34,
+      "risk": 13.19,
+      "rank": 1,
+      "reason": "Twelve parseInt calls in this complex file (complexity 34, 61.2% covered) should become Number.parseInt; a mechanical swap with no behaviour change.",
+      "reasonBy": "model"
+    }
+  ],
+  "skipped": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Pxa4-zqrQvUEC9",
+      "file": "packages/loot-core/src/server/migrate/cli.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Qda4-zqrQvUEDN",
+      "file": "packages/loot-core/src/server/update.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Pxa4-zqrQvUEC-",
+      "file": "packages/loot-core/src/server/migrate/cli.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Mua4-zqrQvUECe",
+      "file": "packages/loot-core/src/server/rules/action.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "key": "AaKAK-Q3a4-zqrQvUEDf",
+      "file": "packages/loot-core/src/platform/server/connection/index.ts",
+      "why": "has a SECURITY impact: a person handles it"
+    }
+  ],
+  "waiting": []
+}

@@ -1,0 +1,13 @@
+diff --git a/packages/loot-core/src/server/models.ts b/packages/loot-core/src/server/models.ts
+index 74cf03801..df6680844 100644
+--- a/packages/loot-core/src/server/models.ts
++++ b/packages/loot-core/src/server/models.ts
+@@ -44,7 +44,7 @@ export function toDateRepr(str: string) {
+     throw new Error('toDateRepr not passed a string: ' + str);
+   }
+ 
+-  return parseInt(str.replace(/-/g, ''));
++  return Number.parseInt(str.replace(/-/g, ''));
+ }
+ 
+ export function fromDateRepr(number: number) {

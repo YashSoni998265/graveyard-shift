@@ -1,0 +1,343 @@
+{
+  "file": "src/server/rules/action.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 118,
+      "endLine": 118
+    },
+    {
+      "startLine": 120,
+      "endLine": 120
+    },
+    {
+      "startLine": 167,
+      "endLine": 167
+    },
+    {
+      "startLine": 169,
+      "endLine": 169
+    },
+    {
+      "startLine": 224,
+      "endLine": 224
+    },
+    {
+      "startLine": 226,
+      "endLine": 226
+    }
+  ],
+  "counts": {
+    "total": 4,
+    "caught": 3,
+    "notCaught": 1,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "bd78144eed2355bf",
+      "file": "src/server/rules/action.ts",
+      "functionName": "Action.exec",
+      "mutator": "ConditionalExpression",
+      "original": "isNaN(numValue)",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected NaN to be 10000 // Object.is equality",
+      "start": {
+        "line": 120,
+        "column": 21
+      },
+      "end": {
+        "line": 120,
+        "column": 36
+      },
+      "killedBy": [
+        {
+          "id": "205",
+          "name": "Formula Rule Actions - Integration Tests > Error Handling > should validate numeric field output",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "205",
+          "name": "Formula Rule Actions - Integration Tests > Error Handling > should validate numeric field output",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "628",
+          "name": "Formula-based rule actions > should execute formula and convert to number type",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "629",
+          "name": "Formula-based rule actions > should round-trip the amount field through a formula",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "630",
+          "name": "Formula-based rule actions > should apply a percentage to the amount field",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "633",
+          "name": "Formula-based rule actions > should validate numeric field output",
+          "file": "src/server/rules/formula-action.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d7032eda4a80703b",
+      "file": "src/server/rules/action.ts",
+      "functionName": "Action.exec",
+      "mutator": "ConditionalExpression",
+      "original": "isNaN(numValue)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 100 to be 75000 // Object.is equality",
+      "start": {
+        "line": 120,
+        "column": 21
+      },
+      "end": {
+        "line": 120,
+        "column": 36
+      },
+      "killedBy": [
+        {
+          "id": "628",
+          "name": "Formula-based rule actions > should execute formula and convert to number type",
+          "file": "src/server/rules/formula-action.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "205",
+          "name": "Formula Rule Actions - Integration Tests > Error Handling > should validate numeric field output",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "628",
+          "name": "Formula-based rule actions > should execute formula and convert to number type",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "629",
+          "name": "Formula-based rule actions > should round-trip the amount field through a formula",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "630",
+          "name": "Formula-based rule actions > should apply a percentage to the amount field",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "633",
+          "name": "Formula-based rule actions > should validate numeric field output",
+          "file": "src/server/rules/formula-action.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d7032eda4a80703b-2",
+      "file": "src/server/rules/action.ts",
+      "functionName": "Action.exec",
+      "mutator": "ConditionalExpression",
+      "original": "isNaN(numValue)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected { payee: null, is_parent: true, …(2) } to match object { subtransactions: [ …(2) ] }\n(43 matching properties omitted from actual)",
+      "start": {
+        "line": 226,
+        "column": 19
+      },
+      "end": {
+        "line": 226,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "833",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "833",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "834",
+          "name": "split parent formula context > reads parent notes independently of child notes",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "835",
+          "name": "split parent formula context > parses a decimal amount from parent notes using native functions",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "836",
+          "name": "split parent formula context > exposes parent_imported_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "837",
+          "name": "split parent formula context > exposes parent_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "838",
+          "name": "split parent formula context > exposes parent_account without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "839",
+          "name": "split parent formula context > treats parent text =1+1 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "840",
+          "name": "split parent formula context > treats parent text 00123 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "841",
+          "name": "split parent formula context > treats parent text 2024-01-15 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "842",
+          "name": "split parent formula context > treats parent text 'quoted literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "843",
+          "name": "split parent formula context > absent parent text is empty",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "977",
+          "name": "Rule > split actions > formula support > fixed-amount with formula calculates split amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "978",
+          "name": "Rule > split actions > formula support > fixed-percent formula calculates 50/50 split",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "979",
+          "name": "Rule > split actions > formula support > multiple fixed-amount formulas work together",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1001",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "bd78144eed2355bf-2",
+      "file": "src/server/rules/action.ts",
+      "functionName": "Action.exec",
+      "mutator": "ConditionalExpression",
+      "original": "isNaN(numValue)",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 226,
+        "column": 19
+      },
+      "end": {
+        "line": 226,
+        "column": 34
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "833",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "834",
+          "name": "split parent formula context > reads parent notes independently of child notes",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "835",
+          "name": "split parent formula context > parses a decimal amount from parent notes using native functions",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "836",
+          "name": "split parent formula context > exposes parent_imported_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "837",
+          "name": "split parent formula context > exposes parent_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "838",
+          "name": "split parent formula context > exposes parent_account without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "839",
+          "name": "split parent formula context > treats parent text =1+1 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "840",
+          "name": "split parent formula context > treats parent text 00123 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "841",
+          "name": "split parent formula context > treats parent text 2024-01-15 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "842",
+          "name": "split parent formula context > treats parent text 'quoted literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "843",
+          "name": "split parent formula context > absent parent text is empty",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "977",
+          "name": "Rule > split actions > formula support > fixed-amount with formula calculates split amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "978",
+          "name": "Rule > split actions > formula support > fixed-percent formula calculates 50/50 split",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "979",
+          "name": "Rule > split actions > formula support > multiple fixed-amount formulas work together",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1001",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        }
+      ]
+    }
+  ]
+}

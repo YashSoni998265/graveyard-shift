@@ -1,0 +1,77 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 37241,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19/files/cron-parser-src-cronfileparser/writer-b-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_df137a58ec4d0e8b",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 82091,
+        "sonarCalls": [
+          {
+            "callId": "toolu_01PMpbH2r2ztsYSDTQKBXT3j",
+            "tool": "search_sonar_issues_in_projects",
+            "arguments": {
+              "files": "[\"YashSoni998265_cron-parser:src/CronFileParser.ts\"]",
+              "issueStatuses": "[\"OPEN\"]"
+            },
+            "status": "Success",
+            "isError": false,
+            "resultPreview": "{\"issues\":[{\"key\":\"AaKAKGHJi1fEi6AzsH96\",\"rule\":\"typescript:S8786\",\"project\":\"YashSoni998265_cron-parser\",\"component\":\"YashSoni998265_cron-parser:src/CronFileParser.ts\",\"severity\":\"MAJOR\",\"status\":\"OPEN\",\"message\":\"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.\",\"cleanCodeAttribute\":\"EFFICIENT\",\"cleanCodeAttributeCategory\":\"INTENTIONAL\",\"author\":\"(author)\",\"creationDate\":\"2026-10-31T19:54:02+0000\",\"textRange\":{\"startLine\":60,\"endLine\":60}}],\"paging\":{\"pageIndex\":1,\"pageSize\":50,\"total\":1}}"
+          },
+          {
+            "callId": "toolu_014YtqMcmSvSLxy98XLkQSNT",
+            "tool": "show_rule",
+            "arguments": {
+              "key": "typescript:S8786"
+            },
+            "status": "Success",
+            "isError": false,
+            "resultPreview": "{\"key\":\"typescript:S8786\",\"name\":\"Regular expressions should not cause non-linear backtracking\",\"severity\":\"MAJOR\",\"type\":\"CODE_SMELL\",\"lang\":\"ts\",\"langName\":\"TypeScript\",\"htmlDesc\":\"<p>Regular expression engines rely on backtracking to evaluate patterns against input. Certain regex patterns lead to non-linear backtracking, where\\nthe evaluation time grows polynomially with input size.</p>\\n<h2>Why is this an issue?</h2>\\n<p>Regular expression engines use backtracking to try all possible execution paths when evaluating a pattern against an input. In some cases, this\\nleads to non-linear backtr"
+          }
+        ],
+        "toolCalls": 5,
+        "outcome": "completed",
+        "finalText": "Issue `AaKAKGHJi1fEi6AzsH96` (typescript:S8786, line 60) is fixed. The full suite passes (`TZ=UTC npx jest`: 2146 of 2146). I did not re-run Stryker or SonarQube, so the fix isn't confirmed against either.\n\n**Cause:** in `^([^\\s=]+)\\s*=\\s*(.*)$`, the `\\s*` before the value and the `.*` both match spaces. On a line like `a=   b\\rc`, the match fails at the `\\r`, and the engine retries every split of the whitespace. That makes the failing case quadratic.\n\n**Fix:** the regex is now `/^([^\\s=]+)\\s*=\\s*((?:\\S.*)?)$/`. The value must start with a non-whitespace character or be empty, so `\\s*` and the value can no longer overlap. The `\\r` case now fails in linear time.\n\n**Behaviour:** the capture group is still always a string and is the same text as before, so every input gives the same result and the same errors. I checked this by reasoning about the regex, not with a new test.\n\nThe change is one line in `src/CronFileParser.ts` only, with nothing committed.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_df137a58ec4d0e8b\n"
+    }
+  ],
+  "sessionId": "sess_df137a58ec4d0e8b",
+  "costUsdMicros": 82091,
+  "savingsUsdMicros": 212598,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [
+    {
+      "callId": "toolu_01PMpbH2r2ztsYSDTQKBXT3j",
+      "tool": "search_sonar_issues_in_projects",
+      "arguments": {
+        "files": "[\"YashSoni998265_cron-parser:src/CronFileParser.ts\"]",
+        "issueStatuses": "[\"OPEN\"]"
+      },
+      "status": "Success",
+      "isError": false,
+      "resultPreview": "{\"issues\":[{\"key\":\"AaKAKGHJi1fEi6AzsH96\",\"rule\":\"typescript:S8786\",\"project\":\"YashSoni998265_cron-parser\",\"component\":\"YashSoni998265_cron-parser:src/CronFileParser.ts\",\"severity\":\"MAJOR\",\"status\":\"OPEN\",\"message\":\"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.\",\"cleanCodeAttribute\":\"EFFICIENT\",\"cleanCodeAttributeCategory\":\"INTENTIONAL\",\"author\":\"(author)\",\"creationDate\":\"2026-10-31T19:54:02+0000\",\"textRange\":{\"startLine\":60,\"endLine\":60}}],\"paging\":{\"pageIndex\":1,\"pageSize\":50,\"total\":1}}"
+    },
+    {
+      "callId": "toolu_014YtqMcmSvSLxy98XLkQSNT",
+      "tool": "show_rule",
+      "arguments": {
+        "key": "typescript:S8786"
+      },
+      "status": "Success",
+      "isError": false,
+      "resultPreview": "{\"key\":\"typescript:S8786\",\"name\":\"Regular expressions should not cause non-linear backtracking\",\"severity\":\"MAJOR\",\"type\":\"CODE_SMELL\",\"lang\":\"ts\",\"langName\":\"TypeScript\",\"htmlDesc\":\"<p>Regular expression engines rely on backtracking to evaluate patterns against input. Certain regex patterns lead to non-linear backtracking, where\\nthe evaluation time grows polynomially with input size.</p>\\n<h2>Why is this an issue?</h2>\\n<p>Regular expression engines use backtracking to try all possible execution paths when evaluating a pattern against an input. In some cases, this\\nleads to non-linear backtr"
+    }
+  ],
+  "finalText": "Issue `AaKAKGHJi1fEi6AzsH96` (typescript:S8786, line 60) is fixed. The full suite passes (`TZ=UTC npx jest`: 2146 of 2146). I did not re-run Stryker or SonarQube, so the fix isn't confirmed against either.\n\n**Cause:** in `^([^\\s=]+)\\s*=\\s*(.*)$`, the `\\s*` before the value and the `.*` both match spaces. On a line like `a=   b\\rc`, the match fails at the `\\r`, and the engine retries every split of the whitespace. That makes the failing case quadratic.\n\n**Fix:** the regex is now `/^([^\\s=]+)\\s*=\\s*((?:\\S.*)?)$/`. The value must start with a non-whitespace character or be empty, so `\\s*` and the value can no longer overlap. The `\\r` case now fails in linear time.\n\n**Behaviour:** the capture group is still always a string and is the same text as before, so every input gives the same result and the same errors. I checked this by reasoning about the regex, not with a new test.\n\nThe change is one line in `src/CronFileParser.ts` only, with nothing committed.",
+  "task": "B",
+  "label": "b-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19/files/cron-parser-src-cronfileparser/writer-b-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19/files/cron-parser-src-cronfileparser/writer-b-1/result.json"
+}

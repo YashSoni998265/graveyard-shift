@@ -1,0 +1,694 @@
+{
+  "file": "src/helper/streaming/stream.ts",
+  "label": "mutants-4",
+  "ranges": [
+    {
+      "startLine": 26,
+      "endLine": 42
+    }
+  ],
+  "counts": {
+    "total": 14,
+    "caught": 11,
+    "notCaught": 3,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "763ec5e9a2c4c83d",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n    try {\n      await cb(stream)\n    } catch (e) {\n      if (e === undefined) {\n        // If reading is canceled without a reason value (e.g. by StreamingApi)\n        // then the .pipeTo() promise will reject with undefined.\n        // In this case, do nothing because the stream is already closed.\n      } else if (e instanceof Error && onError) {\n        await onError(e, stream)\n      } else {\n        console.error(e)\n      }\n    } finally {\n      stream.close()\n    }\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected null to be 'gzip' // Object.is equality",
+      "start": {
+        "line": 26,
+        "column": 17
+      },
+      "end": {
+        "line": 42,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "73",
+          "name": "Basic Streaming Helper > Check stream Response",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by client",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "Basic Streaming Helper > Check stream Response if pipe is aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Basic Streaming Helper > error handling > Should not call onError when cb rejects with a non-Error value",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "80",
+          "name": "Text Streaming Helper > Check streamText Response",
+          "file": "src/helper/streaming/text.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "78e366c6a3342749",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n      await cb(stream)\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected null to be 'gzip' // Object.is equality",
+      "start": {
+        "line": 27,
+        "column": 9
+      },
+      "end": {
+        "line": 29,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "73",
+          "name": "Basic Streaming Helper > Check stream Response",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by client",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "Basic Streaming Helper > Check stream Response if pipe is aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Basic Streaming Helper > error handling > Should not call onError when cb rejects with a non-Error value",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "80",
+          "name": "Text Streaming Helper > Check streamText Response",
+          "file": "src/helper/streaming/text.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "7907e1239c2cf431",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n      if (e === undefined) {\n        // If reading is canceled without a reason value (e.g. by StreamingApi)\n        // then the .pipeTo() promise will reject with undefined.\n        // In this case, do nothing because the stream is already closed.\n      } else if (e instanceof Error && onError) {\n        await onError(e, stream)\n      } else {\n        console.error(e)\n      }\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called 1 times, but got 0 times",
+      "start": {
+        "line": 29,
+        "column": 17
+      },
+      "end": {
+        "line": 39,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "76",
+          "name": "Basic Streaming Helper > Check stream Response if pipe is aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Basic Streaming Helper > error handling > Should not call onError when cb rejects with a non-Error value",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "520d23708e425c65",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "e === undefined",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 30,
+        "column": 11
+      },
+      "end": {
+        "line": 30,
+        "column": 26
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "76",
+          "name": "Basic Streaming Helper > Check stream Response if pipe is aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Basic Streaming Helper > error handling > Should not call onError when cb rejects with a non-Error value",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "41abaa1ea706356f",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "e === undefined",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called 1 times, but got 0 times",
+      "start": {
+        "line": 30,
+        "column": 11
+      },
+      "end": {
+        "line": 30,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "76",
+          "name": "Basic Streaming Helper > Check stream Response if pipe is aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Basic Streaming Helper > error handling > Should not call onError when cb rejects with a non-Error value",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "ab75c41cc2cca713",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "e === undefined",
+      "replacement": "e !== undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called 1 times, but got 0 times",
+      "start": {
+        "line": 30,
+        "column": 11
+      },
+      "end": {
+        "line": 30,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "76",
+          "name": "Basic Streaming Helper > Check stream Response if pipe is aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Basic Streaming Helper > error handling > Should not call onError when cb rejects with a non-Error value",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "0e3018ee6dd6a356",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "e instanceof Error && onError",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to not be called at all, but actually been called 1 times\u001b[90m\n\nReceived:\n\n\u001b[1m  1st vi.fn() call:\n\n\u001b[22m    Array [\n      \"boom\",\n      StreamingApi {\n        \"abortSubscribers\": Array [\n          [Function anonymous],\n        ],\n        \"aborted\": false,\n        \"closed\": true,\n        \"encoder\": TextEncoder {},\n        \"responseReadable\": ReadableStream {\n          Symbol(kType): \"ReadableStream\",\n          Symbol(kState): Object {\n            \"closedPromise\": undefined,\n            \"controller\": ReadableStreamDefaultController {\n              Symbol(kType): \"ReadableStreamDefaultController\",\n              Symbol(kState): Object {\n                \"cancelAlgorithm\": undefined,\n                \"closeRequested\": true,\n                \"highWaterMark\": 1,\n                \"pullAgain\": false,\n                \"pullAlgorithm\": undefined,\n                \"pullFulfilled\": [Function anonymous],\n                \"pullRejected\": [Function anonymous],\n                \"pulling\": false,\n                \"queue\": Queue {\n                  \"capacityMask\": -1,\n                  \"dequeuedSize\": 0,\n                  \"head\": 0,\n                  \"length\": 0,\n                  \"list\": Array [],\n                  \"tail\": 0,\n                },\n                \"queueTotalSize\": 0,\n                \"sizeAlgorithm\": undefined,\n                \"started\": true,\n                \"stream\": [Circular],\n              },\n            },\n            \"disturbed\": true,\n            \"reader\": ReadableStreamDefaultReader {\n              Symbol(kType): \"ReadableStreamDefaultReader\",\n              Symbol(kState): Object {\n                \"close\": undefined,\n                \"readRequests\": Queue {\n                  \"capacityMask\": 7,\n                  \"dequeuedSize\": 0,\n                  \"head\": 0,\n                  \"length\": 0,\n                  \"list\": Array [\n                    undefined,\n                    ,\n                    ,\n                    ,\n                    ,\n                    ,\n                    ,\n                    ,\n                  ],\n                  \"tail\": 0,\n                },\n                \"stream\": [Circular],\n              },\n            },\n            \"state\": \"closed\",\n            \"storedError\": undefined,\n            \"transfer\": Object {\n              \"port1\": undefined,\n              \"port2\": undefined,\n              \"promise\": undefined,\n              \"writable\": undefined,\n            },\n          },\n        },\n        \"writable\": WritableStream {\n          \"constructor\": [Function WritableStream],\n          Symbol(kType): \"WritableStream\",\n          Symbol(kState): Object {\n            \"backpressure\": false,\n            \"closeQueuedOrInFlight\": false,\n            \"closeRequest\": Object {\n              \"promise\": undefined,\n              \"reject\": undefined,\n              \"resolve\": undefined,\n            },\n            \"closedPromise\": undefined,\n            \"controller\": WritableStreamDefaultController {\n              Symbol(kType): \"WritableStreamDefaultController\",\n              Symbol(kState): Object {\n                \"abortAlgorithm\": undefined,\n                \"abortController\": AbortController {},\n                \"closeAlgorithm\": undefined,\n                \"highWaterMark\": 1,\n                \"queue\": Queue {\n                  \"capacityMask\": 7,\n                  \"dequeuedSize\": 0,\n                  \"head\": 0,\n                  \"length\": 0,\n                  \"list\": Array [\n                    undefined,\n                    undefined,\n                    ,\n                    ,\n                    ,\n                    ,\n                    ,\n                    ,\n                  ],\n                  \"tail\": 0,\n                },\n                \"queueTotalSize\": 0,\n                \"sizeAlgorithm\": undefined,\n                \"started\": true,\n                \"stream\": [Circular],\n                \"writeAlgorithm\": undefined,\n                \"writeFulfilled\": undefined,\n                \"writeRejected\": undefined,\n              },\n            },\n            \"inFlightCloseRequest\": Object {\n              \"promise\": undefined,\n              \"reject\": undefined,\n              \"resolve\": undefined,\n            },\n            \"inFlightWriteRequest\": Object {\n              \"promise\": undefined,\n              \"reject\": undefined,\n              \"resolve\": undefined,\n            },\n            \"pendingAbortRequest\": Object {\n              \"abort\": Object {\n                \"promise\": undefined,\n                \"reject\": undefined,\n                \"resolve\": undefined,\n              },\n              \"reason\": undefined,\n              \"wasAlreadyErroring\": false,\n            },\n            \"state\": \"closed\",\n            \"storedError\": undefined,\n            \"transfer\": Object {\n              \"port1\": undefined,\n              \"port2\": undefined,\n              \"promise\": undefined,\n              \"readable\": undefined,\n            },\n            \"writeRequests\": Queue {\n              \"capacityMask\": -1,\n              \"dequeuedSize\": 0,\n              \"head\": 0,\n              \"length\": 0,\n              \"list\": Array [],\n              \"tail\": 0,\n            },\n            \"writer\": WritableStreamDefaultWriter {\n              Symbol(kType): \"WritableStreamDefaultWriter\",\n              Symbol(kState): Object {\n                \"close\": undefined,\n                \"ready\": undefined,\n                \"stream\": [Circular],\n              },\n            },\n          },\n        },\n        \"writer\": WritableStreamDefaultWriter {\n          Symbol(kType): \"WritableStreamDefaultWriter\",\n          Symbol(kState): Object {\n            \"close\": undefined,\n            \"ready\": undefined,\n            \"stream\": WritableStream {\n              \"constructor\": [Function WritableStream],\n              Symbol(kType): \"WritableStream\",\n              Symbol(kState): Object {\n                \"backpressure\": false,\n                \"closeQueuedOrInFlight\": false,\n                \"closeRequest\": Object {\n                  \"promise\": undefined,\n                  \"reject\": undefined,\n                  \"resolve\": undefined,\n                },\n                \"closedPromise\": undefined,\n                \"controller\": WritableStreamDefaultController {\n                  Symbol(kType): \"WritableStreamDefaultController\",\n                  Symbol(kState): Object {\n                    \"abortAlgorithm\": undefined,\n                    \"abortController\": AbortController {},\n                    \"closeAlgorithm\": undefined,\n                    \"highWaterMark\": 1,\n                    \"queue\": Queue {\n                      \"capacityMask\": 7,\n                      \"dequeuedSize\": 0,\n                      \"head\": 0,\n                      \"length\": 0,\n                      \"list\": Array [\n                        undefined,\n                        undefined,\n                        ,\n                        ,\n                        ,\n                        ,\n                        ,\n                        ,\n                      ],\n                      \"tail\": 0,\n                    },\n                    \"queueTotalSize\": 0,\n                    \"sizeAlgorithm\": undefined,\n                    \"started\": true,\n                    \"stream\": [Circular],\n                    \"writeAlgorithm\": undefined,\n                    \"writeFulfilled\": undefined,\n                    \"writeRejected\": undefined,\n                  },\n                },\n                \"inFlightCloseRequest\": Object {\n                  \"promise\": undefined,\n                  \"reject\": undefined,\n                  \"resolve\": undefined,\n                },\n                \"inFlightWriteRequest\": Object {\n                  \"promise\": undefined,\n                  \"reject\": undefined,\n                  \"resolve\": undefined,\n                },\n                \"pendingAbortRequest\": Object {\n                  \"abort\": Object {\n                    \"promise\": undefined,\n                    \"reject\": undefined,\n                    \"resolve\": undefined,\n                  },\n                  \"reason\": undefined,\n                  \"wasAlreadyErroring\": false,\n                },\n                \"state\": \"closed\",\n                \"storedError\": undefined,\n                \"transfer\": Object {\n                  \"port1\": undefined,\n                  \"port2\": undefined,\n                  \"promise\": undefined,\n                  \"readable\": undefined,\n                },\n                \"writeRequests\": Queue {\n                  \"capacityMask\": -1,\n                  \"dequeuedSize\": 0,\n                  \"head\": 0,\n                  \"length\": 0,\n                  \"list\": Array [],\n                  \"tail\": 0,\n                },\n                \"writer\": [Circular],\n              },\n            },\n          },\n        },\n      },\n    ]\n\u001b[39m\u001b[90m\n\nNumber of calls: \u001b[1m1\u001b[22m\n\u001b[39m",
+      "start": {
+        "line": 34,
+        "column": 18
+      },
+      "end": {
+        "line": 34,
+        "column": 47
+      },
+      "killedBy": [
+        {
+          "id": "79",
+          "name": "Basic Streaming Helper > error handling > Should not call onError when cb rejects with a non-Error value",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Basic Streaming Helper > error handling > Should not call onError when cb rejects with a non-Error value",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "06ac0ac8013fef0f",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "e instanceof Error && onError",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called 1 times, but got 0 times",
+      "start": {
+        "line": 34,
+        "column": 18
+      },
+      "end": {
+        "line": 34,
+        "column": 47
+      },
+      "killedBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Basic Streaming Helper > error handling > Should not call onError when cb rejects with a non-Error value",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a1b67be9086fc0d0",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "LogicalOperator",
+      "original": "e instanceof Error && onError",
+      "replacement": "e instanceof Error || onError",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to not be called at all, but actually been called 1 times\u001b[90m\n\nReceived:\n\n\u001b[1m  1st vi.fn() call:\n\n\u001b[22m    Array [\n      \"boom\",\n      StreamingApi {\n        \"abortSubscribers\": Array [\n          [Function anonymous],\n        ],\n        \"aborted\": false,\n        \"closed\": true,\n        \"encoder\": TextEncoder {},\n        \"responseReadable\": ReadableStream {\n          Symbol(kType): \"ReadableStream\",\n          Symbol(kState): Object {\n            \"closedPromise\": undefined,\n            \"controller\": ReadableStreamDefaultController {\n              Symbol(kType): \"ReadableStreamDefaultController\",\n              Symbol(kState): Object {\n                \"cancelAlgorithm\": undefined,\n                \"closeRequested\": true,\n                \"highWaterMark\": 1,\n                \"pullAgain\": false,\n                \"pullAlgorithm\": undefined,\n                \"pullFulfilled\": [Function anonymous],\n                \"pullRejected\": [Function anonymous],\n                \"pulling\": false,\n                \"queue\": Queue {\n                  \"capacityMask\": -1,\n                  \"dequeuedSize\": 0,\n                  \"head\": 0,\n                  \"length\": 0,\n                  \"list\": Array [],\n                  \"tail\": 0,\n                },\n                \"queueTotalSize\": 0,\n                \"sizeAlgorithm\": undefined,\n                \"started\": true,\n                \"stream\": [Circular],\n              },\n            },\n            \"disturbed\": true,\n            \"reader\": ReadableStreamDefaultReader {\n              Symbol(kType): \"ReadableStreamDefaultReader\",\n              Symbol(kState): Object {\n                \"close\": undefined,\n                \"readRequests\": Queue {\n                  \"capacityMask\": 7,\n                  \"dequeuedSize\": 0,\n                  \"head\": 0,\n                  \"length\": 0,\n                  \"list\": Array [\n                    undefined,\n                    ,\n                    ,\n                    ,\n                    ,\n                    ,\n                    ,\n                    ,\n                  ],\n                  \"tail\": 0,\n                },\n                \"stream\": [Circular],\n              },\n            },\n            \"state\": \"closed\",\n            \"storedError\": undefined,\n            \"transfer\": Object {\n              \"port1\": undefined,\n              \"port2\": undefined,\n              \"promise\": undefined,\n              \"writable\": undefined,\n            },\n          },\n        },\n        \"writable\": WritableStream {\n          \"constructor\": [Function WritableStream],\n          Symbol(kType): \"WritableStream\",\n          Symbol(kState): Object {\n            \"backpressure\": false,\n            \"closeQueuedOrInFlight\": false,\n            \"closeRequest\": Object {\n              \"promise\": undefined,\n              \"reject\": undefined,\n              \"resolve\": undefined,\n            },\n            \"closedPromise\": undefined,\n            \"controller\": WritableStreamDefaultController {\n              Symbol(kType): \"WritableStreamDefaultController\",\n              Symbol(kState): Object {\n                \"abortAlgorithm\": undefined,\n                \"abortController\": AbortController {},\n                \"closeAlgorithm\": undefined,\n                \"highWaterMark\": 1,\n                \"queue\": Queue {\n                  \"capacityMask\": 7,\n                  \"dequeuedSize\": 0,\n                  \"head\": 0,\n                  \"length\": 0,\n                  \"list\": Array [\n                    undefined,\n                    undefined,\n                    ,\n                    ,\n                    ,\n                    ,\n                    ,\n                    ,\n                  ],\n                  \"tail\": 0,\n                },\n                \"queueTotalSize\": 0,\n                \"sizeAlgorithm\": undefined,\n                \"started\": true,\n                \"stream\": [Circular],\n                \"writeAlgorithm\": undefined,\n                \"writeFulfilled\": undefined,\n                \"writeRejected\": undefined,\n              },\n            },\n            \"inFlightCloseRequest\": Object {\n              \"promise\": undefined,\n              \"reject\": undefined,\n              \"resolve\": undefined,\n            },\n            \"inFlightWriteRequest\": Object {\n              \"promise\": undefined,\n              \"reject\": undefined,\n              \"resolve\": undefined,\n            },\n            \"pendingAbortRequest\": Object {\n              \"abort\": Object {\n                \"promise\": undefined,\n                \"reject\": undefined,\n                \"resolve\": undefined,\n              },\n              \"reason\": undefined,\n              \"wasAlreadyErroring\": false,\n            },\n            \"state\": \"closed\",\n            \"storedError\": undefined,\n            \"transfer\": Object {\n              \"port1\": undefined,\n              \"port2\": undefined,\n              \"promise\": undefined,\n              \"readable\": undefined,\n            },\n            \"writeRequests\": Queue {\n              \"capacityMask\": -1,\n              \"dequeuedSize\": 0,\n              \"head\": 0,\n              \"length\": 0,\n              \"list\": Array [],\n              \"tail\": 0,\n            },\n            \"writer\": WritableStreamDefaultWriter {\n              Symbol(kType): \"WritableStreamDefaultWriter\",\n              Symbol(kState): Object {\n                \"close\": undefined,\n                \"ready\": undefined,\n                \"stream\": [Circular],\n              },\n            },\n          },\n        },\n        \"writer\": WritableStreamDefaultWriter {\n          Symbol(kType): \"WritableStreamDefaultWriter\",\n          Symbol(kState): Object {\n            \"close\": undefined,\n            \"ready\": undefined,\n            \"stream\": WritableStream {\n              \"constructor\": [Function WritableStream],\n              Symbol(kType): \"WritableStream\",\n              Symbol(kState): Object {\n                \"backpressure\": false,\n                \"closeQueuedOrInFlight\": false,\n                \"closeRequest\": Object {\n                  \"promise\": undefined,\n                  \"reject\": undefined,\n                  \"resolve\": undefined,\n                },\n                \"closedPromise\": undefined,\n                \"controller\": WritableStreamDefaultController {\n                  Symbol(kType): \"WritableStreamDefaultController\",\n                  Symbol(kState): Object {\n                    \"abortAlgorithm\": undefined,\n                    \"abortController\": AbortController {},\n                    \"closeAlgorithm\": undefined,\n                    \"highWaterMark\": 1,\n                    \"queue\": Queue {\n                      \"capacityMask\": 7,\n                      \"dequeuedSize\": 0,\n                      \"head\": 0,\n                      \"length\": 0,\n                      \"list\": Array [\n                        undefined,\n                        undefined,\n                        ,\n                        ,\n                        ,\n                        ,\n                        ,\n                        ,\n                      ],\n                      \"tail\": 0,\n                    },\n                    \"queueTotalSize\": 0,\n                    \"sizeAlgorithm\": undefined,\n                    \"started\": true,\n                    \"stream\": [Circular],\n                    \"writeAlgorithm\": undefined,\n                    \"writeFulfilled\": undefined,\n                    \"writeRejected\": undefined,\n                  },\n                },\n                \"inFlightCloseRequest\": Object {\n                  \"promise\": undefined,\n                  \"reject\": undefined,\n                  \"resolve\": undefined,\n                },\n                \"inFlightWriteRequest\": Object {\n                  \"promise\": undefined,\n                  \"reject\": undefined,\n                  \"resolve\": undefined,\n                },\n                \"pendingAbortRequest\": Object {\n                  \"abort\": Object {\n                    \"promise\": undefined,\n                    \"reject\": undefined,\n                    \"resolve\": undefined,\n                  },\n                  \"reason\": undefined,\n                  \"wasAlreadyErroring\": false,\n                },\n                \"state\": \"closed\",\n                \"storedError\": undefined,\n                \"transfer\": Object {\n                  \"port1\": undefined,\n                  \"port2\": undefined,\n                  \"promise\": undefined,\n                  \"readable\": undefined,\n                },\n                \"writeRequests\": Queue {\n                  \"capacityMask\": -1,\n                  \"dequeuedSize\": 0,\n                  \"head\": 0,\n                  \"length\": 0,\n                  \"list\": Array [],\n                  \"tail\": 0,\n                },\n                \"writer\": [Circular],\n              },\n            },\n          },\n        },\n      },\n    ]\n\u001b[39m\u001b[90m\n\nNumber of calls: \u001b[1m1\u001b[22m\n\u001b[39m",
+      "start": {
+        "line": 34,
+        "column": 18
+      },
+      "end": {
+        "line": 34,
+        "column": 47
+      },
+      "killedBy": [
+        {
+          "id": "79",
+          "name": "Basic Streaming Helper > error handling > Should not call onError when cb rejects with a non-Error value",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Basic Streaming Helper > error handling > Should not call onError when cb rejects with a non-Error value",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "34b95cdb77f5eac0",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n        await onError(e, stream)\n      }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called 1 times, but got 0 times",
+      "start": {
+        "line": 34,
+        "column": 49
+      },
+      "end": {
+        "line": 36,
+        "column": 8
+      },
+      "killedBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a7f5e8778d90b46a",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n        console.error(e)\n      }",
+      "replacement": "{}",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 36,
+        "column": 14
+      },
+      "end": {
+        "line": 38,
+        "column": 8
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "79",
+          "name": "Basic Streaming Helper > error handling > Should not call onError when cb rejects with a non-Error value",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4e3e3ddf5c290fc7",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "CallExpression",
+      "original": "console.error(e)",
+      "replacement": ";",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 37,
+        "column": 9
+      },
+      "end": {
+        "line": 37,
+        "column": 25
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "79",
+          "name": "Basic Streaming Helper > error handling > Should not call onError when cb rejects with a non-Error value",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "5a4e1d604153d207",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n      stream.close()\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".",
+      "start": {
+        "line": 39,
+        "column": 15
+      },
+      "end": {
+        "line": 41,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "Basic Streaming Helper > Check stream Response if pipe is aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Basic Streaming Helper > error handling > Should not call onError when cb rejects with a non-Error value",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "98155afcd3f66b33",
+      "file": "src/helper/streaming/stream.ts",
+      "functionName": "stream.<anonymous>",
+      "mutator": "CallExpression",
+      "original": "stream.close()",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".",
+      "start": {
+        "line": 40,
+        "column": 7
+      },
+      "end": {
+        "line": 40,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "76",
+          "name": "Basic Streaming Helper > Check stream Response if pipe is aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "78",
+          "name": "Basic Streaming Helper > Check stream Response if error occurred with a sync onError",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Basic Streaming Helper > error handling > Should not call onError when cb rejects with a non-Error value",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    }
+  ]
+}

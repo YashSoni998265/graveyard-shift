@@ -1,0 +1,47 @@
+18:23  night       night started (real night: one pull request per proven file, never merged; github.com/YashSoni998265/cron-parser; only src/fields/CronField.ts); thread night-2026-12-19-real-0655efe0; a short test run (--only), not a night: it ends when its files are done, with no survey and no 6-hour wait; runs from graveyard-shift de7b0c7 (with uncommitted changes)
+18:23  night       traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env
+18:23  night       preflight: ok — SONARQUBE_TOKEN in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+18:23  night       preflight: ok — ANTHROPIC_API_KEY in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+18:23  night       preflight: ok — gh auth status for YashSoni998265/cron-parser (signed in (gh's own login))
+18:23  night       work folder /Users/yashsoni/.graveyard/work/cron-parser: a fresh clone of github.com/YashSoni998265/cron-parser master, base 57d8074
+18:24  night       preflight: ok — install github.com/YashSoni998265/cron-parser (npm ci) (npm ci done; Stryker installed)
+18:24  night       preflight: ok — tirion mcp test sonarqube (the sonarqube server answered)
+18:24  night       preflight: ok — tirion permissions check mcp --target mcp__sonarqube__show_rule (Allow)
+18:24  scout       github.com/YashSoni998265/cron-parser: --only src/fields/CronField.ts: kept its 1 issue, left out 1 other file
+18:24  scout       github.com/YashSoni998265/cron-parser: 3 open issues in SonarQube (YashSoni998265_cron-parser), measures for 16 files, 0 open pull requests by people; 1 file kept (max_prs_per_night 8), 0 issues left out
+18:24  scout       budget: charged $0.000089 for one scout-claude-haiku-5-5 call (419 input, 94 output tokens)
+18:24  scout       github.com/YashSoni998265/cron-parser: claude-haiku-5-5 wrote 1 of 1 reason lines
+18:24  scout       plan: 1 file from 1 repo, 0 issues left out (plan.md)
+18:24  scout       #1 src/fields/CronField.ts (YashSoni998265/cron-parser): 1 issue, 100% covered, cognitive complexity 24, risk 0 — Fully covered by tests but cognitive complexity is 24; line 95 uses an object literal as a default parameter, which can cause shared-state surprises, so fixing it is a low-risk cleanup.
+18:24  night       src/fields/CronField.ts: started (1 issues)
+18:24  breaker     mutants-1: src/fields/CronField.ts line 95: 2 mutants, 1 caught, 1 not caught, 0 invalid
+18:24  night       task B may start on src/fields/CronField.ts: all 2 mutants on line 95 caught (1 approved as harmless)
+18:24  writer      task B run b-1: Tirion on src/fields/CronField.ts (claude-sonnet-5-5, new session)
+18:24  writer      b-1: SonarQube search_sonar_issues_in_projects files=["YashSoni998265_cron-parser:src/fields/CronField.ts"] issueStatuses=["OPEN"] → Success
+18:24  writer      b-1: SonarQube show_rule key="typescript:S7737" → Success
+18:24  writer      task B run b-1: Tirion finished (exit 0), session sess_4a929e0a7d5de333, cost $0.0941, saved $0.2205, 2 SonarQube calls
+18:24  prover      budget: charged $0.002154 for one prover-claude-sonnet-5-5 call (942 input, 27 output tokens)
+18:25  breaker     mutants-b-1: src/fields/CronField.ts lines 95, 106: 3 mutants, 3 caught, 0 not caught, 0 invalid
+18:25  prover      task B: passed — only allowed files changed (1 file(s), 4 lines changed)
+18:25  prover      task B: passed — full suite passes (the whole suite passed)
+18:25  prover      task B: passed — every mutant on the changed lines is caught (all 3 mutants on the changed lines caught)
+18:25  prover      task B: skipped — the SonarQube issues are gone (SonarQube Cloud checks this on the pull request (there is no local analyzer))
+18:25  prover      task B on src/fields/CronField.ts: PASSED (3 passed, 0 failed, 1 skipped)
+18:25  prover      budget: charged $0.001146 for one prover-claude-sonnet-5-5 call (1219 input, 49 output tokens)
+18:25  night       src/fields/CronField.ts: task B proven and committed as 70a2e41
+18:25  gatekeeper  push graveyard/cron-parser-src-fields-cronfield at 70a2e41: done (journal cron-parser-src-fields-cronfield:push:70a2e41b5012360915ba5c2504a5815023921192)
+18:25  gatekeeper  open a pull request from graveyard/cron-parser-src-fields-cronfield into master: done (journal cron-parser-src-fields-cronfield:open-pr)
+18:25  gatekeeper  pull request #7 for src/fields/CronField.ts: https://github.com/YashSoni998265/cron-parser/pull/7
+18:25  gatekeeper  pull request #7: waiting for "Tests, mutants and SonarQube Cloud" and "SonarCloud Code Analysis" on 70a2e41 (at most 20 minutes)
+18:28  gatekeeper  pull request #7 at 70a2e41: PASSED (2 of 2 checks passed; SonarQube gate OK; 0 open issues)
+18:28  gatekeeper  create the label graveyard:ready in YashSoni998265/cron-parser: already on GitHub, so not repeated (journal YashSoni998265/cron-parser:label:graveyard:ready)
+18:28  gatekeeper  label pull request #7 graveyard:ready: done (journal cron-parser-src-fields-cronfield:label:graveyard:ready)
+18:28  gatekeeper  pull request #7 is green and labelled graveyard:ready: ready for a person to review and merge
+18:28  night       src/fields/CronField.ts: pr_ready
+18:28  watch       watch check 1: 1 pull request from tonight and 1 base branch upstream (every 15 min, no model calls)
+18:28  watch       #7 (src/fields/CronField.ts) at 70a2e41: PASSED (2 of 2 checks passed; SonarQube gate OK; 0 open issues); 0 comments by people; labelled graveyard:ready
+18:28  watch       github.com/YashSoni998265/cron-parser master upstream: unchanged at 57d8074 since the night began
+18:28  watch       test run (--only): not a night, so it ends now that its files are done: no survey of other files, no watch mode until an end time and no 6-hour wait
+18:28  reporter    1 file: 1 pull request ready, 0 gate pending, 0 refused, 0 gave up, 0 stopped; pull requests #7 (cron-parser-src-fields-cronfield, pr_ready) (the morning report comes in docs/plan.md §5 step 11)
+18:28  reporter    ran 5 min unattended (18:23 to 18:28); active 5 min; longest quiet gap 3 min (from 18:25)
+18:28  night       night finished: run workflow_run_4777d6fa-44db-4dc2-b7d9-05bcd7edb7b9 succeeded

@@ -1,0 +1,32 @@
+{
+  "ranges": [
+    {
+      "startLine": 155,
+      "endLine": 249
+    }
+  ],
+  "widened": [
+    {
+      "from": {
+        "startLine": 204,
+        "endLine": 204
+      },
+      "to": {
+        "startLine": 155,
+        "endLine": 249
+      },
+      "functionName": "hc.proxyCallback"
+    }
+  ],
+  "inScope": [],
+  "invalid": [],
+  "allowed": false,
+  "reason": "nothing_to_prove",
+  "emptyRanges": [
+    {
+      "startLine": 155,
+      "endLine": 249
+    }
+  ],
+  "message": "refused src/client/client.ts: nothing to prove on line 155-249 (no mutants even in the enclosing function)"
+}

@@ -1,0 +1,17 @@
+{
+  "file": "src/server/rules/condition.ts",
+  "label": "mutants-b-1",
+  "ranges": [
+    {
+      "startLine": 99,
+      "endLine": 100
+    }
+  ],
+  "counts": {
+    "total": 0,
+    "caught": 0,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": []
+}

@@ -1,0 +1,831 @@
+{
+  "ranges": [
+    {
+      "startLine": 83,
+      "endLine": 86
+    },
+    {
+      "startLine": 99,
+      "endLine": 107
+    }
+  ],
+  "widened": [
+    {
+      "from": {
+        "startLine": 85,
+        "endLine": 85
+      },
+      "to": {
+        "startLine": 83,
+        "endLine": 86
+      },
+      "functionName": "convertToNumberOrNull"
+    },
+    {
+      "from": {
+        "startLine": 99,
+        "endLine": 99
+      },
+      "to": {
+        "startLine": 99,
+        "endLine": 107
+      },
+      "functionName": "getDtOrDtTm"
+    }
+  ],
+  "inScope": [
+    {
+      "key": "a773e76133264b50",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "convertToNumberOrNull",
+      "mutator": "BlockStatement",
+      "original": "{\n  const number = Number(value);\n  return isNaN(number) ? null : number;\n}",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Snapshot `File import > CAMT.053 import works 1` mismatched",
+      "start": {
+        "line": 83,
+        "column": 62
+      },
+      "end": {
+        "line": 86,
+        "column": 2
+      },
+      "killedBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4aadc40fd33fddec",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "BlockStatement",
+      "original": "{\n  if (!Date) {\n    return null;\n  }\n  if ('DtTm' in Date) {\n    return Date.DtTm.slice(0, 10);\n  }\n  return Date?.Dt;\n}",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Snapshot `File import > CAMT.053 import works 1` mismatched",
+      "start": {
+        "line": 99,
+        "column": 59
+      },
+      "end": {
+        "line": 107,
+        "column": 2
+      },
+      "killedBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a2a179eab85cfb04",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "BooleanLiteral",
+      "original": "!Date",
+      "replacement": "Date",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1 to be +0 // Object.is equality",
+      "start": {
+        "line": 100,
+        "column": 7
+      },
+      "end": {
+        "line": 100,
+        "column": 12
+      },
+      "killedBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "b33170a1858b3cb8",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "ConditionalExpression",
+      "original": "!Date",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1 to be +0 // Object.is equality",
+      "start": {
+        "line": 100,
+        "column": 7
+      },
+      "end": {
+        "line": 100,
+        "column": 12
+      },
+      "killedBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e5535a8b0fbdd89d",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "ConditionalExpression",
+      "original": "!Date",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Snapshot `File import > CAMT.053 import works 1` mismatched",
+      "start": {
+        "line": 100,
+        "column": 7
+      },
+      "end": {
+        "line": 100,
+        "column": 12
+      },
+      "killedBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "83e400f02861732f",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "BlockStatement",
+      "original": "{\n    return null;\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1 to be +0 // Object.is equality",
+      "start": {
+        "line": 100,
+        "column": 14
+      },
+      "end": {
+        "line": 102,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4a6f419e6e348ecc",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "ConditionalExpression",
+      "original": "'DtTm' in Date",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1 to be +0 // Object.is equality",
+      "start": {
+        "line": 103,
+        "column": 7
+      },
+      "end": {
+        "line": 103,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "74f72e82246dc624",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "ConditionalExpression",
+      "original": "'DtTm' in Date",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 103,
+        "column": 7
+      },
+      "end": {
+        "line": 103,
+        "column": 21
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "1746eb27c48abee1",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "StringLiteral",
+      "original": "'DtTm'",
+      "replacement": "\"\"",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 103,
+        "column": 7
+      },
+      "end": {
+        "line": 103,
+        "column": 13
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "df5ca23c4b80bc36",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "BlockStatement",
+      "original": "{\n    return Date.DtTm.slice(0, 10);\n  }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 103,
+        "column": 23
+      },
+      "end": {
+        "line": 105,
+        "column": 4
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "85b369b7f0c9f79e",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "MethodExpression",
+      "original": "Date.DtTm.slice(0, 10)",
+      "replacement": "Date.DtTm",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 104,
+        "column": 12
+      },
+      "end": {
+        "line": 104,
+        "column": 34
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "26d0a32c2fe42635",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "OptionalChaining",
+      "original": "Date?.Dt",
+      "replacement": "Date.Dt",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 106,
+        "column": 10
+      },
+      "end": {
+        "line": 106,
+        "column": 18
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": false,
+  "reason": "not_caught",
+  "notCaught": [
+    {
+      "key": "74f72e82246dc624",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "ConditionalExpression",
+      "original": "'DtTm' in Date",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 103,
+        "column": 7
+      },
+      "end": {
+        "line": 103,
+        "column": 21
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "1746eb27c48abee1",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "StringLiteral",
+      "original": "'DtTm'",
+      "replacement": "\"\"",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 103,
+        "column": 7
+      },
+      "end": {
+        "line": 103,
+        "column": 13
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "df5ca23c4b80bc36",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "BlockStatement",
+      "original": "{\n    return Date.DtTm.slice(0, 10);\n  }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 103,
+        "column": 23
+      },
+      "end": {
+        "line": 105,
+        "column": 4
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "85b369b7f0c9f79e",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "MethodExpression",
+      "original": "Date.DtTm.slice(0, 10)",
+      "replacement": "Date.DtTm",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 104,
+        "column": 12
+      },
+      "end": {
+        "line": 104,
+        "column": 34
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "26d0a32c2fe42635",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "OptionalChaining",
+      "original": "Date?.Dt",
+      "replacement": "Date.Dt",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 106,
+        "column": 10
+      },
+      "end": {
+        "line": 106,
+        "column": 18
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "66",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    }
+  ],
+  "message": "the tests miss 5 of 12 planted bugs (mutants) on line 83-86, 99-107 of src/server/transactions/import/xmlcamt2json.ts, so Writer A writes tests that catch them first: src/server/transactions/import/xmlcamt2json.ts:103:7 getDtOrDtTm ConditionalExpression: 'DtTm' in Date → false; src/server/transactions/import/xmlcamt2json.ts:103:7 getDtOrDtTm StringLiteral: 'DtTm' → \"\"; src/server/transactions/import/xmlcamt2json.ts:103:23 getDtOrDtTm BlockStatement: { return Date.DtTm.slice(0, 10); } → {}; src/server/transactions/import/xmlcamt2json.ts:104:12 getDtOrDtTm MethodExpression: Date.DtTm.slice(0, 10) → Date.DtTm; src/server/transactions/import/xmlcamt2json.ts:106:10 getDtOrDtTm OptionalChaining: Date?.Dt → Date.Dt"
+}

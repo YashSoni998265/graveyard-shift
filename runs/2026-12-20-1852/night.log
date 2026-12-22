@@ -1,0 +1,94 @@
+18:52  night       night started (real night: one pull request per proven file, never merged; github.com/YashSoni998265/hono; only src/middleware/body-limit/index.ts); thread night-2026-12-20-real-dff054bc; a short test run (--only), not a night: it ends when its files are done, with no survey and no 6-hour wait; runs from graveyard-shift d6d8ea1
+18:52  night       traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env
+18:52  night       drill: pausing 30 s after each saved step
+18:52  night       preflight: ok — SONARQUBE_TOKEN in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+18:52  night       preflight: ok — ANTHROPIC_API_KEY in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+18:52  night       preflight: ok — gh auth status for YashSoni998265/hono (signed in (gh's own login))
+18:52  night       work folder /Users/yashsoni/.graveyard/work/hono: a fresh clone of github.com/YashSoni998265/hono main, base 4d4cedb
+18:52  night       preflight: ok — install github.com/YashSoni998265/hono (npx --yes pnpm@12.6.0 install --frozen-lockfile) (npx --yes pnpm@12.6.0 install --frozen-lockfile done; Stryker installed)
+18:52  night       preflight: ok — tirion mcp test sonarqube (the sonarqube server answered)
+18:52  night       preflight: ok — tirion permissions check mcp --target mcp__sonarqube__show_rule (Allow)
+18:52  night       drill: preflight saved; pull the plug now (30 s)
+18:53  night       took over the lock of pid 94769, which is gone
+18:53  night       picked up again: thread night-2026-12-20-real-dff054bc; run workflow_run_3fc4c981-7e73-4b63-b7f0-bfc0d38d3ccd; steps done: preflight; next: scout; runs from graveyard-shift d6d8ea1
+18:53  night       traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env
+18:53  night       drill: pausing 30 s after each saved step
+18:53  scout       github.com/YashSoni998265/hono: --only src/middleware/body-limit/index.ts: kept its 2 issues, left out 22 other files
+18:53  scout       github.com/YashSoni998265/hono: 33 open issues in SonarQube (YashSoni998265_hono), measures for 157 files, 0 open pull requests by people; 1 file kept (max_prs_per_night 8), 0 issues left out
+18:53  scout       budget: charged $0.000096 for one scout-claude-haiku-5-5 call (480 input, 96 output tokens)
+18:53  scout       github.com/YashSoni998265/hono: claude-haiku-5-5 wrote 1 of 1 reason lines
+18:53  scout       plan: 1 file from 1 repo, 0 issues left out (plan.md)
+18:53  scout       #1 src/middleware/body-limit/index.ts (YashSoni998265/hono): 2 issues, 98% covered, cognitive complexity 12, risk 0.24 — Fixes a GET-method body misuse at line 103 and switches parseInt to Number.parseInt at line 72; the file has 98% test coverage and moderate complexity (12), so the change is low-risk.
+18:53  night       drill: scout saved; pull the plug now (30 s)
+18:53  night       took over the lock of pid 95102, which is gone
+18:53  night       picked up again: thread night-2026-12-20-real-dff054bc; run workflow_run_3fc4c981-7e73-4b63-b7f0-bfc0d38d3ccd; steps done: preflight, scout; files done: 0; next: files; runs from graveyard-shift d6d8ea1
+18:53  night       traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env
+18:53  night       drill: pausing 30 s after each saved step
+18:53  night       src/middleware/body-limit/index.ts: started (2 issues)
+18:53  breaker     mutants-1: src/middleware/body-limit/index.ts lines 72, 103: 6 mutants, 5 caught, 1 not caught, 0 invalid
+18:53  night       the tests miss 1 of 6 planted bugs (mutants) on line 72, 103 of src/middleware/body-limit/index.ts, so Writer A writes tests that catch them first: src/middleware/body-limit/index.ts:72:81 bodyLimit.bodyLimit StringLiteral: '0' → ""
+18:53  night       drill: src/middleware/body-limit/index.ts break-1 saved; pull the plug now (30 s)
+19:12  night       took over the lock of pid 95228, which is gone
+19:12  night       picked up again: thread night-2026-12-20-real-dff054bc; run workflow_run_3fc4c981-7e73-4b63-b7f0-bfc0d38d3ccd; steps done: preflight, scout; files done: 0; next: files; runs from graveyard-shift d6d8ea1
+19:12  night       traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env
+19:12  night       drill: pausing 30 s after each saved step
+19:12  night       picked up again: src/middleware/body-limit/index.ts after break-1; work folder reset to 4d4cedb
+19:12  writer      task A run a-1: Tirion on src/middleware/body-limit/index.ts (claude-sonnet-5-5, new session)
+19:12  writer      task A run a-1: Tirion finished (exit 0), session sess_7e46e6c6d24a9c49, cost $0.0900, saved $0.2283, 0 SonarQube calls
+19:12  night       src/middleware/body-limit/index.ts: after Writer A (a-1): npx vp fmt --no-error-on-unmatched-pattern: 1 file(s), already formatted
+19:12  prover      budget: charged $0.003660 for one prover-claude-sonnet-5-5 call (1565 input, 53 output tokens)
+19:13  breaker     mutants-2: src/middleware/body-limit/index.ts lines 72, 103: 6 mutants, 6 caught, 0 not caught, 0 invalid
+19:13  prover      task A: passed — only allowed files changed (1 file(s), 16 lines changed)
+19:13  prover      task A: passed — the changed files are formatted the project's way (format_command) (1 file(s) formatted (`npx vp fmt --no-error-on-unmatched-pattern` changes nothing))
+19:13  prover      task A: passed — the new tests check behaviour, not how the code is written (no new test spies on, stubs or replaces a built-in or switches the code's mode)
+19:13  prover      task A: passed — new tests pass 5 runs in a row (src/middleware/body-limit/index.test.ts: 5 runs in a row passed)
+19:13  prover      task A: passed — full suite passes (the whole suite passed)
+19:13  prover      task A: passed — every surviving mutant is killed by a new test (all 1 killed by the new tests)
+19:13  prover      task A on src/middleware/body-limit/index.ts: PASSED (6 passed, 0 failed, 0 skipped)
+19:13  prover      budget: charged $0.015410 for one prover-claude-sonnet-5-5 call (6733 input, 491 output tokens)
+19:13  prover      task A: passed — the Prover agent's review of the new tests in src/middleware/body-limit/index.ts (The one new test, 'should treat an empty Content-Length value as 0', checks behaviour through input and output. A POST with an empty Content-Length header and a -1 limit must return 413. That only happens when the empty header counts as 0 and not as NaN.; The name is clear and the comment explains why the limit is -1. With any limit of 0 or more, 0 and NaN both pass, so a normal limit couldn't tell them apart.; It doesn't duplicate an existing test. The other header tests cover Transfer-Encoding taking priority over Content-Length, and a valid Content-Length.; It uses no spies, stubs, mode switches or built-in replacements, and `tests_observe_behaviour` passed. Every check passed, including that the new test kills the surviving mutant.)
+19:13  night       src/middleware/body-limit/index.ts: task A proven and committed as 703ca01
+19:13  night       drill: src/middleware/body-limit/index.ts task-a saved; pull the plug now (30 s)
+19:13  night       task B may start on src/middleware/body-limit/index.ts: all 6 mutants on line 72, 103 caught
+19:13  night       drill: src/middleware/body-limit/index.ts start-fix saved; pull the plug now (30 s)
+19:14  writer      task B run b-1: Tirion on src/middleware/body-limit/index.ts (claude-sonnet-5-5, new session)
+19:19  night       still working: src/middleware/body-limit/index.ts (its file job: Breaker, Writer, Prover or the gate wait) (7 min so far)
+19:24  night       still working: src/middleware/body-limit/index.ts (its file job: Breaker, Writer, Prover or the gate wait) (12 min so far)
+19:29  writer      b-1: SonarQube search_sonar_issues_in_projects files=["YashSoni998265_hono:src/middleware/body-limit/index.ts"] issueStatuses=["OPEN"] → Success
+19:29  writer      b-1: SonarQube show_rule key="typescript:S7733" → Success
+19:29  writer      b-1: SonarQube show_rule key="typescript:S7773" → Success
+19:29  writer      task B run b-1: Tirion stopped by its own --timeout (exit 143), session sess_3e54da1f0fb7d8b1, cost $0.1203, saved $0.2563, 3 SonarQube calls
+19:29  night       src/middleware/body-limit/index.ts: after Writer B (b-1): npx vp fmt --no-error-on-unmatched-pattern: 1 file(s), already formatted
+19:29  prover      budget: charged $0.003150 for one prover-claude-sonnet-5-5 call (1440 input, 27 output tokens)
+19:29  breaker     mutants-b-1: src/middleware/body-limit/index.ts lines 72, 103-106: 6 mutants, 6 caught, 0 not caught, 0 invalid
+19:29  prover      task B: passed — only allowed files changed (1 file(s), 7 lines changed)
+19:29  prover      task B: passed — the changed files are formatted the project's way (format_command) (1 file(s) formatted (`npx vp fmt --no-error-on-unmatched-pattern` changes nothing))
+19:29  prover      task B: passed — full suite passes (the whole suite passed)
+19:29  prover      task B: passed — every mutant on the changed lines is caught (all 6 mutants on the changed lines caught)
+19:29  prover      task B: skipped — the SonarQube issues are gone (SonarQube Cloud checks this on the pull request (there is no local analyzer))
+19:29  prover      task B on src/middleware/body-limit/index.ts: PASSED (4 passed, 0 failed, 1 skipped)
+19:29  prover      budget: charged $0.001520 for one prover-claude-sonnet-5-5 call (1794 input, 66 output tokens)
+19:29  night       src/middleware/body-limit/index.ts: task B proven and committed as 054734e
+19:29  night       drill: src/middleware/body-limit/index.ts task-b saved; pull the plug now (30 s)
+19:30  gatekeeper  push graveyard/hono-src-middleware-body-limit-index at 054734e: done (journal hono-src-middleware-body-limit-index:push:054734e804b4dc2062c42228107208d603b35d99)
+19:30  gatekeeper  open a pull request from graveyard/hono-src-middleware-body-limit-index into main: done (journal hono-src-middleware-body-limit-index:open-pr)
+19:30  gatekeeper  pull request #3 for src/middleware/body-limit/index.ts: https://github.com/YashSoni998265/hono/pull/3
+19:30  gatekeeper  pull request #3: waiting for "Tests, mutants and SonarQube Cloud" and "SonarCloud Code Analysis" on 054734e (at most 20 minutes)
+19:32  gatekeeper  pull request #3 at 054734e: PASSED (2 of 2 checks passed; SonarQube gate OK; 0 open issues)
+19:32  gatekeeper  create the label graveyard:ready in YashSoni998265/hono: already on GitHub, so not repeated (journal YashSoni998265/hono:label:graveyard:ready)
+19:32  gatekeeper  label pull request #3 graveyard:ready: done (journal hono-src-middleware-body-limit-index:label:graveyard:ready)
+19:32  gatekeeper  pull request #3 is green and labelled graveyard:ready: ready for a person to review and merge
+19:32  night       drill: src/middleware/body-limit/index.ts gatekeeper saved; pull the plug now (30 s)
+19:32  night       src/middleware/body-limit/index.ts: pr_ready
+19:32  night       drill: file src/middleware/body-limit/index.ts saved; pull the plug now (30 s)
+19:33  watch       watch check 1: 1 pull request from tonight and 1 base branch upstream (every 15 min, no model calls)
+19:33  watch       #3 (src/middleware/body-limit/index.ts) at 054734e: PASSED (2 of 2 checks passed; SonarQube gate OK; 0 open issues); 0 comments by people; labelled graveyard:ready
+19:33  watch       github.com/YashSoni998265/hono main upstream: unchanged at 4d4cedb since the night began
+19:33  watch       test run (--only): not a night, so it ends now that its files are done: no survey of other files, no watch mode until an end time and no 6-hour wait
+19:33  night       drill: survey and watch saved; pull the plug now (30 s)
+19:34  reporter    1 file: 1 pull request ready, 0 gate pending, 0 refused, 0 waiting for a person's approval, 0 gave up, 0 stopped; pull requests #3 (hono-src-middleware-body-limit-index, pr_ready)
+19:34  reporter    ran 41 min unattended (18:52 to 19:34); active 22 min; longest quiet gap 18 min (from 18:53); down 19 min between a crash and the restart
+19:34  reporter    budget: charged $0.031564 for one reporter-claude-opus-5-5 call (5406 input, 497 output tokens)
+19:34  reporter    morning report written: ~/Toggle/graveyard-shift/runs/2026-12-20-1852/morning-report.md (words by the Reporter agent, every number checked against the facts); not posted: DISCORD_WEBHOOK_URL is not set; saved morning-report-short.md and morning-report.m4a beside it
+19:34  night       finished steps redone: 0
+19:34  night       night finished: run workflow_run_3fc4c981-7e73-4b63-b7f0-bfc0d38d3ccd succeeded

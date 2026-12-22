@@ -1,0 +1,219 @@
+{
+  "file": "src/server/preferences/app.ts",
+  "label": "mutants-b-1",
+  "ranges": [
+    {
+      "startLine": 80,
+      "endLine": 81
+    },
+    {
+      "startLine": 83,
+      "endLine": 84
+    },
+    {
+      "startLine": 86,
+      "endLine": 86
+    },
+    {
+      "startLine": 150,
+      "endLine": 151
+    }
+  ],
+  "counts": {
+    "total": 3,
+    "caught": 3,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "224ee5d9df96974c",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called with arguments: [ 'language', 'de-DE' ]\n\nNumber of calls: 0\n",
+      "start": {
+        "line": 80,
+        "column": 7
+      },
+      "end": {
+        "line": 80,
+        "column": 12
+      },
+      "killedBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "save-global-prefs > returns ok and stores nothing when no prefs are given",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "save-global-prefs > returns ok and leaves every stored value alone for empty prefs",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "save-global-prefs > stores every pref under its own storage key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "30",
+          "name": "save-global-prefs > stores falsy values instead of skipping them",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "save-global-prefs > only changes the keys that were given",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "32",
+          "name": "save-global-prefs > ignores a document dir that does not exist",
+          "file": "src/server/preferences/app.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "b994bddd156e0196",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of undefined (reading 'maxMonths')",
+      "start": {
+        "line": 80,
+        "column": 7
+      },
+      "end": {
+        "line": 80,
+        "column": 12
+      },
+      "killedBy": [
+        {
+          "id": "27",
+          "name": "save-global-prefs > returns ok and stores nothing when no prefs are given",
+          "file": "src/server/preferences/app.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "save-global-prefs > returns ok and stores nothing when no prefs are given",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "save-global-prefs > returns ok and leaves every stored value alone for empty prefs",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "save-global-prefs > stores every pref under its own storage key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "30",
+          "name": "save-global-prefs > stores falsy values instead of skipping them",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "save-global-prefs > only changes the keys that were given",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "32",
+          "name": "save-global-prefs > ignores a document dir that does not exist",
+          "file": "src/server/preferences/app.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "35275dde3499dd03",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'ok'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '' to be 'ok' // Object.is equality",
+      "start": {
+        "line": 83,
+        "column": 10
+      },
+      "end": {
+        "line": 83,
+        "column": 14
+      },
+      "killedBy": [
+        {
+          "id": "27",
+          "name": "save-global-prefs > returns ok and stores nothing when no prefs are given",
+          "file": "src/server/preferences/app.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "save-global-prefs > returns ok and stores nothing when no prefs are given",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "save-global-prefs > returns ok and leaves every stored value alone for empty prefs",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "save-global-prefs > stores every pref under its own storage key",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "30",
+          "name": "save-global-prefs > stores falsy values instead of skipping them",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "save-global-prefs > only changes the keys that were given",
+          "file": "src/server/preferences/app.test.ts"
+        },
+        {
+          "id": "32",
+          "name": "save-global-prefs > ignores a document dir that does not exist",
+          "file": "src/server/preferences/app.test.ts"
+        }
+      ]
+    }
+  ]
+}

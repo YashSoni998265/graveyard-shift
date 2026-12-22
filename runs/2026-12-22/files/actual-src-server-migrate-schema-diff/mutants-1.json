@@ -1,0 +1,531 @@
+{
+  "file": "src/server/migrate/schema-diff.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 40,
+      "endLine": 40
+    },
+    {
+      "startLine": 84,
+      "endLine": 84
+    },
+    {
+      "startLine": 151,
+      "endLine": 151
+    }
+  ],
+  "counts": {
+    "total": 15,
+    "caught": 2,
+    "notCaught": 13,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "9319ac8e5755a17c",
+      "file": "src/server/migrate/schema-diff.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "replacement": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 40,
+        "column": 3
+      },
+      "end": {
+        "line": 40,
+        "column": 87
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "b56f2fe5f304171c",
+      "file": "src/server/migrate/schema-diff.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "replacement": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 40,
+        "column": 3
+      },
+      "end": {
+        "line": 40,
+        "column": 87
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "4e8574d32f046103",
+      "file": "src/server/migrate/schema-diff.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "replacement": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 40,
+        "column": 3
+      },
+      "end": {
+        "line": 40,
+        "column": 87
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "0f337886ee1dfc99",
+      "file": "src/server/migrate/schema-diff.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "replacement": "/'(?:[']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [] to not deeply equal []",
+      "start": {
+        "line": 40,
+        "column": 3
+      },
+      "end": {
+        "line": 40,
+        "column": 87
+      },
+      "killedBy": [
+        {
+          "id": "23",
+          "name": "migrations are additive-only > sanity check: flags changing a CHECK expression after a quoted paren",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "753d2cc550b0d636",
+      "file": "src/server/migrate/schema-diff.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "replacement": "/'(?:[^']|'')*'|\"(?:[\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 40,
+        "column": 3
+      },
+      "end": {
+        "line": 40,
+        "column": 87
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "03a6effb0368b6f7",
+      "file": "src/server/migrate/schema-diff.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "replacement": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 40,
+        "column": 3
+      },
+      "end": {
+        "line": 40,
+        "column": 87
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "32341b3384c1cf3b",
+      "file": "src/server/migrate/schema-diff.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "replacement": "/'(?:[^']|'')'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [] to not deeply equal []",
+      "start": {
+        "line": 40,
+        "column": 3
+      },
+      "end": {
+        "line": 40,
+        "column": 87
+      },
+      "killedBy": [
+        {
+          "id": "24",
+          "name": "migrations are additive-only > sanity check: flags changing a CHECK string literal case",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "b416775e4882c82f",
+      "file": "src/server/migrate/schema-diff.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "replacement": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 40,
+        "column": 3
+      },
+      "end": {
+        "line": 40,
+        "column": 87
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "204633da1f775127",
+      "file": "src/server/migrate/schema-diff.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "replacement": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 40,
+        "column": 3
+      },
+      "end": {
+        "line": 40,
+        "column": 87
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "0a2cce41703ef507",
+      "file": "src/server/migrate/schema-diff.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "replacement": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]\\*\\//g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 40,
+        "column": 3
+      },
+      "end": {
+        "line": 40,
+        "column": 87
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "ba171a1860d9e649",
+      "file": "src/server/migrate/schema-diff.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "replacement": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]|\\/\\*[\\s\\S]*?\\*\\//g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 40,
+        "column": 3
+      },
+      "end": {
+        "line": 40,
+        "column": 87
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "2fc16ce1775f062f",
+      "file": "src/server/migrate/schema-diff.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "replacement": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\S\\S]*?\\*\\//g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 40,
+        "column": 3
+      },
+      "end": {
+        "line": 40,
+        "column": 87
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "ff3f5e3f77a8a2f0",
+      "file": "src/server/migrate/schema-diff.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "replacement": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\s]*?\\*\\//g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 40,
+        "column": 3
+      },
+      "end": {
+        "line": 40,
+        "column": 87
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "b90b58bc4fbab80b",
+      "file": "src/server/migrate/schema-diff.ts",
+      "functionName": "<module>",
+      "mutator": "Regex",
+      "original": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g",
+      "replacement": "/'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|--[^\\n]*|\\/\\*[^\\s\\S]*?\\*\\//g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 40,
+        "column": 3
+      },
+      "end": {
+        "line": 40,
+        "column": 87
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "667ceddec9518568",
+      "file": "src/server/migrate/schema-diff.ts",
+      "functionName": "checkClauses",
+      "mutator": "MethodExpression",
+      "original": "clauses.sort()",
+      "replacement": "clauses",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 84,
+        "column": 10
+      },
+      "end": {
+        "line": 84,
+        "column": 24
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "1",
+          "name": "migrations are additive-only > every migration after the cutoff is additive-only",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "3",
+          "name": "migrations are additive-only > sanity check: flags dropping a table",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "4",
+          "name": "migrations are additive-only > sanity check: flags renaming a table",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "5",
+          "name": "migrations are additive-only > sanity check: flags renaming a column",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "6",
+          "name": "migrations are additive-only > sanity check: flags dropping a column via table rebuild",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "7",
+          "name": "migrations are additive-only > sanity check: flags adding a required column without a default",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "8",
+          "name": "migrations are additive-only > sanity check: flags creating a synced table with required columns lacking defaults",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "9",
+          "name": "migrations are additive-only > sanity check: flags creating a synced table whose primary key is not \"id\"",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "10",
+          "name": "migrations are additive-only > sanity check: flags creating a synced table with a composite primary key",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "11",
+          "name": "migrations are additive-only > sanity check: flags creating a synced table with no primary key",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "12",
+          "name": "migrations are additive-only > sanity check: flags making an existing column required via table rebuild",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "13",
+          "name": "migrations are additive-only > sanity check: flags changing primary-key membership via table rebuild",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "14",
+          "name": "migrations are additive-only > sanity check: flags adding a UNIQUE index to a synced table",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "migrations are additive-only > sanity check: flags adding a UNIQUE constraint via table rebuild",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "16",
+          "name": "migrations are additive-only > sanity check: flags adding a required column to an existing internal table",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "17",
+          "name": "migrations are additive-only > sanity check: flags removing a UNIQUE constraint",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "18",
+          "name": "migrations are additive-only > sanity check: flags adding a CHECK constraint",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "19",
+          "name": "migrations are additive-only > sanity check: flags making a column NOT NULL with a DEFAULT via table rebuild",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "20",
+          "name": "migrations are additive-only > sanity check: flags making a NOT NULL column nullable via table rebuild",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "21",
+          "name": "migrations are additive-only > sanity check: flags removing a DEFAULT from a NOT NULL column via table rebuild",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "22",
+          "name": "migrations are additive-only > sanity check: flags changing a CHECK expression via table rebuild",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "23",
+          "name": "migrations are additive-only > sanity check: flags changing a CHECK expression after a quoted paren",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "24",
+          "name": "migrations are additive-only > sanity check: flags changing a CHECK string literal case",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "25",
+          "name": "migrations are additive-only > sanity check: flags adding a NOT NULL column whose DEFAULT is an explicit NULL",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "26",
+          "name": "migrations are additive-only > sanity check: flags changing an existing column's type via table rebuild",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "migrations are additive-only > sanity check: flags changing an existing column's DEFAULT value via table rebuild",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "migrations are additive-only > sanity check: allows adding nullable and defaulted columns",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "migrations are additive-only > sanity check: allows creating a table with nullable and defaulted columns",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "30",
+          "name": "migrations are additive-only > sanity check: allows dropping and recreating a view",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "migrations are additive-only > sanity check: allows creating an internal (non-synced) table with required columns",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "32",
+          "name": "migrations are additive-only > sanity check: allows adding a plain (non-unique) index",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "33",
+          "name": "migrations are additive-only > sanity check: allows creating a synced table with a UNIQUE constraint",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "34",
+          "name": "migrations are additive-only > sanity check: allows creating a synced table with a CHECK constraint",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "35",
+          "name": "migrations are additive-only > sanity check: allows rebuilding a table with an identical CHECK, reformatted",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "36",
+          "name": "migrations are additive-only > sanity check: allows rebuilding a table with an identical CHECK containing a quoted paren",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "37",
+          "name": "migrations are additive-only > sanity check: allows rebuilding a table with an identical CHECK, reformatted keywords",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "38",
+          "name": "migrations are additive-only > sanity check: allows adding a column whose quoted DEFAULT contains CHECK(...)",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        },
+        {
+          "id": "39",
+          "name": "migrations are additive-only > sanity check: allows rebuilding a table replacing an explicit DEFAULT NULL with no DEFAULT",
+          "file": "src/server/migrate/additive-migrations.test.ts"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "file": "src/server/importers/ynab5.ts",
+  "label": "mutants-b-1",
+  "ranges": [
+    {
+      "startLine": 503,
+      "endLine": 504
+    },
+    {
+      "startLine": 506,
+      "endLine": 506
+    }
+  ],
+  "counts": {
+    "total": 3,
+    "caught": 3,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "1e52907081bbcb30",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "ConditionalExpression",
+      "original": "Number.isNaN(latitude) || Number.isNaN(longitude)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-wvjA9e/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 506,
+        "column": 9
+      },
+      "end": {
+        "line": 506,
+        "column": 58
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "ebd6a513ba592c70",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "ConditionalExpression",
+      "original": "Number.isNaN(latitude) || Number.isNaN(longitude)",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'loading-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 506,
+        "column": 9
+      },
+      "end": {
+        "line": 506,
+        "column": 58
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "9fa4a2352d8dae57",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "LogicalOperator",
+      "original": "Number.isNaN(latitude) || Number.isNaN(longitude)",
+      "replacement": "Number.isNaN(latitude) && Number.isNaN(longitude)",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'loading-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 506,
+        "column": 9
+      },
+      "end": {
+        "line": 506,
+        "column": 58
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    }
+  ]
+}

@@ -1,0 +1,921 @@
+{
+  "file": "src/server/transactions/import/xmlcamt2json.ts",
+  "label": "mutants-4",
+  "ranges": [
+    {
+      "startLine": 83,
+      "endLine": 86
+    },
+    {
+      "startLine": 99,
+      "endLine": 107
+    }
+  ],
+  "counts": {
+    "total": 12,
+    "caught": 11,
+    "notCaught": 1,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "a773e76133264b50",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "convertToNumberOrNull",
+      "mutator": "BlockStatement",
+      "original": "{\n  const number = Number(value);\n  return isNaN(number) ? null : number;\n}",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Snapshot `File import > CAMT.053 import works 1` mismatched",
+      "start": {
+        "line": 83,
+        "column": 62
+      },
+      "end": {
+        "line": 86,
+        "column": 2
+      },
+      "killedBy": [
+        {
+          "id": "30",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "30",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json dates > truncates a date-time value date to the date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json dates > truncates a date-time booking date when there is no value date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json dates > prefers the value date over the booking date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json dates > skips an entry with neither a value date nor a booking date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "xmlCAMT2json dates > falls back to the booking date when the value date has no date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "xmlCAMT2json dates > uses a plain date as is",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4aadc40fd33fddec",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "BlockStatement",
+      "original": "{\n  if (!Date) {\n    return null;\n  }\n  if ('DtTm' in Date) {\n    return Date.DtTm.slice(0, 10);\n  }\n  return Date?.Dt;\n}",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Snapshot `File import > CAMT.053 import works 1` mismatched",
+      "start": {
+        "line": 99,
+        "column": 59
+      },
+      "end": {
+        "line": 107,
+        "column": 2
+      },
+      "killedBy": [
+        {
+          "id": "30",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "30",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json dates > truncates a date-time value date to the date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json dates > truncates a date-time booking date when there is no value date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json dates > prefers the value date over the booking date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json dates > skips an entry with neither a value date nor a booking date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "xmlCAMT2json dates > falls back to the booking date when the value date has no date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "xmlCAMT2json dates > uses a plain date as is",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a2a179eab85cfb04",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "BooleanLiteral",
+      "original": "!Date",
+      "replacement": "Date",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1 to be +0 // Object.is equality",
+      "start": {
+        "line": 100,
+        "column": 7
+      },
+      "end": {
+        "line": 100,
+        "column": 12
+      },
+      "killedBy": [
+        {
+          "id": "30",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "30",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json dates > truncates a date-time value date to the date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json dates > truncates a date-time booking date when there is no value date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json dates > prefers the value date over the booking date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json dates > skips an entry with neither a value date nor a booking date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "xmlCAMT2json dates > falls back to the booking date when the value date has no date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "xmlCAMT2json dates > uses a plain date as is",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "b33170a1858b3cb8",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "ConditionalExpression",
+      "original": "!Date",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1 to be +0 // Object.is equality",
+      "start": {
+        "line": 100,
+        "column": 7
+      },
+      "end": {
+        "line": 100,
+        "column": 12
+      },
+      "killedBy": [
+        {
+          "id": "30",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "30",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json dates > truncates a date-time value date to the date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json dates > truncates a date-time booking date when there is no value date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json dates > prefers the value date over the booking date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json dates > skips an entry with neither a value date nor a booking date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "xmlCAMT2json dates > falls back to the booking date when the value date has no date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "xmlCAMT2json dates > uses a plain date as is",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e5535a8b0fbdd89d",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "ConditionalExpression",
+      "original": "!Date",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Snapshot `File import > CAMT.053 import works 1` mismatched",
+      "start": {
+        "line": 100,
+        "column": 7
+      },
+      "end": {
+        "line": 100,
+        "column": 12
+      },
+      "killedBy": [
+        {
+          "id": "30",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "30",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json dates > truncates a date-time value date to the date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json dates > truncates a date-time booking date when there is no value date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json dates > prefers the value date over the booking date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json dates > skips an entry with neither a value date nor a booking date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "xmlCAMT2json dates > falls back to the booking date when the value date has no date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "xmlCAMT2json dates > uses a plain date as is",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "83e400f02861732f",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "BlockStatement",
+      "original": "{\n    return null;\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1 to be +0 // Object.is equality",
+      "start": {
+        "line": 100,
+        "column": 14
+      },
+      "end": {
+        "line": 102,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "30",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "30",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json dates > truncates a date-time booking date when there is no value date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "106",
+          "name": "xmlCAMT2json dates > skips an entry with neither a value date nor a booking date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4a6f419e6e348ecc",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "ConditionalExpression",
+      "original": "'DtTm' in Date",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1 to be +0 // Object.is equality",
+      "start": {
+        "line": 103,
+        "column": 7
+      },
+      "end": {
+        "line": 103,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "30",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "30",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json dates > truncates a date-time value date to the date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json dates > truncates a date-time booking date when there is no value date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json dates > prefers the value date over the booking date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "xmlCAMT2json dates > falls back to the booking date when the value date has no date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "xmlCAMT2json dates > uses a plain date as is",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "74f72e82246dc624",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "ConditionalExpression",
+      "original": "'DtTm' in Date",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [] to deeply equal [ '2026-03-05' ]",
+      "start": {
+        "line": 103,
+        "column": 7
+      },
+      "end": {
+        "line": 103,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "103",
+          "name": "xmlCAMT2json dates > truncates a date-time value date to the date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "30",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json dates > truncates a date-time value date to the date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json dates > truncates a date-time booking date when there is no value date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json dates > prefers the value date over the booking date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "xmlCAMT2json dates > falls back to the booking date when the value date has no date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "xmlCAMT2json dates > uses a plain date as is",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "1746eb27c48abee1",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "StringLiteral",
+      "original": "'DtTm'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [] to deeply equal [ '2026-03-05' ]",
+      "start": {
+        "line": 103,
+        "column": 7
+      },
+      "end": {
+        "line": 103,
+        "column": 13
+      },
+      "killedBy": [
+        {
+          "id": "103",
+          "name": "xmlCAMT2json dates > truncates a date-time value date to the date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "30",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "103",
+          "name": "xmlCAMT2json dates > truncates a date-time value date to the date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json dates > truncates a date-time booking date when there is no value date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json dates > prefers the value date over the booking date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "xmlCAMT2json dates > falls back to the booking date when the value date has no date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "xmlCAMT2json dates > uses a plain date as is",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "df5ca23c4b80bc36",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "BlockStatement",
+      "original": "{\n    return Date.DtTm.slice(0, 10);\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [] to deeply equal [ '2026-03-05' ]",
+      "start": {
+        "line": 103,
+        "column": 23
+      },
+      "end": {
+        "line": 105,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "103",
+          "name": "xmlCAMT2json dates > truncates a date-time value date to the date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "103",
+          "name": "xmlCAMT2json dates > truncates a date-time value date to the date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json dates > truncates a date-time booking date when there is no value date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json dates > prefers the value date over the booking date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "85b369b7f0c9f79e",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "MethodExpression",
+      "original": "Date.DtTm.slice(0, 10)",
+      "replacement": "Date.DtTm",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ '2026-03-05T14:30:00.000+01:00' ] to deeply equal [ '2026-03-05' ]",
+      "start": {
+        "line": 104,
+        "column": 12
+      },
+      "end": {
+        "line": 104,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "103",
+          "name": "xmlCAMT2json dates > truncates a date-time value date to the date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "103",
+          "name": "xmlCAMT2json dates > truncates a date-time value date to the date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "104",
+          "name": "xmlCAMT2json dates > truncates a date-time booking date when there is no value date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "105",
+          "name": "xmlCAMT2json dates > prefers the value date over the booking date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "26d0a32c2fe42635",
+      "file": "src/server/transactions/import/xmlcamt2json.ts",
+      "functionName": "getDtOrDtTm",
+      "mutator": "OptionalChaining",
+      "original": "Date?.Dt",
+      "replacement": "Date.Dt",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 106,
+        "column": 10
+      },
+      "end": {
+        "line": 106,
+        "column": 18
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "30",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "43",
+          "name": "File import > CAMT import respects ISO-8859-1 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "107",
+          "name": "xmlCAMT2json dates > falls back to the booking date when the value date has no date",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "108",
+          "name": "xmlCAMT2json dates > uses a plain date as is",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "xmlCAMT2json batch entries > imports a batch whose details have no amounts as one transaction",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "xmlCAMT2json batch entries > still splits a batch whose details carry their own amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "111",
+          "name": "xmlCAMT2json batch entries > keeps the entry total when only some details have amounts",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        },
+        {
+          "id": "112",
+          "name": "xmlCAMT2json batch entries > skips a debit entry with an unreadable amount",
+          "file": "src/server/transactions/import/xmlcamt2json.test.ts"
+        }
+      ]
+    }
+  ]
+}

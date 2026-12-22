@@ -1,0 +1,132 @@
+{
+  "file": "src/shared/rules.ts",
+  "label": "mutants-b-1",
+  "ranges": [
+    {
+      "startLine": 200,
+      "endLine": 200
+    }
+  ],
+  "counts": {
+    "total": 3,
+    "caught": 3,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "47028ad9db925243",
+      "file": "src/shared/rules.ts",
+      "functionName": "unparse",
+      "mutator": "ConditionalExpression",
+      "original": "item.value && Number.parseFloat(item.value)",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be 25.5 // Object.is equality",
+      "start": {
+        "line": 200,
+        "column": 16
+      },
+      "end": {
+        "line": 200,
+        "column": 59
+      },
+      "killedBy": [
+        {
+          "id": "1725",
+          "name": "rules > unparse > should convert a fixed-percent split amount value to a number",
+          "file": "src/shared/rules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1725",
+          "name": "rules > unparse > should convert a fixed-percent split amount value to a number",
+          "file": "src/shared/rules.test.ts"
+        },
+        {
+          "id": "1726",
+          "name": "rules > unparse > should keep an empty fixed-percent split amount value as is",
+          "file": "src/shared/rules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "560cbffbcaef2a7d",
+      "file": "src/shared/rules.ts",
+      "functionName": "unparse",
+      "mutator": "ConditionalExpression",
+      "original": "item.value && Number.parseFloat(item.value)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected true to be 25.5 // Object.is equality",
+      "start": {
+        "line": 200,
+        "column": 16
+      },
+      "end": {
+        "line": 200,
+        "column": 59
+      },
+      "killedBy": [
+        {
+          "id": "1725",
+          "name": "rules > unparse > should convert a fixed-percent split amount value to a number",
+          "file": "src/shared/rules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1725",
+          "name": "rules > unparse > should convert a fixed-percent split amount value to a number",
+          "file": "src/shared/rules.test.ts"
+        },
+        {
+          "id": "1726",
+          "name": "rules > unparse > should keep an empty fixed-percent split amount value as is",
+          "file": "src/shared/rules.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "ca2c14e2d143fe57",
+      "file": "src/shared/rules.ts",
+      "functionName": "unparse",
+      "mutator": "LogicalOperator",
+      "original": "item.value && Number.parseFloat(item.value)",
+      "replacement": "item.value || Number.parseFloat(item.value)",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '25.5' to be 25.5 // Object.is equality",
+      "start": {
+        "line": 200,
+        "column": 16
+      },
+      "end": {
+        "line": 200,
+        "column": 59
+      },
+      "killedBy": [
+        {
+          "id": "1725",
+          "name": "rules > unparse > should convert a fixed-percent split amount value to a number",
+          "file": "src/shared/rules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1725",
+          "name": "rules > unparse > should convert a fixed-percent split amount value to a number",
+          "file": "src/shared/rules.test.ts"
+        },
+        {
+          "id": "1726",
+          "name": "rules > unparse > should keep an empty fixed-percent split amount value as is",
+          "file": "src/shared/rules.test.ts"
+        }
+      ]
+    }
+  ]
+}

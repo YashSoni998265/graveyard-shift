@@ -1,0 +1,2424 @@
+{
+  "file": "src/shared/formulas/customFunctions.ts",
+  "label": "mutants-3",
+  "ranges": [
+    {
+      "startLine": 147,
+      "endLine": 147
+    },
+    {
+      "startLine": 361,
+      "endLine": 361
+    },
+    {
+      "startLine": 383,
+      "endLine": 383
+    },
+    {
+      "startLine": 418,
+      "endLine": 418
+    }
+  ],
+  "counts": {
+    "total": 16,
+    "caught": 14,
+    "notCaught": 2,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "5e5bae1b7d07e6be",
+      "file": "src/shared/formulas/customFunctions.ts",
+      "functionName": "formatCurrencyValue",
+      "mutator": "Regex",
+      "original": "/\\B(?=(\\d{3})+(?!\\d))/g",
+      "replacement": "/\\B(?!(\\d{3})+(?!\\d))/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'Interest: $5,0.00' to be 'Interest: $50.00' // Object.is equality",
+      "start": {
+        "line": 147,
+        "column": 5
+      },
+      "end": {
+        "line": 147,
+        "column": 28
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "Formula Rule Actions - Integration Tests > Basic Formula Operations > should calculate percentage of transaction amount with FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "Formula Rule Actions - Integration Tests > Basic Formula Operations > should calculate percentage of transaction amount with FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "Formula Rule Actions - Integration Tests > Text Manipulation Functions > should use CONCATENATE with UPPER and FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should calculate split amounts with ROUND and FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "161",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use ABS, MAX for amount calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "162",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use CEILING for rounding up",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "173",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with custom symbols",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "174",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with European format",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "176",
+          "name": "Formula Rule Actions - Integration Tests > Complex Nested Formulas > should handle deeply nested calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Formula Rule Actions - Integration Tests > Complex Nested Formulas > should combine multiple function types in one formula",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "179",
+          "name": "Formula Rule Actions - Integration Tests > Multi-line Output with CHAR(10) > should create multi-line notes with line breaks",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "180",
+          "name": "Formula Rule Actions - Integration Tests > Multi-line Output with CHAR(10) > should create multi-line summary with multiple calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "187",
+          "name": "Formula Rule Actions - Integration Tests > Financial Calculations > should calculate compound interest with POWER",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "589",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should execute formula with single query result",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "592",
+          "name": "Formula Card - Integration Tests with Queries > Multiple Query Integration > should combine multiple query results in formula",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "594",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should handle deeply nested calculations with multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "596",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should create multi-line output with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "597",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should filter queries by date range",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "599",
+          "name": "Formula Card - Integration Tests with Queries > Error Handling with Queries > should handle empty query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "601",
+          "name": "Formula Card - Integration Tests with Queries > Advanced Query Scenarios > should calculate running totals across accounts",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "602",
+          "name": "Formula Card - Integration Tests with Queries > Advanced Query Scenarios > should use MAX and MIN with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "642",
+          "name": "Formula-based rule actions > should format currency with default settings using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "643",
+          "name": "Formula-based rule actions > should use cached currency preferences when FORMATCURRENCY arguments are omitted",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "644",
+          "name": "Formula-based rule actions > should use cached currency symbol position and spacing preferences",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "645",
+          "name": "Formula-based rule actions > should format currency with custom symbol using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "646",
+          "name": "Formula-based rule actions > should use cached currency position and spacing preferences with custom symbols",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "647",
+          "name": "Formula-based rule actions > should override cached currency position and spacing preferences with custom arguments",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "648",
+          "name": "Formula-based rule actions > should format negative currency correctly using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "649",
+          "name": "Formula-based rule actions > should format currency with custom separators using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "scratch",
+          "file": "src/shared/formulas/scratch.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "7e34696b553c91e0",
+      "file": "src/shared/formulas/customFunctions.ts",
+      "functionName": "formatCurrencyValue",
+      "mutator": "Regex",
+      "original": "/\\B(?=(\\d{3})+(?!\\d))/g",
+      "replacement": "/\\B(?=(\\d)+(?!\\d))/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'Interest: $5,0.00' to be 'Interest: $50.00' // Object.is equality",
+      "start": {
+        "line": 147,
+        "column": 5
+      },
+      "end": {
+        "line": 147,
+        "column": 28
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "Formula Rule Actions - Integration Tests > Basic Formula Operations > should calculate percentage of transaction amount with FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "Formula Rule Actions - Integration Tests > Basic Formula Operations > should calculate percentage of transaction amount with FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "Formula Rule Actions - Integration Tests > Text Manipulation Functions > should use CONCATENATE with UPPER and FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should calculate split amounts with ROUND and FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "161",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use ABS, MAX for amount calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "162",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use CEILING for rounding up",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "173",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with custom symbols",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "174",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with European format",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "176",
+          "name": "Formula Rule Actions - Integration Tests > Complex Nested Formulas > should handle deeply nested calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Formula Rule Actions - Integration Tests > Complex Nested Formulas > should combine multiple function types in one formula",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "179",
+          "name": "Formula Rule Actions - Integration Tests > Multi-line Output with CHAR(10) > should create multi-line notes with line breaks",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "180",
+          "name": "Formula Rule Actions - Integration Tests > Multi-line Output with CHAR(10) > should create multi-line summary with multiple calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "187",
+          "name": "Formula Rule Actions - Integration Tests > Financial Calculations > should calculate compound interest with POWER",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "589",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should execute formula with single query result",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "592",
+          "name": "Formula Card - Integration Tests with Queries > Multiple Query Integration > should combine multiple query results in formula",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "594",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should handle deeply nested calculations with multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "596",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should create multi-line output with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "597",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should filter queries by date range",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "599",
+          "name": "Formula Card - Integration Tests with Queries > Error Handling with Queries > should handle empty query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "601",
+          "name": "Formula Card - Integration Tests with Queries > Advanced Query Scenarios > should calculate running totals across accounts",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "602",
+          "name": "Formula Card - Integration Tests with Queries > Advanced Query Scenarios > should use MAX and MIN with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "642",
+          "name": "Formula-based rule actions > should format currency with default settings using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "643",
+          "name": "Formula-based rule actions > should use cached currency preferences when FORMATCURRENCY arguments are omitted",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "644",
+          "name": "Formula-based rule actions > should use cached currency symbol position and spacing preferences",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "645",
+          "name": "Formula-based rule actions > should format currency with custom symbol using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "646",
+          "name": "Formula-based rule actions > should use cached currency position and spacing preferences with custom symbols",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "647",
+          "name": "Formula-based rule actions > should override cached currency position and spacing preferences with custom arguments",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "648",
+          "name": "Formula-based rule actions > should format negative currency correctly using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "649",
+          "name": "Formula-based rule actions > should format currency with custom separators using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "scratch",
+          "file": "src/shared/formulas/scratch.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9e833c776f640ccd",
+      "file": "src/shared/formulas/customFunctions.ts",
+      "functionName": "formatCurrencyValue",
+      "mutator": "Regex",
+      "original": "/\\B(?=(\\d{3})+(?!\\d))/g",
+      "replacement": "/\\B(?=(\\d{3})+(?=\\d))/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '€1.2.3.4567,89' to be '€1.234.567,89' // Object.is equality",
+      "start": {
+        "line": 147,
+        "column": 5
+      },
+      "end": {
+        "line": 147,
+        "column": 28
+      },
+      "killedBy": [
+        {
+          "id": "174",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with European format",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "Formula Rule Actions - Integration Tests > Basic Formula Operations > should calculate percentage of transaction amount with FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "Formula Rule Actions - Integration Tests > Text Manipulation Functions > should use CONCATENATE with UPPER and FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should calculate split amounts with ROUND and FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "161",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use ABS, MAX for amount calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "162",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use CEILING for rounding up",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "173",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with custom symbols",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "174",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with European format",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "176",
+          "name": "Formula Rule Actions - Integration Tests > Complex Nested Formulas > should handle deeply nested calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Formula Rule Actions - Integration Tests > Complex Nested Formulas > should combine multiple function types in one formula",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "179",
+          "name": "Formula Rule Actions - Integration Tests > Multi-line Output with CHAR(10) > should create multi-line notes with line breaks",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "180",
+          "name": "Formula Rule Actions - Integration Tests > Multi-line Output with CHAR(10) > should create multi-line summary with multiple calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "187",
+          "name": "Formula Rule Actions - Integration Tests > Financial Calculations > should calculate compound interest with POWER",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "589",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should execute formula with single query result",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "592",
+          "name": "Formula Card - Integration Tests with Queries > Multiple Query Integration > should combine multiple query results in formula",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "594",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should handle deeply nested calculations with multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "596",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should create multi-line output with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "597",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should filter queries by date range",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "599",
+          "name": "Formula Card - Integration Tests with Queries > Error Handling with Queries > should handle empty query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "601",
+          "name": "Formula Card - Integration Tests with Queries > Advanced Query Scenarios > should calculate running totals across accounts",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "602",
+          "name": "Formula Card - Integration Tests with Queries > Advanced Query Scenarios > should use MAX and MIN with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "642",
+          "name": "Formula-based rule actions > should format currency with default settings using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "643",
+          "name": "Formula-based rule actions > should use cached currency preferences when FORMATCURRENCY arguments are omitted",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "644",
+          "name": "Formula-based rule actions > should use cached currency symbol position and spacing preferences",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "645",
+          "name": "Formula-based rule actions > should format currency with custom symbol using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "646",
+          "name": "Formula-based rule actions > should use cached currency position and spacing preferences with custom symbols",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "647",
+          "name": "Formula-based rule actions > should override cached currency position and spacing preferences with custom arguments",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "648",
+          "name": "Formula-based rule actions > should format negative currency correctly using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "649",
+          "name": "Formula-based rule actions > should format currency with custom separators using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "scratch",
+          "file": "src/shared/formulas/scratch.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "82a25fb4e1e95bd9",
+      "file": "src/shared/formulas/customFunctions.ts",
+      "functionName": "formatCurrencyValue",
+      "mutator": "Regex",
+      "original": "/\\B(?=(\\d{3})+(?!\\d))/g",
+      "replacement": "/\\B(?=(\\d{3})(?!\\d))/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '€1234.567,89' to be '€1.234.567,89' // Object.is equality",
+      "start": {
+        "line": 147,
+        "column": 5
+      },
+      "end": {
+        "line": 147,
+        "column": 28
+      },
+      "killedBy": [
+        {
+          "id": "174",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with European format",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "Formula Rule Actions - Integration Tests > Basic Formula Operations > should calculate percentage of transaction amount with FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "Formula Rule Actions - Integration Tests > Text Manipulation Functions > should use CONCATENATE with UPPER and FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should calculate split amounts with ROUND and FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "161",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use ABS, MAX for amount calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "162",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use CEILING for rounding up",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "173",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with custom symbols",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "174",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with European format",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "176",
+          "name": "Formula Rule Actions - Integration Tests > Complex Nested Formulas > should handle deeply nested calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Formula Rule Actions - Integration Tests > Complex Nested Formulas > should combine multiple function types in one formula",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "179",
+          "name": "Formula Rule Actions - Integration Tests > Multi-line Output with CHAR(10) > should create multi-line notes with line breaks",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "180",
+          "name": "Formula Rule Actions - Integration Tests > Multi-line Output with CHAR(10) > should create multi-line summary with multiple calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "187",
+          "name": "Formula Rule Actions - Integration Tests > Financial Calculations > should calculate compound interest with POWER",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "589",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should execute formula with single query result",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "592",
+          "name": "Formula Card - Integration Tests with Queries > Multiple Query Integration > should combine multiple query results in formula",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "594",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should handle deeply nested calculations with multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "596",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should create multi-line output with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "597",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should filter queries by date range",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "599",
+          "name": "Formula Card - Integration Tests with Queries > Error Handling with Queries > should handle empty query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "601",
+          "name": "Formula Card - Integration Tests with Queries > Advanced Query Scenarios > should calculate running totals across accounts",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "602",
+          "name": "Formula Card - Integration Tests with Queries > Advanced Query Scenarios > should use MAX and MIN with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "642",
+          "name": "Formula-based rule actions > should format currency with default settings using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "643",
+          "name": "Formula-based rule actions > should use cached currency preferences when FORMATCURRENCY arguments are omitted",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "644",
+          "name": "Formula-based rule actions > should use cached currency symbol position and spacing preferences",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "645",
+          "name": "Formula-based rule actions > should format currency with custom symbol using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "646",
+          "name": "Formula-based rule actions > should use cached currency position and spacing preferences with custom symbols",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "647",
+          "name": "Formula-based rule actions > should override cached currency position and spacing preferences with custom arguments",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "648",
+          "name": "Formula-based rule actions > should format negative currency correctly using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "649",
+          "name": "Formula-based rule actions > should format currency with custom separators using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "scratch",
+          "file": "src/shared/formulas/scratch.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "22dd9b8a09d0e2cf",
+      "file": "src/shared/formulas/customFunctions.ts",
+      "functionName": "formatCurrencyValue",
+      "mutator": "Regex",
+      "original": "/\\B(?=(\\d{3})+(?!\\d))/g",
+      "replacement": "/\\B(?=(\\D{3})+(?!\\d))/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '€1234567,89' to be '€1.234.567,89' // Object.is equality",
+      "start": {
+        "line": 147,
+        "column": 5
+      },
+      "end": {
+        "line": 147,
+        "column": 28
+      },
+      "killedBy": [
+        {
+          "id": "174",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with European format",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "Formula Rule Actions - Integration Tests > Basic Formula Operations > should calculate percentage of transaction amount with FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "Formula Rule Actions - Integration Tests > Text Manipulation Functions > should use CONCATENATE with UPPER and FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should calculate split amounts with ROUND and FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "161",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use ABS, MAX for amount calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "162",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use CEILING for rounding up",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "173",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with custom symbols",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "174",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with European format",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "176",
+          "name": "Formula Rule Actions - Integration Tests > Complex Nested Formulas > should handle deeply nested calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Formula Rule Actions - Integration Tests > Complex Nested Formulas > should combine multiple function types in one formula",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "179",
+          "name": "Formula Rule Actions - Integration Tests > Multi-line Output with CHAR(10) > should create multi-line notes with line breaks",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "180",
+          "name": "Formula Rule Actions - Integration Tests > Multi-line Output with CHAR(10) > should create multi-line summary with multiple calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "187",
+          "name": "Formula Rule Actions - Integration Tests > Financial Calculations > should calculate compound interest with POWER",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "589",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should execute formula with single query result",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "592",
+          "name": "Formula Card - Integration Tests with Queries > Multiple Query Integration > should combine multiple query results in formula",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "594",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should handle deeply nested calculations with multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "596",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should create multi-line output with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "597",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should filter queries by date range",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "599",
+          "name": "Formula Card - Integration Tests with Queries > Error Handling with Queries > should handle empty query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "601",
+          "name": "Formula Card - Integration Tests with Queries > Advanced Query Scenarios > should calculate running totals across accounts",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "602",
+          "name": "Formula Card - Integration Tests with Queries > Advanced Query Scenarios > should use MAX and MIN with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "642",
+          "name": "Formula-based rule actions > should format currency with default settings using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "643",
+          "name": "Formula-based rule actions > should use cached currency preferences when FORMATCURRENCY arguments are omitted",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "644",
+          "name": "Formula-based rule actions > should use cached currency symbol position and spacing preferences",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "645",
+          "name": "Formula-based rule actions > should format currency with custom symbol using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "646",
+          "name": "Formula-based rule actions > should use cached currency position and spacing preferences with custom symbols",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "647",
+          "name": "Formula-based rule actions > should override cached currency position and spacing preferences with custom arguments",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "648",
+          "name": "Formula-based rule actions > should format negative currency correctly using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "649",
+          "name": "Formula-based rule actions > should format currency with custom separators using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "scratch",
+          "file": "src/shared/formulas/scratch.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "74e0a9f1e544e497",
+      "file": "src/shared/formulas/customFunctions.ts",
+      "functionName": "formatCurrencyValue",
+      "mutator": "Regex",
+      "original": "/\\B(?=(\\d{3})+(?!\\d))/g",
+      "replacement": "/\\B(?=(\\d{3})+(?!\\D))/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '€1.2.3.4.567,89' to be '€1.234.567,89' // Object.is equality",
+      "start": {
+        "line": 147,
+        "column": 5
+      },
+      "end": {
+        "line": 147,
+        "column": 28
+      },
+      "killedBy": [
+        {
+          "id": "174",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with European format",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "Formula Rule Actions - Integration Tests > Basic Formula Operations > should calculate percentage of transaction amount with FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "Formula Rule Actions - Integration Tests > Text Manipulation Functions > should use CONCATENATE with UPPER and FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should calculate split amounts with ROUND and FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "161",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use ABS, MAX for amount calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "162",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use CEILING for rounding up",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "173",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with custom symbols",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "174",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with European format",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "176",
+          "name": "Formula Rule Actions - Integration Tests > Complex Nested Formulas > should handle deeply nested calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Formula Rule Actions - Integration Tests > Complex Nested Formulas > should combine multiple function types in one formula",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "179",
+          "name": "Formula Rule Actions - Integration Tests > Multi-line Output with CHAR(10) > should create multi-line notes with line breaks",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "180",
+          "name": "Formula Rule Actions - Integration Tests > Multi-line Output with CHAR(10) > should create multi-line summary with multiple calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "187",
+          "name": "Formula Rule Actions - Integration Tests > Financial Calculations > should calculate compound interest with POWER",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "589",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should execute formula with single query result",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "592",
+          "name": "Formula Card - Integration Tests with Queries > Multiple Query Integration > should combine multiple query results in formula",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "594",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should handle deeply nested calculations with multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "596",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should create multi-line output with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "597",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should filter queries by date range",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "599",
+          "name": "Formula Card - Integration Tests with Queries > Error Handling with Queries > should handle empty query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "601",
+          "name": "Formula Card - Integration Tests with Queries > Advanced Query Scenarios > should calculate running totals across accounts",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "602",
+          "name": "Formula Card - Integration Tests with Queries > Advanced Query Scenarios > should use MAX and MIN with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "642",
+          "name": "Formula-based rule actions > should format currency with default settings using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "643",
+          "name": "Formula-based rule actions > should use cached currency preferences when FORMATCURRENCY arguments are omitted",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "644",
+          "name": "Formula-based rule actions > should use cached currency symbol position and spacing preferences",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "645",
+          "name": "Formula-based rule actions > should format currency with custom symbol using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "646",
+          "name": "Formula-based rule actions > should use cached currency position and spacing preferences with custom symbols",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "647",
+          "name": "Formula-based rule actions > should override cached currency position and spacing preferences with custom arguments",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "648",
+          "name": "Formula-based rule actions > should format negative currency correctly using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "649",
+          "name": "Formula-based rule actions > should format currency with custom separators using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "scratch",
+          "file": "src/shared/formulas/scratch.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d7fc07e67747b009",
+      "file": "src/shared/formulas/customFunctions.ts",
+      "functionName": "CustomFunctionsPlugin.formatNumber.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "isNaN(num)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '' to be 'Square root: 10.00' // Object.is equality",
+      "start": {
+        "line": 361,
+        "column": 13
+      },
+      "end": {
+        "line": 361,
+        "column": 23
+      },
+      "killedBy": [
+        {
+          "id": "163",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use SQRT for calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "163",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use SQRT for calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "172",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER for thousands separators",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "175",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER without decimals",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "590",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should calculate percentage from query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "591",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should format large query results with thousands separators",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "593",
+          "name": "Formula Card - Integration Tests with Queries > Multiple Query Integration > should calculate ratios between multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "594",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should handle deeply nested calculations with multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "598",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should compare different time periods",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "635",
+          "name": "Formula-based rule actions > should format numbers with thousands separators using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "636",
+          "name": "Formula-based rule actions > should format numbers using number-format preferences with FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "637",
+          "name": "Formula-based rule actions > should format numbers using decimal-place preferences with FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "638",
+          "name": "Formula-based rule actions > should let FORMATNUMBER decimals override decimal-place preferences",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "639",
+          "name": "Formula-based rule actions > should format numbers with custom separators using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "640",
+          "name": "Formula-based rule actions > should format numbers without decimals using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "scratch",
+          "file": "src/shared/formulas/scratch.test.ts"
+        },
+        {
+          "id": "697",
+          "name": "formula preference bootstrap > reloads cached user preferences after reset",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "701",
+          "name": "formula preference bootstrap > reloads cached user preferences after relevant synced preferences change",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "702",
+          "name": "formula preference bootstrap > reloads cached user preferences after hide fraction changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "703",
+          "name": "formula preference bootstrap > keeps cached user preferences after unrelated synced preferences change",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "704",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "1698200ecc90dac4",
+      "file": "src/shared/formulas/customFunctions.ts",
+      "functionName": "CustomFunctionsPlugin.formatNumber.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "isNaN(num)",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 361,
+        "column": 13
+      },
+      "end": {
+        "line": 361,
+        "column": 23
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "163",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use SQRT for calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "172",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER for thousands separators",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "175",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER without decimals",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "590",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should calculate percentage from query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "591",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should format large query results with thousands separators",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "593",
+          "name": "Formula Card - Integration Tests with Queries > Multiple Query Integration > should calculate ratios between multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "594",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should handle deeply nested calculations with multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "598",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should compare different time periods",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "635",
+          "name": "Formula-based rule actions > should format numbers with thousands separators using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "636",
+          "name": "Formula-based rule actions > should format numbers using number-format preferences with FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "637",
+          "name": "Formula-based rule actions > should format numbers using decimal-place preferences with FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "638",
+          "name": "Formula-based rule actions > should let FORMATNUMBER decimals override decimal-place preferences",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "639",
+          "name": "Formula-based rule actions > should format numbers with custom separators using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "640",
+          "name": "Formula-based rule actions > should format numbers without decimals using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "scratch",
+          "file": "src/shared/formulas/scratch.test.ts"
+        },
+        {
+          "id": "697",
+          "name": "formula preference bootstrap > reloads cached user preferences after reset",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "701",
+          "name": "formula preference bootstrap > reloads cached user preferences after relevant synced preferences change",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "702",
+          "name": "formula preference bootstrap > reloads cached user preferences after hide fraction changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "703",
+          "name": "formula preference bootstrap > keeps cached user preferences after unrelated synced preferences change",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "704",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "7f8a9464eaf2803f",
+      "file": "src/shared/formulas/customFunctions.ts",
+      "functionName": "CustomFunctionsPlugin.formatNumber.<anonymous>",
+      "mutator": "Regex",
+      "original": "/\\B(?=(\\d{3})+(?!\\d))/g",
+      "replacement": "/\\B(?!(\\d{3})+(?!\\d))/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'Square root: 1,0.00' to be 'Square root: 10.00' // Object.is equality",
+      "start": {
+        "line": 383,
+        "column": 11
+      },
+      "end": {
+        "line": 383,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "163",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use SQRT for calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "163",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use SQRT for calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "172",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER for thousands separators",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "175",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER without decimals",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "590",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should calculate percentage from query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "591",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should format large query results with thousands separators",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "593",
+          "name": "Formula Card - Integration Tests with Queries > Multiple Query Integration > should calculate ratios between multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "594",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should handle deeply nested calculations with multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "598",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should compare different time periods",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "635",
+          "name": "Formula-based rule actions > should format numbers with thousands separators using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "636",
+          "name": "Formula-based rule actions > should format numbers using number-format preferences with FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "637",
+          "name": "Formula-based rule actions > should format numbers using decimal-place preferences with FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "638",
+          "name": "Formula-based rule actions > should let FORMATNUMBER decimals override decimal-place preferences",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "639",
+          "name": "Formula-based rule actions > should format numbers with custom separators using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "640",
+          "name": "Formula-based rule actions > should format numbers without decimals using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "scratch",
+          "file": "src/shared/formulas/scratch.test.ts"
+        },
+        {
+          "id": "697",
+          "name": "formula preference bootstrap > reloads cached user preferences after reset",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "701",
+          "name": "formula preference bootstrap > reloads cached user preferences after relevant synced preferences change",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "702",
+          "name": "formula preference bootstrap > reloads cached user preferences after hide fraction changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "703",
+          "name": "formula preference bootstrap > keeps cached user preferences after unrelated synced preferences change",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "704",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "2bb741d6608afe6f",
+      "file": "src/shared/formulas/customFunctions.ts",
+      "functionName": "CustomFunctionsPlugin.formatNumber.<anonymous>",
+      "mutator": "Regex",
+      "original": "/\\B(?=(\\d{3})+(?!\\d))/g",
+      "replacement": "/\\B(?=(\\d)+(?!\\d))/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'Square root: 1,0.00' to be 'Square root: 10.00' // Object.is equality",
+      "start": {
+        "line": 383,
+        "column": 11
+      },
+      "end": {
+        "line": 383,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "163",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use SQRT for calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "163",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use SQRT for calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "172",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER for thousands separators",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "175",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER without decimals",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "590",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should calculate percentage from query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "591",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should format large query results with thousands separators",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "593",
+          "name": "Formula Card - Integration Tests with Queries > Multiple Query Integration > should calculate ratios between multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "594",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should handle deeply nested calculations with multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "598",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should compare different time periods",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "635",
+          "name": "Formula-based rule actions > should format numbers with thousands separators using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "636",
+          "name": "Formula-based rule actions > should format numbers using number-format preferences with FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "637",
+          "name": "Formula-based rule actions > should format numbers using decimal-place preferences with FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "638",
+          "name": "Formula-based rule actions > should let FORMATNUMBER decimals override decimal-place preferences",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "639",
+          "name": "Formula-based rule actions > should format numbers with custom separators using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "640",
+          "name": "Formula-based rule actions > should format numbers without decimals using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "scratch",
+          "file": "src/shared/formulas/scratch.test.ts"
+        },
+        {
+          "id": "697",
+          "name": "formula preference bootstrap > reloads cached user preferences after reset",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "701",
+          "name": "formula preference bootstrap > reloads cached user preferences after relevant synced preferences change",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "702",
+          "name": "formula preference bootstrap > reloads cached user preferences after hide fraction changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "703",
+          "name": "formula preference bootstrap > keeps cached user preferences after unrelated synced preferences change",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "704",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "114b15973c53de28",
+      "file": "src/shared/formulas/customFunctions.ts",
+      "functionName": "CustomFunctionsPlugin.formatNumber.<anonymous>",
+      "mutator": "Regex",
+      "original": "/\\B(?=(\\d{3})+(?!\\d))/g",
+      "replacement": "/\\B(?=(\\d{3})(?!\\d))/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'Amount: 1234,567.89' to be 'Amount: 1,234,567.89' // Object.is equality",
+      "start": {
+        "line": 383,
+        "column": 11
+      },
+      "end": {
+        "line": 383,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "172",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER for thousands separators",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "163",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use SQRT for calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "172",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER for thousands separators",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "175",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER without decimals",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "590",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should calculate percentage from query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "591",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should format large query results with thousands separators",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "593",
+          "name": "Formula Card - Integration Tests with Queries > Multiple Query Integration > should calculate ratios between multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "594",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should handle deeply nested calculations with multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "598",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should compare different time periods",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "635",
+          "name": "Formula-based rule actions > should format numbers with thousands separators using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "636",
+          "name": "Formula-based rule actions > should format numbers using number-format preferences with FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "637",
+          "name": "Formula-based rule actions > should format numbers using decimal-place preferences with FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "638",
+          "name": "Formula-based rule actions > should let FORMATNUMBER decimals override decimal-place preferences",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "639",
+          "name": "Formula-based rule actions > should format numbers with custom separators using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "640",
+          "name": "Formula-based rule actions > should format numbers without decimals using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "scratch",
+          "file": "src/shared/formulas/scratch.test.ts"
+        },
+        {
+          "id": "697",
+          "name": "formula preference bootstrap > reloads cached user preferences after reset",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "701",
+          "name": "formula preference bootstrap > reloads cached user preferences after relevant synced preferences change",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "702",
+          "name": "formula preference bootstrap > reloads cached user preferences after hide fraction changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "703",
+          "name": "formula preference bootstrap > keeps cached user preferences after unrelated synced preferences change",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "704",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "ff1bf471c8f3e507",
+      "file": "src/shared/formulas/customFunctions.ts",
+      "functionName": "CustomFunctionsPlugin.formatNumber.<anonymous>",
+      "mutator": "Regex",
+      "original": "/\\B(?=(\\d{3})+(?!\\d))/g",
+      "replacement": "/\\B(?=(\\d{3})+(?=\\d))/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'Amount: 1,2,3,4567.89' to be 'Amount: 1,234,567.89' // Object.is equality",
+      "start": {
+        "line": 383,
+        "column": 11
+      },
+      "end": {
+        "line": 383,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "172",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER for thousands separators",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "163",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use SQRT for calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "172",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER for thousands separators",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "175",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER without decimals",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "590",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should calculate percentage from query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "591",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should format large query results with thousands separators",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "593",
+          "name": "Formula Card - Integration Tests with Queries > Multiple Query Integration > should calculate ratios between multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "594",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should handle deeply nested calculations with multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "598",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should compare different time periods",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "635",
+          "name": "Formula-based rule actions > should format numbers with thousands separators using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "636",
+          "name": "Formula-based rule actions > should format numbers using number-format preferences with FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "637",
+          "name": "Formula-based rule actions > should format numbers using decimal-place preferences with FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "638",
+          "name": "Formula-based rule actions > should let FORMATNUMBER decimals override decimal-place preferences",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "639",
+          "name": "Formula-based rule actions > should format numbers with custom separators using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "640",
+          "name": "Formula-based rule actions > should format numbers without decimals using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "scratch",
+          "file": "src/shared/formulas/scratch.test.ts"
+        },
+        {
+          "id": "697",
+          "name": "formula preference bootstrap > reloads cached user preferences after reset",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "701",
+          "name": "formula preference bootstrap > reloads cached user preferences after relevant synced preferences change",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "702",
+          "name": "formula preference bootstrap > reloads cached user preferences after hide fraction changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "703",
+          "name": "formula preference bootstrap > keeps cached user preferences after unrelated synced preferences change",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "704",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "2c2f1291bda1882a",
+      "file": "src/shared/formulas/customFunctions.ts",
+      "functionName": "CustomFunctionsPlugin.formatNumber.<anonymous>",
+      "mutator": "Regex",
+      "original": "/\\B(?=(\\d{3})+(?!\\d))/g",
+      "replacement": "/\\B(?=(\\D{3})+(?!\\d))/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'Amount: 1234567.89' to be 'Amount: 1,234,567.89' // Object.is equality",
+      "start": {
+        "line": 383,
+        "column": 11
+      },
+      "end": {
+        "line": 383,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "172",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER for thousands separators",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "163",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use SQRT for calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "172",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER for thousands separators",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "175",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER without decimals",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "590",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should calculate percentage from query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "591",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should format large query results with thousands separators",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "593",
+          "name": "Formula Card - Integration Tests with Queries > Multiple Query Integration > should calculate ratios between multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "594",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should handle deeply nested calculations with multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "598",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should compare different time periods",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "635",
+          "name": "Formula-based rule actions > should format numbers with thousands separators using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "636",
+          "name": "Formula-based rule actions > should format numbers using number-format preferences with FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "637",
+          "name": "Formula-based rule actions > should format numbers using decimal-place preferences with FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "638",
+          "name": "Formula-based rule actions > should let FORMATNUMBER decimals override decimal-place preferences",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "639",
+          "name": "Formula-based rule actions > should format numbers with custom separators using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "640",
+          "name": "Formula-based rule actions > should format numbers without decimals using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "scratch",
+          "file": "src/shared/formulas/scratch.test.ts"
+        },
+        {
+          "id": "697",
+          "name": "formula preference bootstrap > reloads cached user preferences after reset",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "701",
+          "name": "formula preference bootstrap > reloads cached user preferences after relevant synced preferences change",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "702",
+          "name": "formula preference bootstrap > reloads cached user preferences after hide fraction changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "703",
+          "name": "formula preference bootstrap > keeps cached user preferences after unrelated synced preferences change",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "704",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "61536086bed0f0bd",
+      "file": "src/shared/formulas/customFunctions.ts",
+      "functionName": "CustomFunctionsPlugin.formatNumber.<anonymous>",
+      "mutator": "Regex",
+      "original": "/\\B(?=(\\d{3})+(?!\\d))/g",
+      "replacement": "/\\B(?=(\\d{3})+(?!\\D))/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'Amount: 1,2,3,4,567.89' to be 'Amount: 1,234,567.89' // Object.is equality",
+      "start": {
+        "line": 383,
+        "column": 11
+      },
+      "end": {
+        "line": 383,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "172",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER for thousands separators",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "163",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use SQRT for calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "172",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER for thousands separators",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "175",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATNUMBER without decimals",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "590",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should calculate percentage from query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "591",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should format large query results with thousands separators",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "593",
+          "name": "Formula Card - Integration Tests with Queries > Multiple Query Integration > should calculate ratios between multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "594",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should handle deeply nested calculations with multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "598",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should compare different time periods",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "635",
+          "name": "Formula-based rule actions > should format numbers with thousands separators using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "636",
+          "name": "Formula-based rule actions > should format numbers using number-format preferences with FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "637",
+          "name": "Formula-based rule actions > should format numbers using decimal-place preferences with FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "638",
+          "name": "Formula-based rule actions > should let FORMATNUMBER decimals override decimal-place preferences",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "639",
+          "name": "Formula-based rule actions > should format numbers with custom separators using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "640",
+          "name": "Formula-based rule actions > should format numbers without decimals using FORMATNUMBER",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "scratch",
+          "file": "src/shared/formulas/scratch.test.ts"
+        },
+        {
+          "id": "697",
+          "name": "formula preference bootstrap > reloads cached user preferences after reset",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "701",
+          "name": "formula preference bootstrap > reloads cached user preferences after relevant synced preferences change",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "702",
+          "name": "formula preference bootstrap > reloads cached user preferences after hide fraction changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "703",
+          "name": "formula preference bootstrap > keeps cached user preferences after unrelated synced preferences change",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        },
+        {
+          "id": "704",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "6347b532344ba17f",
+      "file": "src/shared/formulas/customFunctions.ts",
+      "functionName": "CustomFunctionsPlugin.formatCurrency.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "isNaN(num)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '' to be 'Interest: $50.00' // Object.is equality",
+      "start": {
+        "line": 418,
+        "column": 13
+      },
+      "end": {
+        "line": 418,
+        "column": 23
+      },
+      "killedBy": [
+        {
+          "id": "153",
+          "name": "Formula Rule Actions - Integration Tests > Basic Formula Operations > should calculate percentage of transaction amount with FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "Formula Rule Actions - Integration Tests > Basic Formula Operations > should calculate percentage of transaction amount with FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "Formula Rule Actions - Integration Tests > Text Manipulation Functions > should use CONCATENATE with UPPER and FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should calculate split amounts with ROUND and FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "161",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use ABS, MAX for amount calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "162",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use CEILING for rounding up",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "173",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with custom symbols",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "174",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with European format",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "176",
+          "name": "Formula Rule Actions - Integration Tests > Complex Nested Formulas > should handle deeply nested calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Formula Rule Actions - Integration Tests > Complex Nested Formulas > should combine multiple function types in one formula",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "179",
+          "name": "Formula Rule Actions - Integration Tests > Multi-line Output with CHAR(10) > should create multi-line notes with line breaks",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "180",
+          "name": "Formula Rule Actions - Integration Tests > Multi-line Output with CHAR(10) > should create multi-line summary with multiple calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "187",
+          "name": "Formula Rule Actions - Integration Tests > Financial Calculations > should calculate compound interest with POWER",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "589",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should execute formula with single query result",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "592",
+          "name": "Formula Card - Integration Tests with Queries > Multiple Query Integration > should combine multiple query results in formula",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "594",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should handle deeply nested calculations with multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "596",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should create multi-line output with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "597",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should filter queries by date range",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "599",
+          "name": "Formula Card - Integration Tests with Queries > Error Handling with Queries > should handle empty query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "601",
+          "name": "Formula Card - Integration Tests with Queries > Advanced Query Scenarios > should calculate running totals across accounts",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "602",
+          "name": "Formula Card - Integration Tests with Queries > Advanced Query Scenarios > should use MAX and MIN with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "642",
+          "name": "Formula-based rule actions > should format currency with default settings using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "643",
+          "name": "Formula-based rule actions > should use cached currency preferences when FORMATCURRENCY arguments are omitted",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "644",
+          "name": "Formula-based rule actions > should use cached currency symbol position and spacing preferences",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "645",
+          "name": "Formula-based rule actions > should format currency with custom symbol using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "646",
+          "name": "Formula-based rule actions > should use cached currency position and spacing preferences with custom symbols",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "647",
+          "name": "Formula-based rule actions > should override cached currency position and spacing preferences with custom arguments",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "648",
+          "name": "Formula-based rule actions > should format negative currency correctly using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "649",
+          "name": "Formula-based rule actions > should format currency with custom separators using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "scratch",
+          "file": "src/shared/formulas/scratch.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e133a57c8ad70494",
+      "file": "src/shared/formulas/customFunctions.ts",
+      "functionName": "CustomFunctionsPlugin.formatCurrency.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "isNaN(num)",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 418,
+        "column": 13
+      },
+      "end": {
+        "line": 418,
+        "column": 23
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "153",
+          "name": "Formula Rule Actions - Integration Tests > Basic Formula Operations > should calculate percentage of transaction amount with FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "Formula Rule Actions - Integration Tests > Text Manipulation Functions > should use CONCATENATE with UPPER and FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should calculate split amounts with ROUND and FORMATCURRENCY",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "161",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use ABS, MAX for amount calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "162",
+          "name": "Formula Rule Actions - Integration Tests > Math and Rounding Functions > should use CEILING for rounding up",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "173",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with custom symbols",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "174",
+          "name": "Formula Rule Actions - Integration Tests > New Formatting Functions > should use FORMATCURRENCY with European format",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "176",
+          "name": "Formula Rule Actions - Integration Tests > Complex Nested Formulas > should handle deeply nested calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Formula Rule Actions - Integration Tests > Complex Nested Formulas > should combine multiple function types in one formula",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "179",
+          "name": "Formula Rule Actions - Integration Tests > Multi-line Output with CHAR(10) > should create multi-line notes with line breaks",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "180",
+          "name": "Formula Rule Actions - Integration Tests > Multi-line Output with CHAR(10) > should create multi-line summary with multiple calculations",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "187",
+          "name": "Formula Rule Actions - Integration Tests > Financial Calculations > should calculate compound interest with POWER",
+          "file": "src/server/rules/formula-action-integration.test.ts"
+        },
+        {
+          "id": "589",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should execute formula with single query result",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "592",
+          "name": "Formula Card - Integration Tests with Queries > Multiple Query Integration > should combine multiple query results in formula",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "594",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should handle deeply nested calculations with multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "596",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should create multi-line output with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "597",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should filter queries by date range",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "599",
+          "name": "Formula Card - Integration Tests with Queries > Error Handling with Queries > should handle empty query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "601",
+          "name": "Formula Card - Integration Tests with Queries > Advanced Query Scenarios > should calculate running totals across accounts",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "602",
+          "name": "Formula Card - Integration Tests with Queries > Advanced Query Scenarios > should use MAX and MIN with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "642",
+          "name": "Formula-based rule actions > should format currency with default settings using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "643",
+          "name": "Formula-based rule actions > should use cached currency preferences when FORMATCURRENCY arguments are omitted",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "644",
+          "name": "Formula-based rule actions > should use cached currency symbol position and spacing preferences",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "645",
+          "name": "Formula-based rule actions > should format currency with custom symbol using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "646",
+          "name": "Formula-based rule actions > should use cached currency position and spacing preferences with custom symbols",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "647",
+          "name": "Formula-based rule actions > should override cached currency position and spacing preferences with custom arguments",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "648",
+          "name": "Formula-based rule actions > should format negative currency correctly using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "649",
+          "name": "Formula-based rule actions > should format currency with custom separators using FORMATCURRENCY",
+          "file": "src/server/rules/formula-action.test.ts"
+        },
+        {
+          "id": "664",
+          "name": "scratch",
+          "file": "src/shared/formulas/scratch.test.ts"
+        }
+      ]
+    }
+  ]
+}

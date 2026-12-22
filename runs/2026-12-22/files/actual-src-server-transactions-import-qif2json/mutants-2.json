@@ -1,0 +1,51 @@
+{
+  "file": "src/server/transactions/import/qif2json.ts",
+  "label": "mutants-2",
+  "ranges": [
+    {
+      "startLine": 100,
+      "endLine": 100
+    }
+  ],
+  "counts": {
+    "total": 1,
+    "caught": 1,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "4d75edf29c5670bf",
+      "file": "src/server/transactions/import/qif2json.ts",
+      "functionName": "qif2json",
+      "mutator": "MethodExpression",
+      "original": "line.substring(1)",
+      "replacement": "line",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { date: '01/02/2026', …(2) } ] to deeply equal [ { date: '01/02/2026', …(2) } ]",
+      "start": {
+        "line": 100,
+        "column": 38
+      },
+      "end": {
+        "line": 100,
+        "column": 55
+      },
+      "killedBy": [
+        {
+          "id": "109",
+          "name": "qif2json > parses split lines into divisions with numeric amounts",
+          "file": "src/server/transactions/import/qif2json.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "109",
+          "name": "qif2json > parses split lines into divisions with numeric amounts",
+          "file": "src/server/transactions/import/qif2json.test.ts"
+        }
+      ]
+    }
+  ]
+}

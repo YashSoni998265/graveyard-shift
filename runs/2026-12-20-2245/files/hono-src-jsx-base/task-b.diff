@@ -1,0 +1,15 @@
+diff --git a/src/jsx/base.ts b/src/jsx/base.ts
+index bd73cc85..5a9b1d9e 100644
+--- a/src/jsx/base.ts
++++ b/src/jsx/base.ts
+@@ -487,8 +487,8 @@ export const shallowEqual = (a: Props, b: Props): boolean => {
+     return true
+   }
+ 
+-  const aKeys = Object.keys(a).sort()
+-  const bKeys = Object.keys(b).sort()
++  const aKeys = Object.keys(a).sort((x, y) => x.localeCompare(y))
++  const bKeys = Object.keys(b).sort((x, y) => x.localeCompare(y))
+   if (aKeys.length !== bKeys.length) {
+     return false
+   }

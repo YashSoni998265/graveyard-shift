@@ -1,0 +1,33 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 176256,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/actual-src-server-transactions-import-xmlcamt2json/writer-a-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_fb8eb9b4968ae632",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 152649,
+        "sonarCalls": [],
+        "toolCalls": 8,
+        "outcome": "completed",
+        "finalText": "The test file passes on five runs in a row, 8 of 8 tests each time. Only `xmlcamt2json.test.ts` is modified, and no source or config file changed. The earlier full-suite run (1840 passed, 0 failed) still stands, since I haven't touched any file since. My earlier summary and the one uncaught mutant (`Date?.Dt` on line 106) are unchanged.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_fb8eb9b4968ae632\n"
+    }
+  ],
+  "sessionId": "sess_fb8eb9b4968ae632",
+  "costUsdMicros": 152649,
+  "savingsUsdMicros": 254207,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "finalText": "The test file passes on five runs in a row, 8 of 8 tests each time. Only `xmlcamt2json.test.ts` is modified, and no source or config file changed. The earlier full-suite run (1840 passed, 0 failed) still stands, since I haven't touched any file since. My earlier summary and the one uncaught mutant (`Date?.Dt` on line 106) are unchanged.",
+  "task": "A",
+  "label": "a-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/actual-src-server-transactions-import-xmlcamt2json/writer-a-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20-2245/files/actual-src-server-transactions-import-xmlcamt2json/writer-a-1/result.json"
+}

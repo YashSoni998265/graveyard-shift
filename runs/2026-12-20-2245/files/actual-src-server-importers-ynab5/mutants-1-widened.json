@@ -1,0 +1,801 @@
+{
+  "file": "src/server/importers/ynab5.ts",
+  "label": "mutants-1-widened",
+  "ranges": [
+    {
+      "startLine": 476,
+      "endLine": 531
+    }
+  ],
+  "counts": {
+    "total": 29,
+    "caught": 29,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "9dc6db997bf59c25",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "BlockStatement",
+      "original": "{\n  // If no payee locations data provided, skip import\n  if (!data?.payee_locations) {\n    logger.log('No payee locations data provided, skipping...');\n    return;\n  }\n\n  const payeeLocations = data.payee_locations;\n\n  for (const location of payeeLocations) {\n    // Skip deleted locations\n    if (location.deleted) {\n      continue;\n    }\n\n    // Get the mapped payee ID\n    const actualPayeeId = entityIdMap.get(location.payee_id);\n    if (!actualPayeeId) {\n      logger.log(`Skipping location for unknown payee: ${location.payee_id}`);\n      continue;\n    }\n\n    // Validate latitude/longitude before attempting import\n    const latitude = parseFloat(location.latitude);\n    const longitude = parseFloat(location.longitude);\n\n    if (isNaN(latitude) || isNaN(longitude)) {\n      logger.log(\n        `Skipping location with invalid coordinates for payee ${actualPayeeId}: lat=${location.latitude}, lng=${location.longitude}`,\n      );\n      continue;\n    }\n\n    try {\n      // Create the payee location in Actual\n      await send('payee-location-create', {\n        payeeId: actualPayeeId,\n        latitude,\n        longitude,\n      });\n      tick();\n    } catch (error) {\n      const errorMessage =\n        error instanceof Error\n          ? error.message\n          : String(error ?? 'Unknown error');\n      logger.error(\n        `Failed to import location for payee ${actualPayeeId} at (${latitude}, ${longitude}): ${errorMessage}`,\n      );\n    }\n  }\n}",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 480,
+        "column": 3
+      },
+      "end": {
+        "line": 531,
+        "column": 2
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "bcf1d442a655f247",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "BooleanLiteral",
+      "original": "!data?.payee_locations",
+      "replacement": "data?.payee_locations",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 482,
+        "column": 7
+      },
+      "end": {
+        "line": 482,
+        "column": 29
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "8cbdf8aa4513dbec",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "ConditionalExpression",
+      "original": "!data?.payee_locations",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'loading-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 482,
+        "column": 7
+      },
+      "end": {
+        "line": 482,
+        "column": 29
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "66da0947ebb65426",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "ConditionalExpression",
+      "original": "!data?.payee_locations",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 482,
+        "column": 7
+      },
+      "end": {
+        "line": 482,
+        "column": 29
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "dd6b1271114dd7d7",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "OptionalChaining",
+      "original": "data?.payee_locations",
+      "replacement": "data.payee_locations",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'loading-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 482,
+        "column": 8
+      },
+      "end": {
+        "line": 482,
+        "column": 29
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "45a9a1d9768930ad",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "BlockStatement",
+      "original": "{\n    logger.log('No payee locations data provided, skipping...');\n    return;\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 482,
+        "column": 31
+      },
+      "end": {
+        "line": 485,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "225f29f8a939409a",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "StringLiteral",
+      "original": "'No payee locations data provided, skipping...'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 483,
+        "column": 16
+      },
+      "end": {
+        "line": 483,
+        "column": 63
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "3f129bad272f31ed",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "BlockStatement",
+      "original": "{\n    // Skip deleted locations\n    if (location.deleted) {\n      continue;\n    }\n\n    // Get the mapped payee ID\n    const actualPayeeId = entityIdMap.get(location.payee_id);\n    if (!actualPayeeId) {\n      logger.log(`Skipping location for unknown payee: ${location.payee_id}`);\n      continue;\n    }\n\n    // Validate latitude/longitude before attempting import\n    const latitude = parseFloat(location.latitude);\n    const longitude = parseFloat(location.longitude);\n\n    if (isNaN(latitude) || isNaN(longitude)) {\n      logger.log(\n        `Skipping location with invalid coordinates for payee ${actualPayeeId}: lat=${location.latitude}, lng=${location.longitude}`,\n      );\n      continue;\n    }\n\n    try {\n      // Create the payee location in Actual\n      await send('payee-location-create', {\n        payeeId: actualPayeeId,\n        latitude,\n        longitude,\n      });\n      tick();\n    } catch (error) {\n      const errorMessage =\n        error instanceof Error\n          ? error.message\n          : String(error ?? 'Unknown error');\n      logger.error(\n        `Failed to import location for payee ${actualPayeeId} at (${latitude}, ${longitude}): ${errorMessage}`,\n      );\n    }\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 489,
+        "column": 42
+      },
+      "end": {
+        "line": 530,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "f2e3e7979e9f7bcd",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "ConditionalExpression",
+      "original": "location.deleted",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'opening-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 491,
+        "column": 9
+      },
+      "end": {
+        "line": 491,
+        "column": 25
+      },
+      "killedBy": [
+        {
+          "id": "1",
+          "name": "Budgets > a second request for the budget being loaded waits for that load",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "1a4dbfbb9a6dab4c",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "ConditionalExpression",
+      "original": "location.deleted",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "ENOENT: no such file or directory, open '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget/db.sqlite'",
+      "start": {
+        "line": 491,
+        "column": 9
+      },
+      "end": {
+        "line": 491,
+        "column": 25
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "dbf1a9b5ce43a2ff",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "BlockStatement",
+      "original": "{\n      continue;\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 491,
+        "column": 27
+      },
+      "end": {
+        "line": 493,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "e1a66581f63885f0",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "BooleanLiteral",
+      "original": "!actualPayeeId",
+      "replacement": "actualPayeeId",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'loading-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 497,
+        "column": 9
+      },
+      "end": {
+        "line": 497,
+        "column": 23
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "d3bb4988fdb78cf9",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "ConditionalExpression",
+      "original": "!actualPayeeId",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 497,
+        "column": 9
+      },
+      "end": {
+        "line": 497,
+        "column": 23
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "d996d06fa4d428e7",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "ConditionalExpression",
+      "original": "!actualPayeeId",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 497,
+        "column": 9
+      },
+      "end": {
+        "line": 497,
+        "column": 23
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "d275a746a2b94ca3",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "BlockStatement",
+      "original": "{\n      logger.log(`Skipping location for unknown payee: ${location.payee_id}`);\n      continue;\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'loading-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 497,
+        "column": 25
+      },
+      "end": {
+        "line": 500,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "8ad761d8142f283f",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "StringLiteral",
+      "original": "`Skipping location for unknown payee: ${location.payee_id}`",
+      "replacement": "``",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 498,
+        "column": 18
+      },
+      "end": {
+        "line": 498,
+        "column": 77
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "6cbbb86c44ec01b8",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "ConditionalExpression",
+      "original": "isNaN(latitude) || isNaN(longitude)",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'loading-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 506,
+        "column": 9
+      },
+      "end": {
+        "line": 506,
+        "column": 44
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "ff62944d766dc681",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "ConditionalExpression",
+      "original": "isNaN(latitude) || isNaN(longitude)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 506,
+        "column": 9
+      },
+      "end": {
+        "line": 506,
+        "column": 44
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "692a90f02495f288",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "LogicalOperator",
+      "original": "isNaN(latitude) || isNaN(longitude)",
+      "replacement": "isNaN(latitude) && isNaN(longitude)",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot open database because the directory does not exist",
+      "start": {
+        "line": 506,
+        "column": 9
+      },
+      "end": {
+        "line": 506,
+        "column": 44
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "b9e01252905ffb28",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "BlockStatement",
+      "original": "{\n      logger.log(\n        `Skipping location with invalid coordinates for payee ${actualPayeeId}: lat=${location.latitude}, lng=${location.longitude}`,\n      );\n      continue;\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 506,
+        "column": 46
+      },
+      "end": {
+        "line": 511,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "1a31dc830bf35beb",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "StringLiteral",
+      "original": "`Skipping location with invalid coordinates for payee ${actualPayeeId}: lat=${location.latitude}, lng=${location.longitude}`",
+      "replacement": "``",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'loading-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 508,
+        "column": 9
+      },
+      "end": {
+        "line": 508,
+        "column": 133
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "948ab183342a7f00",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "BlockStatement",
+      "original": "{\n      // Create the payee location in Actual\n      await send('payee-location-create', {\n        payeeId: actualPayeeId,\n        latitude,\n        longitude,\n      });\n      tick();\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'loading-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 513,
+        "column": 9
+      },
+      "end": {
+        "line": 521,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "8db8a8095a5e6499",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "StringLiteral",
+      "original": "'payee-location-create'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 515,
+        "column": 18
+      },
+      "end": {
+        "line": 515,
+        "column": 41
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "25fd0d7f2257046d",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "ObjectLiteral",
+      "original": "{\n        payeeId: actualPayeeId,\n        latitude,\n        longitude,\n      }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'loading-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 515,
+        "column": 43
+      },
+      "end": {
+        "line": 519,
+        "column": 8
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "4bdccc3c3dcfc596",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "CallExpression",
+      "original": "tick();",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 520,
+        "column": 7
+      },
+      "end": {
+        "line": 520,
+        "column": 14
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "0d778cfacea7956f",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "BlockStatement",
+      "original": "{\n      const errorMessage =\n        error instanceof Error\n          ? error.message\n          : String(error ?? 'Unknown error');\n      logger.error(\n        `Failed to import location for payee ${actualPayeeId} at (${latitude}, ${longitude}): ${errorMessage}`,\n      );\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 521,
+        "column": 21
+      },
+      "end": {
+        "line": 529,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "cf1dcf4f1705ff91",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "LogicalOperator",
+      "original": "error ?? 'Unknown error'",
+      "replacement": "error && 'Unknown error'",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 525,
+        "column": 20
+      },
+      "end": {
+        "line": 525,
+        "column": 44
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "26edd874b8fc2f34",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "StringLiteral",
+      "original": "'Unknown error'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-htFRO0/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 525,
+        "column": 29
+      },
+      "end": {
+        "line": 525,
+        "column": 44
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "ce6a30dc736f0812",
+      "file": "src/server/importers/ynab5.ts",
+      "functionName": "importPayeeLocations",
+      "mutator": "StringLiteral",
+      "original": "`Failed to import location for payee ${actualPayeeId} at (${latitude}, ${longitude}): ${errorMessage}`",
+      "replacement": "``",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'loading-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 527,
+        "column": 9
+      },
+      "end": {
+        "line": 527,
+        "column": 111
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    }
+  ]
+}

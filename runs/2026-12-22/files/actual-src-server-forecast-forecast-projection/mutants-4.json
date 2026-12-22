@@ -1,0 +1,701 @@
+{
+  "file": "src/server/forecast/forecast-projection.ts",
+  "label": "mutants-4",
+  "ranges": [
+    {
+      "startLine": 46,
+      "endLine": 47
+    }
+  ],
+  "counts": {
+    "total": 5,
+    "caught": 4,
+    "notCaught": 1,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "8ec60d7d0d988252",
+      "file": "src/server/forecast/forecast-projection.ts",
+      "functionName": "maxDate.<anonymous>",
+      "mutator": "ArrowFunction",
+      "original": "(latest, current) =>\n    current > latest ? current : latest",
+      "replacement": "() => undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected { date: '2024-03-14', …(5) } to match object { balance: +0, transactions: [] }\n(4 matching properties omitted from actual)",
+      "start": {
+        "line": 46,
+        "column": 23
+      },
+      "end": {
+        "line": 47,
+        "column": 40
+      },
+      "killedBy": [
+        {
+          "id": "28",
+          "name": "forecast app > ignores reconstructed schedule occurrences before today",
+          "file": "src/server/forecast/app.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "19",
+          "name": "forecast app > does not project a recorded occurrence that report filters exclude",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "20",
+          "name": "forecast app > reconciles projected and recorded occurrences without double counting",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "21",
+          "name": "forecast app > recognizes a schedule recorded on a split parent",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "22",
+          "name": "forecast app > carries the opening balance into an inclusive range starting today",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "23",
+          "name": "forecast app > shows the real running balance for historical months",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "24",
+          "name": "forecast app > limits the forecast to the accounts in a filtered account group",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "25",
+          "name": "forecast app > ignores a named account group condition",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "forecast app > generates tracking budget forecasts only for tracking budget files",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "forecast app > ignores reconstructed schedule occurrences before today",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "forecast app > forecasts transfer schedules for both source and destination accounts",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "30",
+          "name": "forecast app > matches payee filters for destination-only transfer forecasts",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "forecast app > applies standard historical report filters to posted transactions",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "32",
+          "name": "forecast app > does not double-count split parents in posted transaction balances",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "33",
+          "name": "forecast app > does not double-count schedule occurrences already posted on the due date",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "34",
+          "name": "forecast app > does not double-count daily recurring schedule occurrences with op is posted on the due date",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "35",
+          "name": "forecast app > filters future schedule occurrences using rule-derived fields like category",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "36",
+          "name": "forecast app > does not over-restrict accounts when filters use mixed OR conditions",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "37",
+          "name": "forecast app > uses the requested range for empty-account results",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "38",
+          "name": "forecast app > includes account-less schedules when includeAccountlessSchedules is true",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "39",
+          "name": "forecast app > excludes account-less schedules when includeAccountlessSchedules is false",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "48",
+          "name": "buildForecastDateContext > starts at the start date when it is after today",
+          "file": "src/server/forecast/forecast-projection.test.ts"
+        },
+        {
+          "id": "49",
+          "name": "buildForecastDateContext > starts at today when the start date is before today",
+          "file": "src/server/forecast/forecast-projection.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "40569baa6555cda4",
+      "file": "src/server/forecast/forecast-projection.ts",
+      "functionName": "maxDate.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "current > latest",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected { date: '2024-03-14', …(5) } to match object { balance: +0, transactions: [] }\n(4 matching properties omitted from actual)",
+      "start": {
+        "line": 47,
+        "column": 5
+      },
+      "end": {
+        "line": 47,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "28",
+          "name": "forecast app > ignores reconstructed schedule occurrences before today",
+          "file": "src/server/forecast/app.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "19",
+          "name": "forecast app > does not project a recorded occurrence that report filters exclude",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "20",
+          "name": "forecast app > reconciles projected and recorded occurrences without double counting",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "21",
+          "name": "forecast app > recognizes a schedule recorded on a split parent",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "22",
+          "name": "forecast app > carries the opening balance into an inclusive range starting today",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "23",
+          "name": "forecast app > shows the real running balance for historical months",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "24",
+          "name": "forecast app > limits the forecast to the accounts in a filtered account group",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "25",
+          "name": "forecast app > ignores a named account group condition",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "forecast app > generates tracking budget forecasts only for tracking budget files",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "forecast app > ignores reconstructed schedule occurrences before today",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "forecast app > forecasts transfer schedules for both source and destination accounts",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "30",
+          "name": "forecast app > matches payee filters for destination-only transfer forecasts",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "forecast app > applies standard historical report filters to posted transactions",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "32",
+          "name": "forecast app > does not double-count split parents in posted transaction balances",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "33",
+          "name": "forecast app > does not double-count schedule occurrences already posted on the due date",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "34",
+          "name": "forecast app > does not double-count daily recurring schedule occurrences with op is posted on the due date",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "35",
+          "name": "forecast app > filters future schedule occurrences using rule-derived fields like category",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "36",
+          "name": "forecast app > does not over-restrict accounts when filters use mixed OR conditions",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "37",
+          "name": "forecast app > uses the requested range for empty-account results",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "38",
+          "name": "forecast app > includes account-less schedules when includeAccountlessSchedules is true",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "39",
+          "name": "forecast app > excludes account-less schedules when includeAccountlessSchedules is false",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "48",
+          "name": "buildForecastDateContext > starts at the start date when it is after today",
+          "file": "src/server/forecast/forecast-projection.test.ts"
+        },
+        {
+          "id": "49",
+          "name": "buildForecastDateContext > starts at today when the start date is before today",
+          "file": "src/server/forecast/forecast-projection.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "c178d783918d978f",
+      "file": "src/server/forecast/forecast-projection.ts",
+      "functionName": "maxDate.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "current > latest",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '2026-12-22' to be '2999-01-01' // Object.is equality",
+      "start": {
+        "line": 47,
+        "column": 5
+      },
+      "end": {
+        "line": 47,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "48",
+          "name": "buildForecastDateContext > starts at the start date when it is after today",
+          "file": "src/server/forecast/forecast-projection.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "19",
+          "name": "forecast app > does not project a recorded occurrence that report filters exclude",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "20",
+          "name": "forecast app > reconciles projected and recorded occurrences without double counting",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "21",
+          "name": "forecast app > recognizes a schedule recorded on a split parent",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "22",
+          "name": "forecast app > carries the opening balance into an inclusive range starting today",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "23",
+          "name": "forecast app > shows the real running balance for historical months",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "24",
+          "name": "forecast app > limits the forecast to the accounts in a filtered account group",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "25",
+          "name": "forecast app > ignores a named account group condition",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "forecast app > generates tracking budget forecasts only for tracking budget files",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "forecast app > ignores reconstructed schedule occurrences before today",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "forecast app > forecasts transfer schedules for both source and destination accounts",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "30",
+          "name": "forecast app > matches payee filters for destination-only transfer forecasts",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "forecast app > applies standard historical report filters to posted transactions",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "32",
+          "name": "forecast app > does not double-count split parents in posted transaction balances",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "33",
+          "name": "forecast app > does not double-count schedule occurrences already posted on the due date",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "34",
+          "name": "forecast app > does not double-count daily recurring schedule occurrences with op is posted on the due date",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "35",
+          "name": "forecast app > filters future schedule occurrences using rule-derived fields like category",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "36",
+          "name": "forecast app > does not over-restrict accounts when filters use mixed OR conditions",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "37",
+          "name": "forecast app > uses the requested range for empty-account results",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "38",
+          "name": "forecast app > includes account-less schedules when includeAccountlessSchedules is true",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "39",
+          "name": "forecast app > excludes account-less schedules when includeAccountlessSchedules is false",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "48",
+          "name": "buildForecastDateContext > starts at the start date when it is after today",
+          "file": "src/server/forecast/forecast-projection.test.ts"
+        },
+        {
+          "id": "49",
+          "name": "buildForecastDateContext > starts at today when the start date is before today",
+          "file": "src/server/forecast/forecast-projection.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "7f0a12627b59fdac",
+      "file": "src/server/forecast/forecast-projection.ts",
+      "functionName": "maxDate.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "current > latest",
+      "replacement": "current <= latest",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected { date: '2024-03-14', …(5) } to match object { balance: +0, transactions: [] }\n(4 matching properties omitted from actual)",
+      "start": {
+        "line": 47,
+        "column": 5
+      },
+      "end": {
+        "line": 47,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "28",
+          "name": "forecast app > ignores reconstructed schedule occurrences before today",
+          "file": "src/server/forecast/app.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "19",
+          "name": "forecast app > does not project a recorded occurrence that report filters exclude",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "20",
+          "name": "forecast app > reconciles projected and recorded occurrences without double counting",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "21",
+          "name": "forecast app > recognizes a schedule recorded on a split parent",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "22",
+          "name": "forecast app > carries the opening balance into an inclusive range starting today",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "23",
+          "name": "forecast app > shows the real running balance for historical months",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "24",
+          "name": "forecast app > limits the forecast to the accounts in a filtered account group",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "25",
+          "name": "forecast app > ignores a named account group condition",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "forecast app > generates tracking budget forecasts only for tracking budget files",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "forecast app > ignores reconstructed schedule occurrences before today",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "forecast app > forecasts transfer schedules for both source and destination accounts",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "30",
+          "name": "forecast app > matches payee filters for destination-only transfer forecasts",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "forecast app > applies standard historical report filters to posted transactions",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "32",
+          "name": "forecast app > does not double-count split parents in posted transaction balances",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "33",
+          "name": "forecast app > does not double-count schedule occurrences already posted on the due date",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "34",
+          "name": "forecast app > does not double-count daily recurring schedule occurrences with op is posted on the due date",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "35",
+          "name": "forecast app > filters future schedule occurrences using rule-derived fields like category",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "36",
+          "name": "forecast app > does not over-restrict accounts when filters use mixed OR conditions",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "37",
+          "name": "forecast app > uses the requested range for empty-account results",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "38",
+          "name": "forecast app > includes account-less schedules when includeAccountlessSchedules is true",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "39",
+          "name": "forecast app > excludes account-less schedules when includeAccountlessSchedules is false",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "48",
+          "name": "buildForecastDateContext > starts at the start date when it is after today",
+          "file": "src/server/forecast/forecast-projection.test.ts"
+        },
+        {
+          "id": "49",
+          "name": "buildForecastDateContext > starts at today when the start date is before today",
+          "file": "src/server/forecast/forecast-projection.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "b73ebc2f790fa273",
+      "file": "src/server/forecast/forecast-projection.ts",
+      "functionName": "maxDate.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "current > latest",
+      "replacement": "current >= latest",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 47,
+        "column": 5
+      },
+      "end": {
+        "line": 47,
+        "column": 21
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "19",
+          "name": "forecast app > does not project a recorded occurrence that report filters exclude",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "20",
+          "name": "forecast app > reconciles projected and recorded occurrences without double counting",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "21",
+          "name": "forecast app > recognizes a schedule recorded on a split parent",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "22",
+          "name": "forecast app > carries the opening balance into an inclusive range starting today",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "23",
+          "name": "forecast app > shows the real running balance for historical months",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "24",
+          "name": "forecast app > limits the forecast to the accounts in a filtered account group",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "25",
+          "name": "forecast app > ignores a named account group condition",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "forecast app > generates tracking budget forecasts only for tracking budget files",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "forecast app > ignores reconstructed schedule occurrences before today",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "forecast app > forecasts transfer schedules for both source and destination accounts",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "30",
+          "name": "forecast app > matches payee filters for destination-only transfer forecasts",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "forecast app > applies standard historical report filters to posted transactions",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "32",
+          "name": "forecast app > does not double-count split parents in posted transaction balances",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "33",
+          "name": "forecast app > does not double-count schedule occurrences already posted on the due date",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "34",
+          "name": "forecast app > does not double-count daily recurring schedule occurrences with op is posted on the due date",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "35",
+          "name": "forecast app > filters future schedule occurrences using rule-derived fields like category",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "36",
+          "name": "forecast app > does not over-restrict accounts when filters use mixed OR conditions",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "37",
+          "name": "forecast app > uses the requested range for empty-account results",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "38",
+          "name": "forecast app > includes account-less schedules when includeAccountlessSchedules is true",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "39",
+          "name": "forecast app > excludes account-less schedules when includeAccountlessSchedules is false",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "48",
+          "name": "buildForecastDateContext > starts at the start date when it is after today",
+          "file": "src/server/forecast/forecast-projection.test.ts"
+        },
+        {
+          "id": "49",
+          "name": "buildForecastDateContext > starts at today when the start date is before today",
+          "file": "src/server/forecast/forecast-projection.test.ts"
+        }
+      ]
+    }
+  ]
+}

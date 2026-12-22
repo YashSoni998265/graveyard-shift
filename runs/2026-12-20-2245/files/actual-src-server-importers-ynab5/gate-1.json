@@ -1,0 +1,100 @@
+{
+  "round": 1,
+  "sha": "743e5b270dafddbeaa96a50f8fd97b90ddd9ea91",
+  "state": "failed",
+  "checks": {
+    "state": "failed",
+    "waitedFor": [
+      "Tests, mutants and SonarQube Cloud",
+      "SonarCloud Code Analysis"
+    ],
+    "passed": [],
+    "failed": [
+      {
+        "name": "Tests, mutants and SonarQube Cloud",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/YashSoni998265/actual/actions/runs/50656891715/job/156310729328"
+      },
+      {
+        "name": "SonarCloud Code Analysis",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/YashSoni998265/actual/runs/156311995182",
+        "summary": "Quality Gate failed"
+      }
+    ],
+    "pending": []
+  },
+  "issues": [
+    {
+      "key": "AaKUg2ZkyNBwEFzwnYFt",
+      "rule": "external_stryker:surviving-mutant",
+      "component": "YashSoni998265_actual:packages/loot-core/src/server/importers/ynab5.ts",
+      "message": "The tests miss a planted bug: changing `Number.isNaN(latitude) || Number.isNaN(longitude)` to `Number.isNaN(latitude) && Number.isNaN(longitude)` (LogicalOperator) fails no test. Add a test that catches it.",
+      "line": 506,
+      "textRange": {
+        "startLine": 506,
+        "endLine": 506,
+        "startOffset": 8,
+        "endOffset": 57
+      },
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "type": "BUG",
+      "severity": "MAJOR",
+      "status": "OPEN"
+    }
+  ],
+  "gate": {
+    "status": "ERROR",
+    "conditions": [
+      {
+        "status": "ERROR",
+        "metricKey": "new_reliability_rating",
+        "comparator": "GT",
+        "errorThreshold": "1",
+        "actualValue": "3"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_security_rating",
+        "comparator": "GT",
+        "errorThreshold": "1",
+        "actualValue": "1"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_maintainability_rating",
+        "comparator": "GT",
+        "errorThreshold": "1",
+        "actualValue": "1"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_coverage",
+        "comparator": "LT",
+        "errorThreshold": "80",
+        "actualValue": "0.0"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_duplicated_lines_density",
+        "comparator": "GT",
+        "errorThreshold": "3",
+        "actualValue": "0.0"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_security_hotspots_reviewed",
+        "comparator": "LT",
+        "errorThreshold": "100",
+        "actualValue": "100.0"
+      }
+    ]
+  }
+}

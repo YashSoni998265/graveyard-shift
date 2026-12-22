@@ -1,0 +1,51 @@
+diff --git a/packages/loot-core/src/server/rules/index.test.ts b/packages/loot-core/src/server/rules/index.test.ts
+index 686a28be2..b7e753527 100644
+--- a/packages/loot-core/src/server/rules/index.test.ts
++++ b/packages/loot-core/src/server/rules/index.test.ts
+@@ -130,6 +130,46 @@ describe('Condition', () => {
+     }).toThrow('Invalid date format');
+   });
+ 
++  test('id fields require an array value for list operators', () => {
++    const getError = (fn: () => void) => {
++      try {
++        fn();
++      } catch (e) {
++        return e;
++      }
++      return null;
++    };
++
++    const cases: [string, string, string][] = [
++      ['oneOf', 'payee', 'payee'],
++      ['notOneOf', 'account', 'account'],
++      ['and', 'category', 'category'],
++    ];
++    cases.forEach(([op, field, fieldName]) => {
++      const error = getError(() => new Condition(op, field, 'abc', null));
++      expect(error).toBeTruthy();
++      expect(error.type).toBe('no-empty-array');
++      expect(error.message).toBe(
++        `RuleError: oneOf must have an array value (field: ${fieldName})`,
++      );
++    });
++
++    // Arrays are accepted and kept as-is
++    expect(
++      new Condition('oneOf', 'payee', ['a', 'b'], null).getValue(),
++    ).toEqual(['a', 'b']);
++    expect(
++      new Condition('notOneOf', 'payee', ['a', 'b'], null).getValue(),
++    ).toEqual(['a', 'b']);
++    expect(
++      new Condition('and', 'category', ['a', 'b'], null).getValue(),
++    ).toEqual(['a', 'b']);
++
++    // Other operators accept non-array values
++    expect(new Condition('is', 'payee', 'abc', null).getValue()).toBe('abc');
++    expect(new Condition('isNot', 'payee', 'abc', null).getValue()).toBe('abc');
++  });
++
+   test('date conditions work with `isbetween` operator', () => {
+     let cond = new Condition(
+       'isbetween',

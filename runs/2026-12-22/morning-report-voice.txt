@@ -1,0 +1,7 @@
+Good morning, this is the Graveyard Shift's Reporter.
+Done: 16 SonarQube issues fixed in 12 pull requests, ready to merge.
+The tests caught 64 of 76 planted bugs before, and 76 of 76 after.
+What went wrong: number 14 fixed 1 issue, but SonarQube found 2 new ones in the fix.
+Number 15: the check Tests, mutants and SonarQube Cloud failed.
+Time ran out at 06:55 with 1 file part-way and 9 not started.
+Needs you, about 2 hours 30 minutes: review and merge 12 pull requests; fix or close actual number 14 and re-run or close actual number 15; decide on 6 planted bugs in 3 files.

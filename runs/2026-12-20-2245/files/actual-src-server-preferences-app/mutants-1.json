@@ -1,0 +1,17 @@
+{
+  "file": "src/server/preferences/app.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 79,
+      "endLine": 79
+    }
+  ],
+  "counts": {
+    "total": 0,
+    "caught": 0,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": []
+}

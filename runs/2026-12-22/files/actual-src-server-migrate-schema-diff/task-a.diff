@@ -1,0 +1,93 @@
+diff --git a/packages/loot-core/src/server/migrate/schema-diff.test.ts b/packages/loot-core/src/server/migrate/schema-diff.test.ts
+new file mode 100644
+index 000000000..90b4d72bd
+--- /dev/null
++++ b/packages/loot-core/src/server/migrate/schema-diff.test.ts
+@@ -0,0 +1,87 @@
++import { describe, expect, it } from 'vitest';
++
++import * as sqlite from '#platform/server/sqlite';
++
++import { snapshotSchema } from './schema-diff';
++
++async function tableSnapshot(createSql: string) {
++  await sqlite.init();
++  const db = sqlite.openDatabase(':memory:');
++  sqlite.execQuery(db, createSql);
++  const snapshot = snapshotSchema(db);
++  sqlite.closeDatabase(db);
++  return snapshot.get('foo')!;
++}
++
++describe('snapshotSchema uniques', () => {
++  it('lists the columns of a composite UNIQUE sorted by name and comma-joined', async () => {
++    const { uniques } = await tableSnapshot(
++      'CREATE TABLE foo (id TEXT PRIMARY KEY, a TEXT, b TEXT, UNIQUE (b, a));',
++    );
++    expect([...uniques]).toEqual(['a,b']);
++  });
++
++  it('lists a single-column UNIQUE by its column name', async () => {
++    const { uniques } = await tableSnapshot(
++      'CREATE TABLE foo (id TEXT PRIMARY KEY, a TEXT UNIQUE, b TEXT);',
++    );
++    expect([...uniques]).toEqual(['a']);
++  });
++
++  it('lists each unique index separately', async () => {
++    const { uniques } = await tableSnapshot(
++      `CREATE TABLE foo (id TEXT PRIMARY KEY, a TEXT, b TEXT, c TEXT);
++       CREATE UNIQUE INDEX foo_cb ON foo (c, b);
++       CREATE UNIQUE INDEX foo_a ON foo (a);`,
++    );
++    expect([...uniques].sort()).toEqual(['a', 'b,c']);
++  });
++});
++
++describe('snapshotSchema checks', () => {
++  it('returns CHECK clauses sorted regardless of declaration order', async () => {
++    const { checks } = await tableSnapshot(
++      `CREATE TABLE foo
++         (id TEXT PRIMARY KEY,
++          b INTEGER CHECK(b > 0),
++          a INTEGER CHECK(a > 0));`,
++    );
++    expect(checks).toEqual(['a > 0', 'b > 0']);
++  });
++
++  it('preserves the case of [bracketed] identifiers', async () => {
++    const { checks } = await tableSnapshot(
++      'CREATE TABLE foo (id TEXT PRIMARY KEY, MyCol INTEGER CHECK([MyCol] > 0 AND [MyCol] < 10));',
++    );
++    expect(checks).toEqual(['[MyCol] > 0 and [MyCol] < 10']);
++  });
++
++  it('preserves the case of "double-quoted" identifiers', async () => {
++    const { checks } = await tableSnapshot(
++      'CREATE TABLE foo (id TEXT PRIMARY KEY, MyCol INTEGER CHECK("MyCol" > 0 AND "MyCol" < 10));',
++    );
++    expect(checks).toEqual(['"MyCol" > 0 and "MyCol" < 10']);
++  });
++
++  it('preserves the case of `backtick-quoted` identifiers', async () => {
++    const { checks } = await tableSnapshot(
++      'CREATE TABLE foo (id TEXT PRIMARY KEY, MyCol INTEGER CHECK(`MyCol` > 0 AND `MyCol` < 10));',
++    );
++    expect(checks).toEqual(['`MyCol` > 0 and `MyCol` < 10']);
++  });
++
++  it('does not end a clause at a paren inside a line comment', async () => {
++    const { checks } = await tableSnapshot(
++      `CREATE TABLE foo (id TEXT PRIMARY KEY, a INTEGER CHECK(a > 0 -- NOTE )
++         AND a < 10));`,
++    );
++    expect(checks).toEqual(['a > 0 -- NOTE ) AND a < 10']);
++  });
++
++  it('does not end a clause at a paren inside a block comment', async () => {
++    const { checks } = await tableSnapshot(
++      'CREATE TABLE foo (id TEXT PRIMARY KEY, a INTEGER CHECK(a > 0 /* NOTE ) */ AND a < 10));',
++    );
++    expect(checks).toEqual(['a > 0 /* NOTE ) */ and a < 10']);
++  });
++});

@@ -1,0 +1,1018 @@
+{
+  "file": "src/server/db/index.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 461,
+      "endLine": 461
+    },
+    {
+      "startLine": 957,
+      "endLine": 957
+    }
+  ],
+  "counts": {
+    "total": 2,
+    "caught": 0,
+    "notCaught": 2,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "2cfd475e62d97e63",
+      "file": "src/server/db/index.ts",
+      "functionName": "insertCategory",
+      "mutator": "ObjectLiteral",
+      "original": "{ atEnd: undefined }",
+      "replacement": "{}",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 461,
+        "column": 48
+      },
+      "end": {
+        "line": 461,
+        "column": 68
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "17",
+          "name": "Transaction rules > ids in rules are migrated as mapping changes",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "21",
+          "name": "Transaction rules > category_group condition matches categories in that group (live)",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "22",
+          "name": "Transaction rules > category_group condition does not match an unrelated group (live)",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "23",
+          "name": "Transaction rules > category_group condition observes a category set earlier in the same rule chain (live)",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "Transaction rules > transactions can be queried by rule",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "84",
+          "name": "Learning categories > creates rule when inserting transactions",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "85",
+          "name": "Learning categories > leaves existing rule alone if probable category is ambiguous",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "86",
+          "name": "Learning categories > updates an existing rule",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "87",
+          "name": "Learning categories > works with multiple payees",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "88",
+          "name": "Learning categories > does not create a rule if a \"one of\" rule already sets the category",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "89",
+          "name": "Learning categories > creates a rule if a \"one of\" rule sets a different category",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "90",
+          "name": "Learning categories > updates rules correctly even if multiple rules exist",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "91",
+          "name": "Learning categories > avoids remembering categories for `null` payee",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "92",
+          "name": "Learning categories > avoids remembering categories for payees specified by the user",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "93",
+          "name": "Learning categories > adding transaction with `null` payee never changes rules",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "189",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "190",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "191",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "192",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "193",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "194",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "195",
+          "name": "set budget average > sets a single category average from complete months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "196",
+          "name": "set budget average > sets a single category average from the first activity month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "197",
+          "name": "set budget average > rounds a single category average to an integer amount",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "198",
+          "name": "set budget average > sets a bulk 3 month average from complete months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "199",
+          "name": "set budget average > sets a bulk 3 month average from the first activity month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "200",
+          "name": "set budget average > sets a bulk 6 month average before resolving",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "201",
+          "name": "set budget average > sets a bulk 12 month average before resolving",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "202",
+          "name": "set budget average > sets a group 3 month average from complete months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "203",
+          "name": "copyGroupPreviousMonth > copies last month budgets for visible categories in the group only",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "204",
+          "name": "copyGroupPreviousMonth > overwrites amounts already budgeted in the month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "205",
+          "name": "copyGroupPreviousMonth > does nothing for a hidden group",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "206",
+          "name": "getCategoryWeeklyAverage > averages the complete weeks just before the budget month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "207",
+          "name": "coverOverbudgeted > fully covers the overbudget when category has sufficient leftover",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "208",
+          "name": "coverOverbudgeted > partially covers the overbudget when category leftover is insufficient",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "209",
+          "name": "transferAvailable > adds the full amount when it is within To Budget",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "210",
+          "name": "transferAvailable > caps the amount at To Budget so it never goes negative",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "211",
+          "name": "transferAvailable > does not change the budget when To Budget is not positive",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "212",
+          "name": "transferAvailable > never lowers the budget for a negative amount",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "218",
+          "name": "Merging fails for invalid quantity > fails when amounts don't match",
+          "file": "src/server/transactions/merge.test.ts"
+        },
+        {
+          "id": "219",
+          "name": "Merging fails for invalid quantity > fails when the same transaction is passed twice",
+          "file": "src/server/transactions/merge.test.ts"
+        },
+        {
+          "id": "220",
+          "name": "Merging fails for invalid quantity > fails when transaction id doesn't exist",
+          "file": "src/server/transactions/merge.test.ts"
+        },
+        {
+          "id": "221",
+          "name": "Merging success > two banksynced transactions keeps older transaction",
+          "file": "src/server/transactions/merge.test.ts"
+        },
+        {
+          "id": "222",
+          "name": "Merging success > first banksynced, second manual keeps banksynced values",
+          "file": "src/server/transactions/merge.test.ts"
+        },
+        {
+          "id": "223",
+          "name": "Merging success > first file imported, second banksycned keeps banksynced values",
+          "file": "src/server/transactions/merge.test.ts"
+        },
+        {
+          "id": "224",
+          "name": "Merging success > second file imported, first banksycned keeps banksynced values",
+          "file": "src/server/transactions/merge.test.ts"
+        },
+        {
+          "id": "225",
+          "name": "Merging success > second file imported, first manual keeps file imported values",
+          "file": "src/server/transactions/merge.test.ts"
+        },
+        {
+          "id": "226",
+          "name": "Merging success > first file imported, second manual keeps file imported values",
+          "file": "src/server/transactions/merge.test.ts"
+        },
+        {
+          "id": "227",
+          "name": "Merging success > second banksynced, first manual keeps banksynced values",
+          "file": "src/server/transactions/merge.test.ts"
+        },
+        {
+          "id": "228",
+          "name": "Merging success > missing values in keep are filled in with drop values",
+          "file": "src/server/transactions/merge.test.ts"
+        },
+        {
+          "id": "229",
+          "name": "Merging success > preserves schedule link from dropped transaction when kept transaction has none",
+          "file": "src/server/transactions/merge.test.ts"
+        },
+        {
+          "id": "230",
+          "name": "Merging success > preserves schedule link from kept transaction when both have schedules",
+          "file": "src/server/transactions/merge.test.ts"
+        },
+        {
+          "id": "231",
+          "name": "Merging success > preserves schedule link when merging manual scheduled with banksynced",
+          "file": "src/server/transactions/merge.test.ts"
+        },
+        {
+          "id": "232",
+          "name": "Merging success > preserves split categories when merging split transaction with uncategorized imported transaction",
+          "file": "src/server/transactions/merge.test.ts"
+        },
+        {
+          "id": "233",
+          "name": "Merging success > transfer link is preserved on drop",
+          "file": "src/server/transactions/merge.test.ts"
+        },
+        {
+          "id": "234",
+          "name": "Merging success > merging two transfers selects the best transaction in each account to preserve",
+          "file": "src/server/transactions/merge.test.ts"
+        },
+        {
+          "id": "245",
+          "name": "Budget > new budgets should be created",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "246",
+          "name": "Budget > budget updates when changing a category",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "247",
+          "name": "Budget > resetting the budget cache computes each cell at most once",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "248",
+          "name": "Categories > can be deleted",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "249",
+          "name": "Categories > requires a transfer when only a budgeted amount is left",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "250",
+          "name": "Categories > transfers properly when deleted",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "251",
+          "name": "Categories > do not count as overspent when deleted",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "254",
+          "name": "Account sync > reconcile creates payees correctly",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "255",
+          "name": "Account sync > reconcile title-cases the payee name by default",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "256",
+          "name": "Account sync > transactions-import title-cases the payee name by default",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "257",
+          "name": "Account sync > transactions-import keeps the payee name with payeeNameNormalization 'original'",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "258",
+          "name": "Account sync > transactions-import trims the payee name with payeeNameNormalization 'original'",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "259",
+          "name": "Account sync > transactions-import rejects an unknown payeeNameNormalization",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "260",
+          "name": "Account sync > reconcile handles transactions with undefined fields",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "261",
+          "name": "Account sync > reconcile doesnt rematch deleted transactions if reimport disabled",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "262",
+          "name": "Account sync > reconcile does rematch deleted transactions by default",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "263",
+          "name": "Account sync > reconcile doesnt rematch deleted transactions with reimportDeleted override false",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "264",
+          "name": "Account sync > reconcile does rematch deleted transactions with reimportDeleted override true",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "265",
+          "name": "Account sync > reimportDeleted override takes precedence over stored preference",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "266",
+          "name": "Account sync > reconcile run rules with inferred payee",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "267",
+          "name": "Account sync > reconcile avoids creating blank payees",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "268",
+          "name": "Account sync > reconcile run rules dont create unnecessary payees",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "269",
+          "name": "Account sync > reconcile matches unmapped and mapped payees (v1)",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "270",
+          "name": "Account sync > reconcile matches unmapped and mapped payees (v2)",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "271",
+          "name": "Account sync > addTransactions simply adds transactions",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "272",
+          "name": "Account sync > reconcile matches a skipped transaction but does not import it",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "273",
+          "name": "Account sync > reconcile does not merge transactions with different 'imported_id' values",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "276",
+          "name": "Account sync > given two equally-dated candidates, an unlinked one is preferred over one that already has its own imported_id",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "277",
+          "name": "Account sync > bank sync does not fuzzy-match children of an exactly matched split",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "278",
+          "name": "Account sync > bank sync can fuzzy-match children of an unmatched split",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "279",
+          "name": "Account sync > given an imported tx with no imported_id, when using fuzzy search V2, existing transaction has an imported_id, matches amount, and is within 7 days of imported tx, then imported tx should reconcile with existing transaction from fuzzy match",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "280",
+          "name": "Account sync > given an imported tx has an imported_id, when not using fuzzy search V2, existing transaction has an imported_id, matches amount, and is within 7 days of imported tx, then imported tx should reconcile with existing transaction from fuzzy match",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "292",
+          "name": "runScheduleForecast against a real database > ignores payments dated after today when re-running a past month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "293",
+          "name": "runScheduleForecast against a real database > ignores future-dated payments when budgeting the current month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "294",
+          "name": "runScheduleForecast against a real database > does not charge a bill paid early in the previous month when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "295",
+          "name": "runScheduleForecast against a real database > does not charge a bill paid early in the previous month when budgeting the current month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "296",
+          "name": "runScheduleForecast against a real database > reserves an unposted one-time bill from an earlier month when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "297",
+          "name": "runScheduleForecast against a real database > does not reserve a one-time bill from an earlier month once it has posted",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "298",
+          "name": "runScheduleForecast against a real database > still reserves a one-time bill when its only payment sits in another category",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "299",
+          "name": "runScheduleForecast against a real database > covers a one-time bill that posted and completed this month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "300",
+          "name": "runScheduleForecast against a real database > covers a completed full-flag bill that posted this month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "301",
+          "name": "runScheduleForecast against a real database > asks a past month for the same amount before and after a schedule completes",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "302",
+          "name": "runScheduleForecast against a real database > counts a completed schedule payment dated later this month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "303",
+          "name": "runScheduleForecast against a real database > reserves a completed bill whose payment is not in this category when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "304",
+          "name": "runScheduleForecast against a real database > counts a completed bill whose payment is dated after today",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "305",
+          "name": "runScheduleForecast against a real database > ignores a schedule completed long ago whose template line was never removed",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "306",
+          "name": "runScheduleForecast against a real database > does not count a posted full-flag payment as this month's spending",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "307",
+          "name": "runScheduleForecast against a real database > counts a completed schedule up to a payment entered after its next date",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "308",
+          "name": "runScheduleForecast against a real database > reserves nothing for a completed schedule when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "309",
+          "name": "runScheduleForecast against a real database > splits among past one-time bills when no other schedule is left",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "310",
+          "name": "runScheduleForecast against a real database > reserves a bill whose linked payment is not categorized yet when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "311",
+          "name": "runScheduleForecast against a real database > does not reserve a skipped occurrence when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "312",
+          "name": "runScheduleForecast against a real database > reserves a bill that has not posted yet this month when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "313",
+          "name": "runScheduleForecast against a real database > settles the first occurrence with a payment made shortly before it",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "314",
+          "name": "runScheduleForecast against a real database > with a yearly bill whose previous linked payment predates its start > still funds the bill in its due month when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "315",
+          "name": "runScheduleForecast against a real database > with a yearly bill whose previous linked payment predates its start > still funds the bill in its due month when budgeting the current month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "316",
+          "name": "runScheduleForecast against a real database > with an unpaid full-flag bill when budgeting ahead > does not treat the full-flag bill's funding as surplus",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "317",
+          "name": "runScheduleForecast against a real database > with an unpaid full-flag bill when budgeting ahead > asks the same once the full-flag bill has posted",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "318",
+          "name": "runScheduleForecast against a real database > with a schedule whose rule has no amount condition > budgets it as 0 instead of failing",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "319",
+          "name": "runScheduleForecast against a real database > with a schedule whose rule has no amount condition > does not apply a fixed adjustment to it",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "320",
+          "name": "migrateNoteTemplates > moves templates and cleanups out of the note and into the category",
+          "file": "src/server/budget/template-migration.test.ts"
+        },
+        {
+          "id": "321",
+          "name": "migrateNoteTemplates > stores ids in place of schedule and income category names",
+          "file": "src/server/budget/template-migration.test.ts"
+        },
+        {
+          "id": "322",
+          "name": "migrateNoteTemplates > keeps words written before a template on the same line",
+          "file": "src/server/budget/template-migration.test.ts"
+        },
+        {
+          "id": "323",
+          "name": "migrateNoteTemplates > leaves a category alone when one of its lines cannot be read",
+          "file": "src/server/budget/template-migration.test.ts"
+        },
+        {
+          "id": "324",
+          "name": "migrateNoteTemplates > leaves a category alone when a schedule name matches nothing",
+          "file": "src/server/budget/template-migration.test.ts"
+        },
+        {
+          "id": "325",
+          "name": "migrateNoteTemplates > leaves switched back, already migrated and envelope income categories alone",
+          "file": "src/server/budget/template-migration.test.ts"
+        },
+        {
+          "id": "326",
+          "name": "migrateNoteTemplates > does nothing on a second run",
+          "file": "src/server/budget/template-migration.test.ts"
+        },
+        {
+          "id": "327",
+          "name": "migrateNoteTemplates > shares one cleanup group between categories that name it",
+          "file": "src/server/budget/template-migration.test.ts"
+        },
+        {
+          "id": "328",
+          "name": "migrateNoteTemplates > leaves a category alone when a cleanup line cannot be read",
+          "file": "src/server/budget/template-migration.test.ts"
+        },
+        {
+          "id": "329",
+          "name": "saving automations for a category that runs from notes > removes the template lines from the note",
+          "file": "src/server/budget/template-migration.test.ts"
+        },
+        {
+          "id": "330",
+          "name": "saving automations for a category that runs from notes > leaves the note alone when a line cannot be read",
+          "file": "src/server/budget/template-migration.test.ts"
+        },
+        {
+          "id": "331",
+          "name": "saving automations for a category that runs from notes > leaves the note of an automations category untouched",
+          "file": "src/server/budget/template-migration.test.ts"
+        },
+        {
+          "id": "332",
+          "name": "checking templates > passes when migrated automations are valid",
+          "file": "src/server/budget/template-migration.test.ts"
+        },
+        {
+          "id": "333",
+          "name": "checking templates > reports a deleted schedule and template lines left in the notes of an automations category",
+          "file": "src/server/budget/template-migration.test.ts"
+        },
+        {
+          "id": "334",
+          "name": "unmigrateCategoryAutomations > runs the category from its notes again and keeps it out of later migrations",
+          "file": "src/server/budget/template-migration.test.ts"
+        },
+        {
+          "id": "335",
+          "name": "unmigrateCategoryAutomations > writes nothing when the text has a line that cannot be read",
+          "file": "src/server/budget/template-migration.test.ts"
+        },
+        {
+          "id": "491",
+          "name": "API handlers > api/budget-month > envelope budget: income group returns only received",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "492",
+          "name": "API handlers > api/budget-month > tracking budget: income group returns budgeted, received, and balance",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "496",
+          "name": "API handlers > the last month of the budget range > follows the range when budgeting the last month extends it",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "522",
+          "name": "Base budget > automatic range (tracking) > extends from saved allocations without rebuilding existing months",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "523",
+          "name": "Base budget > automatic range (tracking) > ignores amounts saved for the other budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "524",
+          "name": "Base budget > automatic range (tracking) > stays extended while open and shrinks on the next load",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "525",
+          "name": "Base budget > automatic range (tracking) > applies bulk changes to every visible month",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "526",
+          "name": "Base budget > automatic range (envelope) > extends from saved allocations without rebuilding existing months",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "527",
+          "name": "Base budget > automatic range (envelope) > ignores amounts saved for the other budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "528",
+          "name": "Base budget > automatic range (envelope) > stays extended while open and shrinks on the next load",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "529",
+          "name": "Base budget > automatic range (envelope) > applies bulk changes to every visible month",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "530",
+          "name": "Base budget > budget changes (tracking) > applies amounts and goals saved for the active budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "531",
+          "name": "Base budget > budget changes (tracking) > ignores amounts and goals saved for the other budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "532",
+          "name": "Base budget > budget changes (envelope) > applies amounts and goals saved for the active budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "533",
+          "name": "Base budget > budget changes (envelope) > ignores amounts and goals saved for the other budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "534",
+          "name": "Base budget > Recomputes budget cells when account fields change",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "535",
+          "name": "Base budget > Excludes hidden categories from group totals in Tracking Budget",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "536",
+          "name": "Base budget > Excludes hidden category groups from budget totals in Tracking Budget",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "537",
+          "name": "Base budget > Includes hidden categories in group totals for Envelope Budget",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "538",
+          "name": "Base budget > Includes hidden category groups in budget totals for Envelope Budget",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "539",
+          "name": "Base budget > Seeds sum-amount across all months on a cold build (Envelope Budget)",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "540",
+          "name": "Base budget > Seeds sum-amount across all months on a cold build (Tracking Budget)",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "541",
+          "name": "Base budget > Excludes off-budget account spending when seeding sum-amount",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "558",
+          "name": "forecast app > filters future schedule occurrences using rule-derived fields like category",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "574",
+          "name": "Sync projections > synced categories should have budgets created",
+          "file": "src/server/sync/sync.test.ts"
+        },
+        {
+          "id": "575",
+          "name": "Sync projections > creating and deleting categories in same sync",
+          "file": "src/server/sync/sync.test.ts"
+        },
+        {
+          "id": "576",
+          "name": "Sync projections > synced categories should have budgets deleted",
+          "file": "src/server/sync/sync.test.ts"
+        },
+        {
+          "id": "578",
+          "name": "Sync projections > synced groups should have budgets deleted",
+          "file": "src/server/sync/sync.test.ts"
+        },
+        {
+          "id": "579",
+          "name": "Sync projections > categories should update the budget when moved",
+          "file": "src/server/sync/sync.test.ts"
+        },
+        {
+          "id": "600",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should execute formula with single query result",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "601",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should calculate percentage from query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "602",
+          "name": "Formula Card - Integration Tests with Queries > Basic Query Integration > should format large query results with thousands separators",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "604",
+          "name": "Formula Card - Integration Tests with Queries > Multiple Query Integration > should calculate ratios between multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "605",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should handle deeply nested calculations with multiple queries",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "606",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should use conditional logic with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "607",
+          "name": "Formula Card - Integration Tests with Queries > Complex Nested Formulas with Queries > should create multi-line output with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "608",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should filter queries by date range",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "609",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should compare different time periods",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "610",
+          "name": "Formula Card - Integration Tests with Queries > Error Handling with Queries > should handle empty query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "611",
+          "name": "Formula Card - Integration Tests with Queries > Error Handling with Queries > should handle division by zero with IFERROR",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "613",
+          "name": "Formula Card - Integration Tests with Queries > Advanced Query Scenarios > should use MAX and MIN with query results",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "665",
+          "name": "Database > inserting a category works",
+          "file": "src/server/db/index.test.ts"
+        },
+        {
+          "id": "666",
+          "name": "Database > using a deleted category name works",
+          "file": "src/server/db/index.test.ts"
+        },
+        {
+          "id": "676",
+          "name": "Database > parent transactions never have a category",
+          "file": "src/server/db/index.test.ts"
+        },
+        {
+          "id": "746",
+          "name": "compareMessages > switches the budget type when the preference arrives via sync",
+          "file": "src/server/sync/compare-messages.test.ts"
+        },
+        {
+          "id": "803",
+          "name": "sortCategories > sorts categories ascending (A to Z)",
+          "file": "src/server/budget/sort-categories.test.ts"
+        },
+        {
+          "id": "804",
+          "name": "sortCategories > sorts categories descending (Z to A)",
+          "file": "src/server/budget/sort-categories.test.ts"
+        },
+        {
+          "id": "807",
+          "name": "sortCategories > only sorts categories within the specified group",
+          "file": "src/server/budget/sort-categories.test.ts"
+        },
+        {
+          "id": "993",
+          "name": "compileAndRunQuery > converts output types",
+          "file": "src/server/aql/exec.test.ts"
+        },
+        {
+          "id": "995",
+          "name": "compileAndRunQuery > allows null as a parameter",
+          "file": "src/server/aql/exec.test.ts"
+        },
+        {
+          "id": "997",
+          "name": "compileAndRunQuery > fetches all data required for $oneof",
+          "file": "src/server/aql/exec.test.ts"
+        },
+        {
+          "id": "998",
+          "name": "Transfer > transfers are properly inserted/updated/deleted",
+          "file": "src/server/transactions/transfer.test.ts"
+        },
+        {
+          "id": "999",
+          "name": "Transfer > transfers are properly de-categorized",
+          "file": "src/server/transactions/transfer.test.ts"
+        },
+        {
+          "id": "1000",
+          "name": "Transfer > split transfers are retained on child transactions",
+          "file": "src/server/transactions/transfer.test.ts"
+        },
+        {
+          "id": "1006",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        },
+        {
+          "id": "1010",
+          "name": "Spreadsheet > querying transactions works",
+          "file": "src/server/spreadsheet/spreadsheet.test.ts"
+        },
+        {
+          "id": "1011",
+          "name": "Spreadsheet > querying deep join works",
+          "file": "src/server/spreadsheet/spreadsheet.test.ts"
+        },
+        {
+          "id": "1070",
+          "name": "Spreadsheet > transferring a category triggers an update",
+          "file": "src/server/sheet.test.ts"
+        },
+        {
+          "id": "1071",
+          "name": "Spreadsheet > updating still works after transferring categories",
+          "file": "src/server/sheet.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4fe2bf4ef10a3222",
+      "file": "src/server/db/index.ts",
+      "functionName": "moveTransaction.<anonymous>",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 957,
+        "column": 61
+      },
+      "end": {
+        "line": 957,
+        "column": 63
+      },
+      "killedBy": [],
+      "coveredBy": []
+    }
+  ]
+}

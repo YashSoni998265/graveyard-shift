@@ -1,0 +1,111 @@
+{
+  "ranges": [
+    {
+      "startLine": 200,
+      "endLine": 200
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "19d4360cd536263a",
+      "file": "src/shared/rules.ts",
+      "functionName": "unparse",
+      "mutator": "ConditionalExpression",
+      "original": "item.value && parseFloat(item.value)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-UQqCL9/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 200,
+        "column": 16
+      },
+      "end": {
+        "line": 200,
+        "column": 52
+      },
+      "killedBy": [
+        {
+          "id": "221",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    },
+    {
+      "key": "8076751aaece0143",
+      "file": "src/shared/rules.ts",
+      "functionName": "unparse",
+      "mutator": "ConditionalExpression",
+      "original": "item.value && parseFloat(item.value)",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 200,
+        "column": 16
+      },
+      "end": {
+        "line": 200,
+        "column": 52
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "84fdcfac491326c9",
+      "file": "src/shared/rules.ts",
+      "functionName": "unparse",
+      "mutator": "LogicalOperator",
+      "original": "item.value && parseFloat(item.value)",
+      "replacement": "item.value || parseFloat(item.value)",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'opening-budget' to be undefined // Object.is equality",
+      "start": {
+        "line": 200,
+        "column": 16
+      },
+      "end": {
+        "line": 200,
+        "column": 52
+      },
+      "killedBy": [
+        {
+          "id": "221",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": []
+    }
+  ],
+  "invalid": [],
+  "allowed": false,
+  "reason": "not_caught",
+  "notCaught": [
+    {
+      "key": "8076751aaece0143",
+      "file": "src/shared/rules.ts",
+      "functionName": "unparse",
+      "mutator": "ConditionalExpression",
+      "original": "item.value && parseFloat(item.value)",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 200,
+        "column": 16
+      },
+      "end": {
+        "line": 200,
+        "column": 52
+      },
+      "killedBy": [],
+      "coveredBy": []
+    }
+  ],
+  "message": "the tests miss 1 of 3 planted bugs (mutants) on line 200 of src/shared/rules.ts, so Writer A writes tests that catch them first: src/shared/rules.ts:200:16 unparse ConditionalExpression: item.value && parseFloat(item.value) → false"
+}

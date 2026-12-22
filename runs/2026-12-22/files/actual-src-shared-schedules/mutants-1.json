@@ -1,0 +1,1135 @@
+{
+  "file": "src/shared/schedules.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 126,
+      "endLine": 126
+    },
+    {
+      "startLine": 249,
+      "endLine": 249
+    },
+    {
+      "startLine": 269,
+      "endLine": 269
+    },
+    {
+      "startLine": 356,
+      "endLine": 356
+    },
+    {
+      "startLine": 411,
+      "endLine": 412
+    },
+    {
+      "startLine": 571,
+      "endLine": 571
+    },
+    {
+      "startLine": 587,
+      "endLine": 587
+    }
+  ],
+  "counts": {
+    "total": 6,
+    "caught": 6,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "2673f0bc69de05d1",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getShortMonthDayValues",
+      "mutator": "StringLiteral",
+      "original": "'d'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "RuleError: Cannot read properties of null (reading 'map')",
+      "start": {
+        "line": 249,
+        "column": 63
+      },
+      "end": {
+        "line": 249,
+        "column": 66
+      },
+      "killedBy": [
+        {
+          "id": "444",
+          "name": "schedules > monthly day-of-month clamping > clamps a bare monthly schedule starting on day 30 without overshooting",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "444",
+          "name": "schedules > monthly day-of-month clamping > clamps a bare monthly schedule starting on day 30 without overshooting",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "446",
+          "name": "schedules > monthly day-of-month clamping > clamps short months and keeps the exact count for a bare monthly schedule on day 30 with after_n_occurrences",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "1086",
+          "name": "getScheduleDates > weekend handling > applies the window to the moved date, not the original one",
+          "file": "src/server/schedules/occurrences.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "106426425776f2b2",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getShortMonthFallbackMonths",
+      "mutator": "MethodExpression",
+      "original": "config.start.slice(5, 7)",
+      "replacement": "config.start",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Failed to find a matching occurrence in 50 iterations. Last iterated date: \"2077-03-01T00:00:00.000Z\"",
+      "start": {
+        "line": 269,
+        "column": 31
+      },
+      "end": {
+        "line": 269,
+        "column": 55
+      },
+      "killedBy": [
+        {
+          "id": "438",
+          "name": "schedules > monthly day-of-month clamping > does not add an unreachable fallback rule for day 30 on an every-other-month grid",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "121",
+          "name": "schedule app > utility > getNextDate works with date conditions",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "125",
+          "name": "schedule app > methods > createSchedule creates a schedule",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "129",
+          "name": "schedule app > methods > updateSchedule updates a schedule",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "130",
+          "name": "schedule app > methods > updateSchedule does not update `next_date` when unrelated conditions change",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "132",
+          "name": "schedule app > methods > updateSchedule ignores the condition `type` field when date value is unchanged",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "133",
+          "name": "schedule app > methods > deleteSchedule deletes a schedule",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "138",
+          "name": "schedule app > methods > setNextDate sets `next_date`",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "425",
+          "name": "schedules > monthly day-of-month clamping > clamps day 30 without overshooting to day 31",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "426",
+          "name": "schedules > monthly day-of-month clamping > produces a single Feb 29 occurrence for day 29 in a leap year",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "427",
+          "name": "schedules > monthly day-of-month clamping > clamps day 29 to Feb 28 in a non-leap year",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "429",
+          "name": "schedules > monthly day-of-month clamping > clamps short months and keeps the exact count for day 30 with after_n_occurrences",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "431",
+          "name": "schedules > monthly day-of-month clamping > bounds the fallback pair by the combined count for mixed days with after_n_occurrences",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "432",
+          "name": "schedules > monthly day-of-month clamping > bounds the short-month fallback rule by the end date",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "433",
+          "name": "schedules > monthly day-of-month clamping > combines days 30 and 31 with a single clamped Feb occurrence",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "435",
+          "name": "schedules > monthly day-of-month clamping > unions day and weekday patterns without duplicates",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "436",
+          "name": "schedules > monthly day-of-month clamping > clamps the first occurrence when the schedule starts mid-month",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "438",
+          "name": "schedules > monthly day-of-month clamping > does not add an unreachable fallback rule for day 30 on an every-other-month grid",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "439",
+          "name": "schedules > monthly day-of-month clamping > keeps the Feb fallback when the interval grid visits February",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "441",
+          "name": "schedules > monthly day-of-month clamping > reaches February through year wraparound on a wide interval grid",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "442",
+          "name": "schedules > monthly day-of-month clamping > deduplicates the leap-day occurrence shared by the primary and fallback rules",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "444",
+          "name": "schedules > monthly day-of-month clamping > clamps a bare monthly schedule starting on day 30 without overshooting",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "446",
+          "name": "schedules > monthly day-of-month clamping > clamps short months and keeps the exact count for a bare monthly schedule on day 30 with after_n_occurrences",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "451",
+          "name": "schedules > monthly day-of-month clamping > rule construction > adds a short-month fallback rule for days >= 29",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "452",
+          "name": "schedules > monthly day-of-month clamping > rule construction > omits the fallback rule when the interval grid never reaches a short month",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "453",
+          "name": "schedules > monthly day-of-month clamping > rule construction > keeps the Feb fallback rule when the interval grid reaches February",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "454",
+          "name": "schedules > monthly day-of-month clamping > rule construction > keeps the Feb fallback for a wide interval whose grid wraps to February",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "455",
+          "name": "schedules > monthly day-of-month clamping > rule construction > keeps the Feb fallback when a 24-month grid is anchored in February",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "456",
+          "name": "schedules > monthly day-of-month clamping > rule construction > reports fallback reachability for the UI hint",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "457",
+          "name": "schedules > monthly day-of-month clamping > rule construction > adds the short-month fallback rule for day 29 with after_n_occurrences",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "461",
+          "name": "schedules > monthly day-of-month clamping > clamps short months across a wide interval with the exact count",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "462",
+          "name": "schedules > monthly day-of-month clamping > counts a leap-day occurrence once in count mode",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "1086",
+          "name": "getScheduleDates > weekend handling > applies the window to the moved date, not the original one",
+          "file": "src/server/schedules/occurrences.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "3c54634261bca8b1",
+      "file": "src/shared/schedules.ts",
+      "functionName": "recurConfigToRSchedule",
+      "mutator": "StringLiteral",
+      "original": "'d'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "RuleError: Cannot read properties of null (reading 'map')",
+      "start": {
+        "line": 356,
+        "column": 67
+      },
+      "end": {
+        "line": 356,
+        "column": 70
+      },
+      "killedBy": [
+        {
+          "id": "134",
+          "name": "schedule app > methods > completed schedules and rules > links a new transaction to an active schedule",
+          "file": "src/server/schedules/app.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "134",
+          "name": "schedule app > methods > completed schedules and rules > links a new transaction to an active schedule",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "135",
+          "name": "schedule app > methods > completed schedules and rules > does not link a new transaction to a completed schedule",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "136",
+          "name": "schedule app > methods > completed schedules and rules > links again after a completed schedule is reopened",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "137",
+          "name": "schedule app > methods > completed schedules and rules > still runs the rule of a completed schedule for a transaction already linked to it",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "143",
+          "name": "schedule app > methods > createSchedule keeps an occurrence moved `after` the weekend onto a later day",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "147",
+          "name": "schedule app > methods > postTransactionForSchedule > moves to the next occurrence when posted early (today: false)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "148",
+          "name": "schedule app > methods > postTransactionForSchedule > moves to the next occurrence when posted early (today: true)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "149",
+          "name": "schedule app > methods > postTransactionForSchedule > keeps `next_date` when the schedule is due",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "152",
+          "name": "schedule app > methods > postTransactionForSchedule > completes a recurring schedule when its last occurrence is posted early",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "schedule app > methods > postTransactionForSchedule > uses the posting day when the day changes during the post",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "292",
+          "name": "runScheduleForecast against a real database > ignores payments dated after today when re-running a past month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "293",
+          "name": "runScheduleForecast against a real database > ignores future-dated payments when budgeting the current month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "294",
+          "name": "runScheduleForecast against a real database > does not charge a bill paid early in the previous month when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "295",
+          "name": "runScheduleForecast against a real database > does not charge a bill paid early in the previous month when budgeting the current month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "305",
+          "name": "runScheduleForecast against a real database > ignores a schedule completed long ago whose template line was never removed",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "307",
+          "name": "runScheduleForecast against a real database > counts a completed schedule up to a payment entered after its next date",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "310",
+          "name": "runScheduleForecast against a real database > reserves a bill whose linked payment is not categorized yet when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "311",
+          "name": "runScheduleForecast against a real database > does not reserve a skipped occurrence when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "312",
+          "name": "runScheduleForecast against a real database > reserves a bill that has not posted yet this month when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "313",
+          "name": "runScheduleForecast against a real database > settles the first occurrence with a payment made shortly before it",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "316",
+          "name": "runScheduleForecast against a real database > with an unpaid full-flag bill when budgeting ahead > does not treat the full-flag bill's funding as surplus",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "317",
+          "name": "runScheduleForecast against a real database > with an unpaid full-flag bill when budgeting ahead > asks the same once the full-flag bill has posted",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "318",
+          "name": "runScheduleForecast against a real database > with a schedule whose rule has no amount condition > budgets it as 0 instead of failing",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "319",
+          "name": "runScheduleForecast against a real database > with a schedule whose rule has no amount condition > does not apply a fixed adjustment to it",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "390",
+          "name": "schedules > computeSchedulePreviewTransactions > does not crash when a recurring schedule has an end date in the past",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "399",
+          "name": "schedules > getScheduleOccurrenceMatchStartDate > keeps the lookback when the previous occurrence is more than 2 days ago",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "413",
+          "name": "schedules > getNextDate > returns last occurrence for a recurring schedule with an end date in the past",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "414",
+          "name": "schedules > getNextDate > returns null when the end date is before the start date",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "443",
+          "name": "schedules > monthly day-of-month clamping > clamps a bare monthly schedule starting on day 31",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "444",
+          "name": "schedules > monthly day-of-month clamping > clamps a bare monthly schedule starting on day 30 without overshooting",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "445",
+          "name": "schedules > monthly day-of-month clamping > keeps the legacy path for a bare monthly schedule on day 28",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "446",
+          "name": "schedules > monthly day-of-month clamping > clamps short months and keeps the exact count for a bare monthly schedule on day 30 with after_n_occurrences",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "447",
+          "name": "schedules > monthly day-of-month clamping > keeps the exact occurrence count for a bare monthly schedule on day 31 with after_n_occurrences",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "459",
+          "name": "schedules > monthly day-of-month clamping > rule construction > derives a clamped rule from the start date for a bare monthly schedule",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "460",
+          "name": "schedules > monthly day-of-month clamping > rule construction > keeps the legacy base rule for a bare monthly schedule on day 28",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "472",
+          "name": "schedules > getOccurrencesBetween > returns every monthly occurrence within the range",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "475",
+          "name": "schedules > getOccurrencesBetween > excludes an occurrence that falls exactly on the exclusive endDay",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "476",
+          "name": "schedules > getOccurrencesBetween > returns an empty array without hanging when a recurring schedule ended before the range",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "518",
+          "name": "forecast app > does not project a recorded occurrence that report filters exclude",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "519",
+          "name": "forecast app > reconciles projected and recorded occurrences without double counting",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "521",
+          "name": "forecast app > carries the opening balance into an inclusive range starting today",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "523",
+          "name": "forecast app > limits the forecast to the accounts in a filtered account group",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "527",
+          "name": "forecast app > ignores reconstructed schedule occurrences before today",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "528",
+          "name": "forecast app > forecasts transfer schedules for both source and destination accounts",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "529",
+          "name": "forecast app > matches payee filters for destination-only transfer forecasts",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "532",
+          "name": "forecast app > does not double-count schedule occurrences already posted on the due date",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "534",
+          "name": "forecast app > filters future schedule occurrences using rule-derived fields like category",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "537",
+          "name": "forecast app > includes account-less schedules when includeAccountlessSchedules is true",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "538",
+          "name": "forecast app > excludes account-less schedules when includeAccountlessSchedules is false",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "747",
+          "name": "createScheduleList > includes dateConditions on each returned entry",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "748",
+          "name": "buildMonthlyOutflow > buckets each monthly schedule occurrence into its own month index",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "749",
+          "name": "buildMonthlyOutflow > adds an unlinked future-dated transaction only to its own month",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "751",
+          "name": "buildMonthlyOutflow relative to today > reads the stored next_date into storedNextDate",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "752",
+          "name": "buildMonthlyOutflow relative to today > counts only future-dated unlinked transactions when re-running a past month",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "753",
+          "name": "buildMonthlyOutflow relative to today > still counts unlinked spending already posted in the current month",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "754",
+          "name": "buildMonthlyOutflow relative to today > does not double-count a hand-entered, unlinked payment of a bill already due this month",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "755",
+          "name": "buildMonthlyOutflow relative to today > does not double-count a linked payment made before its due date this month",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "756",
+          "name": "buildMonthlyOutflow relative to today > attributes a late linked payment to last month's occurrence, not this month's",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "757",
+          "name": "buildMonthlyOutflow relative to today > re-running a past month counts the larger of scheduled and actual spending: rent posted unlinked",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "758",
+          "name": "buildMonthlyOutflow relative to today > re-running a past month counts the larger of scheduled and actual spending: rent plus a $40 unlinked extra",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "759",
+          "name": "buildMonthlyOutflow relative to today > re-running a past month counts the larger of scheduled and actual spending: rent that came in at $105",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "760",
+          "name": "buildMonthlyOutflow relative to today > re-running a past month counts the larger of scheduled and actual spending: rent that came in at $95",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "761",
+          "name": "buildMonthlyOutflow relative to today > starts the unlinked-transaction window at the budget month when budgeting ahead",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "762",
+          "name": "buildMonthlyOutflow relative to today > counts an unpaid occurrence due before the budget month against month 0",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "763",
+          "name": "buildMonthlyOutflow relative to today > settles a pending occurrence with a linked payment made before its due date",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "764",
+          "name": "buildMonthlyOutflow relative to today > does not settle a pending occurrence with an unlinked payment",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "765",
+          "name": "buildMonthlyOutflow relative to today > does not settle a pending occurrence with a late payment of last month's",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "766",
+          "name": "buildMonthlyOutflow relative to today > adds nothing extra once the prior occurrence has posted",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "767",
+          "name": "buildMonthlyOutflow relative to today > ignores occurrences missed before the real current month",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "768",
+          "name": "buildMonthlyOutflow relative to today > does not settle a pending quarterly occurrence with a late payment of the previous quarter's",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "770",
+          "name": "buildMonthlyOutflow relative to today > budgets November in full when October rent is still unpaid",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "771",
+          "name": "runScheduleForecast > contributes the exact monthly amount for a single monthly schedule",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "772",
+          "name": "runScheduleForecast > never projects a negative month-end balance across two schedules sharing a category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "774",
+          "name": "runScheduleForecast > budgets full-flag schedules on top of, and separate from, the forecast",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "775",
+          "name": "runScheduleForecast > does not fund a full-flag bill due this month twice",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "776",
+          "name": "runScheduleForecast > splits perScheduleMonthly by monthly-equivalent contribution, not raw target, for a monthly + yearly mix",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "777",
+          "name": "runScheduleForecast > never produces a non-finite perScheduleMonthly share when smooth schedules in one category offset to a zero net weight",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "779",
+          "name": "runScheduleForecast budgeting rules > applies a percent adjustment to the schedule amount",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "780",
+          "name": "runScheduleForecast budgeting rules > applies a fixed adjustment to the schedule amount",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "781",
+          "name": "runScheduleForecast budgeting rules > budgets nothing for a completed schedule with no payments",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "797",
+          "name": "runScheduleForecast on reviewer budgets > saves up evenly for monthly bills that start a few months out",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "798",
+          "name": "runScheduleForecast on reviewer budgets > gives the catch-up to the schedules that are behind, not a monthly bill that is on pace",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "886",
+          "name": "Condition > recurring date conditions work with `is` operator",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "971",
+          "name": "Rule > rule with `and` conditionsOp evaluates conditions as AND",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "972",
+          "name": "Rule > rule with `or` conditionsOp evaluates conditions as OR",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1006",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        },
+        {
+          "id": "1079",
+          "name": "getScheduleDates > windows and end modes > never returns dates before the recurrence starts",
+          "file": "src/server/schedules/occurrences.test.ts"
+        },
+        {
+          "id": "1080",
+          "name": "getScheduleDates > windows and end modes > stops after the configured number of occurrences",
+          "file": "src/server/schedules/occurrences.test.ts"
+        },
+        {
+          "id": "1084",
+          "name": "getScheduleDates > weekend handling > moves weekend dates to the following Monday",
+          "file": "src/server/schedules/occurrences.test.ts"
+        },
+        {
+          "id": "1085",
+          "name": "getScheduleDates > weekend handling > moves weekend dates to the previous Friday",
+          "file": "src/server/schedules/occurrences.test.ts"
+        },
+        {
+          "id": "1086",
+          "name": "getScheduleDates > weekend handling > applies the window to the moved date, not the original one",
+          "file": "src/server/schedules/occurrences.test.ts"
+        },
+        {
+          "id": "1088",
+          "name": "getScheduleDates > weekend handling > keeps weekend dates when skipWeekend is off",
+          "file": "src/server/schedules/occurrences.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "8e2193f36e3a0884",
+      "file": "src/shared/schedules.ts",
+      "functionName": "recurConfigToRSchedule",
+      "mutator": "MethodExpression",
+      "original": "config.start.slice(5, 7)",
+      "replacement": "config.start",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ '2028-02-29', '2032-02-29', …(2) ] to deeply equal [ '2028-02-29', '2029-02-28', …(2) ]",
+      "start": {
+        "line": 411,
+        "column": 35
+      },
+      "end": {
+        "line": 411,
+        "column": 59
+      },
+      "killedBy": [
+        {
+          "id": "463",
+          "name": "schedules > yearly February 29 clamping > falls back to Feb 28 in non-leap years",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "314",
+          "name": "runScheduleForecast against a real database > with a yearly bill whose previous linked payment predates its start > still funds the bill in its due month when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "315",
+          "name": "runScheduleForecast against a real database > with a yearly bill whose previous linked payment predates its start > still funds the bill in its due month when budgeting the current month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "316",
+          "name": "runScheduleForecast against a real database > with an unpaid full-flag bill when budgeting ahead > does not treat the full-flag bill's funding as surplus",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "317",
+          "name": "runScheduleForecast against a real database > with an unpaid full-flag bill when budgeting ahead > asks the same once the full-flag bill has posted",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "463",
+          "name": "schedules > yearly February 29 clamping > falls back to Feb 28 in non-leap years",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "464",
+          "name": "schedules > yearly February 29 clamping > produces a single Feb 29 occurrence in a leap year",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "465",
+          "name": "schedules > yearly February 29 clamping > keeps the every-other-year grid across skipped non-leap years",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "466",
+          "name": "schedules > yearly February 29 clamping > keeps the exact occurrence count with after_n_occurrences",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "467",
+          "name": "schedules > yearly February 29 clamping > keeps the single-rule behavior for a non-Feb-29 start",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "468",
+          "name": "schedules > yearly February 29 clamping > keeps the single-rule behavior for a Feb 28 start",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "772",
+          "name": "runScheduleForecast > never projects a negative month-end balance across two schedules sharing a category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "773",
+          "name": "runScheduleForecast > covers a same-month-due schedule in full immediately rather than smoothing it away",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "774",
+          "name": "runScheduleForecast > budgets full-flag schedules on top of, and separate from, the forecast",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "775",
+          "name": "runScheduleForecast > does not fund a full-flag bill due this month twice",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "776",
+          "name": "runScheduleForecast > splits perScheduleMonthly by monthly-equivalent contribution, not raw target, for a monthly + yearly mix",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "777",
+          "name": "runScheduleForecast > never produces a non-finite perScheduleMonthly share when smooth schedules in one category offset to a zero net weight",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "778",
+          "name": "runScheduleForecast > never underfunds two annual schedules with different due dates, sharing a category (regression: actualbudget/actual#6513)",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "783",
+          "name": "runScheduleForecast budgeting rules > budgets nothing while the category holds more than its bills need",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "784",
+          "name": "runScheduleForecast budgeting rules > never takes money back out of the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "785",
+          "name": "runScheduleForecast budgeting rules > in a tracking budget > budgets nothing ahead for a bill due in a later month",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "786",
+          "name": "runScheduleForecast budgeting rules > in a tracking budget > budgets a bill in full in the month it is due",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "798",
+          "name": "runScheduleForecast on reviewer budgets > gives the catch-up to the schedules that are behind, not a monthly bill that is on pace",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "1074",
+          "name": "getScheduleDates > frequencies and intervals > expands a yearly recurrence",
+          "file": "src/server/schedules/occurrences.test.ts"
+        },
+        {
+          "id": "1150",
+          "name": "CategoryTemplateContext > schedule templates > budgets the forecast contribution for an empty category",
+          "file": "src/server/budget/category-template-context.test.ts"
+        },
+        {
+          "id": "1151",
+          "name": "CategoryTemplateContext > schedule templates > budgets nothing when last month left more than the bills need",
+          "file": "src/server/budget/category-template-context.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "c7463640cdbe0303",
+      "file": "src/shared/schedules.ts",
+      "functionName": "recurConfigToRSchedule",
+      "mutator": "MethodExpression",
+      "original": "config.start.slice(8, 10)",
+      "replacement": "config.start",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ '2028-02-29', '2032-02-29', …(2) ] to deeply equal [ '2028-02-29', '2029-02-28', …(2) ]",
+      "start": {
+        "line": 412,
+        "column": 33
+      },
+      "end": {
+        "line": 412,
+        "column": 58
+      },
+      "killedBy": [
+        {
+          "id": "463",
+          "name": "schedules > yearly February 29 clamping > falls back to Feb 28 in non-leap years",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "314",
+          "name": "runScheduleForecast against a real database > with a yearly bill whose previous linked payment predates its start > still funds the bill in its due month when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "315",
+          "name": "runScheduleForecast against a real database > with a yearly bill whose previous linked payment predates its start > still funds the bill in its due month when budgeting the current month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "316",
+          "name": "runScheduleForecast against a real database > with an unpaid full-flag bill when budgeting ahead > does not treat the full-flag bill's funding as surplus",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "317",
+          "name": "runScheduleForecast against a real database > with an unpaid full-flag bill when budgeting ahead > asks the same once the full-flag bill has posted",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "463",
+          "name": "schedules > yearly February 29 clamping > falls back to Feb 28 in non-leap years",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "464",
+          "name": "schedules > yearly February 29 clamping > produces a single Feb 29 occurrence in a leap year",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "465",
+          "name": "schedules > yearly February 29 clamping > keeps the every-other-year grid across skipped non-leap years",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "466",
+          "name": "schedules > yearly February 29 clamping > keeps the exact occurrence count with after_n_occurrences",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "467",
+          "name": "schedules > yearly February 29 clamping > keeps the single-rule behavior for a non-Feb-29 start",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "468",
+          "name": "schedules > yearly February 29 clamping > keeps the single-rule behavior for a Feb 28 start",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "772",
+          "name": "runScheduleForecast > never projects a negative month-end balance across two schedules sharing a category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "773",
+          "name": "runScheduleForecast > covers a same-month-due schedule in full immediately rather than smoothing it away",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "774",
+          "name": "runScheduleForecast > budgets full-flag schedules on top of, and separate from, the forecast",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "775",
+          "name": "runScheduleForecast > does not fund a full-flag bill due this month twice",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "776",
+          "name": "runScheduleForecast > splits perScheduleMonthly by monthly-equivalent contribution, not raw target, for a monthly + yearly mix",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "777",
+          "name": "runScheduleForecast > never produces a non-finite perScheduleMonthly share when smooth schedules in one category offset to a zero net weight",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "778",
+          "name": "runScheduleForecast > never underfunds two annual schedules with different due dates, sharing a category (regression: actualbudget/actual#6513)",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "783",
+          "name": "runScheduleForecast budgeting rules > budgets nothing while the category holds more than its bills need",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "784",
+          "name": "runScheduleForecast budgeting rules > never takes money back out of the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "785",
+          "name": "runScheduleForecast budgeting rules > in a tracking budget > budgets nothing ahead for a bill due in a later month",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "786",
+          "name": "runScheduleForecast budgeting rules > in a tracking budget > budgets a bill in full in the month it is due",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "798",
+          "name": "runScheduleForecast on reviewer budgets > gives the catch-up to the schedules that are behind, not a monthly bill that is on pace",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "1074",
+          "name": "getScheduleDates > frequencies and intervals > expands a yearly recurrence",
+          "file": "src/server/schedules/occurrences.test.ts"
+        },
+        {
+          "id": "1150",
+          "name": "CategoryTemplateContext > schedule templates > budgets the forecast contribution for an empty category",
+          "file": "src/server/budget/category-template-context.test.ts"
+        },
+        {
+          "id": "1151",
+          "name": "CategoryTemplateContext > schedule templates > budgets nothing when last month left more than the bills need",
+          "file": "src/server/budget/category-template-context.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "df6f32d0880f1350",
+      "file": "src/shared/schedules.ts",
+      "functionName": "getUpcomingDays",
+      "mutator": "MethodExpression",
+      "original": "Math.max(1, parseInt(num, 10))",
+      "replacement": "Math.min(1, parseInt(num, 10))",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1 to deeply equal 2",
+      "start": {
+        "line": 571,
+        "column": 23
+      },
+      "end": {
+        "line": 571,
+        "column": 53
+      },
+      "killedBy": [
+        {
+          "id": "379",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "379",
+          "name": "schedules > getUpcomingDays > value of 2-day on returns 2 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "380",
+          "name": "schedules > getUpcomingDays > value of 5-week on returns 35 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "381",
+          "name": "schedules > getUpcomingDays > value of 3-month on returns 91 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "382",
+          "name": "schedules > getUpcomingDays > value of 4-year on returns 1462 days on 2017-01-01",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "383",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 366 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "384",
+          "name": "schedules > getUpcomingDays > value of 1-year on returns 367 days on 2019-06-15",
+          "file": "src/shared/schedules.test.ts"
+        },
+        {
+          "id": "385",
+          "name": "schedules > getUpcomingDays > value of 2-year on returns 731 days on 2017-06-15",
+          "file": "src/shared/schedules.test.ts"
+        }
+      ]
+    }
+  ]
+}

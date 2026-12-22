@@ -1,0 +1,29 @@
+diff --git a/packages/loot-core/src/server/transactions/import/xlsx2csv.test.ts b/packages/loot-core/src/server/transactions/import/xlsx2csv.test.ts
+index 62f4a24ec..546a08237 100644
+--- a/packages/loot-core/src/server/transactions/import/xlsx2csv.test.ts
++++ b/packages/loot-core/src/server/transactions/import/xlsx2csv.test.ts
+@@ -92,6 +92,24 @@ describe('xlsx2csv', () => {
+     ).toBe('2030-01-06,2030-01-06,1234.5\n');
+   });
+ 
++  test('ignores d and y in quoted text and in [colors] of number formats', async () => {
++    const csv = await xlsx2csv(
++      workbook({
++        formats:
++          '<numFmt numFmtId="164" formatCode="0.00&quot; days&quot;"/>' +
++          '<numFmt numFmtId="165" formatCode="[Red]0.00"/>' +
++          '<numFmt numFmtId="166" formatCode="[Red]dd/mm/yyyy"/>' +
++          '<numFmt numFmtId="167" formatCode="&quot;day&quot;yyyy"/>' +
++          '<numFmt numFmtId="168" formatCode="0.00[Yellow]"/>',
++        styles:
++          '<xf numFmtId="0"/><xf numFmtId="164"/><xf numFmtId="165"/><xf numFmtId="166"/><xf numFmtId="167"/><xf numFmtId="168"/>',
++        sheet:
++          '<row r="1"><c r="A1" s="1"><v>46027</v></c><c r="B1" s="2"><v>46027</v></c><c r="C1" s="3"><v>46027</v></c><c r="D1" s="4"><v>46027</v></c><c r="E1" s="5"><v>46027</v></c></row>',
++      }),
++    );
++    expect(csv).toBe('46027,46027,2026-01-05,2026-01-05,46027\n');
++  });
++
+   test('accepts relative sheet paths', async () => {
+     const csv = await xlsx2csv(
+       workbook({

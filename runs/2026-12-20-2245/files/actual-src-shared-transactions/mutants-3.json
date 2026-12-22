@@ -1,0 +1,3454 @@
+{
+  "file": "src/shared/transactions.ts",
+  "label": "mutants-3",
+  "ranges": [
+    {
+      "startLine": 253,
+      "endLine": 266
+    }
+  ],
+  "counts": {
+    "total": 17,
+    "caught": 15,
+    "notCaught": 2,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "f510ee5664941628",
+      "file": "src/shared/transactions.ts",
+      "functionName": "addSplitTransaction.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n    if (!trans.is_parent) {\n      return trans;\n    }\n    const prevSub = last(trans.subtransactions || []);\n    trans.subtransactions?.push(\n      makeChild(trans, {\n        amount: 0,\n        payee: prevSub?.payee ?? trans.payee,\n        sort_order: num(prevSub && prevSub.sort_order) - 1,\n      }),\n    );\n    return trans;\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot set properties of undefined (setting 'parent_amount')",
+      "start": {
+        "line": 253,
+        "column": 57
+      },
+      "end": {
+        "line": 266,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "847",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "848",
+          "name": "split parent formula context > reads parent notes independently of child notes",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "849",
+          "name": "split parent formula context > parses a decimal amount from parent notes using native functions",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "850",
+          "name": "split parent formula context > exposes parent_imported_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "851",
+          "name": "split parent formula context > exposes parent_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "852",
+          "name": "split parent formula context > exposes parent_account without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "853",
+          "name": "split parent formula context > treats parent text =1+1 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "854",
+          "name": "split parent formula context > treats parent text 00123 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "855",
+          "name": "split parent formula context > treats parent text 2024-01-15 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "856",
+          "name": "split parent formula context > treats parent text 'quoted literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "857",
+          "name": "split parent formula context > absent parent text is empty",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "958",
+          "name": "Rule > split actions > splits can change the payee",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "959",
+          "name": "Rule > split actions > basic fixed-amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "960",
+          "name": "Rule > split actions > basic fixed-percent",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "961",
+          "name": "Rule > split actions > basic remainder",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "962",
+          "name": "Rule > split actions > percent is of the post-fixed-amount total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "963",
+          "name": "Rule > split actions > remainder/percent goes negative if less than expected after fixed amounts",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "964",
+          "name": "Rule > split actions > remainder zeroes out if nothing left",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "965",
+          "name": "Rule > split actions > remainder rounds correctly and only if necessary",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "966",
+          "name": "Rule > split actions > generate errors when fixed amounts exceed the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "967",
+          "name": "Rule > split actions > generate errors when fixed amounts undershoot the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "968",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of -1001 into [-500,-501] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "969",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of 1001 into [501,500] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "970",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [33.33,33.33,33.34] of 1000 into [333,334,333] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "971",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [25,25,25,25] of 2 into [1,0,1,0] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "972",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [0.1,64.1,35.8] of 2397 into [2,1537,858] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "973",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents of what is left after a fixed amount add up to it",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "974",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > every split is within a cent of its exact share",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "975",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > two percents for the same split are rounded as before",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "976",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents that do not add up to 100% still leave an error",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "977",
+          "name": "Rule > split actions > formula support > fixed-amount with formula calculates split amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "978",
+          "name": "Rule > split actions > formula support > fixed-percent formula calculates 50/50 split",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "979",
+          "name": "Rule > split actions > formula support > multiple fixed-amount formulas work together",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1001",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        },
+        {
+          "id": "1338",
+          "name": "Transactions > adding a split transaction works",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1340",
+          "name": "Transactions > adding a split transaction to a non-split transaction changes nothing",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1341",
+          "name": "Transactions > adding a split transaction ignores subtransactions of a non-parent",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1343",
+          "name": "Transactions > adding a split transaction sorts the new child one below the previous child",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d4f5e88dac75c402",
+      "file": "src/shared/transactions.ts",
+      "functionName": "addSplitTransaction.<anonymous>",
+      "mutator": "BooleanLiteral",
+      "original": "!trans.is_parent",
+      "replacement": "trans.is_parent",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot set properties of undefined (setting 'parent_amount')",
+      "start": {
+        "line": 254,
+        "column": 9
+      },
+      "end": {
+        "line": 254,
+        "column": 25
+      },
+      "killedBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "847",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "848",
+          "name": "split parent formula context > reads parent notes independently of child notes",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "849",
+          "name": "split parent formula context > parses a decimal amount from parent notes using native functions",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "850",
+          "name": "split parent formula context > exposes parent_imported_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "851",
+          "name": "split parent formula context > exposes parent_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "852",
+          "name": "split parent formula context > exposes parent_account without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "853",
+          "name": "split parent formula context > treats parent text =1+1 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "854",
+          "name": "split parent formula context > treats parent text 00123 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "855",
+          "name": "split parent formula context > treats parent text 2024-01-15 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "856",
+          "name": "split parent formula context > treats parent text 'quoted literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "857",
+          "name": "split parent formula context > absent parent text is empty",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "958",
+          "name": "Rule > split actions > splits can change the payee",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "959",
+          "name": "Rule > split actions > basic fixed-amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "960",
+          "name": "Rule > split actions > basic fixed-percent",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "961",
+          "name": "Rule > split actions > basic remainder",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "962",
+          "name": "Rule > split actions > percent is of the post-fixed-amount total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "963",
+          "name": "Rule > split actions > remainder/percent goes negative if less than expected after fixed amounts",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "964",
+          "name": "Rule > split actions > remainder zeroes out if nothing left",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "965",
+          "name": "Rule > split actions > remainder rounds correctly and only if necessary",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "966",
+          "name": "Rule > split actions > generate errors when fixed amounts exceed the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "967",
+          "name": "Rule > split actions > generate errors when fixed amounts undershoot the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "968",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of -1001 into [-500,-501] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "969",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of 1001 into [501,500] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "970",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [33.33,33.33,33.34] of 1000 into [333,334,333] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "971",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [25,25,25,25] of 2 into [1,0,1,0] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "972",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [0.1,64.1,35.8] of 2397 into [2,1537,858] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "973",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents of what is left after a fixed amount add up to it",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "974",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > every split is within a cent of its exact share",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "975",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > two percents for the same split are rounded as before",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "976",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents that do not add up to 100% still leave an error",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "977",
+          "name": "Rule > split actions > formula support > fixed-amount with formula calculates split amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "978",
+          "name": "Rule > split actions > formula support > fixed-percent formula calculates 50/50 split",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "979",
+          "name": "Rule > split actions > formula support > multiple fixed-amount formulas work together",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1001",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        },
+        {
+          "id": "1338",
+          "name": "Transactions > adding a split transaction works",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1340",
+          "name": "Transactions > adding a split transaction to a non-split transaction changes nothing",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1341",
+          "name": "Transactions > adding a split transaction ignores subtransactions of a non-parent",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1343",
+          "name": "Transactions > adding a split transaction sorts the new child one below the previous child",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4c980b1ed013e011",
+      "file": "src/shared/transactions.ts",
+      "functionName": "addSplitTransaction.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "!trans.is_parent",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot set properties of undefined (setting 'parent_amount')",
+      "start": {
+        "line": 254,
+        "column": 9
+      },
+      "end": {
+        "line": 254,
+        "column": 25
+      },
+      "killedBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "847",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "848",
+          "name": "split parent formula context > reads parent notes independently of child notes",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "849",
+          "name": "split parent formula context > parses a decimal amount from parent notes using native functions",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "850",
+          "name": "split parent formula context > exposes parent_imported_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "851",
+          "name": "split parent formula context > exposes parent_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "852",
+          "name": "split parent formula context > exposes parent_account without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "853",
+          "name": "split parent formula context > treats parent text =1+1 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "854",
+          "name": "split parent formula context > treats parent text 00123 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "855",
+          "name": "split parent formula context > treats parent text 2024-01-15 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "856",
+          "name": "split parent formula context > treats parent text 'quoted literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "857",
+          "name": "split parent formula context > absent parent text is empty",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "958",
+          "name": "Rule > split actions > splits can change the payee",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "959",
+          "name": "Rule > split actions > basic fixed-amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "960",
+          "name": "Rule > split actions > basic fixed-percent",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "961",
+          "name": "Rule > split actions > basic remainder",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "962",
+          "name": "Rule > split actions > percent is of the post-fixed-amount total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "963",
+          "name": "Rule > split actions > remainder/percent goes negative if less than expected after fixed amounts",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "964",
+          "name": "Rule > split actions > remainder zeroes out if nothing left",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "965",
+          "name": "Rule > split actions > remainder rounds correctly and only if necessary",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "966",
+          "name": "Rule > split actions > generate errors when fixed amounts exceed the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "967",
+          "name": "Rule > split actions > generate errors when fixed amounts undershoot the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "968",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of -1001 into [-500,-501] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "969",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of 1001 into [501,500] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "970",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [33.33,33.33,33.34] of 1000 into [333,334,333] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "971",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [25,25,25,25] of 2 into [1,0,1,0] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "972",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [0.1,64.1,35.8] of 2397 into [2,1537,858] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "973",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents of what is left after a fixed amount add up to it",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "974",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > every split is within a cent of its exact share",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "975",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > two percents for the same split are rounded as before",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "976",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents that do not add up to 100% still leave an error",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "977",
+          "name": "Rule > split actions > formula support > fixed-amount with formula calculates split amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "978",
+          "name": "Rule > split actions > formula support > fixed-percent formula calculates 50/50 split",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "979",
+          "name": "Rule > split actions > formula support > multiple fixed-amount formulas work together",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1001",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        },
+        {
+          "id": "1338",
+          "name": "Transactions > adding a split transaction works",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1340",
+          "name": "Transactions > adding a split transaction to a non-split transaction changes nothing",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1341",
+          "name": "Transactions > adding a split transaction ignores subtransactions of a non-parent",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1343",
+          "name": "Transactions > adding a split transaction sorts the new child one below the previous child",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "15d2748e7c1b6646",
+      "file": "src/shared/transactions.ts",
+      "functionName": "addSplitTransaction.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "!trans.is_parent",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { amount: +0, …(12) } ] to deeply equal []",
+      "start": {
+        "line": 254,
+        "column": 9
+      },
+      "end": {
+        "line": 254,
+        "column": 25
+      },
+      "killedBy": [
+        {
+          "id": "1341",
+          "name": "Transactions > adding a split transaction ignores subtransactions of a non-parent",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "847",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "848",
+          "name": "split parent formula context > reads parent notes independently of child notes",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "849",
+          "name": "split parent formula context > parses a decimal amount from parent notes using native functions",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "850",
+          "name": "split parent formula context > exposes parent_imported_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "851",
+          "name": "split parent formula context > exposes parent_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "852",
+          "name": "split parent formula context > exposes parent_account without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "853",
+          "name": "split parent formula context > treats parent text =1+1 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "854",
+          "name": "split parent formula context > treats parent text 00123 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "855",
+          "name": "split parent formula context > treats parent text 2024-01-15 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "856",
+          "name": "split parent formula context > treats parent text 'quoted literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "857",
+          "name": "split parent formula context > absent parent text is empty",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "958",
+          "name": "Rule > split actions > splits can change the payee",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "959",
+          "name": "Rule > split actions > basic fixed-amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "960",
+          "name": "Rule > split actions > basic fixed-percent",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "961",
+          "name": "Rule > split actions > basic remainder",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "962",
+          "name": "Rule > split actions > percent is of the post-fixed-amount total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "963",
+          "name": "Rule > split actions > remainder/percent goes negative if less than expected after fixed amounts",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "964",
+          "name": "Rule > split actions > remainder zeroes out if nothing left",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "965",
+          "name": "Rule > split actions > remainder rounds correctly and only if necessary",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "966",
+          "name": "Rule > split actions > generate errors when fixed amounts exceed the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "967",
+          "name": "Rule > split actions > generate errors when fixed amounts undershoot the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "968",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of -1001 into [-500,-501] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "969",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of 1001 into [501,500] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "970",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [33.33,33.33,33.34] of 1000 into [333,334,333] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "971",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [25,25,25,25] of 2 into [1,0,1,0] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "972",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [0.1,64.1,35.8] of 2397 into [2,1537,858] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "973",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents of what is left after a fixed amount add up to it",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "974",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > every split is within a cent of its exact share",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "975",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > two percents for the same split are rounded as before",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "976",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents that do not add up to 100% still leave an error",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "977",
+          "name": "Rule > split actions > formula support > fixed-amount with formula calculates split amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "978",
+          "name": "Rule > split actions > formula support > fixed-percent formula calculates 50/50 split",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "979",
+          "name": "Rule > split actions > formula support > multiple fixed-amount formulas work together",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1001",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        },
+        {
+          "id": "1338",
+          "name": "Transactions > adding a split transaction works",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1340",
+          "name": "Transactions > adding a split transaction to a non-split transaction changes nothing",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1341",
+          "name": "Transactions > adding a split transaction ignores subtransactions of a non-parent",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1343",
+          "name": "Transactions > adding a split transaction sorts the new child one below the previous child",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a716de4884a49a1a",
+      "file": "src/shared/transactions.ts",
+      "functionName": "addSplitTransaction.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n      return trans;\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { amount: +0, …(12) } ] to deeply equal []",
+      "start": {
+        "line": 254,
+        "column": 27
+      },
+      "end": {
+        "line": 256,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "1341",
+          "name": "Transactions > adding a split transaction ignores subtransactions of a non-parent",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1340",
+          "name": "Transactions > adding a split transaction to a non-split transaction changes nothing",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1341",
+          "name": "Transactions > adding a split transaction ignores subtransactions of a non-parent",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "14162526ae5c13e3",
+      "file": "src/shared/transactions.ts",
+      "functionName": "addSplitTransaction.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "trans.subtransactions || []",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { amount: +0, payee: null, …(11) } ] to deeply equal [ ObjectContaining{…} ]",
+      "start": {
+        "line": 257,
+        "column": 26
+      },
+      "end": {
+        "line": 257,
+        "column": 53
+      },
+      "killedBy": [
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "847",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "848",
+          "name": "split parent formula context > reads parent notes independently of child notes",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "849",
+          "name": "split parent formula context > parses a decimal amount from parent notes using native functions",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "850",
+          "name": "split parent formula context > exposes parent_imported_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "851",
+          "name": "split parent formula context > exposes parent_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "852",
+          "name": "split parent formula context > exposes parent_account without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "853",
+          "name": "split parent formula context > treats parent text =1+1 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "854",
+          "name": "split parent formula context > treats parent text 00123 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "855",
+          "name": "split parent formula context > treats parent text 2024-01-15 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "856",
+          "name": "split parent formula context > treats parent text 'quoted literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "857",
+          "name": "split parent formula context > absent parent text is empty",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "958",
+          "name": "Rule > split actions > splits can change the payee",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "959",
+          "name": "Rule > split actions > basic fixed-amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "960",
+          "name": "Rule > split actions > basic fixed-percent",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "961",
+          "name": "Rule > split actions > basic remainder",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "962",
+          "name": "Rule > split actions > percent is of the post-fixed-amount total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "963",
+          "name": "Rule > split actions > remainder/percent goes negative if less than expected after fixed amounts",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "964",
+          "name": "Rule > split actions > remainder zeroes out if nothing left",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "965",
+          "name": "Rule > split actions > remainder rounds correctly and only if necessary",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "966",
+          "name": "Rule > split actions > generate errors when fixed amounts exceed the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "967",
+          "name": "Rule > split actions > generate errors when fixed amounts undershoot the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "968",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of -1001 into [-500,-501] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "969",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of 1001 into [501,500] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "970",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [33.33,33.33,33.34] of 1000 into [333,334,333] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "971",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [25,25,25,25] of 2 into [1,0,1,0] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "972",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [0.1,64.1,35.8] of 2397 into [2,1537,858] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "973",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents of what is left after a fixed amount add up to it",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "974",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > every split is within a cent of its exact share",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "975",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > two percents for the same split are rounded as before",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "976",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents that do not add up to 100% still leave an error",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "977",
+          "name": "Rule > split actions > formula support > fixed-amount with formula calculates split amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "978",
+          "name": "Rule > split actions > formula support > fixed-percent formula calculates 50/50 split",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "979",
+          "name": "Rule > split actions > formula support > multiple fixed-amount formulas work together",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1001",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        },
+        {
+          "id": "1338",
+          "name": "Transactions > adding a split transaction works",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1343",
+          "name": "Transactions > adding a split transaction sorts the new child one below the previous child",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d4ce1ec73b12a60a",
+      "file": "src/shared/transactions.ts",
+      "functionName": "addSplitTransaction.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "trans.subtransactions || []",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { amount: +0, payee: null, …(11) } ] to deeply equal [ ObjectContaining{…} ]",
+      "start": {
+        "line": 257,
+        "column": 26
+      },
+      "end": {
+        "line": 257,
+        "column": 53
+      },
+      "killedBy": [
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "847",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "848",
+          "name": "split parent formula context > reads parent notes independently of child notes",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "849",
+          "name": "split parent formula context > parses a decimal amount from parent notes using native functions",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "850",
+          "name": "split parent formula context > exposes parent_imported_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "851",
+          "name": "split parent formula context > exposes parent_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "852",
+          "name": "split parent formula context > exposes parent_account without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "853",
+          "name": "split parent formula context > treats parent text =1+1 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "854",
+          "name": "split parent formula context > treats parent text 00123 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "855",
+          "name": "split parent formula context > treats parent text 2024-01-15 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "856",
+          "name": "split parent formula context > treats parent text 'quoted literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "857",
+          "name": "split parent formula context > absent parent text is empty",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "958",
+          "name": "Rule > split actions > splits can change the payee",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "959",
+          "name": "Rule > split actions > basic fixed-amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "960",
+          "name": "Rule > split actions > basic fixed-percent",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "961",
+          "name": "Rule > split actions > basic remainder",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "962",
+          "name": "Rule > split actions > percent is of the post-fixed-amount total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "963",
+          "name": "Rule > split actions > remainder/percent goes negative if less than expected after fixed amounts",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "964",
+          "name": "Rule > split actions > remainder zeroes out if nothing left",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "965",
+          "name": "Rule > split actions > remainder rounds correctly and only if necessary",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "966",
+          "name": "Rule > split actions > generate errors when fixed amounts exceed the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "967",
+          "name": "Rule > split actions > generate errors when fixed amounts undershoot the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "968",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of -1001 into [-500,-501] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "969",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of 1001 into [501,500] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "970",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [33.33,33.33,33.34] of 1000 into [333,334,333] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "971",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [25,25,25,25] of 2 into [1,0,1,0] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "972",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [0.1,64.1,35.8] of 2397 into [2,1537,858] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "973",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents of what is left after a fixed amount add up to it",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "974",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > every split is within a cent of its exact share",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "975",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > two percents for the same split are rounded as before",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "976",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents that do not add up to 100% still leave an error",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "977",
+          "name": "Rule > split actions > formula support > fixed-amount with formula calculates split amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "978",
+          "name": "Rule > split actions > formula support > fixed-percent formula calculates 50/50 split",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "979",
+          "name": "Rule > split actions > formula support > multiple fixed-amount formulas work together",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1001",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        },
+        {
+          "id": "1338",
+          "name": "Transactions > adding a split transaction works",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1343",
+          "name": "Transactions > adding a split transaction sorts the new child one below the previous child",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "7c775547e6d5e6aa",
+      "file": "src/shared/transactions.ts",
+      "functionName": "addSplitTransaction.<anonymous>",
+      "mutator": "LogicalOperator",
+      "original": "trans.subtransactions || []",
+      "replacement": "trans.subtransactions && []",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { amount: +0, payee: null, …(11) } ] to deeply equal [ ObjectContaining{…} ]",
+      "start": {
+        "line": 257,
+        "column": 26
+      },
+      "end": {
+        "line": 257,
+        "column": 53
+      },
+      "killedBy": [
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "847",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "848",
+          "name": "split parent formula context > reads parent notes independently of child notes",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "849",
+          "name": "split parent formula context > parses a decimal amount from parent notes using native functions",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "850",
+          "name": "split parent formula context > exposes parent_imported_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "851",
+          "name": "split parent formula context > exposes parent_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "852",
+          "name": "split parent formula context > exposes parent_account without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "853",
+          "name": "split parent formula context > treats parent text =1+1 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "854",
+          "name": "split parent formula context > treats parent text 00123 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "855",
+          "name": "split parent formula context > treats parent text 2024-01-15 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "856",
+          "name": "split parent formula context > treats parent text 'quoted literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "857",
+          "name": "split parent formula context > absent parent text is empty",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "958",
+          "name": "Rule > split actions > splits can change the payee",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "959",
+          "name": "Rule > split actions > basic fixed-amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "960",
+          "name": "Rule > split actions > basic fixed-percent",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "961",
+          "name": "Rule > split actions > basic remainder",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "962",
+          "name": "Rule > split actions > percent is of the post-fixed-amount total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "963",
+          "name": "Rule > split actions > remainder/percent goes negative if less than expected after fixed amounts",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "964",
+          "name": "Rule > split actions > remainder zeroes out if nothing left",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "965",
+          "name": "Rule > split actions > remainder rounds correctly and only if necessary",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "966",
+          "name": "Rule > split actions > generate errors when fixed amounts exceed the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "967",
+          "name": "Rule > split actions > generate errors when fixed amounts undershoot the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "968",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of -1001 into [-500,-501] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "969",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of 1001 into [501,500] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "970",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [33.33,33.33,33.34] of 1000 into [333,334,333] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "971",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [25,25,25,25] of 2 into [1,0,1,0] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "972",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [0.1,64.1,35.8] of 2397 into [2,1537,858] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "973",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents of what is left after a fixed amount add up to it",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "974",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > every split is within a cent of its exact share",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "975",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > two percents for the same split are rounded as before",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "976",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents that do not add up to 100% still leave an error",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "977",
+          "name": "Rule > split actions > formula support > fixed-amount with formula calculates split amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "978",
+          "name": "Rule > split actions > formula support > fixed-percent formula calculates 50/50 split",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "979",
+          "name": "Rule > split actions > formula support > multiple fixed-amount formulas work together",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1001",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        },
+        {
+          "id": "1338",
+          "name": "Transactions > adding a split transaction works",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1343",
+          "name": "Transactions > adding a split transaction sorts the new child one below the previous child",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "103da9450da9fca9",
+      "file": "src/shared/transactions.ts",
+      "functionName": "addSplitTransaction.<anonymous>",
+      "mutator": "ArrayDeclaration",
+      "original": "[]",
+      "replacement": "[\"Stryker was here\"]",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 257,
+        "column": 51
+      },
+      "end": {
+        "line": 257,
+        "column": 53
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "91114d2bdcdd044b",
+      "file": "src/shared/transactions.ts",
+      "functionName": "addSplitTransaction.<anonymous>",
+      "mutator": "OptionalChaining",
+      "original": "trans.subtransactions?.push",
+      "replacement": "trans.subtransactions.push",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 258,
+        "column": 5
+      },
+      "end": {
+        "line": 258,
+        "column": 32
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "847",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "848",
+          "name": "split parent formula context > reads parent notes independently of child notes",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "849",
+          "name": "split parent formula context > parses a decimal amount from parent notes using native functions",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "850",
+          "name": "split parent formula context > exposes parent_imported_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "851",
+          "name": "split parent formula context > exposes parent_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "852",
+          "name": "split parent formula context > exposes parent_account without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "853",
+          "name": "split parent formula context > treats parent text =1+1 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "854",
+          "name": "split parent formula context > treats parent text 00123 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "855",
+          "name": "split parent formula context > treats parent text 2024-01-15 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "856",
+          "name": "split parent formula context > treats parent text 'quoted literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "857",
+          "name": "split parent formula context > absent parent text is empty",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "958",
+          "name": "Rule > split actions > splits can change the payee",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "959",
+          "name": "Rule > split actions > basic fixed-amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "960",
+          "name": "Rule > split actions > basic fixed-percent",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "961",
+          "name": "Rule > split actions > basic remainder",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "962",
+          "name": "Rule > split actions > percent is of the post-fixed-amount total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "963",
+          "name": "Rule > split actions > remainder/percent goes negative if less than expected after fixed amounts",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "964",
+          "name": "Rule > split actions > remainder zeroes out if nothing left",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "965",
+          "name": "Rule > split actions > remainder rounds correctly and only if necessary",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "966",
+          "name": "Rule > split actions > generate errors when fixed amounts exceed the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "967",
+          "name": "Rule > split actions > generate errors when fixed amounts undershoot the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "968",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of -1001 into [-500,-501] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "969",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of 1001 into [501,500] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "970",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [33.33,33.33,33.34] of 1000 into [333,334,333] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "971",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [25,25,25,25] of 2 into [1,0,1,0] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "972",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [0.1,64.1,35.8] of 2397 into [2,1537,858] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "973",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents of what is left after a fixed amount add up to it",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "974",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > every split is within a cent of its exact share",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "975",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > two percents for the same split are rounded as before",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "976",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents that do not add up to 100% still leave an error",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "977",
+          "name": "Rule > split actions > formula support > fixed-amount with formula calculates split amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "978",
+          "name": "Rule > split actions > formula support > fixed-percent formula calculates 50/50 split",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "979",
+          "name": "Rule > split actions > formula support > multiple fixed-amount formulas work together",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1001",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        },
+        {
+          "id": "1338",
+          "name": "Transactions > adding a split transaction works",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1343",
+          "name": "Transactions > adding a split transaction sorts the new child one below the previous child",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "65396ea1346329b9",
+      "file": "src/shared/transactions.ts",
+      "functionName": "addSplitTransaction.<anonymous>",
+      "mutator": "ObjectLiteral",
+      "original": "{\n        amount: 0,\n        payee: prevSub?.payee ?? trans.payee,\n        sort_order: num(prevSub && prevSub.sort_order) - 1,\n      }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { amount: +0, …(12) } ] to deeply equal [ ObjectContaining{…} ]",
+      "start": {
+        "line": 259,
+        "column": 24
+      },
+      "end": {
+        "line": 263,
+        "column": 8
+      },
+      "killedBy": [
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "847",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "848",
+          "name": "split parent formula context > reads parent notes independently of child notes",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "849",
+          "name": "split parent formula context > parses a decimal amount from parent notes using native functions",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "850",
+          "name": "split parent formula context > exposes parent_imported_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "851",
+          "name": "split parent formula context > exposes parent_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "852",
+          "name": "split parent formula context > exposes parent_account without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "853",
+          "name": "split parent formula context > treats parent text =1+1 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "854",
+          "name": "split parent formula context > treats parent text 00123 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "855",
+          "name": "split parent formula context > treats parent text 2024-01-15 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "856",
+          "name": "split parent formula context > treats parent text 'quoted literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "857",
+          "name": "split parent formula context > absent parent text is empty",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "958",
+          "name": "Rule > split actions > splits can change the payee",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "959",
+          "name": "Rule > split actions > basic fixed-amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "960",
+          "name": "Rule > split actions > basic fixed-percent",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "961",
+          "name": "Rule > split actions > basic remainder",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "962",
+          "name": "Rule > split actions > percent is of the post-fixed-amount total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "963",
+          "name": "Rule > split actions > remainder/percent goes negative if less than expected after fixed amounts",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "964",
+          "name": "Rule > split actions > remainder zeroes out if nothing left",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "965",
+          "name": "Rule > split actions > remainder rounds correctly and only if necessary",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "966",
+          "name": "Rule > split actions > generate errors when fixed amounts exceed the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "967",
+          "name": "Rule > split actions > generate errors when fixed amounts undershoot the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "968",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of -1001 into [-500,-501] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "969",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of 1001 into [501,500] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "970",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [33.33,33.33,33.34] of 1000 into [333,334,333] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "971",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [25,25,25,25] of 2 into [1,0,1,0] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "972",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [0.1,64.1,35.8] of 2397 into [2,1537,858] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "973",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents of what is left after a fixed amount add up to it",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "974",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > every split is within a cent of its exact share",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "975",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > two percents for the same split are rounded as before",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "976",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents that do not add up to 100% still leave an error",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "977",
+          "name": "Rule > split actions > formula support > fixed-amount with formula calculates split amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "978",
+          "name": "Rule > split actions > formula support > fixed-percent formula calculates 50/50 split",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "979",
+          "name": "Rule > split actions > formula support > multiple fixed-amount formulas work together",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1001",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        },
+        {
+          "id": "1338",
+          "name": "Transactions > adding a split transaction works",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1343",
+          "name": "Transactions > adding a split transaction sorts the new child one below the previous child",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "798abb366a2aa395",
+      "file": "src/shared/transactions.ts",
+      "functionName": "addSplitTransaction.<anonymous>",
+      "mutator": "LogicalOperator",
+      "original": "prevSub?.payee ?? trans.payee",
+      "replacement": "prevSub?.payee && trans.payee",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { amount: +0, payee: null, …(11) } ] to deeply equal [ ObjectContaining{…} ]",
+      "start": {
+        "line": 261,
+        "column": 16
+      },
+      "end": {
+        "line": 261,
+        "column": 45
+      },
+      "killedBy": [
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "847",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "848",
+          "name": "split parent formula context > reads parent notes independently of child notes",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "849",
+          "name": "split parent formula context > parses a decimal amount from parent notes using native functions",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "850",
+          "name": "split parent formula context > exposes parent_imported_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "851",
+          "name": "split parent formula context > exposes parent_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "852",
+          "name": "split parent formula context > exposes parent_account without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "853",
+          "name": "split parent formula context > treats parent text =1+1 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "854",
+          "name": "split parent formula context > treats parent text 00123 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "855",
+          "name": "split parent formula context > treats parent text 2024-01-15 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "856",
+          "name": "split parent formula context > treats parent text 'quoted literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "857",
+          "name": "split parent formula context > absent parent text is empty",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "958",
+          "name": "Rule > split actions > splits can change the payee",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "959",
+          "name": "Rule > split actions > basic fixed-amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "960",
+          "name": "Rule > split actions > basic fixed-percent",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "961",
+          "name": "Rule > split actions > basic remainder",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "962",
+          "name": "Rule > split actions > percent is of the post-fixed-amount total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "963",
+          "name": "Rule > split actions > remainder/percent goes negative if less than expected after fixed amounts",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "964",
+          "name": "Rule > split actions > remainder zeroes out if nothing left",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "965",
+          "name": "Rule > split actions > remainder rounds correctly and only if necessary",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "966",
+          "name": "Rule > split actions > generate errors when fixed amounts exceed the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "967",
+          "name": "Rule > split actions > generate errors when fixed amounts undershoot the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "968",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of -1001 into [-500,-501] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "969",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of 1001 into [501,500] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "970",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [33.33,33.33,33.34] of 1000 into [333,334,333] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "971",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [25,25,25,25] of 2 into [1,0,1,0] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "972",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [0.1,64.1,35.8] of 2397 into [2,1537,858] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "973",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents of what is left after a fixed amount add up to it",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "974",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > every split is within a cent of its exact share",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "975",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > two percents for the same split are rounded as before",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "976",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents that do not add up to 100% still leave an error",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "977",
+          "name": "Rule > split actions > formula support > fixed-amount with formula calculates split amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "978",
+          "name": "Rule > split actions > formula support > fixed-percent formula calculates 50/50 split",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "979",
+          "name": "Rule > split actions > formula support > multiple fixed-amount formulas work together",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1001",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        },
+        {
+          "id": "1338",
+          "name": "Transactions > adding a split transaction works",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1343",
+          "name": "Transactions > adding a split transaction sorts the new child one below the previous child",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "1cefbea290f7f20c",
+      "file": "src/shared/transactions.ts",
+      "functionName": "addSplitTransaction.<anonymous>",
+      "mutator": "OptionalChaining",
+      "original": "prevSub?.payee",
+      "replacement": "prevSub.payee",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of undefined (reading 'payee')",
+      "start": {
+        "line": 261,
+        "column": 16
+      },
+      "end": {
+        "line": 261,
+        "column": 30
+      },
+      "killedBy": [
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "847",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "848",
+          "name": "split parent formula context > reads parent notes independently of child notes",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "849",
+          "name": "split parent formula context > parses a decimal amount from parent notes using native functions",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "850",
+          "name": "split parent formula context > exposes parent_imported_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "851",
+          "name": "split parent formula context > exposes parent_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "852",
+          "name": "split parent formula context > exposes parent_account without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "853",
+          "name": "split parent formula context > treats parent text =1+1 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "854",
+          "name": "split parent formula context > treats parent text 00123 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "855",
+          "name": "split parent formula context > treats parent text 2024-01-15 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "856",
+          "name": "split parent formula context > treats parent text 'quoted literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "857",
+          "name": "split parent formula context > absent parent text is empty",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "958",
+          "name": "Rule > split actions > splits can change the payee",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "959",
+          "name": "Rule > split actions > basic fixed-amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "960",
+          "name": "Rule > split actions > basic fixed-percent",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "961",
+          "name": "Rule > split actions > basic remainder",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "962",
+          "name": "Rule > split actions > percent is of the post-fixed-amount total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "963",
+          "name": "Rule > split actions > remainder/percent goes negative if less than expected after fixed amounts",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "964",
+          "name": "Rule > split actions > remainder zeroes out if nothing left",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "965",
+          "name": "Rule > split actions > remainder rounds correctly and only if necessary",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "966",
+          "name": "Rule > split actions > generate errors when fixed amounts exceed the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "967",
+          "name": "Rule > split actions > generate errors when fixed amounts undershoot the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "968",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of -1001 into [-500,-501] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "969",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of 1001 into [501,500] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "970",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [33.33,33.33,33.34] of 1000 into [333,334,333] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "971",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [25,25,25,25] of 2 into [1,0,1,0] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "972",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [0.1,64.1,35.8] of 2397 into [2,1537,858] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "973",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents of what is left after a fixed amount add up to it",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "974",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > every split is within a cent of its exact share",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "975",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > two percents for the same split are rounded as before",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "976",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents that do not add up to 100% still leave an error",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "977",
+          "name": "Rule > split actions > formula support > fixed-amount with formula calculates split amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "978",
+          "name": "Rule > split actions > formula support > fixed-percent formula calculates 50/50 split",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "979",
+          "name": "Rule > split actions > formula support > multiple fixed-amount formulas work together",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1001",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        },
+        {
+          "id": "1338",
+          "name": "Transactions > adding a split transaction works",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1343",
+          "name": "Transactions > adding a split transaction sorts the new child one below the previous child",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "39a856014806f6b3",
+      "file": "src/shared/transactions.ts",
+      "functionName": "addSplitTransaction.<anonymous>",
+      "mutator": "ArithmeticOperator",
+      "original": "num(prevSub && prevSub.sort_order) - 1",
+      "replacement": "num(prevSub && prevSub.sort_order) + 1",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected { amount: +0, …(12) } to deeply equal ObjectContaining{…}",
+      "start": {
+        "line": 262,
+        "column": 21
+      },
+      "end": {
+        "line": 262,
+        "column": 59
+      },
+      "killedBy": [
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "847",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "848",
+          "name": "split parent formula context > reads parent notes independently of child notes",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "849",
+          "name": "split parent formula context > parses a decimal amount from parent notes using native functions",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "850",
+          "name": "split parent formula context > exposes parent_imported_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "851",
+          "name": "split parent formula context > exposes parent_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "852",
+          "name": "split parent formula context > exposes parent_account without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "853",
+          "name": "split parent formula context > treats parent text =1+1 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "854",
+          "name": "split parent formula context > treats parent text 00123 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "855",
+          "name": "split parent formula context > treats parent text 2024-01-15 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "856",
+          "name": "split parent formula context > treats parent text 'quoted literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "857",
+          "name": "split parent formula context > absent parent text is empty",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "958",
+          "name": "Rule > split actions > splits can change the payee",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "959",
+          "name": "Rule > split actions > basic fixed-amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "960",
+          "name": "Rule > split actions > basic fixed-percent",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "961",
+          "name": "Rule > split actions > basic remainder",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "962",
+          "name": "Rule > split actions > percent is of the post-fixed-amount total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "963",
+          "name": "Rule > split actions > remainder/percent goes negative if less than expected after fixed amounts",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "964",
+          "name": "Rule > split actions > remainder zeroes out if nothing left",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "965",
+          "name": "Rule > split actions > remainder rounds correctly and only if necessary",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "966",
+          "name": "Rule > split actions > generate errors when fixed amounts exceed the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "967",
+          "name": "Rule > split actions > generate errors when fixed amounts undershoot the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "968",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of -1001 into [-500,-501] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "969",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of 1001 into [501,500] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "970",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [33.33,33.33,33.34] of 1000 into [333,334,333] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "971",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [25,25,25,25] of 2 into [1,0,1,0] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "972",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [0.1,64.1,35.8] of 2397 into [2,1537,858] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "973",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents of what is left after a fixed amount add up to it",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "974",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > every split is within a cent of its exact share",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "975",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > two percents for the same split are rounded as before",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "976",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents that do not add up to 100% still leave an error",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "977",
+          "name": "Rule > split actions > formula support > fixed-amount with formula calculates split amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "978",
+          "name": "Rule > split actions > formula support > fixed-percent formula calculates 50/50 split",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "979",
+          "name": "Rule > split actions > formula support > multiple fixed-amount formulas work together",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1001",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        },
+        {
+          "id": "1338",
+          "name": "Transactions > adding a split transaction works",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1343",
+          "name": "Transactions > adding a split transaction sorts the new child one below the previous child",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "dab4b5e1cb0dc94f",
+      "file": "src/shared/transactions.ts",
+      "functionName": "addSplitTransaction.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "prevSub && prevSub.sort_order",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected -1 to be 2 // Object.is equality",
+      "start": {
+        "line": 262,
+        "column": 25
+      },
+      "end": {
+        "line": 262,
+        "column": 54
+      },
+      "killedBy": [
+        {
+          "id": "1343",
+          "name": "Transactions > adding a split transaction sorts the new child one below the previous child",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "847",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "848",
+          "name": "split parent formula context > reads parent notes independently of child notes",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "849",
+          "name": "split parent formula context > parses a decimal amount from parent notes using native functions",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "850",
+          "name": "split parent formula context > exposes parent_imported_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "851",
+          "name": "split parent formula context > exposes parent_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "852",
+          "name": "split parent formula context > exposes parent_account without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "853",
+          "name": "split parent formula context > treats parent text =1+1 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "854",
+          "name": "split parent formula context > treats parent text 00123 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "855",
+          "name": "split parent formula context > treats parent text 2024-01-15 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "856",
+          "name": "split parent formula context > treats parent text 'quoted literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "857",
+          "name": "split parent formula context > absent parent text is empty",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "958",
+          "name": "Rule > split actions > splits can change the payee",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "959",
+          "name": "Rule > split actions > basic fixed-amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "960",
+          "name": "Rule > split actions > basic fixed-percent",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "961",
+          "name": "Rule > split actions > basic remainder",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "962",
+          "name": "Rule > split actions > percent is of the post-fixed-amount total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "963",
+          "name": "Rule > split actions > remainder/percent goes negative if less than expected after fixed amounts",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "964",
+          "name": "Rule > split actions > remainder zeroes out if nothing left",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "965",
+          "name": "Rule > split actions > remainder rounds correctly and only if necessary",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "966",
+          "name": "Rule > split actions > generate errors when fixed amounts exceed the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "967",
+          "name": "Rule > split actions > generate errors when fixed amounts undershoot the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "968",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of -1001 into [-500,-501] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "969",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of 1001 into [501,500] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "970",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [33.33,33.33,33.34] of 1000 into [333,334,333] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "971",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [25,25,25,25] of 2 into [1,0,1,0] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "972",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [0.1,64.1,35.8] of 2397 into [2,1537,858] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "973",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents of what is left after a fixed amount add up to it",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "974",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > every split is within a cent of its exact share",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "975",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > two percents for the same split are rounded as before",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "976",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents that do not add up to 100% still leave an error",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "977",
+          "name": "Rule > split actions > formula support > fixed-amount with formula calculates split amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "978",
+          "name": "Rule > split actions > formula support > fixed-percent formula calculates 50/50 split",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "979",
+          "name": "Rule > split actions > formula support > multiple fixed-amount formulas work together",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1001",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        },
+        {
+          "id": "1338",
+          "name": "Transactions > adding a split transaction works",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1343",
+          "name": "Transactions > adding a split transaction sorts the new child one below the previous child",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "c68ca2486d4b774a",
+      "file": "src/shared/transactions.ts",
+      "functionName": "addSplitTransaction.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "prevSub && prevSub.sort_order",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected -1 to be 2 // Object.is equality",
+      "start": {
+        "line": 262,
+        "column": 25
+      },
+      "end": {
+        "line": 262,
+        "column": 54
+      },
+      "killedBy": [
+        {
+          "id": "1343",
+          "name": "Transactions > adding a split transaction sorts the new child one below the previous child",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "847",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "848",
+          "name": "split parent formula context > reads parent notes independently of child notes",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "849",
+          "name": "split parent formula context > parses a decimal amount from parent notes using native functions",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "850",
+          "name": "split parent formula context > exposes parent_imported_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "851",
+          "name": "split parent formula context > exposes parent_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "852",
+          "name": "split parent formula context > exposes parent_account without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "853",
+          "name": "split parent formula context > treats parent text =1+1 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "854",
+          "name": "split parent formula context > treats parent text 00123 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "855",
+          "name": "split parent formula context > treats parent text 2024-01-15 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "856",
+          "name": "split parent formula context > treats parent text 'quoted literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "857",
+          "name": "split parent formula context > absent parent text is empty",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "958",
+          "name": "Rule > split actions > splits can change the payee",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "959",
+          "name": "Rule > split actions > basic fixed-amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "960",
+          "name": "Rule > split actions > basic fixed-percent",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "961",
+          "name": "Rule > split actions > basic remainder",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "962",
+          "name": "Rule > split actions > percent is of the post-fixed-amount total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "963",
+          "name": "Rule > split actions > remainder/percent goes negative if less than expected after fixed amounts",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "964",
+          "name": "Rule > split actions > remainder zeroes out if nothing left",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "965",
+          "name": "Rule > split actions > remainder rounds correctly and only if necessary",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "966",
+          "name": "Rule > split actions > generate errors when fixed amounts exceed the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "967",
+          "name": "Rule > split actions > generate errors when fixed amounts undershoot the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "968",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of -1001 into [-500,-501] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "969",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of 1001 into [501,500] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "970",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [33.33,33.33,33.34] of 1000 into [333,334,333] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "971",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [25,25,25,25] of 2 into [1,0,1,0] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "972",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [0.1,64.1,35.8] of 2397 into [2,1537,858] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "973",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents of what is left after a fixed amount add up to it",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "974",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > every split is within a cent of its exact share",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "975",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > two percents for the same split are rounded as before",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "976",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents that do not add up to 100% still leave an error",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "977",
+          "name": "Rule > split actions > formula support > fixed-amount with formula calculates split amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "978",
+          "name": "Rule > split actions > formula support > fixed-percent formula calculates 50/50 split",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "979",
+          "name": "Rule > split actions > formula support > multiple fixed-amount formulas work together",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1001",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        },
+        {
+          "id": "1338",
+          "name": "Transactions > adding a split transaction works",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1343",
+          "name": "Transactions > adding a split transaction sorts the new child one below the previous child",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "5610fa8d9ed87644",
+      "file": "src/shared/transactions.ts",
+      "functionName": "addSplitTransaction.<anonymous>",
+      "mutator": "LogicalOperator",
+      "original": "prevSub && prevSub.sort_order",
+      "replacement": "prevSub || prevSub.sort_order",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of undefined (reading 'sort_order')",
+      "start": {
+        "line": 262,
+        "column": 25
+      },
+      "end": {
+        "line": 262,
+        "column": 54
+      },
+      "killedBy": [
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "799",
+          "name": "runScheduleForecast with split rules > should only budget the splits explicitly assigned to the category",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "847",
+          "name": "split parent formula context > reads parent_amount as an amount",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "848",
+          "name": "split parent formula context > reads parent notes independently of child notes",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "849",
+          "name": "split parent formula context > parses a decimal amount from parent notes using native functions",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "850",
+          "name": "split parent formula context > exposes parent_imported_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "851",
+          "name": "split parent formula context > exposes parent_payee without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "852",
+          "name": "split parent formula context > exposes parent_account without overwriting child fields",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "853",
+          "name": "split parent formula context > treats parent text =1+1 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "854",
+          "name": "split parent formula context > treats parent text 00123 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "855",
+          "name": "split parent formula context > treats parent text 2024-01-15 literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "856",
+          "name": "split parent formula context > treats parent text 'quoted literally",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "857",
+          "name": "split parent formula context > absent parent text is empty",
+          "file": "src/server/rules/split-parent-context.test.ts"
+        },
+        {
+          "id": "958",
+          "name": "Rule > split actions > splits can change the payee",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "959",
+          "name": "Rule > split actions > basic fixed-amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "960",
+          "name": "Rule > split actions > basic fixed-percent",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "961",
+          "name": "Rule > split actions > basic remainder",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "962",
+          "name": "Rule > split actions > percent is of the post-fixed-amount total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "963",
+          "name": "Rule > split actions > remainder/percent goes negative if less than expected after fixed amounts",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "964",
+          "name": "Rule > split actions > remainder zeroes out if nothing left",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "965",
+          "name": "Rule > split actions > remainder rounds correctly and only if necessary",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "966",
+          "name": "Rule > split actions > generate errors when fixed amounts exceed the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "967",
+          "name": "Rule > split actions > generate errors when fixed amounts undershoot the total",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "968",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of -1001 into [-500,-501] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "969",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [50,50] of 1001 into [501,500] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "970",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [33.33,33.33,33.34] of 1000 into [333,334,333] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "971",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [25,25,25,25] of 2 into [1,0,1,0] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "972",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > splits [0.1,64.1,35.8] of 2397 into [2,1537,858] with nothing left over",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "973",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents of what is left after a fixed amount add up to it",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "974",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > every split is within a cent of its exact share",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "975",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > two percents for the same split are rounded as before",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "976",
+          "name": "Rule > split actions > fixed-percent splits that add up to 100% > percents that do not add up to 100% still leave an error",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "977",
+          "name": "Rule > split actions > formula support > fixed-amount with formula calculates split amount",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "978",
+          "name": "Rule > split actions > formula support > fixed-percent formula calculates 50/50 split",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "979",
+          "name": "Rule > split actions > formula support > multiple fixed-amount formulas work together",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "1001",
+          "name": "import keeps one parent, matches its schedule and transfers only the formula split",
+          "file": "src/server/accounts/split-formula-import.test.ts"
+        },
+        {
+          "id": "1338",
+          "name": "Transactions > adding a split transaction works",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1339",
+          "name": "Transactions > adding a split transaction reuses the previous child payee",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1342",
+          "name": "Transactions > adding a split transaction to a parent without children uses the parent payee and sort order -1",
+          "file": "src/shared/transactions.test.ts"
+        },
+        {
+          "id": "1343",
+          "name": "Transactions > adding a split transaction sorts the new child one below the previous child",
+          "file": "src/shared/transactions.test.ts"
+        }
+      ]
+    }
+  ]
+}

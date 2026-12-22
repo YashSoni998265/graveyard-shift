@@ -1,0 +1,2 @@
+tirion: session sess_327f0ffc7ca0791c
+warning: stopped early because the model did not produce a usable result after retrying. Completion recovery stopped: the check still fails after one request, with no file changed since. The check `TZ=UTC npx jest` still fails, continue it in the session with `tirion --resume sess_327f0ffc7ca0791c`

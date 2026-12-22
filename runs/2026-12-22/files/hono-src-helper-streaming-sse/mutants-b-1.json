@@ -1,0 +1,21 @@
+{
+  "file": "src/helper/streaming/sse.ts",
+  "label": "mutants-b-1",
+  "ranges": [
+    {
+      "startLine": 67,
+      "endLine": 67
+    },
+    {
+      "startLine": 98,
+      "endLine": 98
+    }
+  ],
+  "counts": {
+    "total": 0,
+    "caught": 0,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": []
+}

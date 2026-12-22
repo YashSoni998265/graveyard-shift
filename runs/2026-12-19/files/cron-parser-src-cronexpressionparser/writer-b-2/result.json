@@ -1,0 +1,33 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 73807,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19/files/cron-parser-src-cronexpressionparser/writer-b-2/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_fb19342982bd5e4e",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 87224,
+        "sonarCalls": [],
+        "toolCalls": 10,
+        "outcome": "completed",
+        "finalText": "The surviving mutant on line 580 is fixed, and a local Stryker run over the changed regions now shows no survivors.\n\n**What I changed this time:** in `#parseRange`, line 580 had `return Number.isNaN(+val) ? val : +val;`. Mutating the first `+val` to `-val` gave the same `isNaN` result. Nothing could catch it, because the old test only caught that mutant through its spy on the global `isNaN`. It now reads:\n\n```ts\nconst num = +val;\nreturn Number.isNaN(num) ? val : num;\n```\n\nBehaviour is unchanged, and the single `+val` is now caught by the existing tests, since the return value changes.\n\n**Checks:**\n- Prettier is clean and `TZ=UTC npx jest` passes (539/539).\n- Stryker, run locally over lines 290–320, 460–465, 519–537, 578–590 and 612–613, killed all 36 mutants. None survived and none were uncovered.\n- The diff is 23 lines changed (12 added, 11 deleted), all in `src/CronExpressionParser.ts`. Nothing is committed.\n\nThe two issues on line 519 (`AaKAKGHhi1fEi6AzsH-C` and `-D`) are still open. The existing test spies on the global `isNaN`, and I can't change tests.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_fb19342982bd5e4e\n"
+    }
+  ],
+  "sessionId": "sess_fb19342982bd5e4e",
+  "costUsdMicros": 87224,
+  "savingsUsdMicros": 79380,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "finalText": "The surviving mutant on line 580 is fixed, and a local Stryker run over the changed regions now shows no survivors.\n\n**What I changed this time:** in `#parseRange`, line 580 had `return Number.isNaN(+val) ? val : +val;`. Mutating the first `+val` to `-val` gave the same `isNaN` result. Nothing could catch it, because the old test only caught that mutant through its spy on the global `isNaN`. It now reads:\n\n```ts\nconst num = +val;\nreturn Number.isNaN(num) ? val : num;\n```\n\nBehaviour is unchanged, and the single `+val` is now caught by the existing tests, since the return value changes.\n\n**Checks:**\n- Prettier is clean and `TZ=UTC npx jest` passes (539/539).\n- Stryker, run locally over lines 290–320, 460–465, 519–537, 578–590 and 612–613, killed all 36 mutants. None survived and none were uncovered.\n- The diff is 23 lines changed (12 added, 11 deleted), all in `src/CronExpressionParser.ts`. Nothing is committed.\n\nThe two issues on line 519 (`AaKAKGHhi1fEi6AzsH-C` and `-D`) are still open. The existing test spies on the global `isNaN`, and I can't change tests.",
+  "task": "B",
+  "label": "b-2",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19/files/cron-parser-src-cronexpressionparser/writer-b-2/handback.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19/files/cron-parser-src-cronexpressionparser/writer-b-2/result.json"
+}

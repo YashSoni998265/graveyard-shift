@@ -1,0 +1,13 @@
+diff --git a/packages/loot-core/src/server/main.ts b/packages/loot-core/src/server/main.ts
+index 047546df4..514d7403f 100644
+--- a/packages/loot-core/src/server/main.ts
++++ b/packages/loot-core/src/server/main.ts
+@@ -101,7 +101,7 @@ handlers['set-server-url'] = async function ({ url, validate = true }) {
+   if (url == null) {
+     await asyncStorage.removeItem('user-token');
+   } else {
+-    url = url.replace(/\/+$/, '');
++    url = url.replace(/(?<!\/)\/+$/, '');
+ 
+     if (validate) {
+       // Validate the server is running

@@ -1,0 +1,7 @@
+Good morning, this is the Graveyard Shift's Reporter.
+Done: 10 SonarQube issues fixed in 6 pull requests, ready to merge.
+The tests caught 51 of 59 planted bugs before, and 59 of 59 after; then CI found 1 more on number 3's changed lines that no test catches.
+What went wrong: number 3 fails its SonarQube gate on a planted bug the fix left uncaught.
+The tests could not catch 35 planted bugs in 9 files.
+Stryker failed on 6 files: no test reaches any of the 6.
+Needs you, about 2 hours 20 minutes: review and merge 6 pull requests; add the test or close actual number 3; decide on 35 planted bugs in 9 files.

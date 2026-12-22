@@ -1,0 +1,33 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 158882,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-2036/files/actual-src-shared-months/writer-a-2/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_feb379d59d071711",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 184784,
+        "sonarCalls": [],
+        "toolCalls": 7,
+        "outcome": "completed",
+        "finalText": "I ran the full `ENV=node corepack yarn vitest --run` after the deletion. It passed: 1834 passed, 2 skipped, 0 failed. The 3 \"Failed to advance schedule id3\" lines are error lines the run logged, not test failures.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_feb379d59d071711\n"
+    }
+  ],
+  "sessionId": "sess_feb379d59d071711",
+  "costUsdMicros": 184784,
+  "savingsUsdMicros": 253046,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "finalText": "I ran the full `ENV=node corepack yarn vitest --run` after the deletion. It passed: 1834 passed, 2 skipped, 0 failed. The 3 \"Failed to advance schedule id3\" lines are error lines the run logged, not test failures.",
+  "task": "A",
+  "label": "a-2",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-2036/files/actual-src-shared-months/writer-a-2/handback.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-2036/files/actual-src-shared-months/writer-a-2/result.json"
+}

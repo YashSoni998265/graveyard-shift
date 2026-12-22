@@ -1,0 +1,195 @@
+diff --git a/packages/loot-core/src/server/preferences/app.test.ts b/packages/loot-core/src/server/preferences/app.test.ts
+new file mode 100644
+index 000000000..699d0c080
+--- /dev/null
++++ b/packages/loot-core/src/server/preferences/app.test.ts
+@@ -0,0 +1,189 @@
++import os from 'os';
++import path from 'path';
++
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++
++import * as asyncStorage from '#platform/server/asyncStorage';
++import { handlers } from '#server/main';
++import { runHandler } from '#server/mutators';
++import type { GlobalPrefs, GlobalPrefsJson } from '#types/prefs';
++
++const initialStorage = {
++  'max-months': '9',
++  'category-expanded-state': '1',
++  'document-dir': '/initial/documents',
++  'floating-sidebar': 'true',
++  language: 'fr-FR',
++  theme: 'light',
++  'preferred-dark-theme': 'dark',
++  'installed-custom-theme': '{"id":"initial-light"}',
++  'installed-custom-dark-theme': '{"id":"initial-dark"}',
++  'custom-css-override': '.initial {}',
++  'server-self-signed-cert': '/initial/cert.pem',
++  syncServerConfig: { autoStart: false, port: 1 },
++  notifyWhenUpdateIsAvailable: true,
++  lastSeenNewsDate: '2000-01-01',
++  showNewsFeed: true,
++} satisfies GlobalPrefsJson;
++
++const storageKeys = Object.keys(initialStorage) as Array<
++  keyof typeof initialStorage
++>;
++
++// The async storage module is auto-mocked for tests, so back it with a map
++let storage: Map<string, unknown>;
++
++async function readStorage() {
++  return Object.fromEntries(storageKeys.map(key => [key, storage.get(key)]));
++}
++
++const savedPrefs: Array<{
++  name: string;
++  prefs: GlobalPrefs;
++  key: keyof typeof initialStorage;
++  expected: unknown;
++}> = [
++  {
++    name: 'max months',
++    prefs: { maxMonths: 3 },
++    key: 'max-months',
++    expected: '3',
++  },
++  {
++    name: 'category expanded state',
++    prefs: { categoryExpandedState: 2 },
++    key: 'category-expanded-state',
++    expected: '2',
++  },
++  {
++    name: 'floating sidebar',
++    prefs: { floatingSidebar: false },
++    key: 'floating-sidebar',
++    expected: 'false',
++  },
++  {
++    name: 'language',
++    prefs: { language: 'de-DE' },
++    key: 'language',
++    expected: 'de-DE',
++  },
++  {
++    name: 'theme',
++    prefs: { theme: 'midnight' },
++    key: 'theme',
++    expected: 'midnight',
++  },
++  {
++    name: 'preferred dark theme',
++    prefs: { preferredDarkTheme: 'midnight' },
++    key: 'preferred-dark-theme',
++    expected: 'midnight',
++  },
++  {
++    name: 'installed custom light theme',
++    prefs: { installedCustomLightTheme: '{"id":"light"}' },
++    key: 'installed-custom-theme',
++    expected: '{"id":"light"}',
++  },
++  {
++    name: 'installed custom dark theme',
++    prefs: { installedCustomDarkTheme: '{"id":"dark"}' },
++    key: 'installed-custom-dark-theme',
++    expected: '{"id":"dark"}',
++  },
++  {
++    name: 'custom css override',
++    prefs: { customCssOverride: 'body { color: red; }' },
++    key: 'custom-css-override',
++    expected: 'body { color: red; }',
++  },
++  {
++    name: 'server self signed cert',
++    prefs: { serverSelfSignedCert: '/certs/server.pem' },
++    key: 'server-self-signed-cert',
++    expected: '/certs/server.pem',
++  },
++  {
++    name: 'sync server config',
++    prefs: { syncServerConfig: { autoStart: true, port: 5007 } },
++    key: 'syncServerConfig',
++    expected: { autoStart: true, port: 5007 },
++  },
++  {
++    name: 'update notifications',
++    prefs: { notifyWhenUpdateIsAvailable: false },
++    key: 'notifyWhenUpdateIsAvailable',
++    expected: false,
++  },
++  {
++    name: 'last seen news date',
++    prefs: { lastSeenNewsDate: '2025-01-02' },
++    key: 'lastSeenNewsDate',
++    expected: '2025-01-02',
++  },
++  {
++    name: 'news feed visibility',
++    prefs: { showNewsFeed: false },
++    key: 'showNewsFeed',
++    expected: false,
++  },
++];
++
++describe('save-global-prefs', () => {
++  beforeEach(async () => {
++    storage = new Map(Object.entries(initialStorage));
++    vi.mocked(asyncStorage.setItem).mockImplementation(async (key, value) => {
++      storage.set(key, value);
++    });
++  });
++
++  it('returns ok and stores nothing when no prefs are given', async () => {
++    const result = await runHandler(handlers['save-global-prefs'], undefined);
++
++    expect(result).toBe('ok');
++    expect(await readStorage()).toEqual(initialStorage);
++  });
++
++  it('returns ok when prefs are saved', async () => {
++    const result = await runHandler(handlers['save-global-prefs'], {
++      theme: 'dark',
++    });
++
++    expect(result).toBe('ok');
++  });
++
++  it('leaves every stored value alone when no pref is provided', async () => {
++    const result = await runHandler(handlers['save-global-prefs'], {});
++
++    expect(result).toBe('ok');
++    expect(await readStorage()).toEqual(initialStorage);
++  });
++
++  it.each(savedPrefs)('stores the $name under its own key', async test => {
++    await runHandler(handlers['save-global-prefs'], test.prefs);
++
++    expect(await readStorage()).toEqual({
++      ...initialStorage,
++      [test.key]: test.expected,
++    });
++  });
++
++  it('stores the document dir when it exists', async () => {
++    const documentDir = os.tmpdir();
++
++    await runHandler(handlers['save-global-prefs'], { documentDir });
++
++    expect(await readStorage()).toEqual({
++      ...initialStorage,
++      'document-dir': documentDir,
++    });
++  });
++
++  it('ignores a document dir that does not exist', async () => {
++    const documentDir = path.join(os.tmpdir(), 'missing-document-dir-8f3a1c');
++
++    await runHandler(handlers['save-global-prefs'], { documentDir });
++
++    expect(await readStorage()).toEqual(initialStorage);
++  });
++});

@@ -1,0 +1,341 @@
+{
+  "file": "src/server/aql/compiler.ts",
+  "label": "mutants-b-1",
+  "ranges": [
+    {
+      "startLine": 24,
+      "endLine": 24
+    }
+  ],
+  "counts": {
+    "total": 1,
+    "caught": 1,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "548a11ac1dc95f93",
+      "file": "src/server/aql/compiler.ts",
+      "functionName": "dateToInt",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [] to deeply equal [ '2', '3' ]",
+      "start": {
+        "line": 24,
+        "column": 45
+      },
+      "end": {
+        "line": 24,
+        "column": 47
+      },
+      "killedBy": [
+        {
+          "id": "27",
+          "name": "Transaction rules > transactions can be queried by rule",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "3",
+          "name": "transaction executors > queries the correct transactions without filters",
+          "file": "src/server/aql/schema/executors.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "Transaction rules > transactions can be queried by rule",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "77",
+          "name": "Transaction rules > transactions can be queried by a date range",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "97",
+          "name": "Running balance for rules > a template that uses the balance still sees the running balance",
+          "file": "src/server/transactions/transaction-rules.test.ts"
+        },
+        {
+          "id": "136",
+          "name": "schedule app > methods > auto-posts every missed recurring occurrence while catching up",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "137",
+          "name": "schedule app > methods > continues auto-post catch-up after an already paid occurrence",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "138",
+          "name": "schedule app > methods > catches up an auto-post schedule moved `before` a weekend occurrence",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "139",
+          "name": "schedule app > methods > completes one-time auto-post schedules that are already paid",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "140",
+          "name": "schedule app > methods > auto-posts one-time schedules that are due",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "141",
+          "name": "schedule app > methods > keeps a schedule posted today paid for the rest of the day",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "142",
+          "name": "schedule app > methods > keeps a `set amount` action in sync when the amount is edited",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "143",
+          "name": "schedule app > methods > advances a recurring schedule without an account when paid",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "145",
+          "name": "schedule app > schedule advancement failures > isolates a missing rule and retries unexpected errors without duplicates (auto-post: true)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "146",
+          "name": "schedule app > schedule advancement failures > isolates a corrupt rule and retries unexpected errors without duplicates (auto-post: false)",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "147",
+          "name": "schedule app > schedule advancement failures > does not retry its own clock-drift error",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "281",
+          "name": "SimpleFin batch sync > sends the budget ID for individual sync",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "282",
+          "name": "SimpleFin batch sync > sends the budget ID for batch sync",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "283",
+          "name": "SimpleFin batch sync > derives the opening balance from amounts without two decimal places",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "284",
+          "name": "SimpleFin batch sync > does not emit transaction CRDT messages when provider category appears later",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "285",
+          "name": "SimpleFin batch sync > returns ACCOUNT_MISSING error when an account is not in the response",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "286",
+          "name": "SimpleFin batch sync > propagates ACCOUNT_MISSING error from SimpleFin response errors",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "287",
+          "name": "SimpleFin batch sync > preserves GOCARDLESS_NOT_CONFIGURED error through bank sync pipeline",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "288",
+          "name": "Enable Banking sync > imports transactions without an opening balance when the bank reports no balance",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "289",
+          "name": "Enable Banking sync > imports transactions without an opening balance when the bank omits the balance field",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "290",
+          "name": "Enable Banking sync > tells the server whether to fetch pending transactions when the setting is off",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "291",
+          "name": "Enable Banking sync > tells the server whether to fetch pending transactions when the setting is not set",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "292",
+          "name": "runScheduleForecast against a real database > ignores payments dated after today when re-running a past month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "293",
+          "name": "runScheduleForecast against a real database > ignores future-dated payments when budgeting the current month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "294",
+          "name": "runScheduleForecast against a real database > does not charge a bill paid early in the previous month when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "295",
+          "name": "runScheduleForecast against a real database > does not charge a bill paid early in the previous month when budgeting the current month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "296",
+          "name": "runScheduleForecast against a real database > reserves an unposted one-time bill from an earlier month when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "297",
+          "name": "runScheduleForecast against a real database > does not reserve a one-time bill from an earlier month once it has posted",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "298",
+          "name": "runScheduleForecast against a real database > still reserves a one-time bill when its only payment sits in another category",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "299",
+          "name": "runScheduleForecast against a real database > covers a one-time bill that posted and completed this month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "300",
+          "name": "runScheduleForecast against a real database > covers a completed full-flag bill that posted this month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "301",
+          "name": "runScheduleForecast against a real database > asks a past month for the same amount before and after a schedule completes",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "302",
+          "name": "runScheduleForecast against a real database > counts a completed schedule payment dated later this month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "303",
+          "name": "runScheduleForecast against a real database > reserves a completed bill whose payment is not in this category when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "304",
+          "name": "runScheduleForecast against a real database > counts a completed bill whose payment is dated after today",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "305",
+          "name": "runScheduleForecast against a real database > ignores a schedule completed long ago whose template line was never removed",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "306",
+          "name": "runScheduleForecast against a real database > does not count a posted full-flag payment as this month's spending",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "307",
+          "name": "runScheduleForecast against a real database > counts a completed schedule up to a payment entered after its next date",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "308",
+          "name": "runScheduleForecast against a real database > reserves nothing for a completed schedule when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "309",
+          "name": "runScheduleForecast against a real database > splits among past one-time bills when no other schedule is left",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "310",
+          "name": "runScheduleForecast against a real database > reserves a bill whose linked payment is not categorized yet when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "311",
+          "name": "runScheduleForecast against a real database > does not reserve a skipped occurrence when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "312",
+          "name": "runScheduleForecast against a real database > reserves a bill that has not posted yet this month when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "313",
+          "name": "runScheduleForecast against a real database > settles the first occurrence with a payment made shortly before it",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "314",
+          "name": "runScheduleForecast against a real database > with a yearly bill whose previous linked payment predates its start > still funds the bill in its due month when budgeting ahead",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "315",
+          "name": "runScheduleForecast against a real database > with a yearly bill whose previous linked payment predates its start > still funds the bill in its due month when budgeting the current month",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "316",
+          "name": "runScheduleForecast against a real database > with an unpaid full-flag bill when budgeting ahead > does not treat the full-flag bill's funding as surplus",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "317",
+          "name": "runScheduleForecast against a real database > with an unpaid full-flag bill when budgeting ahead > asks the same once the full-flag bill has posted",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "318",
+          "name": "runScheduleForecast against a real database > with a schedule whose rule has no amount condition > budgets it as 0 instead of failing",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "319",
+          "name": "runScheduleForecast against a real database > with a schedule whose rule has no amount condition > does not apply a fixed adjustment to it",
+          "file": "src/server/budget/schedule-template.db.test.ts"
+        },
+        {
+          "id": "597",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should filter queries by date range",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "598",
+          "name": "Formula Card - Integration Tests with Queries > Date-based Query Integration > should compare different time periods",
+          "file": "src/server/reports/formula-card-integration.test.ts"
+        },
+        {
+          "id": "787",
+          "name": "runScheduleForecast (real AQL query path) > builds and compiles a real unlinked-transaction query for a month-shaped current_month and a weekly schedule",
+          "file": "src/server/budget/schedule-template.test.ts"
+        },
+        {
+          "id": "1467",
+          "name": "sheet language > allows filtering with `filter`",
+          "file": "src/server/aql/compiler.test.ts"
+        },
+        {
+          "id": "1478",
+          "name": "Type conversions > date literals are converted to ints on input",
+          "file": "src/server/aql/compiler.test.ts"
+        }
+      ]
+    }
+  ]
+}

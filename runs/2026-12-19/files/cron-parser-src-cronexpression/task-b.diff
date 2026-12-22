@@ -1,0 +1,13 @@
+diff --git a/src/CronExpression.ts b/src/CronExpression.ts
+index 7805c5c..5373cda 100644
+--- a/src/CronExpression.ts
++++ b/src/CronExpression.ts
+@@ -216,7 +216,7 @@ export class CronExpression {
+     }
+ 
+     const day = currentDate.getDay();
+-    return expressions.some((expression) => day === parseInt(expression.toString().charAt(0), 10) % 7);
++    return expressions.some((expression) => day === Number.parseInt(expression.toString().charAt(0), 10) % 7);
+   }
+ 
+   /**

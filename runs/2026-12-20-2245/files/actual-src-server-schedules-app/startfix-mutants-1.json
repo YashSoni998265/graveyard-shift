@@ -1,0 +1,171 @@
+{
+  "ranges": [
+    {
+      "startLine": 76,
+      "endLine": 77
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "5a3fc5ea240c2bd2",
+      "file": "src/server/schedules/app.ts",
+      "functionName": "areConditionValuesEqual",
+      "mutator": "MethodExpression",
+      "original": "Object.keys(left).sort()",
+      "replacement": "Object.keys(left)",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be true // Object.is equality",
+      "start": {
+        "line": 76,
+        "column": 22
+      },
+      "end": {
+        "line": 76,
+        "column": 46
+      },
+      "killedBy": [
+        {
+          "id": "11",
+          "name": "schedule app > utility > areConditionValuesEqual matches nested objects regardless of key order",
+          "file": "src/server/schedules/app.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "11",
+          "name": "schedule app > utility > areConditionValuesEqual matches nested objects regardless of key order",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "12",
+          "name": "schedule app > utility > areConditionValuesEqual returns false for different array ordering",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "18",
+          "name": "schedule app > methods > updateSchedule updates a schedule",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "19",
+          "name": "schedule app > methods > updateSchedule does not update `next_date` when unrelated conditions change",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "20",
+          "name": "schedule app > methods > preserves skipped dates on rename but resets them when the account changes",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "21",
+          "name": "schedule app > methods > updateSchedule ignores the condition `type` field when date value is unchanged",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "33",
+          "name": "schedule app > methods > updateSchedule keeps an occurrence moved `after` the weekend onto a later day",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "50",
+          "name": "schedule app > methods > keeps a `set amount` action in sync when the amount is edited",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "API handlers > api/get-id-by-name and api/schedule-update with special names > renames a schedule to $Hulu",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "API handlers > api/get-id-by-name and api/schedule-update with special names > renames a schedule to :Hulu",
+          "file": "src/server/api.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e236641bd3fb245b",
+      "file": "src/server/schedules/app.ts",
+      "functionName": "areConditionValuesEqual",
+      "mutator": "MethodExpression",
+      "original": "Object.keys(right).sort()",
+      "replacement": "Object.keys(right)",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be true // Object.is equality",
+      "start": {
+        "line": 77,
+        "column": 23
+      },
+      "end": {
+        "line": 77,
+        "column": 48
+      },
+      "killedBy": [
+        {
+          "id": "11",
+          "name": "schedule app > utility > areConditionValuesEqual matches nested objects regardless of key order",
+          "file": "src/server/schedules/app.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "11",
+          "name": "schedule app > utility > areConditionValuesEqual matches nested objects regardless of key order",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "12",
+          "name": "schedule app > utility > areConditionValuesEqual returns false for different array ordering",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "18",
+          "name": "schedule app > methods > updateSchedule updates a schedule",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "19",
+          "name": "schedule app > methods > updateSchedule does not update `next_date` when unrelated conditions change",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "20",
+          "name": "schedule app > methods > preserves skipped dates on rename but resets them when the account changes",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "21",
+          "name": "schedule app > methods > updateSchedule ignores the condition `type` field when date value is unchanged",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "33",
+          "name": "schedule app > methods > updateSchedule keeps an occurrence moved `after` the weekend onto a later day",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "50",
+          "name": "schedule app > methods > keeps a `set amount` action in sync when the amount is edited",
+          "file": "src/server/schedules/app.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "API handlers > api/get-id-by-name and api/schedule-update with special names > renames a schedule to $Hulu",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "API handlers > api/get-id-by-name and api/schedule-update with special names > renames a schedule to :Hulu",
+          "file": "src/server/api.test.ts"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": true,
+  "approved": [],
+  "message": "task B may start on src/server/schedules/app.ts: all 2 mutants on line 76-77 caught"
+}

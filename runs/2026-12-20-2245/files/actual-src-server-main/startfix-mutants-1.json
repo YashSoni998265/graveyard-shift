@@ -1,0 +1,31 @@
+{
+  "allowed": false,
+  "reason": "nothing_to_prove",
+  "ranges": [
+    {
+      "startLine": 53,
+      "endLine": 53
+    },
+    {
+      "startLine": 104,
+      "endLine": 104
+    }
+  ],
+  "widened": [
+    {
+      "from": {
+        "startLine": 53,
+        "endLine": 53
+      }
+    }
+  ],
+  "inScope": [],
+  "invalid": [],
+  "emptyRanges": [
+    {
+      "startLine": 53,
+      "endLine": 53
+    }
+  ],
+  "message": "refused src/server/main.ts: nothing to prove on line 53 (no mutants, outside every function)"
+}

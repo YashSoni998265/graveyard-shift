@@ -1,0 +1,429 @@
+{
+  "ranges": [
+    {
+      "startLine": 27,
+      "endLine": 27
+    },
+    {
+      "startLine": 161,
+      "endLine": 161
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "6df2e3d77624eb5a",
+      "file": "src/server/budget/cleanup-template.ts",
+      "functionName": "applyGroupCleanups",
+      "mutator": "StringLiteral",
+      "original": "'-'",
+      "replacement": "\"\"",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 27,
+        "column": 43
+      },
+      "end": {
+        "line": 27,
+        "column": 46
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "83",
+          "name": "cleanupTemplate - named pool sources > does not drain a source whose balance is negative",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "84",
+          "name": "cleanupTemplate - named pool sources > warns that the overspent source has no available funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "85",
+          "name": "cleanupTemplate - named pool sources > still drains a source that has positive leftover funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "86",
+          "name": "cleanupTemplate - negative To Budget > does not budget a negative amount to cover overspending",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "87",
+          "name": "cleanupTemplate - negative To Budget > does not take money from sinks",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "88",
+          "name": "cleanupTemplate - negative To Budget > still covers part of the overspending when To Budget is positive but short",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "fa0b52540d0eb855",
+      "file": "src/server/budget/cleanup-template.ts",
+      "functionName": "applyGroupCleanups",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 27,
+        "column": 48
+      },
+      "end": {
+        "line": 27,
+        "column": 50
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "83",
+          "name": "cleanupTemplate - named pool sources > does not drain a source whose balance is negative",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "84",
+          "name": "cleanupTemplate - named pool sources > warns that the overspent source has no available funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "85",
+          "name": "cleanupTemplate - named pool sources > still drains a source that has positive leftover funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "86",
+          "name": "cleanupTemplate - negative To Budget > does not budget a negative amount to cover overspending",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "87",
+          "name": "cleanupTemplate - negative To Budget > does not take money from sinks",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "88",
+          "name": "cleanupTemplate - negative To Budget > still covers part of the overspending when To Budget is positive but short",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "88b8878e4af62abd",
+      "file": "src/server/budget/cleanup-template.ts",
+      "functionName": "processCleanup",
+      "mutator": "StringLiteral",
+      "original": "'-'",
+      "replacement": "\"\"",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 161,
+        "column": 43
+      },
+      "end": {
+        "line": 161,
+        "column": 46
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "83",
+          "name": "cleanupTemplate - named pool sources > does not drain a source whose balance is negative",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "84",
+          "name": "cleanupTemplate - named pool sources > warns that the overspent source has no available funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "85",
+          "name": "cleanupTemplate - named pool sources > still drains a source that has positive leftover funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "86",
+          "name": "cleanupTemplate - negative To Budget > does not budget a negative amount to cover overspending",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "87",
+          "name": "cleanupTemplate - negative To Budget > does not take money from sinks",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "88",
+          "name": "cleanupTemplate - negative To Budget > still covers part of the overspending when To Budget is positive but short",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "5f63d6f4cf376618",
+      "file": "src/server/budget/cleanup-template.ts",
+      "functionName": "processCleanup",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 161,
+        "column": 48
+      },
+      "end": {
+        "line": 161,
+        "column": 50
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "83",
+          "name": "cleanupTemplate - named pool sources > does not drain a source whose balance is negative",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "84",
+          "name": "cleanupTemplate - named pool sources > warns that the overspent source has no available funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "85",
+          "name": "cleanupTemplate - named pool sources > still drains a source that has positive leftover funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "86",
+          "name": "cleanupTemplate - negative To Budget > does not budget a negative amount to cover overspending",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "87",
+          "name": "cleanupTemplate - negative To Budget > does not take money from sinks",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "88",
+          "name": "cleanupTemplate - negative To Budget > still covers part of the overspending when To Budget is positive but short",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": false,
+  "reason": "not_caught",
+  "notCaught": [
+    {
+      "key": "6df2e3d77624eb5a",
+      "file": "src/server/budget/cleanup-template.ts",
+      "functionName": "applyGroupCleanups",
+      "mutator": "StringLiteral",
+      "original": "'-'",
+      "replacement": "\"\"",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 27,
+        "column": 43
+      },
+      "end": {
+        "line": 27,
+        "column": 46
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "83",
+          "name": "cleanupTemplate - named pool sources > does not drain a source whose balance is negative",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "84",
+          "name": "cleanupTemplate - named pool sources > warns that the overspent source has no available funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "85",
+          "name": "cleanupTemplate - named pool sources > still drains a source that has positive leftover funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "86",
+          "name": "cleanupTemplate - negative To Budget > does not budget a negative amount to cover overspending",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "87",
+          "name": "cleanupTemplate - negative To Budget > does not take money from sinks",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "88",
+          "name": "cleanupTemplate - negative To Budget > still covers part of the overspending when To Budget is positive but short",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "fa0b52540d0eb855",
+      "file": "src/server/budget/cleanup-template.ts",
+      "functionName": "applyGroupCleanups",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 27,
+        "column": 48
+      },
+      "end": {
+        "line": 27,
+        "column": 50
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "83",
+          "name": "cleanupTemplate - named pool sources > does not drain a source whose balance is negative",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "84",
+          "name": "cleanupTemplate - named pool sources > warns that the overspent source has no available funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "85",
+          "name": "cleanupTemplate - named pool sources > still drains a source that has positive leftover funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "86",
+          "name": "cleanupTemplate - negative To Budget > does not budget a negative amount to cover overspending",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "87",
+          "name": "cleanupTemplate - negative To Budget > does not take money from sinks",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "88",
+          "name": "cleanupTemplate - negative To Budget > still covers part of the overspending when To Budget is positive but short",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "88b8878e4af62abd",
+      "file": "src/server/budget/cleanup-template.ts",
+      "functionName": "processCleanup",
+      "mutator": "StringLiteral",
+      "original": "'-'",
+      "replacement": "\"\"",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 161,
+        "column": 43
+      },
+      "end": {
+        "line": 161,
+        "column": 46
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "83",
+          "name": "cleanupTemplate - named pool sources > does not drain a source whose balance is negative",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "84",
+          "name": "cleanupTemplate - named pool sources > warns that the overspent source has no available funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "85",
+          "name": "cleanupTemplate - named pool sources > still drains a source that has positive leftover funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "86",
+          "name": "cleanupTemplate - negative To Budget > does not budget a negative amount to cover overspending",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "87",
+          "name": "cleanupTemplate - negative To Budget > does not take money from sinks",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "88",
+          "name": "cleanupTemplate - negative To Budget > still covers part of the overspending when To Budget is positive but short",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "5f63d6f4cf376618",
+      "file": "src/server/budget/cleanup-template.ts",
+      "functionName": "processCleanup",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 161,
+        "column": 48
+      },
+      "end": {
+        "line": 161,
+        "column": 50
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "83",
+          "name": "cleanupTemplate - named pool sources > does not drain a source whose balance is negative",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "84",
+          "name": "cleanupTemplate - named pool sources > warns that the overspent source has no available funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "85",
+          "name": "cleanupTemplate - named pool sources > still drains a source that has positive leftover funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "86",
+          "name": "cleanupTemplate - negative To Budget > does not budget a negative amount to cover overspending",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "87",
+          "name": "cleanupTemplate - negative To Budget > does not take money from sinks",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "88",
+          "name": "cleanupTemplate - negative To Budget > still covers part of the overspending when To Budget is positive but short",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        }
+      ]
+    }
+  ],
+  "message": "the tests miss 4 of 4 planted bugs (mutants) on line 27, 161 of src/server/budget/cleanup-template.ts, so Writer A writes tests that catch them first: src/server/budget/cleanup-template.ts:27:43 applyGroupCleanups StringLiteral: '-' → \"\"; src/server/budget/cleanup-template.ts:27:48 applyGroupCleanups StringLiteral: '' → \"Stryker was here!\"; src/server/budget/cleanup-template.ts:161:43 processCleanup StringLiteral: '-' → \"\"; src/server/budget/cleanup-template.ts:161:48 processCleanup StringLiteral: '' → \"Stryker was here!\""
+}

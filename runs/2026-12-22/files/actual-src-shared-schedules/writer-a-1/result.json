@@ -1,0 +1,33 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 161577,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/actual-src-shared-schedules/writer-a-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_e2147a621c3bbae4",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 179139,
+        "sonarCalls": [],
+        "toolCalls": 14,
+        "outcome": "completed",
+        "finalText": "I added tests that catch one of the three mutants. The other two I left alone, because I think no input can tell them from the current code.\n\nThe full suite passes (1838 passed, 2 skipped, 0 failed). I didn't run it five times in a row. The 2 skipped tests were not added by me. The run printed a `Failed to advance schedule id3` error that I didn't open, but it didn't fail any test.\n\n**Changed:** `packages/loot-core/src/shared/schedules.test.ts` (+2 lines) in the existing `getUpcomingDays` `it.each` table:\n- `['3-fortnight', 7, '2017-01-01']`\n- `['30-quarter', 7, '2017-01-01']`\n\n**Caught:** line 583, `default: return 7;` → `default:`. With the mutant, an unknown unit such as `3-fortnight` would skip the inner `return 7` and reach `parseInt(upcomingLength, 10)`. That gives 3 and 30, not 7, so these rows fail.\n\n**Left for a person to decide (line 127, in `getScheduleOccurrenceMatchStartDate`):**\n- **`day > latest` → `day >= latest`:** this looks equivalent. The two forms differ only when `day === latest`, and then both give the same string.\n- **`day > latest` → `true`:** this also looks equivalent. The reduce would return the last element instead of the maximum. `getOccurrencesBetween` returns dates in ascending order, and the weekend adjustment (Saturday or Sunday moves to Monday or Friday) never reorders them. The last element is therefore always the maximum. I reasoned this from the code and didn't run the mutant to confirm it.\n\nI re-ran `src/shared/schedules.test.ts` after the last edit. All 126 tests pass, including the two new `getUpcomingDays` rows. The full suite also passed earlier (1838 passed, 2 skipped, 0 failed), and `git status` shows only `src/shared/schedules.test.ts` modified.\n\nMy earlier summary stands. The new tests catch the line 583 `default:` mutant. The two line 127 mutants (`day >= latest` and `true`) look equivalent, so I left them for a person to decide. I didn't run any mutant to confirm that.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_e2147a621c3bbae4\n"
+    }
+  ],
+  "sessionId": "sess_e2147a621c3bbae4",
+  "costUsdMicros": 179139,
+  "savingsUsdMicros": 260289,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "finalText": "I added tests that catch one of the three mutants. The other two I left alone, because I think no input can tell them from the current code.\n\nThe full suite passes (1838 passed, 2 skipped, 0 failed). I didn't run it five times in a row. The 2 skipped tests were not added by me. The run printed a `Failed to advance schedule id3` error that I didn't open, but it didn't fail any test.\n\n**Changed:** `packages/loot-core/src/shared/schedules.test.ts` (+2 lines) in the existing `getUpcomingDays` `it.each` table:\n- `['3-fortnight', 7, '2017-01-01']`\n- `['30-quarter', 7, '2017-01-01']`\n\n**Caught:** line 583, `default: return 7;` → `default:`. With the mutant, an unknown unit such as `3-fortnight` would skip the inner `return 7` and reach `parseInt(upcomingLength, 10)`. That gives 3 and 30, not 7, so these rows fail.\n\n**Left for a person to decide (line 127, in `getScheduleOccurrenceMatchStartDate`):**\n- **`day > latest` → `day >= latest`:** this looks equivalent. The two forms differ only when `day === latest`, and then both give the same string.\n- **`day > latest` → `true`:** this also looks equivalent. The reduce would return the last element instead of the maximum. `getOccurrencesBetween` returns dates in ascending order, and the weekend adjustment (Saturday or Sunday moves to Monday or Friday) never reorders them. The last element is therefore always the maximum. I reasoned this from the code and didn't run the mutant to confirm it.\n\nI re-ran `src/shared/schedules.test.ts` after the last edit. All 126 tests pass, including the two new `getUpcomingDays` rows. The full suite also passed earlier (1838 passed, 2 skipped, 0 failed), and `git status` shows only `src/shared/schedules.test.ts` modified.\n\nMy earlier summary stands. The new tests catch the line 583 `default:` mutant. The two line 127 mutants (`day >= latest` and `true`) look equivalent, so I left them for a person to decide. I didn't run any mutant to confirm that.",
+  "task": "A",
+  "label": "a-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/actual-src-shared-schedules/writer-a-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22/files/actual-src-shared-schedules/writer-a-1/result.json"
+}

@@ -1,0 +1,331 @@
+{
+  "ranges": [
+    {
+      "startLine": 27,
+      "endLine": 27
+    },
+    {
+      "startLine": 161,
+      "endLine": 161
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "6df2e3d77624eb5a",
+      "file": "src/server/budget/cleanup-template.ts",
+      "functionName": "applyGroupCleanups",
+      "mutator": "StringLiteral",
+      "original": "'-'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { category: 'cat-o', …(2) } ] to deeply equal []",
+      "start": {
+        "line": 27,
+        "column": 43
+      },
+      "end": {
+        "line": 27,
+        "column": 46
+      },
+      "killedBy": [
+        {
+          "id": "82",
+          "name": "cleanupTemplate - overspending rollover month lookup > does not cover group overspend that rolls over in this month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "79",
+          "name": "cleanupTemplate - named pool sources > does not drain a source whose balance is negative",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "80",
+          "name": "cleanupTemplate - named pool sources > warns that the overspent source has no available funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "81",
+          "name": "cleanupTemplate - named pool sources > still drains a source that has positive leftover funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "82",
+          "name": "cleanupTemplate - overspending rollover month lookup > does not cover group overspend that rolls over in this month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "83",
+          "name": "cleanupTemplate - overspending rollover month lookup > covers group overspend when no carryover is set for that month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "84",
+          "name": "cleanupTemplate - overspending rollover month lookup > does not cover global overspend that rolls over in this month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "85",
+          "name": "cleanupTemplate - overspending rollover month lookup > covers global overspend when no carryover is set for that month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "86",
+          "name": "cleanupTemplate - negative To Budget > does not budget a negative amount to cover overspending",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "87",
+          "name": "cleanupTemplate - negative To Budget > does not take money from sinks",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "88",
+          "name": "cleanupTemplate - negative To Budget > still covers part of the overspending when To Budget is positive but short",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "fa0b52540d0eb855",
+      "file": "src/server/budget/cleanup-template.ts",
+      "functionName": "applyGroupCleanups",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { category: 'cat-o', …(2) } ] to deeply equal []",
+      "start": {
+        "line": 27,
+        "column": 48
+      },
+      "end": {
+        "line": 27,
+        "column": 50
+      },
+      "killedBy": [
+        {
+          "id": "82",
+          "name": "cleanupTemplate - overspending rollover month lookup > does not cover group overspend that rolls over in this month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "79",
+          "name": "cleanupTemplate - named pool sources > does not drain a source whose balance is negative",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "80",
+          "name": "cleanupTemplate - named pool sources > warns that the overspent source has no available funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "81",
+          "name": "cleanupTemplate - named pool sources > still drains a source that has positive leftover funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "82",
+          "name": "cleanupTemplate - overspending rollover month lookup > does not cover group overspend that rolls over in this month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "83",
+          "name": "cleanupTemplate - overspending rollover month lookup > covers group overspend when no carryover is set for that month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "84",
+          "name": "cleanupTemplate - overspending rollover month lookup > does not cover global overspend that rolls over in this month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "85",
+          "name": "cleanupTemplate - overspending rollover month lookup > covers global overspend when no carryover is set for that month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "86",
+          "name": "cleanupTemplate - negative To Budget > does not budget a negative amount to cover overspending",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "87",
+          "name": "cleanupTemplate - negative To Budget > does not take money from sinks",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "88",
+          "name": "cleanupTemplate - negative To Budget > still covers part of the overspending when To Budget is positive but short",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "88b8878e4af62abd",
+      "file": "src/server/budget/cleanup-template.ts",
+      "functionName": "processCleanup",
+      "mutator": "StringLiteral",
+      "original": "'-'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { category: 'bills', …(2) } ] to deeply equal []",
+      "start": {
+        "line": 161,
+        "column": 43
+      },
+      "end": {
+        "line": 161,
+        "column": 46
+      },
+      "killedBy": [
+        {
+          "id": "84",
+          "name": "cleanupTemplate - overspending rollover month lookup > does not cover global overspend that rolls over in this month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "79",
+          "name": "cleanupTemplate - named pool sources > does not drain a source whose balance is negative",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "80",
+          "name": "cleanupTemplate - named pool sources > warns that the overspent source has no available funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "81",
+          "name": "cleanupTemplate - named pool sources > still drains a source that has positive leftover funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "82",
+          "name": "cleanupTemplate - overspending rollover month lookup > does not cover group overspend that rolls over in this month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "83",
+          "name": "cleanupTemplate - overspending rollover month lookup > covers group overspend when no carryover is set for that month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "84",
+          "name": "cleanupTemplate - overspending rollover month lookup > does not cover global overspend that rolls over in this month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "85",
+          "name": "cleanupTemplate - overspending rollover month lookup > covers global overspend when no carryover is set for that month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "86",
+          "name": "cleanupTemplate - negative To Budget > does not budget a negative amount to cover overspending",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "87",
+          "name": "cleanupTemplate - negative To Budget > does not take money from sinks",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "88",
+          "name": "cleanupTemplate - negative To Budget > still covers part of the overspending when To Budget is positive but short",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "5f63d6f4cf376618",
+      "file": "src/server/budget/cleanup-template.ts",
+      "functionName": "processCleanup",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ { category: 'bills', …(2) } ] to deeply equal []",
+      "start": {
+        "line": 161,
+        "column": 48
+      },
+      "end": {
+        "line": 161,
+        "column": 50
+      },
+      "killedBy": [
+        {
+          "id": "84",
+          "name": "cleanupTemplate - overspending rollover month lookup > does not cover global overspend that rolls over in this month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "79",
+          "name": "cleanupTemplate - named pool sources > does not drain a source whose balance is negative",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "80",
+          "name": "cleanupTemplate - named pool sources > warns that the overspent source has no available funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "81",
+          "name": "cleanupTemplate - named pool sources > still drains a source that has positive leftover funds",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "82",
+          "name": "cleanupTemplate - overspending rollover month lookup > does not cover group overspend that rolls over in this month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "83",
+          "name": "cleanupTemplate - overspending rollover month lookup > covers group overspend when no carryover is set for that month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "84",
+          "name": "cleanupTemplate - overspending rollover month lookup > does not cover global overspend that rolls over in this month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "85",
+          "name": "cleanupTemplate - overspending rollover month lookup > covers global overspend when no carryover is set for that month",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "86",
+          "name": "cleanupTemplate - negative To Budget > does not budget a negative amount to cover overspending",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "87",
+          "name": "cleanupTemplate - negative To Budget > does not take money from sinks",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        },
+        {
+          "id": "88",
+          "name": "cleanupTemplate - negative To Budget > still covers part of the overspending when To Budget is positive but short",
+          "file": "src/server/budget/cleanup-template.test.ts"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": true,
+  "approved": [],
+  "message": "task B may start on src/server/budget/cleanup-template.ts: all 4 mutants on line 27, 161 caught"
+}
