@@ -404,7 +404,7 @@ describe('gatekeep', () => {
       textRange: { startLine: line, endLine: line, startOffset: 22, endOffset: 23 },
       impacts: [{ softwareQuality: 'RELIABILITY', severity: 'MEDIUM' }],
     });
-    let open = [s2310('AaKbNV_0dff_oJVn5Njh', 55), s2310('AaKbNV_0dff_oJVn5Nji', 56)];
+    let open = [s2310('S2310-55', 55), s2310('S2310-56', 56)];
     const sonar = { ...fakeSonar(github), openIssues: () => Promise.resolve(open) };
     const requests: GateHandback[] = [];
     const result = await gatekeep(
@@ -423,8 +423,8 @@ describe('gatekeep', () => {
     );
     expect(result).toMatchObject({ status: 'pr_ready', handbacks: 1 });
     const fix = [
-      'SonarQube issue AaKbNV_0dff_oJVn5Njh (typescript:S2310) on line 55 of packages/loot-core/src/server/transactions/import/xlsx2csv.ts: Remove this assignment of "i".',
-      'SonarQube issue AaKbNV_0dff_oJVn5Nji (typescript:S2310) on line 56 of packages/loot-core/src/server/transactions/import/xlsx2csv.ts: Remove this assignment of "i".',
+      'SonarQube issue S2310-55 (typescript:S2310) on line 55 of packages/loot-core/src/server/transactions/import/xlsx2csv.ts: Remove this assignment of "i".',
+      'SonarQube issue S2310-56 (typescript:S2310) on line 56 of packages/loot-core/src/server/transactions/import/xlsx2csv.ts: Remove this assignment of "i".',
     ];
     expect(requests).toEqual([{ attempt: 1, prNumber: 7, reasons: fix, findings: { tests: { reasons: [], ranges: [] }, fix } }]);
     const log = readFileSync(join(folder.dir, 'night.log'), 'utf8');
@@ -438,8 +438,8 @@ describe('gatekeep', () => {
       failed: [],
       gate: 'OK',
       issueDetails: [
-        { key: 'AaKbNV_0dff_oJVn5Njh', rule: 'typescript:S2310', line: 55, message: 'Remove this assignment of "i".' },
-        { key: 'AaKbNV_0dff_oJVn5Nji', rule: 'typescript:S2310', line: 56, message: 'Remove this assignment of "i".' },
+        { key: 'S2310-55', rule: 'typescript:S2310', line: 55, message: 'Remove this assignment of "i".' },
+        { key: 'S2310-56', rule: 'typescript:S2310', line: 56, message: 'Remove this assignment of "i".' },
       ],
     });
   });
