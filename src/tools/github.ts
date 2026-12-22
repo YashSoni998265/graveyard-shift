@@ -84,6 +84,30 @@ export interface CommitCheck {
   readonly url?: string;
   /** The check's own one-line summary, when it gives one. */
   readonly summary?: string;
+  /** A check run's id (its annotations hang on it); absent for a commit status. */
+  readonly id?: number;
+  /** Why it failed, in its own words: its error annotation (read for a failed check only). */
+  readonly why?: string;
+}
+
+/** One annotation of a check run: where GitHub Actions and the target's CI say why a step failed. */
+export interface CheckAnnotation {
+  readonly level: string;
+  readonly message: string;
+}
+
+/** The runner's own line for a step that failed, which says nothing of why (`Process completed with exit code 1.`). */
+const EXIT_CODE_LINE = /^Process completed with exit code \d+\.?$/;
+
+/**
+ * Why a check failed, in its own words: its first failure annotation that is not the runner's exit-code line (Run 3's
+ * #15: “Stryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step.”), else the
+ * first annotation, else its summary.
+ */
+export function checkWhyOf(annotations: readonly CheckAnnotation[], summary?: string): string | undefined {
+  const failures = annotations.filter((item) => item.level === 'failure');
+  const words = failures.find((item) => !EXIT_CODE_LINE.test(item.message.trim())) ?? failures[0] ?? annotations[0];
+  return oneLine(words?.message) ?? summary;
 }
 
 export interface GitHubRepoOptions {
@@ -107,6 +131,7 @@ const checkRunsSchema = z.object({
     }),
   ),
 });
+const annotationsSchema = z.array(z.object({ annotation_level: z.string().nullable().optional(), message: z.string().nullable().optional() }));
 const statusesSchema = z.object({
   statuses: z.array(z.object({ id: z.number(), context: z.string(), state: z.string(), description: z.string().nullable().optional(), target_url: z.string().nullable().optional() })),
 });
@@ -275,6 +300,7 @@ export class GitHubRepo {
         name: run.name,
         status: run.status,
         conclusion: run.conclusion,
+        id: run.id,
         ...(run.html_url === null || run.html_url === undefined ? {} : { url: run.html_url }),
         ...(summary === undefined ? {} : { summary }),
       };
@@ -335,6 +361,29 @@ export class GitHubRepo {
 
   async addLabel(number: number, name: string): Promise<void> {
     await this.gh(['pr', 'edit', String(number), '--repo', this.slug, '--add-label', name], `gh pr edit ${String(number)} --add-label ${name}`);
+  }
+
+  async removeLabel(number: number, name: string): Promise<void> {
+    await this.gh(['pr', 'edit', String(number), '--repo', this.slug, '--remove-label', name], `gh pr edit ${String(number)} --remove-label ${name}`);
+  }
+
+  /** A check run's annotations. */
+  async checkAnnotations(checkRunId: number): Promise<CheckAnnotation[]> {
+    const list = await this.ghJson(['api', `repos/${this.slug}/check-runs/${String(checkRunId)}/annotations?per_page=50`], `gh api annotations of check run ${String(checkRunId)}`, annotationsSchema);
+    return list.map((item) => ({ level: item.annotation_level ?? '', message: item.message ?? '' }));
+  }
+
+  /** Why a failed check failed, in its own words (`checkWhyOf`); undefined when it says nothing. */
+  async checkWhy(check: CommitCheck): Promise<string | undefined> {
+    if (check.id === undefined) return check.summary;
+    return checkWhyOf(await this.checkAnnotations(check.id), check.summary);
+  }
+
+  /** Why the newest check run named `name` on `sha` failed, in its own words; undefined when it did not fail or says nothing. */
+  async failedCheckWhy(sha: string, name: string): Promise<string | undefined> {
+    const check = (await this.commitChecks(sha)).find((item) => item.name === name);
+    if (check?.status !== 'completed' || check.conclusion === 'success') return undefined;
+    return this.checkWhy(check);
   }
 }
 

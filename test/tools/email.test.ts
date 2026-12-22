@@ -1,5 +1,8 @@
 // The email digest through Resend's HTTP API: one POST with a bearer key and no package of its own; it never throws,
 // and no error shows the key or the address.
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_FROM, RESEND_URL, sendEmail } from '../../src/tools/email.ts';
 
@@ -28,6 +31,19 @@ describe('sendEmail', () => {
     expect(JSON.parse(sent[0]?.init.body ?? '{}')).toEqual({ from: DEFAULT_FROM, to: ['me@example.com', 'you@example.com'], subject: 'Morning report', html: '<p>hi</p>', text: 'hi' });
     await sendEmail({ ...POST, from: 'Crew <crew@example.org>', fetch: fakeFetch(sent, Response.json({ id: 'e2' })) });
     expect(JSON.parse(sent[1]?.init.body ?? '{}')).toMatchObject({ from: 'Crew <crew@example.org>' });
+  });
+
+  it('attaches the voice note as morning-report.m4a, base64 as Resend expects it', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'graveyard-email-tool-'));
+    try {
+      const path = join(dir, 'morning-report.m4a');
+      writeFileSync(path, Buffer.from([0, 1, 2, 250]));
+      const sent: Sent[] = [];
+      await sendEmail({ ...POST, attachments: [{ filename: 'morning-report.m4a', path }], fetch: fakeFetch(sent, Response.json({ id: 'e3' })) });
+      expect(JSON.parse(sent[0]?.init.body ?? '{}')).toMatchObject({ attachments: [{ filename: 'morning-report.m4a', content: 'AAEC+g==' }] });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("says why Resend refused, in its own words, without the key or the address", async () => {

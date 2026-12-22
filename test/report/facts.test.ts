@@ -50,7 +50,9 @@ describe('computeFacts', () => {
       minutes: 36,
     });
     expect(facts.cost).toEqual({ tirionUsd: 0.5, savingsUsd: 0.3, writerRuns: 2, agentUsd: { prover: 0.003 }, agentCalls: { prover: 1 }, totalUsd: 0.503 });
-    expect(facts.needsYouMinutes).toBe(10 + 2);
+    // 10 + 2 minutes, rounded to 5: an estimate is never more exact than that.
+    expect(facts.needsYouMinutes).toBe(10);
+    expect(facts.needsYouTime).toBe('10 min');
 
     // Logged gave_up while its mutant went to the inbox (Run 1's CronField.ts): it waits for a person.
     expect(waiting?.status).toBe('awaiting_approval');
@@ -137,7 +139,7 @@ describe('computeFacts', () => {
       testsBefore: { caught: 6, total: 7 },
       testsAfter: { caught: 7, total: 7 },
       needsYouItems: 2,
-      needsYouMinutes: 12,
+      needsYouMinutes: 10,
       hoursAllWorked: 1,
       restarts: [],
     });

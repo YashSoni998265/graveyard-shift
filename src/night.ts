@@ -48,7 +48,8 @@ import { Secrets } from './env.ts';
 import { PauseSwitch, type SwitchIssue, readNightSwitch, slugFromRemote, waitWhilePaused } from './guards/pause.ts';
 import { type JsonObject, NightLog, nightRunDir, readEvents } from './log.ts';
 import { describeNightTimes, nightTimes } from './report/night-time.ts';
-import { type GitHubPort, type SonarPort, describeFindings, gateReasons, labelReady, splitFindings } from './roles/gatekeeper.ts';
+import { machineZone } from './report/when.ts';
+import { type GitHubPort, READY_LABEL, type SonarPort, describeFindings, gateReasons, labelReady, splitFindings } from './roles/gatekeeper.ts';
 import { proverAgent } from './roles/prover-agent.ts';
 import { type ScoutPlan, type ScoutPlanFile, type ScoutSources, type ScoutTarget, omegaReasonWriter, scout } from './roles/scout.ts';
 import { APPROVALS_FILE, ApprovalInbox } from './state/approvals.ts';
@@ -784,7 +785,24 @@ function watchTargets(ctx: NightContext, repos: readonly WorkRepo[]): WatchTarge
   });
 }
 
-/** Acts on a watch check: labels a pull request that turned green, hands a failed gate back to Writer B. */
+/**
+ * Takes graveyard:ready off a pull request whose newest reading failed (Run 3's #14 kept it with 2 open SonarQube issues
+ * in its fix): the label says ready only while the checks, the gate and SonarQube's issues all say so. Never throws.
+ */
+async function unlabel(ctx: NightContext, github: GitHubPort, prNumber: number): Promise<void> {
+  const remove = github.removeLabel;
+  if (remove === undefined) return;
+  try {
+    // A finding can be older than the last change: GitHub's own labels say whether there is one to take off.
+    if (!(await github.pullRequestLabels(prNumber)).includes(READY_LABEL)) return;
+    await remove.call(github, prNumber, READY_LABEL);
+    ctx.log.say('watch', `pull request #${String(prNumber)} is no longer ready: took ${READY_LABEL} off`, { type: 'watch.unlabelled', data: { prNumber } });
+  } catch (error) {
+    ctx.log.say('watch', `pull request #${String(prNumber)}: could not take ${READY_LABEL} off (${errorText(error)}); the next check tries again`, { type: 'watch.unlabel_failed', data: { prNumber } });
+  }
+}
+
+/** Acts on a watch check: labels a pull request that turned green, takes the label off one that is no longer ready, hands a failed reading back to the Writer. */
 async function handleFindings(ctx: NightContext, findings: readonly WatchFinding[], planPath: string, repos: readonly WorkRepo[], tried: Set<string>): Promise<void> {
   for (const finding of findings) {
     const { pr } = finding;
@@ -793,13 +811,14 @@ async function handleFindings(ctx: NightContext, findings: readonly WatchFinding
     if (target === undefined || repo === undefined || ctx.intents === undefined) continue;
     if (finding.state === 'passed' && !finding.labelled) {
       try {
-        await labelReady({ github: githubFor(ctx, pr.repo, repo.workDir), journal: ctx.intents, fileId: pr.fileId }, { number: pr.prNumber });
+        await labelReady({ github: githubFor(ctx, pr.repo, repo.workDir), journal: ctx.intents, fileId: pr.fileId }, { number: pr.prNumber, ...(finding.headSha === undefined ? {} : { sha: finding.headSha }) });
         ctx.log.say('watch', `pull request #${String(pr.prNumber)} turned green: labelled graveyard:ready for a person to review and merge`, { type: 'watch.labelled', data: { prNumber: pr.prNumber } });
       } catch (error) {
         ctx.log.say('watch', `pull request #${String(pr.prNumber)}: could not be labelled (${errorText(error)}); the next check tries again`, { type: 'watch.label_failed' });
       }
       continue;
     }
+    if (finding.state === 'failed' && finding.labelled) await unlabel(ctx, githubFor(ctx, pr.repo, repo.workDir), pr.prNumber);
     if (finding.state !== 'failed' || finding.reading === undefined || finding.headSha === undefined) continue;
     const key = `${pr.fileId}@${finding.headSha}`;
     if (tried.has(key)) continue;
@@ -1407,17 +1426,18 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
     if (resumed) {
       log.say('night', `picked up again: thread ${night.threadId}; ${describeStoppedRun(snapshot)}${kept}`, {
         type: 'night.picked_up',
-        data: { threadId: night.threadId, runId: snapshot.runId, next: [...snapshot.nextNodeIds], end: window.end.toISOString() },
+        data: { threadId: night.threadId, runId: snapshot.runId, next: [...snapshot.nextNodeIds], end: window.end.toISOString(), timeZone: machineZone() },
       });
     } else if (existing) {
       log.say('night', `starting thread ${night.threadId} again: it has no run to resume${snapshot === undefined ? '' : ` (its last run ${snapshot.status})`}${kept}`, {
         type: 'night.restarted',
-        data: { threadId: night.threadId, end: window.end.toISOString() },
+        data: { threadId: night.threadId, end: window.end.toISOString(), timeZone: machineZone() },
       });
     } else {
       log.say('night', `night started (${startLine(ctx)}); thread ${night.threadId}; ${endWords(ctx)}; runs from ${describeCommit(commit)}`, {
         type: 'night.started',
-        data: { threadId: night.threadId, end: window.end.toISOString(), commit: commit.sha, dirty: commit.dirty, night: ctx.isNight },
+        // The zone the night's clock is in: the morning report says every time in it, wherever it is rebuilt.
+        data: { threadId: night.threadId, end: window.end.toISOString(), commit: commit.sha, dirty: commit.dirty, night: ctx.isNight, timeZone: machineZone() },
       });
     }
     log.say('night', tracing.on ? `traces go to Future AGI (project ${tracing.project ?? ''})` : 'traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env', { type: 'night.tracing' });

@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type RunFacts, computeFacts, networkError } from '../../src/report/facts.ts';
 import { type JsonObject, NightLog } from '../../src/log.ts';
-import { DISCORD_MAX_LINES, VOICE_MAX_WORDS, factsOnlyComic, factsOnlyWords, renderDiscord, renderReport, summaryLines, voiceScript } from '../../src/report/render.ts';
+import { VOICE_MAX_WORDS, factsOnlyComic, factsOnlyWords, renderDiscord, renderReport } from '../../src/report/render.ts';
+import { shortReport, voiceScript } from '../../src/report/short.ts';
 import { allowedFacts, numbersIn, unknownNumbers } from '../../src/roles/reporter.ts';
 import { writeNetworkRun } from '../helpers/run-fixture.ts';
 
@@ -46,27 +47,31 @@ describe('the network', () => {
   });
 
   it("reads the Writer runs' stderr and the agents' errors: when it dropped, for how long, and the files it lost", () => {
+    const blip = new Date(2026, 11, 20, 2 + 24, 23).toISOString();
     expect(facts.network).toEqual({
       from: new Date(2026, 11, 21, 5, 31).toISOString(),
       to: new Date(2026, 11, 21, 6, 6).toISOString(),
-      blips: [{ at: new Date(2026, 11, 20, 2 + 24, 23).toISOString(), error: 'error sending request' }],
-      writerRuns: 6,
+      // Each drop counts its own: the Writer run at 02:23 is the short drop's, not the long one's.
+      blips: [{ at: blip, to: blip, error: 'error sending request', writerRuns: 1, agentErrors: 0, others: [], gaveUp: [] }],
+      writerRuns: 5,
       writerError: 'host not found',
       agentErrors: 3,
       agentError: 'fetch failed',
       others: ['the pause switch could not be read once'],
       lostFiles: ['src/jsx/dom/render.ts', 'src/server/budget/base.ts'],
+      gaveUp: [],
       cameBack: true,
     });
   });
 
   it('says it in one line, and never blames Tirion for the files it lost', () => {
     const wrong = visible(section('## \u26a0\ufe0f What went wrong'));
-    expect(wrong).toContain(
-      '- **05:31\u201306:06** The network was down for 35 min (and briefly at 02:23, \u201cerror sending request\u201d): Tirion could not start 6 times (\u201chost not found\u201d) ' +
+    expect(wrong).toContain("- **05:31\u201306:06** The network was down for 35 min: Tirion could not start 5 times and the Prover agent's calls failed 3 times\n");
+    expect(wrong.match(/network/g)).toHaveLength(1);
+    expect(report).toContain(
+      '- **05:31\u201306:06** The network was down for 35 min (and briefly at 02:23, \u201cerror sending request\u201d, when Tirion could not start once): Tirion could not start 5 times (\u201chost not found\u201d) ' +
         "and the Prover agent's calls failed 3 times (\u201cfetch failed\u201d). Cost: 2 files: src/jsx/dom/render.ts, src/server/budget/base.ts; fixed: it came back.",
     );
-    expect(wrong.match(/network/g)).toHaveLength(1);
     expect(visible(report)).not.toContain('only allowed files changed');
     // The file-by-file details say what the network did to each.
     expect(report).toContain('Task B on src/jsx/dom/render.ts: Tirion could not start 3 times (\u201chost not found\u201d), so the Prover\'s check \u201conly allowed files changed\u201d failed');
@@ -79,24 +84,22 @@ describe('the network', () => {
 
 describe('true numbers', () => {
   it('counts every pull request and names the one whose gate failed', () => {
-    expect(facts).toMatchObject({ pullRequests: 2, openedPullRequests: 3, gatesPassed: 2, gatesFailed: [3], fixedIssues: 3 });
-    expect(summaryLines(facts)).toEqual([
-      'Fixed 3 SonarQube issues in 2 pull requests.',
-      'SonarQube quality gate: Passed on 2 of 3 pull requests; failed on #3.',
-      'Needs you: 4 things, about 34 minutes.',
-      'Ran 8 h 19 min; Tirion, SonarQube and the Omega agents all worked in 0 of 10 hours.',
-      'Restarts: 22:46 stopped, 22:48 picked up again from step 1 of 5.',
+    expect(facts).toMatchObject({ pullRequests: 2, openedPullRequests: 3, readyPullRequests: 2, gatesPassed: 2, gatesFailed: [3], needsLook: [3], fixedIssues: 3 });
+    expect(shortReport(facts).done.map((item) => item.md)).toEqual([
+      '**3 SonarQube issues fixed** in 2 pull requests, ready to merge',
+      "SonarQube's quality gate passed on 2 of 3 pull requests",
     ]);
-    expect(visible(report)).toContain('- \u274c [#3](https://github.com/o/actual/pull/3) `src/server/importers/ynab5.ts` (actual): 2 issues fixed; gate failed (Needs you).');
+    expect(report).toContain('- \u26a0\ufe0f [#3](https://github.com/o/actual/pull/3) `src/server/importers/ynab5.ts` (actual): 2 issues fixed; its quality gate failed (Needs you).');
+    expect(report).toContain('- Restarts: 22:46 stopped, 22:48 picked up again from step 1 of 5.');
   });
 
-  it('marks a failed gate \u274c in the short version, never \u2705', () => {
+  it('names a failed gate under What went wrong and Needs a look, never as ready', () => {
     const message = renderDiscord(facts);
-    expect(message.split('\n').length).toBeLessThanOrEqual(DISCORD_MAX_LINES);
-    expect(message).toContain('\u2705 Gate passed: [#4](<https://github.com/o/actual/pull/4>) (actual); [#4](<https://github.com/o/hono/pull/4>) (hono)');
-    expect(message).toContain('\u274c [#3](<https://github.com/o/actual/pull/3>) src/server/importers/ynab5.ts: gate failed at 3abcdef, on a planted bug the fix left uncaught');
-    expect(message).not.toMatch(/\u2705[^\n]*#3\]/);
-    expect(message).toContain('\u26a0\ufe0f **05:31\u201306:06** The network was down for 35 min');
+    expect(message.length).toBeLessThanOrEqual(2000);
+    expect(message).toContain('- [#3](<https://github.com/o/actual/pull/3>) fails its SonarQube gate on a planted bug the fix left uncaught\n');
+    const short = shortReport(facts);
+    expect(short.ready.map((link) => `${link.repo} #${String(link.number)}`)).toEqual(['actual #4', 'hono #4']);
+    expect(short.look).toEqual([{ repo: 'actual', number: 3, url: 'https://github.com/o/actual/pull/3', note: 'its quality gate failed' }]);
   });
 
   it('counts a survey file no test reaches once, however often the log says it', () => {
@@ -116,16 +119,18 @@ describe('true numbers', () => {
 });
 
 describe('short', () => {
-  it('says what went wrong one line per cause, the costliest first, at most 8, the rest file by file in the details', () => {
+  it('says the 3 costliest causes on top, one line each, the rest every one in the details', () => {
     const lines = visible(section('## \u26a0\ufe0f What went wrong'))
       .split('\n')
       .filter((line) => line.startsWith('- '));
-    expect(lines).toHaveLength(9);
-    expect(lines[0]).toMatch(/^- \*\*05:31\u201306:06\*\* The network was down/);
-    expect(lines.at(-1)).toBe('- \u2026 and 1 smaller cause, in the details below.');
+    expect(lines).toHaveLength(3);
+    // A pull request that cannot merge costs the most: its work is done.
+    expect(lines[0]).toMatch(/^- \[#3\]\(.+\) fails its SonarQube gate/);
+    expect(lines[1]).toMatch(/^- \*\*05:31\u201306:06\*\* The network was down/);
+    expect(section('## \u26a0\ufe0f What went wrong')).toContain('<sub>6 more causes in the details below.</sub>');
     expect(facts.causes.map((cause) => cause.kind)).toEqual([
-      'network',
       'gate_failed',
+      'network',
       'waiting',
       'not_proven',
       'clock',
@@ -134,12 +139,13 @@ describe('short', () => {
       'prover_cut_off',
       'survey_no_tests',
     ]);
-    expect(report).toContain('<details><summary>File by file</summary>');
+    expect(report).toContain('<details><summary>\u26a0\ufe0f What went wrong, file by file</summary>');
     expect(report).toContain('- **No test reaches 2 survey files**');
   });
 
-  it('counts the crew working as designed in its own section, not as things that went wrong', () => {
-    expect(section('## \ud83d\udd01 Working as designed').split('\n').filter((line) => line.startsWith('- '))).toEqual([
+  it('counts the crew working as designed apart, not as things that went wrong', () => {
+    const routine = report.slice(report.indexOf('**\ud83d\udd01 Working as designed**'), report.indexOf('</details>', report.indexOf('Working as designed')));
+    expect(routine.split('\n').filter((line) => line.startsWith('- '))).toEqual([
       '- 1 hand-back from the Prover ended in a pass (1 more Writer run, $0.10).',
       '- The restart at 22:46 redid nothing (2 min down, picked up from step 1 of 5).',
       '- The survey measured 2 interrupted parts of 1 file again.',
@@ -151,27 +157,31 @@ describe('short', () => {
 
 describe('needs you', () => {
   it('lists only what needs a person, and says in one line what the crew does with the rest next run', () => {
-    const needs = section('## \ud83d\ude4b Needs you');
-    expect(visible(needs).split('\n').filter((line) => line.startsWith('- '))).toEqual([
-      '- Review and merge [#4](https://github.com/o/actual/pull/4) and [#4](https://github.com/o/hono/pull/4); the crew never merges.',
-      "- Decide on 2 planted bugs in 1 file that the tests cannot catch (`npm run approve`); the details below give the Prover's reason for every one.",
-      '- Close [#3](https://github.com/o/actual/pull/3) (`src/server/importers/ynab5.ts`), or add the test: its SonarQube gate fails on a planted bug the fix left uncaught (line 506: `[latitude, longitude]` \u2192 `[]`).',
+    expect(visible(section('## \ud83d\ude4b Needs you')).split('\n').filter((line) => line.startsWith('- '))).toEqual([
+      '- Review and merge 2 pull requests: actual [#4](https://github.com/o/actual/pull/4) \u00b7 hono [#4](https://github.com/o/hono/pull/4)',
+      '- Add the test or close actual [#3](https://github.com/o/actual/pull/3)',
+      '- Decide on 2 planted bugs in 1 file: `npm run approve`',
     ]);
-    expect(needs).toContain(
+    expect(report).toContain('## \ud83d\ude4b Needs you \u00b7 about 35 min\n');
+    expect(report).toContain(
+      '- Close [#3](https://github.com/o/actual/pull/3) (`src/server/importers/ynab5.ts`), or add the test: its SonarQube gate fails on a planted bug the fix left uncaught (line 506: `[latitude, longitude]` \u2192 `[]`).',
+    );
+    expect(report).toContain(
       'Not for you: of the 6 files left unfinished, the Scout can retry the 1 the clock stopped, the 2 lost to the network and the 2 it gave up on; the 1 with nothing to prove stays refused unless its code changes.',
     );
-    // 2 pull requests (10 min each), 1 file of 2 planted bugs (2 min each), 1 failed gate (10 min).
-    expect(facts).toMatchObject({ needsYouItems: 4, needsYouMinutes: 34, waitingMutants: 2, waitingFiles: 1 });
-    expect(factsOnlyWords(facts).headline).toMatch(/^Good morning\. I fixed 3 SonarQube issues in 2 pull requests, and 4 things need you, about 34 minutes\./);
+    // 2 pull requests (10 min each), 1 file of 2 planted bugs (2 min each), 1 failed gate (10 min): 34, rounded to 35.
+    expect(facts).toMatchObject({ needsYouItems: 4, needsYouMinutes: 35, needsYouTime: '35 min', waitingMutants: 2, waitingFiles: 1 });
+    // The clock's line is in the headline too (P16: part-way means started).
+    expect(factsOnlyWords(facts).headline).toMatch(/^Good morning\. I fixed 3 SonarQube issues in 2 pull requests, and 4 things need you, about 35 min; time ran out at 06:55 with 1 file part-way\./);
   });
 
-  it('says the same in the voice note, which the Reporter reads in one voice, with the numbers of the short version', () => {
-    const script = voiceScript(facts);
-    expect(script.startsWith("Good morning, this is the Graveyard Shift's Reporter. The crew clocked in at 22:46 on actual and hono. ")).toBe(true);
-    expect(script).toContain(" SonarQube's quality gate passed on 2 of 3 pull requests, and failed on pull request 3. ");
-    expect(script).toContain(
-      ' The hard part: the network was down for 35 minutes and cost 2 files. 4 things need you, about 34 minutes. That is 2 pull requests to review and merge, 2 planted bugs in 1 file to decide on and pull request 3, whose gate fails, to close or finish. ',
-    );
+  it('says the same in the voice note, in the same order, with the numbers of the short version', () => {
+    const script = voiceScript(shortReport(facts));
+    expect(script.startsWith("Good morning, this is the Graveyard Shift's Reporter. Done: 3 SonarQube issues fixed in 2 pull requests, ready to merge. ")).toBe(true);
+    expect(script).toContain(' What went wrong: number 3 fails its SonarQube gate on a planted bug the fix left uncaught. The network was down for 35 minutes: ');
+    expect(script).toContain(' Needs you, about 35 minutes: review and merge 2 pull requests; add the test or close actual number 3; decide on 2 planted bugs in 1 file.');
+    expect(script.indexOf('Done:')).toBeLessThan(script.indexOf('What went wrong:'));
+    expect(script.indexOf('What went wrong:')).toBeLessThan(script.indexOf('Needs you'));
     expect(script.split(' ').length).toBeLessThanOrEqual(VOICE_MAX_WORDS);
     const short = new Set(numbersIn(renderDiscord(facts)));
     for (const number of numbersIn(script)) expect(short).toContain(number);
@@ -181,12 +191,13 @@ describe('needs you', () => {
 describe('the comic strip', () => {
   it('draws the night in 4 panels from the facts: the start, the network drop, the best green fix, the handover', () => {
     expect(factsOnlyComic(facts)).toEqual({
-      start: '22:46: I clocked in on actual and hono with 10 files on the list.',
-      hardest: '05:31\u201306:06: the network went dark for 35 min and took 2 files with it; it came back.',
-      // No green pull request's tests gained: the one that fixed the most issues.
-      bestFix: '#4 in hono: 2 SonarQube issues fixed in `base.ts`, and the gate passed.',
-      handover: '07:05: 4 things need you, about 34 minutes; I never merge, so the pull requests wait for you.',
+      start: 'I clocked in on actual and hono with 10 files on the list.',
+      hardest: 'The network went dark for 35 min and took 2 files with it; I stared at the wall until it came back.',
+      // No ready pull request's tests gained: the one that fixed the most issues.
+      bestFix: '2 SonarQube issues fixed in `base.ts`, and it is ready to merge.',
+      handover: '2 pull requests are ready. I never merge, so the button is yours; 4 things need you, about 35 min.',
     });
+    expect(shortReport(facts).panels.map((panel) => panel.tag)).toEqual(['22:46', '05:31\u201306:06', 'hono #4', '07:05']);
     // Every number in the panels is one of the facts, like the Reporter's own panels must be.
     expect(unknownNumbers({ headline: 'x', comic: factsOnlyComic(facts) }, allowedFacts(facts, report))).toEqual([]);
   });
