@@ -699,17 +699,22 @@ function linkMd(link: PullRequestLink): string {
   return link.url === undefined ? `#${String(link.number)}` : `[#${String(link.number)}](${link.url})`;
 }
 
+/** The pull requests by state, under the names Discord's card and the Night Board give them. */
+export function pullRequestSections(short: Pick<ShortReport, 'ready' | 'look' | 'pending'>): { state: 'ready' | 'look' | 'pending'; name: string; links: readonly PullRequestLink[] }[] {
+  return [
+    { state: 'ready', name: '\u2705 Ready to merge', links: short.ready },
+    { state: 'look', name: '\u26a0\ufe0f Needs a look', links: short.look },
+    { state: 'pending', name: '\u23f3 Checks still running', links: short.pending },
+  ];
+}
+
 /**
  * The card under the message: every pull request as a link, split into ✅ Ready to merge and ⚠️ Needs a look, grouped
  * by repo, within Discord's embed limits (a field's value at most 1,024 characters, 25 fields, 6,000 in all), so a
  * night with 30 pull requests still fits; past the limits the last field says how many more are in the full report.
  */
 export function discordEmbeds(short: ShortReport): DiscordEmbed[] {
-  const sections = [
-    { name: '\u2705 Ready to merge', links: short.ready },
-    { name: '\u26a0\ufe0f Needs a look', links: short.look },
-    { name: '\u23f3 Checks still running', links: short.pending },
-  ];
+  const sections = pullRequestSections(short).map((section) => ({ name: section.name, links: section.links }));
   const fields: { name: string; value: string }[] = [];
   for (const section of sections) {
     const groups = byRepo(section.links).map((group) => ({ repo: group.repo, items: group.links.map((link) => (link.note === undefined ? linkMd(link) : `${linkMd(link)} ${link.note}`)) }));

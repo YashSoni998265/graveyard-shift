@@ -10,12 +10,11 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { inlineHtml } from '../report/email.ts';
-import { type PullRequestLink, byRepo } from '../report/short.ts';
-import { hhmmIn } from '../report/when.ts';
+import { type PullRequestLink, byRepo, pullRequestSections } from '../report/short.ts';
+import { dayText, hhmmIn } from '../report/when.ts';
 import { VOICE_FILE } from '../tools/voice.ts';
-import { durationText } from '../workflow/clock.ts';
 import { escapeHtml as esc, issueChart } from './chart.ts';
-import { type NightState, OFFLINE_AFTER_MS } from './night.ts';
+import type { NightState } from './night.ts';
 import { type Board, BoardReader } from './read.ts';
 import type { BoardTop } from './top.ts';
 
@@ -30,6 +29,8 @@ export interface RenderOptions {
   readonly mode: BoardMode;
   /** The voice note as a data: address, for the saved copy. */
   readonly audio?: string;
+  /** When the saved copy is saved (ms), and who saved it: the night with its report, or `npm run board --save` later. */
+  readonly saved?: { readonly at: number; readonly by: 'night' | 'command' };
 }
 
 /** The page's parts, each swapped on its own when it changed. */
@@ -48,10 +49,15 @@ export function lineHtml(md: string, mode: BoardMode): string {
   for (const match of md.matchAll(LOCAL_LINK)) {
     const [whole, label = '', file = ''] = match;
     const link = mode === 'serve' && SERVED_FILES.includes(file) ? `<a href="${esc(file)}">${esc(label)}</a>` : esc(label);
-    html += inlineHtml(md.slice(at, match.index)) + link;
+    html += boardInline(md.slice(at, match.index)) + link;
     at = match.index + whole.length;
   }
-  return html + inlineHtml(md.slice(at));
+  return html + boardInline(md.slice(at));
+}
+
+/** The email's inline markdown without its inline styles (a light theme's): the board's own dark style applies. */
+function boardInline(md: string): string {
+  return inlineHtml(md).replaceAll(/ style="[^"]*"/g, '');
 }
 
 function time(at: number | string, zone: string): string {
@@ -69,8 +75,19 @@ function boardTitle(board: Board): string {
   return day === undefined || day === '' ? `Night Board \u00b7 ${board.run}` : `Night Board \u00b7 ${day}`;
 }
 
+/**
+ * The report's "N more causes in the details below", with those causes below it in a fold, in the report's own words;
+ * the note alone when the causes could not be read.
+ */
+function moreCauses(top: BoardTop, mode: BoardMode): string {
+  if (top.wrongMore === undefined) return '';
+  const more = top.causes.slice(top.wrong.length);
+  if (more.length === 0) return `<p class="note">${lineHtml(top.wrongMore, mode)}</p>`;
+  return `<details class="causes"><summary>${lineHtml(top.wrongMore, mode)}</summary>${list(more, mode)}</details>`;
+}
+
 function cards(top: BoardTop, mode: BoardMode): string {
-  const more = top.wrongMore === undefined ? '' : `<p class="note">${lineHtml(top.wrongMore, mode)}</p>`;
+  const more = moreCauses(top, mode);
   return [
     '<div class="cards">',
     `<article class="card done"><h2>\u2705 Done</h2>${list(top.done, mode)}</article>`,
@@ -119,10 +136,10 @@ function voiceHtml(board: Board, options: RenderOptions): string {
   const source = options.mode === 'save' ? options.audio : board.voiceBytes === undefined ? undefined : VOICE_FILE;
   const heading = '<h2>\ud83c\udfa7 The voice note</h2>';
   if (source === undefined) {
-    const why = board.night.status === 'finished' ? 'This run folder has no voice note (it is made on a Mac, with macOS say).' : 'The voice note comes with the morning report, at the end of the night.';
+    const why = board.night.status === 'finished' ? 'This run folder has no voice note (it is made on a Mac, with macOS say).' : 'The voice note comes with the morning report.';
     return `${heading}<p class="note">${why}</p>`;
   }
-  const transcript = board.transcript.length === 0 ? '' : `<details><summary>What it says</summary><p>${board.transcript.map(esc).join(' ')}</p></details>`;
+  const transcript = board.transcript.length === 0 ? '' : `<details class="transcript"><summary>What it says</summary><p>${board.transcript.map(esc).join(' ')}</p></details>`;
   return `${heading}<audio controls preload="metadata" src="${esc(source)}"></audio>${transcript}`;
 }
 
@@ -140,7 +157,9 @@ function prGroup(title: string, state: string, links: readonly PullRequestLink[]
 }
 
 function prsHtml(board: Board): string {
-  const groups = [prGroup('\u2705 Ready to merge', 'ready', board.ready), prGroup('\u26a0\ufe0f Needs a look', 'look', board.look), prGroup('\u23f3 Checks still running', 'pending', board.pending)].join('');
+  const groups = pullRequestSections(board)
+    .map((section) => prGroup(section.name, section.state, section.links))
+    .join('');
   return `<h2>\ud83d\udd17 Pull requests</h2>${groups === '' ? '<p class="note">No pull requests from this night yet.</p>' : groups}`;
 }
 
@@ -153,11 +172,11 @@ export function statusLine(board: Board): { kind: string; text: string } {
   const name = board.zoneName === '' ? '' : ` ${board.zoneName}`;
   if (night.status === 'offline') {
     const since = night.offlineSince ?? night.lastAt;
-    return { kind: 'offline', text: `\ud83d\udd34 OFFLINE since ${time(since, zone)}${name} \u00b7 no line for ${durationText(night.moment - since)} (the heartbeat writes one at least every 15 min)` };
+    return { kind: 'offline', text: `\ud83d\udd34 OFFLINE since ${time(since, zone)}${name}: no line in night.log since then` };
   }
-  if (night.status === 'finished') return { kind: 'finished', text: `\ud83c\udf05 The night is over: it ran ${time(night.startedAt, zone)}\u2013${time(night.lastAt, zone)}${name}` };
-  if (night.status === 'replay') return { kind: 'replay', text: `\u23ea Replay: the night at ${time(night.moment, zone)}${name}` };
-  return { kind: 'live', text: `\ud83d\udfe2 Live \u00b7 last line at ${time(night.lastAt, zone)}${name} (${durationText(night.moment - night.lastAt)} ago)` };
+  if (night.status === 'finished') return { kind: 'finished', text: `\ud83c\udf05 The ${board.runWord} is over${board.span === undefined ? '' : `: ran ${board.span}`}` };
+  if (night.status === 'replay') return { kind: 'replay', text: `\u23ea Replay: the ${board.runWord} at ${time(night.moment, zone)}${name}` };
+  return { kind: 'live', text: `\ud83d\udfe2 Live \u00b7 last line at ${time(night.lastAt, zone)}${name}` };
 }
 
 function rolesHtml(night: NightState, zone: string): string {
@@ -165,8 +184,8 @@ function rolesHtml(night: NightState, zone: string): string {
   const cells = night.roles.map((role) => {
     const active = role.role === night.active;
     const badge = active ? `<span class="badge">${over ? 'last at work' : 'at work'}</span>` : '';
-    const last = role.last === undefined ? '<p class="note">not yet</p>' : `<p class="note"><time>${time(role.last.at, zone)}</time> ${esc(role.last.message)}</p>`;
-    return `<div class="role${active ? ' active' : ''}"><div class="emoji">${role.emoji}</div><h3>${esc(role.name)} ${badge}</h3><p class="job">${esc(role.job)} \u00b7 ${String(role.lines)} lines</p>${last}</div>`;
+    const last = role.last === undefined ? '<p class="note">not yet</p>' : `<p class="note log"><time>${time(role.last.at, zone)}</time> ${esc(role.last.message)}</p>`;
+    return `<div class="role${active ? ' active' : ''}"><div class="emoji">${role.emoji}</div><h3>${esc(role.name)} ${badge}</h3><p class="job">${esc(role.job)}</p>${last}</div>`;
   });
   return `<div class="roles">${cells.join('')}</div>`;
 }
@@ -180,27 +199,26 @@ function currentHtml(night: NightState, zone: string): string {
   return `<p class="current">${what} <code>${esc(work.file)}</code>${lines}${repo} \u00b7 since ${time(work.since, zone)}</p>`;
 }
 
-function countersHtml(night: NightState): string {
-  const cells = night.counters.map((counter) => `<div class="counter"><div class="value">${esc(counter.value)}</div><div class="label">${esc(counter.label)}</div>${counter.note === undefined ? '' : `<div class="note">${esc(counter.note)}</div>`}</div>`);
+/** The run's counters: numbers and labels from its facts (src/report/counters.ts), never worded here. */
+function countersHtml(board: Board): string {
+  if (board.counters.length === 0) return `<p class="note">The counters could not be worked out: ${esc(board.factsWhy ?? 'no facts yet')}.</p>`;
+  const cells = board.counters.map(
+    (counter) =>
+      `<div class="counter" data-counter="${counter.key}"><div class="value">${esc(counter.value)}</div><div class="label">${esc(counter.label)}</div>${counter.note === undefined ? '' : `<div class="note">${esc(counter.note)}</div>`}</div>`,
+  );
   return `<div class="counters">${cells.join('')}</div>`;
-}
-
-function quietHtml(night: NightState, zone: string): string {
-  if (night.quiet.length === 0) return `<p class="note">Never offline so far: no quiet stretch over ${durationText(OFFLINE_AFTER_MS)}.</p>`;
-  const spans = night.quiet.map((span) => `${time(span.from, zone)}\u2013${time(span.to, zone)}`).join(', ');
-  return `<p class="note">Offline (quiet over ${durationText(OFFLINE_AFTER_MS)}): ${spans}.</p>`;
 }
 
 function chartHtml(board: Board): string {
   const night = board.night;
   const to = night.status === 'finished' ? night.lastAt : night.moment;
   const svg = issueChart(night.issues, { from: board.from, to, zone: board.zone });
-  const body = svg === '' ? '<p class="note">No SonarQube reading yet this night.</p>' : svg;
-  return `<article class="card"><h2>\ud83d\udcc9 SonarQube open issues</h2>${body}<p class="note">Each repo\u2019s main branch as watch mode read it every 15 min, and the open issues on this night\u2019s pull requests at each reading (watch mode\u2019s and the Gatekeeper\u2019s).</p></article>`;
+  const body = svg === '' ? `<p class="note">No SonarQube reading yet this ${board.runWord}.</p>` : svg;
+  return `<article class="card"><h2>\ud83d\udcc9 SonarQube open issues</h2>${body}<p class="note">Each repo\u2019s main branch as watch mode read it every 15 min, and the open issues on this ${board.runWord}\u2019s pull requests at each reading (watch mode\u2019s and the Gatekeeper\u2019s).</p></article>`;
 }
 
 function tailHtml(night: NightState, zone: string): string {
-  const lines = night.tail.map((line) => `<li><time>${time(line.at, zone)}</time> <b>${esc(line.role)}</b> ${esc(line.message)}</li>`);
+  const lines = night.tail.map((line) => `<li class="log"><time>${time(line.at, zone)}</time> <b>${esc(line.role)}</b> ${esc(line.message)}</li>`);
   return `<article class="card"><h2>\ud83d\udcdc The log\u2019s last lines</h2><ol class="tail">${lines.join('')}</ol></article>`;
 }
 
@@ -212,8 +230,7 @@ function nightHtml(board: Board): string {
     `<p class="status ${status.kind}">${esc(status.text)}</p>`,
     rolesHtml(night, board.zone),
     currentHtml(night, board.zone),
-    countersHtml(night),
-    quietHtml(night, board.zone),
+    countersHtml(board),
     '<div class="pair">',
     chartHtml(board),
     tailHtml(night, board.zone),
@@ -232,7 +249,7 @@ function hoursHtml(board: Board): string {
     const cells = row.perHour.map((value, index) => `<td class="${row.worked[index] === true ? 'yes' : 'no'}">${String(value)}</td>`);
     return `<tr><th>${esc(row.tool)} <span class="note">${esc(row.count)}</span></th>${cells.join('')}</tr>`;
   });
-  return `${heading}<div class="scroll"><table class="hours">${head}${rows.join('')}</table></div><p class="note">One cell per clock hour, ${esc(hours.span)}, counted the same way as the morning report: green when the tool worked that hour, grey when it sat idle; the number is that hour\u2019s Tirion runs, SonarQube gate reads (or reads) and Omega agent calls.</p>`;
+  return `${heading}<div class="scroll"><table class="hours">${head}${rows.join('')}</table></div><p class="note">One cell per clock hour, ${esc(hours.span)}, counted the same way as the morning report: each tool\u2019s count in that hour (Tirion\u2019s runs, SonarQube\u2019s gate reads, or its reads when it read no gate, and the Omega agents\u2019 calls); a grey cell means the tool sat idle that hour.</p>`;
 }
 
 // ---- the page ------------------------------------------------------------------------------------------------------
@@ -283,7 +300,7 @@ h3{font-size:15px;margin:4px 0}
 section{margin:0 0 22px}
 ul{margin:0;padding-left:20px}
 li{margin:4px 0}
-code{background:#262c36;border-radius:4px;padding:1px 5px;font-size:.9em}
+code{background:#2d333b;color:#e6edf3;border:1px solid #444c56;border-radius:4px;padding:1px 5px;font:.9em SFMono-Regular,Consolas,monospace}
 .kicker{color:var(--dim);margin:0;font-weight:600;letter-spacing:.02em}
 .when,.note{color:var(--dim);font-size:13.5px;margin:6px 0}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
@@ -297,7 +314,8 @@ code{background:#262c36;border-radius:4px;padding:1px 5px;font-size:.9em}
 .panel .emoji{font-size:52px;line-height:1.1}
 .panel h3{text-transform:uppercase;letter-spacing:.04em;font-size:14px}
 .panel .tag{display:inline-block;background:#1f2328;color:#fffbea;border-radius:4px;padding:0 6px;font-weight:700;font-size:13px;margin:0 0 4px}
-.panel p{margin:4px 0}.panel a{color:#0969da}.panel code{background:#efe6c4}
+.panel p{margin:4px 0}.panel a{color:#0969da}.panel code{background:#1f2328;color:#fffbea;border-color:#1f2328}
+.causes summary{cursor:pointer;color:var(--dim);font-size:13.5px;margin:6px 0}.causes ul{margin-top:6px}
 audio{width:100%;margin:6px 0}
 .prs{margin:8px 0}.prs h3{margin:6px 0}.repo{margin:4px 0}
 .pr{display:inline-block;border-radius:999px;padding:1px 10px;margin:2px;border:1px solid var(--line);font-weight:600}
@@ -331,7 +349,7 @@ button{background:#21262d;color:var(--text);border:1px solid var(--line);border-
 footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding-top:10px}
 @media (max-width:900px){.cards{grid-template-columns:1fr}.roles{grid-template-columns:repeat(3,1fr)}.pair{grid-template-columns:1fr}}
 @media (max-width:640px){main{padding:10px}.roles{grid-template-columns:repeat(2,1fr)}
-.strip{grid-template-columns:repeat(4,78vw);overflow-x:auto;scroll-snap-type:x mandatory}.panel{scroll-snap-align:start}}
+.strip{grid-template-columns:repeat(2,1fr)}.panel{min-height:0;padding:10px}.panel .emoji{font-size:40px}}
 `;
 
 /** The live page's script: the sections every 5 seconds (only those that changed are swapped), and the replay slider. */
@@ -412,10 +430,29 @@ function replayControls(board: Board): string {
   ].join('');
 }
 
-function footerHtml(board: Board, mode: BoardMode): string {
+/** `16:40 on Tue 22 Dec 2026`, in the run's own zone. */
+function when(at: number, zone: string): string {
+  return `${time(at, zone)} on ${dayText(new Date(at), zone)}`;
+}
+
+/**
+ * When the saved copy was saved, said the way the report says "Written again at … from the night's records; first sent
+ * at …": with the morning report, or later from the records (and when the night first saved one, if it did).
+ */
+export function savedLine(board: Board, saved: NonNullable<RenderOptions['saved']>): string {
+  const zone = board.zone;
+  const records = `the ${board.runWord}'s records`;
+  const first = board.night.firstSaved;
+  if (saved.by === 'night') return `Saved at ${when(saved.at, zone)} with the morning report, from ${records}.`;
+  if (first !== undefined) return `Saved again at ${when(saved.at, zone)} from ${records}; first saved at ${when(first, zone)}.`;
+  return `Saved at ${when(saved.at, zone)} from ${records}; its last line is from ${when(board.night.lastAt, zone)}.`;
+}
+
+function footerHtml(board: Board, options: RenderOptions): string {
   const where = `runs/${board.run}/`;
-  return mode === 'save'
-    ? `<footer>Saved at the end of the night from ${esc(where)} (events.jsonl and the files it points to). It opens anywhere with no server, and the voice note is inside it. The crew never merges.</footer>`
+  const saved = options.saved === undefined ? `Saved from ${where}.` : savedLine(board, options.saved);
+  return options.mode === 'save'
+    ? `<footer>${esc(saved)} It opens anywhere with no server, and the voice note is inside it (events.jsonl and the files it points to are in ${esc(where)}). The crew never merges.</footer>`
     : `<footer>Read-only: everything here comes from ${esc(where)} (events.jsonl and the files it points to); nothing is written. <code>npm run board -- ${esc(where)} --save</code> saves this page as night-board.html. The crew never merges.</footer>`;
 }
 
@@ -435,7 +472,7 @@ export function renderBoard(board: Board, options: RenderOptions): string {
     live ? replayControls(board) : '',
     section('night'),
     section('hours'),
-    footerHtml(board, options.mode),
+    footerHtml(board, options),
     '</main>',
     live ? `<script>${SCRIPT}</script>` : '',
     '</body></html>',
@@ -447,12 +484,13 @@ export function renderBoard(board: Board, options: RenderOptions): string {
  * Saves the board of a finished night as night-board.html in its run folder: the night as it ended, the voice note
  * inside it, no script. Returns where it is.
  */
-export function saveNightBoard(runDir: string): string {
+export function saveNightBoard(runDir: string, options: { readonly now?: () => Date; readonly by?: 'night' | 'command' } = {}): string {
   const reader = new BoardReader(runDir);
   const board = reader.board({ at: reader.end() });
   const voice = join(runDir, VOICE_FILE);
   const audio = existsSync(voice) ? `data:audio/mp4;base64,${readFileSync(voice).toString('base64')}` : undefined;
   const path = join(runDir, BOARD_FILE);
-  writeFileSync(path, renderBoard(board, { mode: 'save', ...(audio === undefined ? {} : { audio }) }));
+  const saved = { at: (options.now?.() ?? new Date()).getTime(), by: options.by ?? 'command' } as const;
+  writeFileSync(path, renderBoard(board, { mode: 'save', saved, ...(audio === undefined ? {} : { audio }) }));
   return path;
 }

@@ -335,6 +335,12 @@ export interface RunFacts {
   readonly restarts: readonly RestartFact[];
   /** Bugs planted: every mutant every Stryker run of the run made. */
   readonly planted: number;
+  /** The Breaker's Stryker runs on the files being fixed (`breaker.result`). */
+  readonly breakerRuns: number;
+  /** The survey parts the Breaker started (`survey.started`): the night's own "tonight 158 parts". */
+  readonly surveyParts: number;
+  /** Watch mode's checks (`watch.check`). */
+  readonly watchChecks: number;
   /** SonarQube issues fixed in the crew's pull requests (green, or with the gate still pending). */
   readonly fixedIssues: number;
   /** The pull requests of the files the crew fixed (green, or with the gate still pending). */
@@ -415,6 +421,8 @@ export interface FactsOptions {
   readonly checkWhys?: ReadonlyMap<string, string>;
   /** When this report is written (ISO-8601): a run that already wrote its report says it is written again. */
   readonly writtenAt?: string;
+  /** Only the records up to this moment (ISO-8601): the facts as they stood then, for the Night Board's replay. */
+  readonly until?: string;
 }
 
 /** The key of one failed check in `FactsOptions.checkWhys`. */
@@ -2359,7 +2367,9 @@ export function runZoneOf(events: readonly NightEvent[], runDir: string): string
 
 /** The facts of the run in `runDir`, from its events.jsonl and the files its events point to. */
 export function computeFacts(runDir: string, options: FactsOptions = {}): RunFacts {
-  const events = readEvents(join(runDir, EVENTS_FILE));
+  const recorded = readEvents(join(runDir, EVENTS_FILE));
+  const until = options.until === undefined ? Number.POSITIVE_INFINITY : Date.parse(options.until);
+  const events = recorded.filter((event) => Date.parse(event.at) <= until);
   if (events.length === 0) throw new Error(`${join(runDir, EVENTS_FILE)} has no events: is this a run folder?`);
   const started = events.find((event) => event.type === 'night.started');
   const startAt = Date.parse(started?.at ?? events[0]?.at ?? '');
@@ -2440,6 +2450,9 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
     downMs: times.downMs,
     restarts,
     planted: events.filter((event) => event.type === 'breaker.result').reduce((total, event) => total + (num(event.data, 'total') ?? 0), 0),
+    breakerRuns: events.filter((event) => event.type === 'breaker.result').length,
+    surveyParts: events.filter((event) => event.type === 'survey.started').length,
+    watchChecks: events.filter((event) => event.type === 'watch.check').length,
     fixedIssues: fixed.reduce((total, file) => total + Math.max(file.issueKeys.length - file.notFixed, 0), 0),
     pullRequests: prs.length,
     openedPullRequests: opened.length,

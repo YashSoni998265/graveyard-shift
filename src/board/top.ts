@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { RunFacts } from '../report/facts.ts';
 import { REPORT_FILE } from '../report/morning-report.ts';
+import { causeLine } from '../report/render.ts';
 import { markdownTop, shortReport } from '../report/short.ts';
 
 /** One of the 4 panels: its emoji, its title, the time or pull request it is about, and its one line (markdown). */
@@ -46,6 +47,27 @@ export interface BoardTop {
   readonly panels: readonly TopPanel[];
   /** The report's small lines under the panels: the voice note, restarts and cost; "written again". */
   readonly footer: readonly string[];
+  /**
+   * Every cause of what went wrong, one line each in the report's own words (its fold "What went wrong, file by file"):
+   * the first ones are the lines above, the rest are the "more causes" the note counts.
+   */
+  readonly causes: readonly string[];
+}
+
+/** The fold of the full report that lists the causes. */
+const CAUSES_FOLD = '<details><summary>\u26a0\ufe0f What went wrong, file by file</summary>';
+
+/** The causes in the report's fold, one line each: its bullets before "File by file". */
+export function parseCauses(markdown: string): string[] {
+  const lines = markdown.split('\n');
+  const start = lines.indexOf(CAUSES_FOLD);
+  if (start < 0) return [];
+  const causes: string[] = [];
+  for (const line of lines.slice(start + 1)) {
+    if (line === '</details>' || line.startsWith('**')) break;
+    if (line.startsWith('- ')) causes.push(line.slice(2));
+  }
+  return causes;
 }
 
 /** Where the top came from: the report the night wrote, or the facts so far while it still runs. */
@@ -170,7 +192,13 @@ export function parseTop(markdown: string): BoardTop {
     comicTitle: comic?.heading ?? '\ud83c\udf9e\ufe0f The night in 4 panels',
     panels: panelsOf(comic),
     footer: subs(comic),
+    causes: parseCauses(markdown),
   };
+}
+
+/** The causes in the facts, in the words render.ts gives them in the report's fold. */
+function factCauses(facts: RunFacts): string[] {
+  return facts.causes.map((cause) => causeLine(cause, facts.timeZone).slice(2));
 }
 
 /**
@@ -179,7 +207,11 @@ export function parseTop(markdown: string): BoardTop {
  */
 export function topOf(runDir: string, facts: RunFacts | undefined): TopSource | undefined {
   const path = join(runDir, REPORT_FILE);
-  if (existsSync(path)) return { top: parseTop(readFileSync(path, 'utf8')), from: 'report' };
+  if (existsSync(path)) {
+    const top = parseTop(readFileSync(path, 'utf8'));
+    // A report from before the fold listed its causes: the same lines from the facts.
+    return { top: top.causes.length === 0 && facts !== undefined ? { ...top, causes: factCauses(facts) } : top, from: 'report' };
+  }
   if (facts === undefined) return undefined;
-  return { top: parseTop(markdownTop(shortReport(facts), 'Morning report').join('\n')), from: 'facts' };
+  return { top: { ...parseTop(markdownTop(shortReport(facts), 'Morning report').join('\n')), causes: factCauses(facts) }, from: 'facts' };
 }

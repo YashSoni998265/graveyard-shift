@@ -54,6 +54,7 @@ import { proverAgent } from './roles/prover-agent.ts';
 import { type ScoutPlan, type ScoutPlanFile, type ScoutSources, type ScoutTarget, omegaReasonWriter, scout } from './roles/scout.ts';
 import { APPROVALS_FILE, ApprovalInbox } from './state/approvals.ts';
 import { type MorningReportOptions, type MorningReportResult, describeReport, withoutHome, writeMorningReport } from './report/morning-report.ts';
+import { BOARD_SAVED } from './board/night.ts';
 import { saveNightBoard } from './board/page.ts';
 import { NightBudget, spentSince as spentSinceInBudget } from './state/budget.ts';
 import { INTENT_JOURNAL_FILE, IntentJournal } from './state/journal.ts';
@@ -1079,8 +1080,8 @@ async function morningReport(ctx: NightContext): Promise<void> {
 function nightBoard(ctx: NightContext): void {
   if (ctx.mode === 'dry-run') return;
   try {
-    const path = saveNightBoard(ctx.runDir);
-    ctx.log.say('reporter', `night board saved: ${withoutHome(path)} (one page, the voice note inside; opens with no server)`, { type: 'board.saved', data: { path } });
+    const path = saveNightBoard(ctx.runDir, { now: ctx.now, by: 'night' });
+    ctx.log.say('reporter', `night board saved: ${withoutHome(path)} (one page, the voice note inside; opens with no server)`, { type: BOARD_SAVED, data: { path } });
   } catch (error) {
     ctx.log.say('reporter', `the night board could not be saved: ${error instanceof Error ? error.message : String(error)}`, { type: 'board.failed' });
   }

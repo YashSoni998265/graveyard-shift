@@ -8,12 +8,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BOARD_USAGE, boardMain, liveRun, newestRun, parseBoardArgs, runFolderInside } from '../../src/board.ts';
 import { issueChart, scaleTop, spreadLabels } from '../../src/board/chart.ts';
 import { CREW, OFFLINE_AFTER_MS, hasEnded, nightState, withoutPrivate } from '../../src/board/night.ts';
-import { BOARD_FILE, lineHtml, renderBoard, saveNightBoard, statusLine } from '../../src/board/page.ts';
+import { BOARD_FILE, lineHtml, renderBoard, saveNightBoard, savedLine, statusLine } from '../../src/board/page.ts';
 import { BoardReader } from '../../src/board/read.ts';
 import { byteRange, momentOf, startBoardServer } from '../../src/board/server.ts';
 import { parseTop, tableCells, topOf } from '../../src/board/top.ts';
 import { NightLog, readEvents } from '../../src/log.ts';
-import { computeFacts } from '../../src/report/facts.ts';
+import { type RunCounter, runCounters } from '../../src/report/counters.ts';
+import { type RunFacts, computeFacts } from '../../src/report/facts.ts';
 import { writeMorningReport } from '../../src/report/morning-report.ts';
 import { markdownTop, shortReport } from '../../src/report/short.ts';
 import { hhmmIn } from '../../src/report/when.ts';
@@ -107,7 +108,7 @@ describe('the top: the short version in the morning report’s own words', () =>
 });
 
 describe('the night itself, at a moment', () => {
-  it('follows a live night: the role at work, the file at work, counters, the log tail', () => {
+  it('follows a live night: the role at work, the file at work, the log tail', () => {
     const dir = writeLive(join(root, 'live'));
     const events = readEvents(join(dir, 'events.jsonl'));
     const state = nightState(events, { moment: at(0, 41).getTime(), live: true });
@@ -116,8 +117,10 @@ describe('the night itself, at a moment', () => {
     // The last crew line came from the Writer (watch mode and the night are not of the six).
     expect(state.active).toBe('writer');
     expect(state.current).toMatchObject({ kind: 'fix', file: 'src/a.ts', repo: 'cron' });
-    expect(state.counters.find((counter) => counter.label === 'Files done')?.value).toBe('0 of 2');
-    expect(state.counters.find((counter) => counter.label === 'Tirion runs')?.value).toBe('1');
+    // The counters while it runs: the facts so far.
+    const board = new BoardReader(dir).board({ now: () => at(0, 41).getTime() });
+    expect(board.counters).toEqual(runCounters(computeFacts(dir)));
+    expect(board.counters.find((counter) => counter.key === 'tirion')?.value).toBe('1');
     expect(state.tail.at(-1)?.message).toBe('still working: src/a.ts (35 min so far)');
     // No home folder on the board, whoever's machine wrote the line.
     expect(state.roles.find((role) => role.role === 'writer')?.last?.message).toBe('task A run a-1: Tirion on ~/work/src/a.ts');
@@ -133,7 +136,7 @@ describe('the night itself, at a moment', () => {
     expect(gone).toMatchObject({ status: 'offline', offlineSince: at(0, 40).getTime() });
     const board = new BoardReader(dir).board({ now: () => at(1, 30).getTime() });
     expect(statusLine(board).text).toContain(`OFFLINE since ${hhmmIn(at(0, 40), board.zone)}`);
-    expect(statusLine(board).text).toContain('no line for 50 min');
+    expect(statusLine(board).text).toContain('no line in night.log since then');
   });
 
   it('replays a finished night at any moment, and knows when it is over', () => {
@@ -141,15 +144,16 @@ describe('the night itself, at a moment', () => {
     expect(hasEnded(events)).toBe(true);
     const middle = nightState(events, { moment: at(7, 10).getTime(), live: false });
     expect(middle).toMatchObject({ status: 'replay', active: 'writer', current: { kind: 'fix', file: 'src/a.ts' } });
-    // 07:51 to 09:10 and 09:10 to 10:05 have no line: the replay counts each as a stretch offline.
     const end = nightState(events, { moment: at(10, 5).getTime(), live: false });
     expect(end.status).toBe('finished');
     expect(end.current).toBeUndefined();
-    expect(end.quiet).toEqual([
-      { from: at(7, 51).getTime(), to: at(9, 10).getTime() },
-      { from: at(9, 10).getTime(), to: at(10, 5).getTime() },
-    ]);
-    expect(end.counters.find((counter) => counter.label === 'Pull requests')).toMatchObject({ value: '1', note: '1 green at their newest reading' });
+    // The counters of a moment are the facts as they stood then: at 07:10 no pull request was open yet.
+    const reader = new BoardReader(reported);
+    const then = reader.board({ at: at(7, 10).getTime() });
+    expect(then.counters).toEqual(runCounters(computeFacts(reported, { until: at(7, 10).toISOString() })));
+    expect(then.counters.find((counter) => counter.key === 'pullRequests')).toMatchObject({ value: '0', note: 'of 0 pull requests opened' });
+    const last = reader.board({ at: at(10, 5).getTime() });
+    expect(last.counters.find((counter) => counter.key === 'pullRequests')).toMatchObject({ value: '1', label: 'pull requests ready to merge', note: 'of 1 pull request opened' });
   });
 
   it("charts SonarQube's open issues from watch mode's readings: each repo's main branch and the night's pull requests", () => {
@@ -203,7 +207,9 @@ describe('the page', () => {
     expect(html.match(/<div class="panel">/g)).toHaveLength(4);
     expect(html).toContain('grid-template-columns:repeat(4,1fr)');
     expect(html).toContain('href="https://github.com/o/cron/pull/4"');
-    expect(html).toContain('The night is over');
+    // The fixture ran by day: a run, not a night.
+    expect(html).toContain('The run is over');
+    expect(html).toContain('Saved at ');
     expect(html).not.toContain(root);
   });
 
@@ -219,6 +225,115 @@ describe('the page', () => {
   });
 });
 
+/** The run folder of Run 3 itself, where this checkout has it (its records are not in git; the fixture is a part of them). */
+const RUN3_FULL = 'runs/2026-12-22';
+
+/** The claims a line can make about the run; the board may make one only where the facts say exactly that. */
+const CLAIMS = /\b(?:done|fixed|ready|green|passed)\b|end of the night/gi;
+
+/**
+ * The board's own words: the page without the report's lines (the top), the night's log lines and the voice note's
+ * script (the run's own records), and its style and script.
+ */
+function ownWords(html: string): string {
+  return html
+    .replaceAll(/<style>[\s\S]*?<\/style>|<script>[\s\S]*?<\/script>/g, ' ')
+    .replace(/<section id="top"[\s\S]*?<\/section>/, ' ')
+    .replaceAll(/<(li|p) class="(?:note )?log">[\s\S]*?<\/\1>/g, ' ')
+    .replaceAll(/<details class="transcript">[\s\S]*?<\/details>/g, ' ')
+    .replaceAll(/<[^>]+>/g, ' ')
+    .replaceAll(/\s+/g, ' ');
+}
+
+/** Builds a finished run's board and checks every counter, and every claim the board itself makes, against its facts. */
+function checkAgainstFacts(runDir: string): { html: string; facts: RunFacts } {
+  const facts = computeFacts(runDir);
+  const reader = new BoardReader(runDir);
+  const board = reader.board({ at: reader.end() });
+  expect(board.counters).toEqual(runCounters(facts));
+  const counter = (key: string): RunCounter | undefined => board.counters.find((item) => item.key === key);
+  const worked = facts.files.filter((file) => file.started).length;
+  const notStarted = facts.files.length - worked;
+  expect(counter('files')).toEqual({ key: 'files', value: `${String(worked)} of ${String(facts.files.length)}`, label: 'files worked on', ...(notStarted === 0 ? {} : { note: `${String(notStarted)} not started` }) });
+  expect(counter('pullRequests')).toMatchObject({ value: String(facts.readyPullRequests), label: 'pull requests ready to merge' });
+  expect(counter('pullRequests')?.note).toContain(`of ${String(facts.openedPullRequests)} pull request`);
+  if (facts.needsLook.length > 0) expect(counter('pullRequests')?.note).toContain(`${String(facts.needsLook.length)} need`);
+  expect(counter('tirion')).toMatchObject({ value: String(facts.hours.reduce((sum, hour) => sum + hour.tirionRuns, 0)), label: 'Tirion runs' });
+  expect(counter('breaker')).toMatchObject({ value: String(facts.breakerRuns), label: 'Breaker runs' });
+  expect(counter('survey')).toMatchObject({ value: String(facts.surveyParts), label: 'survey parts' });
+  expect(counter('watch')).toMatchObject({ value: String(facts.watchChecks), label: 'watch checks' });
+  expect(counter('cost')).toMatchObject({ value: `$${facts.cost.totalUsd.toFixed(2)}`, label: 'cost' });
+  const html = renderBoard(board, { mode: 'save', saved: { at: Date.parse('2026-12-22T11:10:00.000Z'), by: 'command' } });
+  for (const item of board.counters) expect(html).toContain(`<div class="value">${item.value}</div><div class="label">${item.label}</div>`);
+  // The board's own claims: "Ready to merge" over the ready pull requests, and the counter of them. Nothing else.
+  const own = ownWords(html);
+  const ready = board.ready.length > 0 ? ['Ready'] : [];
+  expect(own.match(CLAIMS) ?? []).toEqual([...ready, 'ready']);
+  if (ready.length > 0) expect(own).toContain(`\u2705 Ready to merge \u00b7 ${String(facts.readyPullRequests)}`);
+  expect(own).toContain(` ${String(facts.readyPullRequests)} pull requests ready to merge `);
+  return { html, facts };
+}
+
+describe("Run 3's board: no line says more than the run did", () => {
+  it("counts what the run did, each counter and its label from the facts (Run 3's own records)", () => {
+    const { html, facts } = checkAgainstFacts(RUN3);
+    expect(facts.readyPullRequests).toBe(0);
+    expect(html).toContain('<div class="value">0</div><div class="label">pull requests ready to merge</div><div class="note">of 2 pull requests opened; 2 need a look</div>');
+  });
+
+  it.skipIf(!existsSync(join(RUN3_FULL, 'events.jsonl')))('on the whole of Run 3: 22 of 31 files worked on, 9 not started, 12 ready to merge, 2 need a look', () => {
+    const { html } = checkAgainstFacts(RUN3_FULL);
+    const cells = [...html.matchAll(/<div class="value">([^<]*)<\/div><div class="label">([^<]*)<\/div>(?:<div class="note">([^<]*)<\/div>)?/g)].map((match) => match.slice(1).join(' | '));
+    expect(cells).toEqual([
+      '22 of 31 | files worked on | 9 not started',
+      '12 | pull requests ready to merge | of 14 pull requests opened; 2 need a look',
+      '43 | Tirion runs | cost $5.29',
+      '96 | Breaker runs | 4844 planted bugs',
+      '158 | survey parts | ',
+      '27 | watch checks | every 15 min, no model calls',
+      '$6.25 | cost | Tirion and the Omega agents',
+    ]);
+    // The 6 more causes are in a fold under the note, in the report's own words.
+    const fold = /<details class="causes"><summary>6 more causes in the details below\.<\/summary><ul>([\s\S]*?)<\/ul><\/details>/.exec(html);
+    expect(fold?.[1]?.match(/<li>/g)).toHaveLength(6);
+    expect(fold?.[1]).toContain('The tests could not catch 6 planted bugs in 3 files. Cost: 3 pull requests ($0.71 spent); they wait for you.');
+  });
+
+  it('lists the "more causes" in a fold under the note, as many as it counts, in the report\'s words', () => {
+    const facts = computeFacts(RUN3);
+    const html = renderBoard(new BoardReader(RUN3).board({ at: Date.parse(facts.endedAt) }), { mode: 'save' });
+    const more = facts.causes.length - 3;
+    if (more <= 0) return;
+    const fold = /<details class="causes"><summary>(\d+) more causes? in the details below\.<\/summary><ul>([\s\S]*?)<\/ul><\/details>/.exec(html);
+    expect(Number(fold?.[1])).toBe(more);
+    expect(fold?.[2]?.match(/<li>/g)).toHaveLength(more);
+  });
+
+  it('says when the board was really saved: with the morning report, later from the records, or again', () => {
+    const facts = computeFacts(RUN3);
+    const board = new BoardReader(RUN3).board({ at: Date.parse(facts.endedAt) });
+    // 16:40 in India, long after the night's last line at 06:59.
+    expect(savedLine(board, { at: Date.parse('2026-12-22T11:10:00.000Z'), by: 'command' })).toBe(
+      "Saved at 16:40 on Tue 22 Dec 2026 from the night's records; its last line is from 06:59 on Tue 22 Dec 2026.",
+    );
+    expect(savedLine(board, { at: Date.parse(facts.endedAt), by: 'night' })).toBe("Saved at 06:59 on Tue 22 Dec 2026 with the morning report, from the night's records.");
+    const dir = writeRun(join(root, 'again'));
+    new NightLog({ dir, now: () => at(10, 6) }).say('reporter', 'night board saved', { type: 'board.saved' });
+    const html = readFileSync(saveNightBoard(dir, { now: () => at(12, 0) }), 'utf8');
+    expect(html).toContain("Saved again at 12:00 on Sat 19 Dec 2026 from the run's records; first saved at 10:06 on Sat 19 Dec 2026.");
+    expect(html).not.toMatch(/end of the night/i);
+  });
+
+  it('gives inline code a dark style, and shows the 4 panels as a 2 × 2 grid on a phone', () => {
+    const html = readFileSync(saveNightBoard(reported), 'utf8');
+    expect(html).toContain('<code>npm run approve</code>');
+    expect(html).not.toMatch(/<(?:code|a) [^>]*style=/);
+    expect(html).toContain('code{background:#2d333b;color:#e6edf3;');
+    expect(html).toContain('.panel code{background:#1f2328;color:#fffbea;');
+    expect(html).toMatch(/@media \(max-width:640px\)\{[^@]*\.strip\{grid-template-columns:repeat\(2,1fr\)\}/);
+  });
+});
+
 describe('the server: read-only, on this machine only', () => {
   it('serves the page, its sections at a moment, the run’s files in ranges, and nothing else', async () => {
     const before = readdirSync(reported).sort();
@@ -230,7 +345,7 @@ describe('the server: read-only, on this machine only', () => {
       expect(await page.text()).toContain('Hello. Here is what happened during the run.');
       const sections = (await (await fetch(`${server.url}sections?at=${String(at(7, 10).getTime())}`)).json()) as { sections: Record<string, { html: string }>; label: string };
       expect(sections.label).toMatch(/^At \d\d:\d\d$/);
-      expect(sections.sections.night?.html).toContain('Replay: the night at');
+      expect(sections.sections.night?.html).toContain('Replay: the run at');
       const log = await fetch(`${server.url}night.log`);
       expect(await log.text()).toContain('night started');
       const part = await fetch(`${server.url}morning-report.m4a`, { headers: { Range: 'bytes=0-4' } });
