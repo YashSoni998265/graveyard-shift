@@ -89,7 +89,8 @@ export class ClaudeCodeError extends Error {
   }
 }
 
-const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+// Bounded to an address's own limits (64 before the @, 63 per domain label), so a long run with no @ stays linear.
+const EMAIL = /[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,8}/g;
 const API_KEY = /sk-ant-[\w-]+/g;
 const UUID = /\b[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}\b/gi;
 const LONG_TOKEN = /\b[\w-]{40,}\b/g;

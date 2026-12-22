@@ -354,6 +354,10 @@ describe("Claude Code's request and answer", () => {
   it('takes accounts, keys and ids out of what it says', () => {
     expect(scrub('org 3f2b1c4d-1a2b-4c3d-8e9f-0a1b2c3d4e5f of me@team.example with sk-ant-api03-xyz and\nmore')).toBe('org [id] of [account] with [token] and more');
     expect(failureOf('Invalid API key · Please run /login').failure).toBe('not_signed_in');
+    // A long line with no address in it is read in linear time (SonarQube S8786).
+    const started = Date.now();
+    expect(scrub(`${'a.'.repeat(50_000)} done`, 20)).toBe('a.a.a.a.a.a.a.a.a.a…');
+    expect(Date.now() - started).toBeLessThan(1_000);
     expect(failureOf('something odd').message).toBe('claude -p failed: something odd');
   });
 });
