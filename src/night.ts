@@ -87,7 +87,7 @@ import {
 } from './workflow/file-job.ts';
 import { withHeartbeat } from './workflow/heartbeat.ts';
 import { PLAN_FILE, idPrefixFor, readPlan, scoutPractice } from './workflow/practice-scout.ts';
-import { type CommandRunner, type PreflightCheck, PreflightError, tirionChecks } from './workflow/preflight.ts';
+import { type CommandRunner, type PreflightCheck, PreflightError, claudeCodeChecks, tirionChecks } from './workflow/preflight.ts';
 import { SURVEY_PLAN_FILE, Survey, mutationScore } from './workflow/survey.ts';
 import { SURVEY_HISTORY_FILE } from './state/survey-history.ts';
 import { untilEnd } from './workflow/until-end.ts';
@@ -161,6 +161,21 @@ export interface NightDeps extends FileJobDeps {
  * is optional (gh's own login is enough). */
 export const DRY_RUN_SECRETS = ['SONARQUBE_TOKEN', 'ANTHROPIC_API_KEY'] as const;
 
+/** The secrets a night needs: ANTHROPIC_API_KEY only when an agent reaches its model through Anthropic's API. */
+export function neededSecrets(configs: readonly Pick<GraveyardConfig, 'models'>[]): string[] {
+  return DRY_RUN_SECRETS.filter((name) => name !== 'ANTHROPIC_API_KEY' || configs.some((config) => config.models.provider === 'anthropic'));
+}
+
+/** Preflight's Claude Code checks, when an agent reaches its model through it; none otherwise. */
+async function claudeChecks(ctx: NightContext, configs: readonly Pick<GraveyardConfig, 'models'>[]): Promise<PreflightCheck[]> {
+  if (!configs.some((config) => config.models.provider === 'claude_code')) return [];
+  return claudeCodeChecks(ctx.deps.runCommand === undefined ? {} : { run: ctx.deps.runCommand });
+}
+
+function targetConfigs(ctx: NightContext): GraveyardConfig[] {
+  return ctx.targets.map((target) => target.config);
+}
+
 export interface InstallOptions {
   readonly packageDir: string;
   /** The work folder's root: Stryker goes into its `.graveyard-stryker/` when missing. */
@@ -200,6 +215,8 @@ export interface NightOptions {
   readonly dryRun?: boolean;
   /** Only this file tonight: its path in the package folder (or in the repo). */
   readonly only?: string;
+  /** Write the morning report but post nothing (no Discord message, no email); a test run (--only) never posts. */
+  readonly noPost?: boolean;
   readonly drill?: boolean;
   readonly drillSeconds?: number;
   /** The saved steps the drill pauses after (`npm run plug-test` pauses once, inside a file); every one when absent. */
@@ -272,6 +289,8 @@ interface NightContext {
   /** A real night that lasts until its end time: survey and watch mode after the fixes. Not practice, a dry run or --only. */
   readonly isNight: boolean;
   readonly testRun: boolean;
+  /** --no-post: the morning report is written, not posted. */
+  readonly noPost: boolean;
   readonly budget: NightBudget;
   readonly tracing: Tracing;
   readonly pauseSwitch: PauseSwitch;
@@ -398,14 +417,14 @@ async function practicePreflight(ctx: NightContext): Promise<WorkRepo[]> {
     type: 'preflight.work_folder',
     data: { workDir, baseSha },
   });
-  settleChecks(
-    ctx,
-    await tirionChecks({
+  settleChecks(ctx, [
+    ...(await tirionChecks({
       cwd: workDir,
       ...(ctx.tirionCommand === undefined ? {} : { command: ctx.tirionCommand }),
       ...(ctx.deps.runCommand === undefined ? {} : { run: ctx.deps.runCommand }),
-    }),
-  );
+    })),
+    ...(await claudeChecks(ctx, [ctx.config])),
+  ]);
   return [{ repo: 'practice', workDir, baseSha }];
 }
 
@@ -444,7 +463,7 @@ async function installChecks(ctx: NightContext, repos: readonly WorkRepo[]): Pro
 }
 
 async function realPreflight(ctx: NightContext): Promise<WorkRepo[]> {
-  settleChecks(ctx, [...secretChecks(ctx.secrets, DRY_RUN_SECRETS), ...(await ghChecks(ctx))]);
+  settleChecks(ctx, [...secretChecks(ctx.secrets, neededSecrets(targetConfigs(ctx))), ...(await claudeChecks(ctx, targetConfigs(ctx))), ...(await ghChecks(ctx))]);
   const repos = await cloneTargets(ctx);
   settleChecks(ctx, await installChecks(ctx, repos));
   if (ctx.targets.every((target) => target.config.survey_only)) {
@@ -464,7 +483,7 @@ async function realPreflight(ctx: NightContext): Promise<WorkRepo[]> {
 }
 
 async function dryRunPreflight(ctx: NightContext): Promise<WorkRepo[]> {
-  settleChecks(ctx, secretChecks(ctx.secrets, DRY_RUN_SECRETS));
+  settleChecks(ctx, [...secretChecks(ctx.secrets, neededSecrets(targetConfigs(ctx))), ...(await claudeChecks(ctx, targetConfigs(ctx)))]);
   const repos = await cloneTargets(ctx);
   ctx.log.say('night', "dry run: no Writer runs tonight, so Tirion's preflight checks are skipped", { type: 'preflight.tirion_skipped' });
   return repos;
@@ -608,7 +627,7 @@ async function pauseBeforeStep(ctx: NightContext, step: string): Promise<void> {
 /** The model work of a file: the Prover as an Omega agent on models.prover, unless tests pass their own Prover. */
 function fileDeps(ctx: NightContext, config: GraveyardConfig): Partial<FileJobDeps> {
   if (ctx.deps.proveTaskA !== undefined && ctx.deps.proveTaskB !== undefined) return ctx.deps;
-  const agent = proverAgent({ model: config.models.prover, secrets: ctx.secrets, budget: ctx.budget, tracing: ctx.tracing, log: ctx.log, network: ctx.network });
+  const agent = proverAgent({ model: config.models.prover, way: config.models.provider, secrets: ctx.secrets, budget: ctx.budget, tracing: ctx.tracing, log: ctx.log, network: ctx.network });
   return { proveTaskA: agent.proveTaskA, proveTaskB: agent.proveTaskB, ...ctx.deps };
 }
 
@@ -1049,12 +1068,14 @@ async function morningReport(ctx: NightContext): Promise<void> {
       runDir: ctx.runDir,
       secrets: ctx.secrets,
       model: ctx.config.models.reporter,
+      way: ctx.config.models.provider,
       webhookEnv,
       voice: ctx.config.report.voice,
       budget: ctx.budget,
       tracing: ctx.tracing,
       ...(ctx.approvals === undefined ? {} : { inbox: ctx.approvals }),
-      post: !ctx.practice,
+      // A test run (--only) and --no-post write the report but post nothing: no Discord message, no email.
+      post: !ctx.practice && !ctx.testRun && !ctx.noPost,
       network,
     });
     if (result.wordsBy === 'facts') {
@@ -1406,6 +1427,7 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
     ...(options.tirionCommand === undefined ? {} : { tirionCommand: options.tirionCommand }),
     isNight: mode === 'real' && !isTestRun,
     testRun: isTestRun,
+    noPost: options.noPost === true,
     budget: new NightBudget({ budgetUsd: config.budget_usd, eventsPath: log.eventsPath, since: night.startedAt, id: night.threadId, log }),
     tracing,
     pauseSwitch: new PauseSwitch({

@@ -581,7 +581,10 @@ export function shortReport(facts: RunFacts, words: ReporterWords = factsOnlyWor
     footer: {
       where: `runs/${facts.run}/morning-report.md`,
       restarts: restartsWords(facts),
-      cost: facts.unknown?.cost === undefined ? money(facts.cost.totalUsd) : 'not worked out',
+      cost:
+        facts.unknown?.cost === undefined
+          ? `${money(facts.cost.totalUsd)}${facts.cost.agentsOn === 'claude_code' ? " (the agents' part: Claude Code estimates, Team plan)" : ''}`
+          : 'not worked out',
       span: `${time(facts.startedAt, zone)}\u2013${time(facts.endedAt, zone)} ${facts.zone}`,
       ...(rewrite === undefined ? {} : { rewrite }),
     },

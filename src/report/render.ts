@@ -418,12 +418,16 @@ function needsYouLines(facts: RunFacts): string[] {
 
 // ---- cost and time -------------------------------------------------------------------------------------------------
 
+/** What the cost line says when the agents ran on Claude Code. */
+export const AGENTS_ON_CLAUDE_CODE = "The agents ran on Claude Code (Team plan): their amounts are Claude Code's own estimates, not charges.";
+
 function costLines(facts: RunFacts): string[] {
   const { cost } = facts;
   const agents = Object.entries(cost.agentUsd).map(([agent, value]) => `the ${capital(agent)} agent ${money(value)} (${plural(cost.agentCalls[agent] ?? 0, 'call')})`);
   return [
     `Cost: ${money(cost.totalUsd)} in all: Tirion ${money(cost.tirionUsd)} (${plural(cost.writerRuns, 'Writer run')}), ${agents.length === 0 ? 'no agent calls' : agents.join(', ')}. ` +
-      `Tirion's own savings: ${cost.savingsUsd === undefined ? 'not reported' : money(cost.savingsUsd)}.`,
+      `Tirion's own savings: ${cost.savingsUsd === undefined ? 'not reported' : money(cost.savingsUsd)}.` +
+      (cost.agentsOn === 'claude_code' ? ` ${AGENTS_ON_CLAUDE_CODE}` : ''),
   ];
 }
 

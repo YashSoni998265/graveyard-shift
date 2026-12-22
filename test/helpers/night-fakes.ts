@@ -126,6 +126,8 @@ export interface FakeBehaviour {
   readonly permission?: string;
   /** `tirion mcp test sonarqube`'s exit code. Default: 0. */
   readonly mcpExit?: number;
+  /** What `claude auth status` says: signed in or not. Default: signed in. */
+  readonly claudeSignedIn?: boolean;
   /** Stryker throws for this file. */
   readonly breakThrowsOn?: string;
   /** What the checks say on each commit the Gatekeeper pushes; the last repeats. Default: success. */
@@ -174,6 +176,11 @@ export function fakeNightDeps(effectsPath: string, behaviour: FakeBehaviour = {}
     crewCommit: () => Promise.resolve({ sha: 'abc1234', dirty: false }),
     runCommand: (command) => {
       const words = command.join(' ');
+      // Claude Code, which the agents reach their models through (models.provider: claude_code): installed, signed in.
+      if (command[1] === '--version') return Promise.resolve(processResult(command, 0, '2.1.355 (Claude Code)'));
+      if (words.endsWith('auth status --json')) {
+        return Promise.resolve(processResult(command, behaviour.claudeSignedIn === false ? 1 : 0, JSON.stringify({ loggedIn: behaviour.claudeSignedIn ?? true, authMethod: 'claude.ai', subscriptionType: 'team' })));
+      }
       record(effectsPath, `preflight:${words.includes('mcp test') ? 'mcp' : 'permission'}`);
       if (words.includes('mcp test')) {
         const exit = behaviour.mcpExit ?? 0;

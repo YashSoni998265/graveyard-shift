@@ -208,6 +208,7 @@ describe('the command line', () => {
 
   it('reads the night flags', () => {
     expect(parseNightArgs(['--practice', '--drill'])).toEqual({ ok: true, options: { practice: true, dryRun: false, drill: true } });
+    expect(parseNightArgs(['--only', 'src/a.ts', '--no-post'])).toEqual({ ok: true, options: { practice: false, dryRun: false, drill: false, only: 'src/a.ts', noPost: true } });
     expect(parseNightArgs(['--config', 'x.yml'])).toEqual({ ok: true, options: { practice: false, dryRun: false, drill: false, configPaths: ['x.yml'] } });
     expect(parseNightArgs(['--dry-run', '--config', 'a.yml', '--config', 'b.yml'])).toEqual({
       ok: true,

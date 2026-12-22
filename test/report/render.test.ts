@@ -199,6 +199,12 @@ describe('the details, each part in its own fold', () => {
     expect(report).toContain('- Write tests for c in src/c.ts: 40 planted bugs there went unnoticed.');
     expect(report).toContain('<details><summary>\ud83d\udcb8 Cost and time: $0.50 \u00b7 no restarts</summary>');
     expect(report).toContain("- Cost: $0.50 in all: Tirion $0.50 (2 Writer runs), the Prover agent $0.00 (1 call). Tirion's own savings: $0.30.");
+    const onClaudeCode: RunFacts = { ...facts, cost: { ...facts.cost, agentsOn: 'claude_code' } };
+    expect(renderReport(onClaudeCode)).toContain(
+      "- Cost: $0.50 in all: Tirion $0.50 (2 Writer runs), the Prover agent $0.00 (1 call). Tirion's own savings: $0.30. The agents ran on Claude Code (Team plan): their amounts are Claude Code's own estimates, not charges.",
+    );
+    expect(shortReport(onClaudeCode).footer.cost).toBe("$0.50 (the agents' part: Claude Code estimates, Team plan)");
+    expect(shortReport(facts).footer.cost).toBe('$0.50');
     expect(report).toContain('- Active 3 h 2 min of the 3 h 2 min it ran unattended; longest quiet gap 1 h 19 min (from 07:51).');
     expect(report).toContain(`- ${NEXT_RUN}\n- A run on cron \u00b7 Sat 19 Dec 2026, 07:03\u201310:05`);
     expect(report).toContain('**Bug of the run:** in `b` (src/b.ts, line 3), turning `x >= 1` into `x > 1` went unnoticed, in the best-tested file of the map (90%).');

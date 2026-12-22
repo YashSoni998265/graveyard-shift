@@ -26,7 +26,7 @@ base_branch: main
 allowed_paths: [src/]
 excluded_paths: [src/helper/adapter/]
 issue_types: [MAINTAINABILITY, RELIABILITY]
-max_prs_per_night: 8
+max_prs_per_night: 15
 max_lines_changed_per_fix: 120
 max_test_lines_per_file: 300
 budget_usd: 15
@@ -44,6 +44,7 @@ ci:                                      # the fork's CI only (templates/target-
     paths: [node_modules]
     key_files: [pnpm-lock.yaml]
 models:
+  provider: claude_code                  # the agents run on Claude Code (graveyard.yml)
   writer: claude-sonnet-5-5
   scout: claude-haiku-5-5
   gatekeeper: claude-haiku-5-5

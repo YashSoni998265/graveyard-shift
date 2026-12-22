@@ -14,6 +14,10 @@ import {
 } from '../src/config.ts';
 import { repoTempDir } from './helpers/repo-tmp.ts';
 
+function modelsOf(settings: Record<string, unknown>): Record<string, unknown> {
+  return settings.models as Record<string, unknown>;
+}
+
 function validSettings(): Record<string, unknown> {
   return {
     repo: 'github.com/octo/widgets',
@@ -271,7 +275,27 @@ describe('parseConfig', () => {
 
 describe('validateConfig', () => {
   it('returns the settings unchanged when they are valid, with env and excluded_paths defaulting to none and the voice to Samantha', () => {
-    expect(validateConfig(validSettings())).toEqual({ ...validSettings(), env: {}, excluded_paths: [], report: { discord_webhook_env: 'DISCORD_WEBHOOK_URL', voice: 'Samantha' } });
+    expect(validateConfig(validSettings())).toEqual({
+      ...validSettings(),
+      env: {},
+      excluded_paths: [],
+      report: { discord_webhook_env: 'DISCORD_WEBHOOK_URL', voice: 'Samantha' },
+      models: { ...modelsOf(validSettings()), provider: 'anthropic' },
+    });
+  });
+
+  it("takes the agents' way to their models: anthropic by default, or claude_code, and nothing else", () => {
+    const settings = validSettings();
+    expect(validateConfig({ ...settings, models: { ...modelsOf(settings), provider: 'claude_code' } }).models.provider).toBe('claude_code');
+    expect(problemsOf(() => validateConfig({ ...settings, models: { ...modelsOf(settings), provider: 'openai' } }))).toEqual(['models.provider: must be anthropic or claude_code']);
+  });
+
+  it('runs every target and the sample settings on Claude Code for Run 4, with Hono at 15 pull requests and Actual at 30', () => {
+    for (const path of ['graveyard.yml', 'targets/hono.yml', 'targets/actual.yml', 'targets/cron-parser.yml']) {
+      expect(loadConfig(path).models.provider, path).toBe('claude_code');
+    }
+    expect(loadConfig('targets/hono.yml').max_prs_per_night).toBe(15);
+    expect(loadConfig('targets/actual.yml').max_prs_per_night).toBe(30);
   });
 
   it('rejects null at the top level', () => {

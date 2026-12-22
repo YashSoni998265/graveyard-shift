@@ -12,6 +12,7 @@ import {
   type NightOptions,
   ghEnv,
   installTarget,
+  neededSecrets,
   nightRequest,
   practiceSettings,
   repoSettings,
@@ -428,10 +429,20 @@ describe('a real night', () => {
     const github = new FakeGitHub({ slug: 'YashSoni998265/cron-parser', effects: s.effects, readBody: (path) => readFileSync(path, 'utf8') });
     s = { ...s, options: { ...s.options, deps: fakeNightDeps(s.effects, { github }) } };
     const source = upstream(s.dir);
+    const posts: (boolean | undefined)[] = [];
+    const writeReport = s.options.deps?.writeReport;
     const deps = {
       ...s.options.deps,
       cloneRepo: (options: CloneOptions) => cloneWorkFolder({ ...options, url: source }),
       scoutSources: sources(),
+      ...(writeReport === undefined
+        ? {}
+        : {
+            writeReport: (report: Parameters<typeof writeReport>[0]) => {
+              posts.push(report.post);
+              return writeReport(report);
+            },
+          }),
     };
     const options: NightOptions = { ...s.options, practice: false, configPaths: ['targets/cron-parser.yml'], only: 'src/pricing.ts', secrets: SECRETS, deps };
     const outcome = await runNight(options);
@@ -445,6 +456,11 @@ describe('a real night', () => {
     expect(log).toContain("preflight: ok — gh auth status for YashSoni998265/cron-parser (signed in (gh's own login))");
     expect(log).toContain('preflight: ok — install github.com/YashSoni998265/cron-parser (npm ci) (npm ci done; Stryker already there)');
     expect(log).toContain('preflight: ok — tirion mcp test sonarqube');
+    // The agents run on Claude Code (models.provider: claude_code): installed and signed in, the account never named.
+    expect(log).toContain('preflight: ok — claude --version (2.1.355 (Claude Code))');
+    expect(log).toContain('preflight: ok — claude auth status (signed in (claude.ai, team plan))');
+    // A test run writes its report but posts nothing: no Discord message, no email.
+    expect(posts).toEqual([false]);
     expect(log).toContain('github.com/YashSoni998265/cron-parser: --only src/pricing.ts: kept its 3 issues, left out 1 other file');
     expect(log).toContain('pull request #7 for src/pricing.ts: https://github.com/YashSoni998265/cron-parser/pull/7');
     expect(log).toContain('pull request #7 is green and labelled graveyard:ready');
@@ -595,12 +611,27 @@ describe('a dry-run night', () => {
       practice: false,
       configPaths: ['targets/cron-parser.yml'],
       dryRun: true,
-      secrets: new Secrets({ SONARQUBE_TOKEN: 'sqa_fake' }, '/x/.env'),
+      secrets: new Secrets({ ANTHROPIC_API_KEY: 'sk-ant-fake' }, '/x/.env'),
       deps,
     });
     expect(outcome.exitCode).toBe(EXIT.preflight);
-    expect(outcome.message).toBe('preflight failed: ANTHROPIC_API_KEY in /x/.env: missing');
-    expect(outcome.message).not.toContain('sqa_fake');
+    expect(outcome.message).toBe('preflight failed: SONARQUBE_TOKEN in /x/.env: missing');
+    expect(outcome.message).not.toContain('sk-ant-fake');
+    expect(clones).toBe(0);
+  });
+
+  it('needs ANTHROPIC_API_KEY only when an agent reaches its model through Anthropic\'s API', () => {
+    expect(neededSecrets([{ models: { ...loadConfig('targets/cron-parser.yml').models, provider: 'claude_code' } }])).toEqual(['SONARQUBE_TOKEN']);
+    expect(neededSecrets([{ models: { ...loadConfig('targets/cron-parser.yml').models, provider: 'anthropic' } }])).toEqual(['SONARQUBE_TOKEN', 'ANTHROPIC_API_KEY']);
+  });
+
+  it('stops before cloning or any model call when Claude Code is not signed in', async () => {
+    const s = setup({ claudeSignedIn: false });
+    let clones = 0;
+    const deps = { ...s.options.deps, cloneRepo: () => Promise.resolve(String(++clones)), scoutSources: sources() };
+    const outcome = await runNight({ ...s.options, practice: false, configPaths: ['targets/cron-parser.yml'], dryRun: true, secrets: SECRETS, deps });
+    expect(outcome.exitCode).toBe(EXIT.preflight);
+    expect(outcome.message).toBe('preflight failed: claude auth status: not signed in: sign in with `claude auth login`');
     expect(clones).toBe(0);
   });
 

@@ -21,6 +21,19 @@ afterAll(() => {
 });
 
 describe('computeFacts', () => {
+  it("marks the cost when the agents ran on Claude Code: their amounts are Claude Code's estimates, counted the same way", () => {
+    const dir = join(root, 'run-claude-code');
+    writeRun(dir);
+    const before = computeFacts(dir);
+    expect(before.cost.agentsOn).toBeUndefined();
+    const log = new NightLog({ dir, now: () => at(10, 4) });
+    log.say('scout', 'budget: charged', { type: 'budget.charge', data: { provider: 'scout-claude-haiku-5-5', usdMicros: 12_300, via: 'claude_code' } });
+    const after = computeFacts(dir);
+    expect(after.cost.agentsOn).toBe('claude_code');
+    expect(after.cost.agentCalls).toMatchObject({ prover: 1, scout: 1 });
+    expect(after.cost.agentUsd).toMatchObject({ scout: 0.0123 });
+  });
+
   it('computes the headline, each file, the cost and the times from events.jsonl', () => {
     const facts = computeFacts(writeRun(join(root, 'run-a')));
     expect(facts).toMatchObject({ run: 'run-a', kind: 'night', repos: ['github.com/o/cron'], crewCommit: 'abc1234', planted: 12, fixedIssues: 2, refusedFiles: 1 });

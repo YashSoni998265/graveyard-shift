@@ -3,6 +3,8 @@
 //   - `tirion mcp test sonarqube` must pass;
 //   - `tirion permissions check mcp --target mcp__sonarqube__show_rule` must say Allow.
 // They run in the work folder, the workspace the Writer runs in. If either fails, the night stops and says why.
+import { tmpdir } from 'node:os';
+import { CLAUDE_COMMAND, claudeEnv, scrub } from '../tools/claude-code.ts';
 import { type ProcessResult, type RunProcessOptions, minimalEnv, runProcess } from '../tools/process.ts';
 
 export const SHOW_RULE_TARGET = 'mcp__sonarqube__show_rule';
@@ -110,4 +112,59 @@ export async function tirionChecks(options: TirionChecksOptions): Promise<Prefli
     }
   }
   return [mcpCheck, permissionCheck];
+}
+
+export interface ClaudeCodeChecksOptions {
+  /** The `claude` program; `claude` by default. */
+  readonly command?: string;
+  readonly run?: CommandRunner;
+  readonly timeoutMs?: number;
+  /** Where the checks run; the system's temp folder by default. */
+  readonly cwd?: string;
+}
+
+/**
+ * What `claude auth status --json` says about the login, in words that name neither the account nor a token: whether
+ * it is signed in, and how (`claude.ai`, `team`). Undefined when the output is not its JSON.
+ */
+export function claudeLogin(stdout: string): { readonly loggedIn: boolean; readonly how: string } | undefined {
+  try {
+    const parsed = JSON.parse(stdout) as { loggedIn?: unknown; authMethod?: unknown; subscriptionType?: unknown };
+    if (typeof parsed.loggedIn !== 'boolean') return undefined;
+    const plan = typeof parsed.subscriptionType === 'string' ? `${parsed.subscriptionType} plan` : undefined;
+    const words = [parsed.authMethod, plan].filter((word): word is string => typeof word === 'string' && /^[\w. -]{1,40}$/.test(word));
+    return { loggedIn: parsed.loggedIn, how: words.join(', ') };
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Preflight's Claude Code checks, when the agents reach their models through it (models.provider: claude_code):
+ * `claude --version` must work, and `claude auth status` must say it is signed in. Never throws; never names the account.
+ */
+export async function claudeCodeChecks(options: ClaudeCodeChecksOptions = {}): Promise<PreflightCheck[]> {
+  const command = options.command ?? CLAUDE_COMMAND;
+  const run = options.run ?? runProcess;
+  const processOptions: RunProcessOptions = { cwd: options.cwd ?? tmpdir(), timeoutMs: options.timeoutMs ?? 60_000, env: claudeEnv() };
+
+  const versionName = 'claude --version';
+  const version = await attempt(run, [command, '--version'], processOptions);
+  let versionCheck: PreflightCheck;
+  if (typeof version === 'string') versionCheck = { name: versionName, ok: false, detail: `${scrub(version)} (is Claude Code installed?)` };
+  else if (version.exitCode === 0 && !version.timedOut) versionCheck = { name: versionName, ok: true, detail: scrub(lastLine(version.stdout), 80) };
+  else versionCheck = { name: versionName, ok: false, detail: `${describeExit(version)}: ${scrub(lastLine(version.output))}` };
+
+  const loginName = 'claude auth status';
+  const status = await attempt(run, [command, 'auth', 'status', '--json'], processOptions);
+  let loginCheck: PreflightCheck;
+  if (typeof status === 'string') {
+    loginCheck = { name: loginName, ok: false, detail: scrub(status) };
+  } else {
+    const login = claudeLogin(status.stdout);
+    if (login?.loggedIn === true) loginCheck = { name: loginName, ok: true, detail: `signed in${login.how === '' ? '' : ` (${login.how})`}` };
+    else if (login !== undefined) loginCheck = { name: loginName, ok: false, detail: 'not signed in: sign in with `claude auth login`' };
+    else loginCheck = { name: loginName, ok: false, detail: `${describeExit(status)}: ${scrub(lastLine(status.output))}` };
+  }
+  return [versionCheck, loginCheck];
 }

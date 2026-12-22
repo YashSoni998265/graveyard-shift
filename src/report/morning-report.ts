@@ -15,6 +15,7 @@ import type { NightBudget } from '../state/budget.ts';
 import { type DiscordEmbed, type DiscordResult, discordLimits, discordPayload, postToDiscord } from '../tools/discord.ts';
 import { GitHubRepo } from '../tools/github.ts';
 import { type NetworkWait, networkError } from '../workflow/network.ts';
+import type { ModelProviderName } from '../config.ts';
 import { type EmailResult, sendEmail } from '../tools/email.ts';
 import { VOICE_FILE, type VoiceResult, makeVoiceNote } from '../tools/voice.ts';
 import type { Tracing } from '../tracing.ts';
@@ -42,6 +43,8 @@ export interface MorningReportOptions {
   readonly secrets: Secrets;
   /** models.reporter. */
   readonly model: string;
+  /** models.provider: how the Reporter reaches its model; Anthropic's API by default. */
+  readonly way?: ModelProviderName;
   /** report.discord_webhook_env: the .env name of the webhook. */
   readonly webhookEnv: string;
   /** The approval inbox, for where each mutant's request stands now. */
@@ -162,7 +165,7 @@ async function wordsOf(options: MorningReportOptions, facts: RunFacts, factsText
   if (options.useModel === false) return { words: factsOnlyWords(facts), by: 'facts', why: 'the Reporter agent was not asked (--no-model)' };
   try {
     const network = options.network === undefined ? {} : { network: options.network };
-    return await (options.words ?? ((f, text) => reporterWords(f, text, { model: options.model, secrets: options.secrets, ...budgetAndTracing(options), ...network })))(facts, factsText);
+    return await (options.words ?? ((f, text) => reporterWords(f, text, { model: options.model, secrets: options.secrets, ...(options.way === undefined ? {} : { way: options.way }), ...budgetAndTracing(options), ...network })))(facts, factsText);
   } catch (error) {
     return { words: factsOnlyWords(facts), by: 'facts', why: `the Reporter agent could not run: ${whyOf(error)}` };
   }

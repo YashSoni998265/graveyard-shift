@@ -39,6 +39,8 @@ export interface RunProcessOptions {
   readonly maxOutputChars?: number;
   /** Gets the output as it arrives (Stryker's progress lines). */
   readonly onOutput?: (chunk: string) => void;
+  /** Written to the program's stdin, which is then closed; without it, stdin is closed from the start. */
+  readonly input?: string;
 }
 
 /** Thrown when a program cannot be started at all (not found, not executable, missing folder). */
@@ -142,13 +144,16 @@ export function runProcess(command: readonly string[], options: RunProcessOption
   const started = Date.now();
 
   return new Promise((resolve, reject) => {
-    const child = spawn(program, args, {
+    const spawnOptions = {
       cwd: options.cwd,
       env: options.env ?? minimalEnv(),
-      stdio: ['ignore', 'pipe', 'pipe'],
       // Its own process group, so a time-out stops the workers too.
       detached: process.platform !== 'win32',
-    });
+    };
+    const child =
+      options.input === undefined
+        ? spawn(program, args, { ...spawnOptions, stdio: ['ignore', 'pipe', 'pipe'] })
+        : spawn(program, args, { ...spawnOptions, stdio: ['pipe', 'pipe', 'pipe'] });
     let timedOut = false;
     let killTimer: NodeJS.Timeout | undefined;
     const timer = setTimeout(() => {
@@ -159,6 +164,11 @@ export function runProcess(command: readonly string[], options: RunProcessOption
       }, KILL_GRACE_MS);
     }, timeoutMs);
 
+    if (options.input !== undefined && child.stdin !== null) {
+      // A program that exits before reading all of it closes the pipe: that is its own outcome, not an error here.
+      child.stdin.on('error', () => undefined);
+      child.stdin.end(options.input);
+    }
     child.stdout.setEncoding('utf8');
     child.stderr.setEncoding('utf8');
     const onOutput = options.onOutput;

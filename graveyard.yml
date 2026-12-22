@@ -35,6 +35,10 @@ survey_only: false                   # true = only the mutation survey: no pull 
 #   install_command: yarn workspaces focus my-package   # default install_command: install no more than the tests need
 #   cache: { paths: [node_modules, .yarn/cache], key_files: [yarn.lock] }   # kept between runs (actions/cache)
 models:
+  provider: claude_code              # how the Omega agents (Scout, Prover, Reporter) reach their models:
+                                     #   anthropic: Anthropic's API, with ANTHROPIC_API_KEY from .env (the default)
+                                     #   claude_code: one `claude -p` call per model request, on this Mac's Claude Code
+                                     #   login (no API key; costs are Claude Code's own estimates, not charges)
   writer: claude-sonnet-5-5          # Tirion's model at night
   scout: claude-haiku-5-5
   gatekeeper: claude-haiku-5-5
