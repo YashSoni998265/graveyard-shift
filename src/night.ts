@@ -48,6 +48,7 @@ import { Secrets } from './env.ts';
 import { PauseSwitch, type SwitchIssue, readNightSwitch, slugFromRemote, waitWhilePaused } from './guards/pause.ts';
 import { type JsonObject, NightLog, nightRunDir, readEvents } from './log.ts';
 import { describeNightTimes, nightTimes } from './report/night-time.ts';
+import { machineZone } from './report/when.ts';
 import { type GitHubPort, READY_LABEL, type SonarPort, describeFindings, gateReasons, labelReady, splitFindings } from './roles/gatekeeper.ts';
 import { proverAgent } from './roles/prover-agent.ts';
 import { type ScoutPlan, type ScoutPlanFile, type ScoutSources, type ScoutTarget, omegaReasonWriter, scout } from './roles/scout.ts';
@@ -1425,17 +1426,18 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
     if (resumed) {
       log.say('night', `picked up again: thread ${night.threadId}; ${describeStoppedRun(snapshot)}${kept}`, {
         type: 'night.picked_up',
-        data: { threadId: night.threadId, runId: snapshot.runId, next: [...snapshot.nextNodeIds], end: window.end.toISOString() },
+        data: { threadId: night.threadId, runId: snapshot.runId, next: [...snapshot.nextNodeIds], end: window.end.toISOString(), timeZone: machineZone() },
       });
     } else if (existing) {
       log.say('night', `starting thread ${night.threadId} again: it has no run to resume${snapshot === undefined ? '' : ` (its last run ${snapshot.status})`}${kept}`, {
         type: 'night.restarted',
-        data: { threadId: night.threadId, end: window.end.toISOString() },
+        data: { threadId: night.threadId, end: window.end.toISOString(), timeZone: machineZone() },
       });
     } else {
       log.say('night', `night started (${startLine(ctx)}); thread ${night.threadId}; ${endWords(ctx)}; runs from ${describeCommit(commit)}`, {
         type: 'night.started',
-        data: { threadId: night.threadId, end: window.end.toISOString(), commit: commit.sha, dirty: commit.dirty, night: ctx.isNight },
+        // The zone the night's clock is in: the morning report says every time in it, wherever it is rebuilt.
+        data: { threadId: night.threadId, end: window.end.toISOString(), commit: commit.sha, dirty: commit.dirty, night: ctx.isNight, timeZone: machineZone() },
       });
     }
     log.say('night', tracing.on ? `traces go to Future AGI (project ${tracing.project ?? ''})` : 'traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env', { type: 'night.tracing' });

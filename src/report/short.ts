@@ -9,9 +9,9 @@
 // agent's words (src/roles/reporter.ts) only replace the comic strip's plain panels, and a best-fix panel about a pull
 // request that is not ready never stands.
 import { DISCORD_MAX_CHARS, DISCORD_MAX_EMBED_TOTAL, DISCORD_MAX_FIELDS, DISCORD_MAX_FIELD_VALUE, type DiscordEmbed } from '../tools/discord.ts';
-import { durationText, hhmm } from '../workflow/clock.ts';
+import { durationText } from '../workflow/clock.ts';
 import { type CauseFact, FACT_PART_WORDS, type FileFact, PULL_REQUEST_CAUSES, type RunFacts, fileCause, whyOf } from './facts.ts';
-import { spanText } from './when.ts';
+import { hhmmIn, spanText } from './when.ts';
 
 // ---- the Reporter's words and the comic strip ----------------------------------------------------------------------
 
@@ -55,8 +55,9 @@ export function money(value: number): string {
   return `$${value.toFixed(2)}`;
 }
 
-export function time(iso: string): string {
-  return hhmm(new Date(iso));
+/** `HH:MM` in the run's own zone (`RunFacts.timeZone`), never the machine's. */
+export function time(iso: string, zone: string): string {
+  return hhmmIn(new Date(iso), zone);
 }
 
 /** `repo` for `github.com/owner/repo`. */
@@ -85,7 +86,10 @@ export function factsOnlyWords(facts: RunFacts): ReporterWords {
   const prs = facts.pullRequests === 0 ? '' : ` in ${plural(facts.pullRequests, 'pull request')}`;
   const fixed = facts.fixedIssues === 0 ? `I fixed no SonarQube issues this ${facts.runWord}` : `I fixed ${plural(facts.fixedIssues, 'SonarQube issue')}${prs}`;
   const needs = facts.needsYouItems === 0 ? 'nothing needs you' : `${plural(facts.needsYouItems, 'thing')} ${facts.needsYouItems === 1 ? 'needs' : 'need'} you, about ${facts.needsYouTime}`;
-  return { headline: `${opening}${rough}${fixed}, and ${needs}.${networkSentence(facts)}`, suggestions: safeSuggestions(facts) };
+  // The clock's line as the facts say it: part-way means started (`1 file part-way and 9 not started`).
+  const clock = facts.causes.find((cause) => cause.kind === 'clock');
+  const late = clock === undefined ? '' : `; ${clock.text}`;
+  return { headline: `${opening}${rough}${fixed}, and ${needs}${late}.${networkSentence(facts)}`, suggestions: safeSuggestions(facts) };
 }
 
 /** ` The network was down for 35 min and cost 5 files.`, or nothing when it never was (or only for a moment). */
@@ -135,8 +139,8 @@ export function hardestCause(facts: RunFacts): CauseFact | undefined {
 }
 
 /** `05:31–06:06` for a cause with a time span, `05:31` for a moment. */
-function spanOf(from: string, to: string): string {
-  return time(from) === time(to) ? time(from) : `${time(from)}\u2013${time(to)}`;
+export function spanOf(from: string, to: string, zone: string): string {
+  return time(from, zone) === time(to, zone) ? time(from, zone) : `${time(from, zone)}\u2013${time(to, zone)}`;
 }
 
 /** The text without its ` (…)` asides, as the comic strip and the voice say it. Read in one pass, no regex. */
@@ -176,8 +180,8 @@ function hardestPanel(facts: RunFacts): string {
 function hardestTag(facts: RunFacts): string {
   const cause = hardestCause(facts);
   if (cause === undefined) return '';
-  if (cause.kind === 'network' && facts.network !== undefined) return spanOf(facts.network.from, facts.network.to);
-  return cause.first === '' ? '' : spanOf(cause.first, cause.last);
+  if (cause.kind === 'network' && facts.network !== undefined) return spanOf(facts.network.from, facts.network.to, facts.timeZone);
+  return cause.first === '' ? '' : spanOf(cause.first, cause.last, facts.timeZone);
 }
 
 function bestFixFile(facts: RunFacts): FileFact | undefined {
@@ -277,7 +281,12 @@ export interface Panel {
 
 export function comicOf(facts: RunFacts, words: ReporterWords): Panel[] {
   const comic = checkedComic(facts, words);
-  const tags: Record<keyof ComicPanels, string> = { start: time(facts.startedAt), hardest: hardestTag(facts), bestFix: bestFixTag(facts), handover: time(facts.endedAt) };
+  const tags: Record<keyof ComicPanels, string> = {
+    start: time(facts.startedAt, facts.timeZone),
+    hardest: hardestTag(facts),
+    bestFix: bestFixTag(facts),
+    handover: time(facts.endedAt, facts.timeZone),
+  };
   return COMIC_PANELS.map((panel) => ({ emoji: panel.emoji, label: panel.label, tag: tags[panel.key], text: withoutTag(panelWords(comic[panel.key]), tags[panel.key]) }));
 }
 
@@ -486,13 +495,13 @@ function hourRows(facts: RunFacts): HourRow[] {
 
 function restartsWords(facts: RunFacts): string {
   if (facts.restarts.length === 0) return 'no restarts';
-  return `${plural(facts.restarts.length, 'restart')} (${facts.restarts.map((restart) => time(restart.stoppedAt ?? restart.pickedUpAt)).join(', ')})`;
+  return `${plural(facts.restarts.length, 'restart')} (${facts.restarts.map((restart) => time(restart.stoppedAt ?? restart.pickedUpAt, facts.timeZone)).join(', ')})`;
 }
 
 function rewriteWords(facts: RunFacts): string | undefined {
   const rewrite = facts.rewrite;
   if (rewrite === undefined) return undefined;
-  return `Written again at ${time(rewrite.at)} from the ${facts.runWord}'s records; first ${rewrite.firstSent ? 'sent' : 'written'} at ${time(rewrite.firstAt)}.`;
+  return `Written again at ${time(rewrite.at, facts.timeZone)} from the ${facts.runWord}'s records; first ${rewrite.firstSent ? 'sent' : 'written'} at ${time(rewrite.firstAt, facts.timeZone)}.`;
 }
 
 function linkOf(file: FileFact, note?: string): PullRequestLink {
@@ -510,7 +519,8 @@ function lookNote(file: FileFact): string {
 /** The short version, from the facts and the Reporter's checked words. */
 export function shortReport(facts: RunFacts, words: ReporterWords = factsOnlyWords(facts)): ShortReport {
   const night = facts.runWord === 'night';
-  const span = spanText(new Date(facts.startedAt), new Date(facts.endedAt), facts.zone);
+  const zone = facts.timeZone;
+  const span = spanText(new Date(facts.startedAt), new Date(facts.endedAt), zone, facts.zone);
   const repos = listText(facts.repos.map(shortRepo)) || 'no repo';
   const opened = facts.files.filter((file) => file.prNumber !== undefined);
   const readyFiles = opened.filter((file) => file.ready && fileCause(file) === undefined);
@@ -521,7 +531,7 @@ export function shortReport(facts: RunFacts, words: ReporterWords = factsOnlyWor
     facts.unknown?.problems === undefined
       ? shown.map((cause) => wentWrongItem(facts, cause))
       : [item(`Could not work out ${FACT_PART_WORDS.problems}: the details say why.`)];
-  const firstHour = facts.hours[0]?.hour ?? time(facts.startedAt);
+  const firstHour = facts.hours[0]?.hour ?? time(facts.startedAt, zone);
   const rewrite = rewriteWords(facts);
   const before = facts.testsBefore;
   const after = facts.testsAfter;
@@ -538,14 +548,14 @@ export function shortReport(facts: RunFacts, words: ReporterWords = factsOnlyWor
     needs: needsItems(facts, readyFiles.length),
     hourLabels: facts.hours.map((hour) => hour.hour.slice(0, 2)),
     hours: hourRows(facts),
-    hoursSpan: `${firstHour}\u2013${time(facts.endedAt)}`,
+    hoursSpan: `${firstHour}\u2013${time(facts.endedAt, zone)}`,
     comicTitle: comicTitle(facts),
     panels: comicOf(facts, words),
     footer: {
       where: `runs/${facts.run}/morning-report.md`,
       restarts: restartsWords(facts),
       cost: facts.unknown?.cost === undefined ? money(facts.cost.totalUsd) : 'not worked out',
-      span: `${time(facts.startedAt)}\u2013${time(facts.endedAt)} ${facts.zone}`,
+      span: `${time(facts.startedAt, zone)}\u2013${time(facts.endedAt, zone)} ${facts.zone}`,
       ...(rewrite === undefined ? {} : { rewrite }),
     },
     tiles: { fixed: readyIssues, ready: facts.readyPullRequests, gates: `${String(facts.gatesPassed)} / ${String(facts.openedPullRequests)}` },

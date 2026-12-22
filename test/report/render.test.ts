@@ -133,7 +133,7 @@ describe('the short version on top of morning-report.md', () => {
 describe('the details, each part in its own fold', () => {
   it('says what went wrong cause by cause (what, what it cost, fixed or not), then file by file, then the routine', () => {
     const report = renderReport(facts);
-    for (const line of facts.causes.map(causeLine)) expect(report).toContain(`${line}\n`);
+    for (const line of facts.causes.map((cause) => causeLine(cause, facts.timeZone))) expect(report).toContain(`${line}\n`);
     expect(report).toContain('**File by file**\n\n- **The tests could not catch 1 planted bug in 1 file**\n  - 07:51 The tests cannot catch 1 planted bug in src/fields/CronField.ts; not fixed: they wait for you (Needs you).');
     expect(report).toContain("    - 07:16 the Prover agent was not used for task A on src/a.ts: no price for prover; the code's reasons stand\n    - \u2026 and 1 more like it in [night.log](night.log)");
     const problem = facts.problems.find((item) => item.cause === 'prover_agent');

@@ -8,15 +8,15 @@
 // "waiting for you", whatever its old status said).
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { EVENTS_FILE, type JsonObject, type NightEvent, readEvents } from '../log.ts';
+import { EVENTS_FILE, type JsonObject, NIGHT_LOG_FILE, type NightEvent, readEvents } from '../log.ts';
 import type { MutantDecision } from '../state/approvals.ts';
 import { SONARCLOUD_URL } from '../tools/sonarqube.ts';
 import { type Mutant, describeMutant } from '../tools/stryker.ts';
-import { durationText, hhmm } from '../workflow/clock.ts';
+import { durationText } from '../workflow/clock.ts';
 import { idPrefixFor } from '../workflow/practice-scout.ts';
 import { surveyFileId } from '../workflow/survey.ts';
 import { nightTimes } from './night-time.ts';
-import { zoneName } from './when.ts';
+import { hhmmIn, hourIn, hourStartIn, isZone, machineZone, zoneForOffset, zoneName } from './when.ts';
 
 export type RunKind = 'night' | 'test_run' | 'practice' | 'dry_run';
 
@@ -224,23 +224,42 @@ export interface RoutineFact {
   readonly count: number;
 }
 
-/** When the network was down, and what it cost: from the Writer runs' stderr and the agents' errors. */
-export interface NetworkFact {
+/**
+ * What one drop of the network stopped, counted for that drop alone: a number said beside a drop's time is that drop's
+ * own number, never the night's (Run 3's 04:19 drop stopped 15 reads of a pull request, its 01:17 drop 1).
+ */
+export interface NetworkDropCounts {
+  /** Writer runs that could not reach the network in this drop. */
+  readonly writerRuns: number;
+  /** Prover agent calls that failed on the network in this drop. */
+  readonly agentErrors: number;
+  /** Other things it stopped, said plainly with how often (`watch mode could not read a pull request 15 times`). */
+  readonly others: readonly string[];
+  /** The files the crew gave up on in this drop instead of waiting (`#15 (src/x.ts)`). */
+  readonly gaveUp: readonly string[];
+}
+
+/** One of the shorter drops: when it began and ended, its error, and what it stopped. */
+export interface NetworkDrop extends NetworkDropCounts {
+  readonly at: string;
+  readonly to: string;
+  readonly error: string;
+}
+
+/**
+ * When the network was down, and what it cost: from the Writer runs' stderr and the agents' errors. The top-level counts
+ * are the longest drop's own; each shorter drop (`blips`) carries its own.
+ */
+export interface NetworkFact extends NetworkDropCounts {
   /** The longest drop. */
   readonly from: string;
   readonly to: string;
-  /** The other, shorter drops: when each began, and its error. */
-  readonly blips: readonly { readonly at: string; readonly error: string }[];
-  readonly writerRuns: number;
+  /** The other, shorter drops, in time order: when each began, its error, and what it stopped. */
+  readonly blips: readonly NetworkDrop[];
   readonly writerError?: string;
-  readonly agentErrors: number;
   readonly agentError?: string;
-  /** Other things it stopped, said plainly with how often (`the pause switch could not be read once`). */
-  readonly others: readonly string[];
-  /** The files it cost their pull request. */
+  /** The files it cost their pull request, over all the drops. */
   readonly lostFiles: readonly string[];
-  /** The files the crew gave up on because of it instead of waiting (`#15 (src/x.ts)`). */
-  readonly gaveUp: readonly string[];
   /** A Writer run after the longest drop reached the network again. */
   readonly cameBack: boolean;
 }
@@ -297,8 +316,13 @@ export interface RunFacts {
   readonly kind: RunKind;
   /** What the report calls it: a night only when it was one and ran at night; a daytime run is a run. */
   readonly runWord: 'night' | 'run';
-  /** The local time zone's short name, like `IST`. */
+  /** The run's own time zone's short name, like `IST`. */
   readonly zone: string;
+  /**
+   * The run's own time zone, which every time in the report is said in (never the machine's): an IANA name
+   * (`Asia/Kolkata`) or a fixed offset (`+05:30`), from `runZoneOf`.
+   */
+  readonly timeZone: string;
   readonly repos: readonly string[];
   readonly startedAt: string;
   readonly endedAt: string;
@@ -454,9 +478,9 @@ function runKind(started: NightEvent | undefined, run: string, events: readonly 
   return started?.data?.night === false || /; only \S/.test(message) || only ? 'test_run' : 'night';
 }
 
-/** A night only when it was one and started at night (18:00 to 05:59 local); any other run is a run. */
-function runWordOf(kind: RunKind, start: Date): 'night' | 'run' {
-  const hour = start.getHours();
+/** A night only when it was one and started at night (18:00 to 05:59 in its own zone); any other run is a run. */
+function runWordOf(kind: RunKind, start: Date, zone: string): 'night' | 'run' {
+  const hour = hourIn(start, zone);
   return kind === 'night' && (hour >= 18 || hour < 6) ? 'night' : 'run';
 }
 
@@ -1230,22 +1254,15 @@ function countInto(hour: HourCounts, event: NightEvent): void {
   }
 }
 
-function hourLabel(at: number): string {
-  return `${String(new Date(at).getHours()).padStart(2, '0')}:00`;
+function hourLabel(at: number, zone: string): string {
+  return `${String(hourIn(new Date(at), zone)).padStart(2, '0')}:00`;
 }
 
-/** The start of the local clock hour `at` is in. */
-function hourStart(at: number): number {
-  const date = new Date(at);
-  date.setMinutes(0, 0, 0);
-  return date.getTime();
-}
-
-/** The run hour by hour (local clock hours): what Tirion, SonarQube and each Omega agent did in each. */
-export function hoursOf(events: readonly NightEvent[], start: number, end: number): HourFact[] {
+/** The run hour by hour (clock hours in the run's own zone): what Tirion, SonarQube and each Omega agent did in each. */
+export function hoursOf(events: readonly NightEvent[], start: number, end: number, zone: string): HourFact[] {
   const writers = writerIntervals(events, end);
   const hours: HourFact[] = [];
-  for (let from = hourStart(start); from < end; from += HOUR_MS) {
+  for (let from = hourStartIn(start, zone); from < end; from += HOUR_MS) {
     const to = from + HOUR_MS;
     const counts = emptyHour();
     for (const event of events) {
@@ -1255,7 +1272,7 @@ export function hoursOf(events: readonly NightEvent[], start: number, end: numbe
     const tirionMinutes = Math.round(writers.reduce((sum, interval) => sum + overlapMs(interval, Math.max(from, start), Math.min(to, end)), 0) / MINUTE_MS);
     const agentTotal = Object.values(counts.agentCalls).reduce((sum, value) => sum + value, 0);
     const idle = counts.tirionRuns + tirionMinutes + counts.issuesRead + counts.rulesRead + counts.gatesRead + agentTotal + counts.mutantsPlanted === 0;
-    hours.push({ hour: hourLabel(from), ...counts, tirionMinutes, idle });
+    hours.push({ hour: hourLabel(from, zone), ...counts, tirionMinutes, idle });
   }
   return hours;
 }
@@ -1299,11 +1316,17 @@ interface ProblemEntry {
 /** Problems grouped by kind and subject: a repeated one is one line with how often, and the first and last time. */
 class Problems {
   private readonly byKey = new Map<string, ProblemEntry>();
+  /** The run's own time zone, which a detail line's time is said in. */
+  private readonly zone: string;
+
+  constructor(zone: string) {
+    this.zone = zone;
+  }
 
   add(words: ProblemWords, at: string, last = at): void {
     const key = `${words.cause ?? words.kind}\u0000${words.kind}\u0000${words.subject ?? ''}`;
     const known = this.byKey.get(key);
-    const own = words.detail === undefined || words.detail.trim() === '' ? [] : [`${localTime(at)} ${short(words.detail, MAX_DETAIL_CHARS)}`];
+    const own = words.detail === undefined || words.detail.trim() === '' ? [] : [`${localTime(at, this.zone)} ${short(words.detail, MAX_DETAIL_CHARS)}`];
     const details = [...own, ...(words.detailLines ?? []).map((line) => short(line, MAX_DETAIL_CHARS))];
     const items = new Set([...(known?.items ?? []), ...(words.item === undefined ? [] : [words.item])]);
     if (known === undefined) this.byKey.set(key, { words, count: 1, items, first: at, last, details });
@@ -1336,9 +1359,10 @@ function short(text: string, max: number): string {
   return line.length > max ? `${line.slice(0, max - 1)}…` : line;
 }
 
-function localTime(iso: string): string {
+/** `HH:MM` in the run's own zone; empty for a time the records do not have. */
+function localTime(iso: string, zone: string): string {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? '' : hhmm(date);
+  return Number.isNaN(date.getTime()) ? '' : hhmmIn(date, zone);
 }
 
 function plural(count: number, word: string, many = `${word}s`): string {
@@ -1368,13 +1392,22 @@ function measuredLater(event: NightEvent, after: () => readonly NightEvent[]): b
   return after().some((later) => later.type === 'survey.file' && str(later.data, 'fileId') === fileId && str(later.data, 'status') === 'done');
 }
 
-/** The gate state a later read gave this pull request, when one did. */
+/**
+ * The gate state a later read gave this pull request, when one did. Numbers repeat across repos (actual #5, hono #5): a
+ * read with a file id must be of the same file.
+ */
 function gateReadLater(event: NightEvent, after: () => readonly NightEvent[]): string | undefined {
   const pr = num(event.data, 'prNumber');
-  const later = after().find(
-    (item) => (item.type === 'gatekeeper.gate' || item.type === 'watch.pr') && num(item.data, 'prNumber') === pr && ['passed', 'failed'].includes(str(item.data, 'state') ?? ''),
-  );
+  const fileId = str(event.data, 'fileId');
+  const same = (item: NightEvent): boolean => num(item.data, 'prNumber') === pr && (fileId === undefined || str(item.data, 'fileId') === undefined || str(item.data, 'fileId') === fileId);
+  const later = after().find((item) => (item.type === 'gatekeeper.gate' || item.type === 'watch.pr') && same(item) && ['passed', 'failed'].includes(str(item.data, 'state') ?? ''));
   return later === undefined ? undefined : str(later.data, 'state');
+}
+
+/** ` on src/x.ts`: the file a watch line names (`#5 (src/x.ts): could not be read`), or nothing. */
+function watchedFile(event: NightEvent): string {
+  const file = /^#\d+ \(([^)]+)\)/.exec(event.message ?? '')?.[1];
+  return file === undefined ? '' : ` on ${file}`;
 }
 
 type WordsOf = (event: NightEvent, after: () => readonly NightEvent[]) => ProblemWords | undefined;
@@ -1479,8 +1512,9 @@ const PROBLEM_WORDS: Readonly<Record<string, WordsOf>> = {
     str(event.data, 'state') === 'unreadable'
       ? {
           kind: 'watch_unreadable',
-          subject: String(num(event.data, 'prNumber') ?? '?'),
-          text: (count) => `watch mode could not read pull request #${String(num(event.data, 'prNumber') ?? '?')} ${times(count)}`,
+          // One line per pull request: by its file, since numbers repeat across repos (actual #5 and hono #5 are two).
+          subject: str(event.data, 'fileId') ?? String(num(event.data, 'prNumber') ?? '?'),
+          text: (count) => `watch mode could not read pull request #${String(num(event.data, 'prNumber') ?? '?')}${watchedFile(event)} ${times(count)}`,
           cost: () => 'those gate re-checks',
           outcome: gateReadLater(event, after) === undefined ? NOT_FIXED : 'fixed: it was read again later',
           ...detail(event),
@@ -1545,10 +1579,10 @@ export function restartsOf(events: readonly NightEvent[]): RestartFact[] {
   return found;
 }
 
-function restartWords(restart: RestartFact, events: readonly NightEvent[]): ProblemWords {
+function restartWords(restart: RestartFact, events: readonly NightEvent[], zone: string): ProblemWords {
   const startLines = events.filter((event) => START_LINES.has(event.type) || RESTARTS.has(event.type) || event.type === 'file.stage_redone');
   const near = startLines.filter((event) => event.at >= (restart.stoppedAt ?? restart.pickedUpAt) && Date.parse(event.at) - Date.parse(restart.pickedUpAt) < MINUTE_MS);
-  const detailLines = near.filter((event) => event.message !== undefined).map((event) => `${localTime(event.at)} ${event.message ?? ''}`);
+  const detailLines = near.filter((event) => event.message !== undefined).map((event) => `${localTime(event.at, zone)} ${event.message ?? ''}`);
   if (restart.stoppedAt === undefined) {
     const finished = events.some((event) => event.type === 'night.finished');
     return {
@@ -1571,7 +1605,7 @@ function restartWords(restart: RestartFact, events: readonly NightEvent[]): Prob
     kind: 'restart',
     routine: clean,
     subject: restart.pickedUpAt,
-    text: () => `the run stopped (its last record at ${localTime(restart.stoppedAt ?? '')}) and picked up again ${from}`,
+    text: () => `the run stopped (its last record at ${localTime(restart.stoppedAt ?? '', zone)}) and picked up again ${from}`,
     cost: () => `${down} down${stages}`,
     outcome: count === 0 ? 'fixed: it carried on, and no finished step ran twice' : `fixed, but ${plural(count, 'finished step')} ran again`,
     detailLines,
@@ -1737,8 +1771,8 @@ const NETWORK_PRONE: Readonly<Record<string, string>> = {
   'network.still_down': 'the network was still down after the wait',
 };
 
-function problemsOf(events: readonly NightEvent[], files: readonly FileFact[], restarts: readonly RestartFact[]): Problem[] {
-  const problems = new Problems();
+function problemsOf(events: readonly NightEvent[], files: readonly FileFact[], restarts: readonly RestartFact[], zone: string): Problem[] {
+  const problems = new Problems(zone);
   events.forEach((event, index) => {
     const words = PROBLEM_WORDS[event.type]?.(event, () => events.slice(index + 1));
     if (words === undefined) return;
@@ -1748,14 +1782,14 @@ function problemsOf(events: readonly NightEvent[], files: readonly FileFact[], r
       problems.add({ ...words, kind: 'prover_network', cause: 'network', text: (count) => `the Prover agent's calls failed ${times(count)} (\u201c${network}\u201d)` }, event.at);
     } else problems.add({ ...words, cause: 'network' }, event.at);
   });
-  for (const restart of restarts) problems.add(restartWords(restart, events), restart.stoppedAt ?? restart.pickedUpAt, restart.pickedUpAt);
+  for (const restart of restarts) problems.add(restartWords(restart, events, zone), restart.stoppedAt ?? restart.pickedUpAt, restart.pickedUpAt);
   const at = (file: FileFact): string => file.finishedAt ?? events.findLast((event) => str(event.data, 'fileId') === file.fileId)?.at ?? '';
   for (const file of files) {
     for (const handback of file.handbacks) problems.add(handbackWords(file, handback), handback.from, handback.to);
     for (const words of fileProblems(file)) problems.add(words, at(file));
     // A pull request the crew stopped waiting for when the network dropped: the network's line says so too.
     if (networkGaveUp(file) && fileCause(file) !== 'network') {
-      const later = file.gate?.by === 'watch' ? `fixed since: watch mode read it at ${localTime(file.gate.at)}` : NOT_FIXED;
+      const later = file.gate?.by === 'watch' ? `fixed since: watch mode read it at ${localTime(file.gate.at, zone)}` : NOT_FIXED;
       problems.add(
         {
           kind: 'network_gave_up',
@@ -1783,6 +1817,20 @@ interface Drop {
   readonly source: 'writer' | 'agent' | 'other';
   readonly error: string;
   readonly what?: string;
+  /** The file the crew gave up on (`#15 (src/x.ts)`). */
+  readonly gaveUp?: string;
+}
+
+/** What one drop stopped, counted for that drop alone. */
+function dropCounts(drop: readonly Drop[]): NetworkDropCounts {
+  const others = new Map<string, number>();
+  for (const error of drop) if (error.source === 'other' && error.what !== undefined) others.set(error.what, (others.get(error.what) ?? 0) + 1);
+  return {
+    writerRuns: drop.filter((error) => error.source === 'writer').length,
+    agentErrors: drop.filter((error) => error.source === 'agent').length,
+    others: [...others].map(([what, count]) => `${what} ${times(count)}`),
+    gaveUp: drop.flatMap((error) => (error.gaveUp === undefined ? [] : [error.gaveUp])),
+  };
 }
 
 /** The drops, as runs of network errors no more than 15 minutes apart. */
@@ -1808,7 +1856,7 @@ function spanOf(drop: readonly Drop[]): number {
 function networkFactOf(events: readonly NightEvent[], files: readonly FileFact[]): NetworkFact | undefined {
   const errors: Drop[] = files.flatMap((file) => (file.network?.runs ?? []).map((run): Drop => ({ at: Date.parse(run.at), source: 'writer', error: run.error })));
   const gaveUp = files.filter((file) => networkGaveUp(file) && file.finishedAt !== undefined);
-  for (const file of gaveUp) errors.push({ at: Date.parse(file.finishedAt ?? ''), source: 'other', error: networkError(file.reason ?? '') ?? '' });
+  for (const file of gaveUp) errors.push({ at: Date.parse(file.finishedAt ?? ''), source: 'other', error: networkError(file.reason ?? '') ?? '', gaveUp: prOrFile(file) });
   for (const event of events) {
     const error = networkError(event.message ?? '');
     if (error === undefined) continue;
@@ -1824,8 +1872,6 @@ function networkFactOf(events: readonly NightEvent[], files: readonly FileFact[]
   const from = longest[0]?.at ?? 0;
   const to = longest.at(-1)?.at ?? from;
   const of = (source: Drop['source']): Drop[] => errors.filter((error) => error.source === source);
-  const others = new Map<string, number>();
-  for (const error of of('other')) if (error.what !== undefined) others.set(error.what, (others.get(error.what) ?? 0) + 1);
   const writer = of('writer');
   const agent = of('agent');
   // The longest drop's own words: a short drop may have said something else, and says it with its time.
@@ -1835,14 +1881,18 @@ function networkFactOf(events: readonly NightEvent[], files: readonly FileFact[]
   return {
     from: new Date(from).toISOString(),
     to: new Date(to).toISOString(),
-    blips: drops.filter((drop) => drop !== longest).map((drop) => ({ at: new Date(drop[0]?.at ?? 0).toISOString(), error: mostCommon(drop.map((error) => error.error)) })),
-    writerRuns: writer.length,
+    blips: drops
+      .filter((drop) => drop !== longest)
+      .map((drop) => ({
+        at: new Date(drop[0]?.at ?? 0).toISOString(),
+        to: new Date(drop.at(-1)?.at ?? 0).toISOString(),
+        error: mostCommon(drop.map((error) => error.error)),
+        ...dropCounts(drop),
+      })),
+    ...dropCounts(longest),
     ...(writer.length === 0 ? {} : { writerError: wordsOf(writer) }),
-    agentErrors: agent.length,
     ...(agent.length === 0 ? {} : { agentError: wordsOf(agent) }),
-    others: [...others].map(([what, count]) => `${what} ${times(count)}`),
     lostFiles: files.filter((file) => file.network?.lost === true).map((file) => file.file),
-    gaveUp: gaveUp.map(prOrFile),
     cameBack,
   };
 }
@@ -1888,7 +1938,8 @@ function fileCauseWords(
   kind: string,
   group: readonly FileFact[],
   network: NetworkFact | undefined,
-  unreached: (file: FileFact) => boolean = () => false,
+  unreached: (file: FileFact) => boolean,
+  zone: string,
 ): Pick<CauseFact, 'text' | 'cost' | 'outcome' | 'timed' | 'unreached'> {
   const n = group.length;
   const files = plural(n, 'file');
@@ -1921,7 +1972,7 @@ function fileCauseWords(
       };
     }
     case 'network':
-      return networkWords(network, group);
+      return networkWords(network, group, zone);
     case 'clock': {
       const end = /ended at (\d{1,2}:\d{2})/.exec(group[0]?.reason ?? '')?.[1];
       return { text: `time ran out${end === undefined ? '' : ` at ${end}`} with ${partWay(group)}`, cost: `no pull request for ${n === 1 ? 'it' : 'them'} this run${sumUsd(group) > 0 ? ` ($${sumUsd(group).toFixed(2)} spent)` : ''}`, outcome: again, timed: false };
@@ -1963,25 +2014,44 @@ export function partWay(group: readonly Pick<FileFact, 'started'>[]): string {
   return `${plural(started, 'file')} part-way and ${String(waiting)} not started`;
 }
 
-/** The network's line: when it dropped, for how long, what it stopped, and which files it cost. */
-function networkWords(network: NetworkFact | undefined, lost: readonly FileFact[]): Pick<CauseFact, 'text' | 'cost' | 'outcome' | 'timed'> {
+/**
+ * What one drop stopped, each with that drop's own count. The rest it stopped (the pause switch) wait in the details,
+ * unless nothing else says the network was down then. `errors` quotes the Writer's and the agent's words.
+ */
+function dropWhat(drop: NetworkDropCounts, errors?: { readonly writer?: string; readonly agent?: string }): string[] {
+  const quote = (words: string | undefined): string => (errors === undefined ? '' : ` (\u201c${words ?? ''}\u201d)`);
+  // In an aside the pull request is enough (`#15`): its file is in the details.
+  const gaveUp = (item: string): string => (errors === undefined && item.startsWith('#') ? (item.split(' (')[0] ?? item) : item);
+  return [
+    ...(drop.writerRuns === 0 ? [] : [`Tirion could not start ${times(drop.writerRuns)}${quote(errors?.writer)}`]),
+    ...(drop.agentErrors === 0 ? [] : [`the Prover agent's calls failed ${times(drop.agentErrors)}${quote(errors?.agent)}`]),
+    ...(drop.writerRuns + drop.agentErrors === 0 ? drop.others : []),
+    ...drop.gaveUp.map((item) => `the crew gave up on ${gaveUp(item)} instead of waiting for it`),
+  ];
+}
+
+/**
+ * The network's line: when it dropped, for how long, what it stopped, and which files it cost. Each drop says its own
+ * count beside its own time: `the network dropped (and briefly at 01:17, “read tcp”, when watch mode could not read a
+ * pull request once): watch mode could not read a pull request 15 times`.
+ */
+function networkWords(network: NetworkFact | undefined, lost: readonly FileFact[], zone: string): Pick<CauseFact, 'text' | 'cost' | 'outcome' | 'timed'> {
   if (network === undefined) return { text: 'the network was down', cost: filesCost(lost), outcome: NOT_FIXED, timed: false };
   const span = Date.parse(network.to) - Date.parse(network.from);
-  const blips = network.blips.length === 0 ? '' : ` (and briefly at ${network.blips.map((blip) => `${localTime(blip.at)}, \u201c${blip.error}\u201d`).join('; ')})`;
-  const what = [
-    ...(network.writerRuns === 0 ? [] : [`Tirion could not start ${times(network.writerRuns)} (\u201c${network.writerError ?? ''}\u201d)`]),
-    ...(network.agentErrors === 0 ? [] : [`the Prover agent's calls failed ${times(network.agentErrors)} (\u201c${network.agentError ?? ''}\u201d)`]),
-    // The rest it stopped (the pause switch) wait in the details, unless nothing else says the network was down.
-    ...(network.writerRuns + network.agentErrors === 0 ? network.others : []),
-    ...network.gaveUp.map((item) => `the crew gave up on ${item} instead of waiting for it`),
-  ];
+  const blipText = (blip: NetworkDrop): string => {
+    const what = listOf(dropWhat(blip));
+    return `${localTime(blip.at, zone)}, \u201c${blip.error}\u201d${what === '' ? '' : `, when ${what}`}`;
+  };
+  const blips = network.blips.length === 0 ? '' : ` (and briefly at ${network.blips.map(blipText).join('; at ')})`;
+  const what = dropWhat(network, { ...(network.writerError === undefined ? {} : { writer: network.writerError }), ...(network.agentError === undefined ? {} : { agent: network.agentError }) });
   const down = span < MINUTE_MS ? 'the network dropped' : `the network was down for ${durationText(span)}`;
   const files = lost.filter((file) => file.network?.lost === true).map((file) => file.file);
-  const waits = listOf(network.gaveUp.map((item) => (item.startsWith('#') ? `${item.split(' (')[0] ?? item}'s wait for its checks` : item)));
+  const allGaveUp = [...network.blips, network].sort((a, b) => Date.parse('at' in a ? a.at : a.from) - Date.parse('at' in b ? b.at : b.from)).flatMap((drop) => drop.gaveUp);
+  const waits = listOf(allGaveUp.map((item) => (item.startsWith('#') ? `${item.split(' (')[0] ?? item}'s wait for its checks` : item)));
   let cost = files.length === 0 ? 'no file' : `${plural(files.length, 'file')}: ${files.join(', ')}`;
   if (waits !== '') cost = files.length === 0 ? waits : `${cost}, and ${waits}`;
   return {
-    text: `${down}${blips}: ${listOf(what)}`,
+    text: `${down}${blips}${what.length === 0 ? '' : `: ${listOf(what)}`}`,
     cost,
     outcome: network.cameBack ? 'fixed: it came back' : 'not fixed: it was still down at the end',
     timed: true,
@@ -2022,7 +2092,8 @@ function causesOf(
   problems: readonly Problem[],
   files: readonly FileFact[],
   network: NetworkFact | undefined,
-  unreached: (file: FileFact) => boolean = () => false,
+  unreached: (file: FileFact) => boolean,
+  zone: string,
 ): CauseFact[] {
   const causes: CauseFact[] = [];
   const byCause = new Map<string, FileFact[]>();
@@ -2035,8 +2106,10 @@ function causesOf(
     const finished = group.map((file) => file.finishedAt ?? '').filter((at) => at !== '').sort((a, b) => a.localeCompare(b));
     const first = kind === 'network' && network !== undefined ? network.from : (finished[0] ?? '');
     const last = kind === 'network' && network !== undefined ? network.to : (finished.at(-1) ?? first);
-    const count = kind === 'network' && network !== undefined ? network.writerRuns + network.agentErrors + network.others.length : group.length;
-    causes.push({ kind, ...fileCauseWords(kind, group, network, unreached), files: group.map((file) => file.file), costUsd: sumUsd(group), count: Math.max(count, 1), first, last });
+    // The network's count is every drop's together: what it stopped all night.
+    const drops = network === undefined ? [] : [network, ...network.blips];
+    const count = kind === 'network' && network !== undefined ? drops.reduce((sum, drop) => sum + drop.writerRuns + drop.agentErrors + drop.others.length + drop.gaveUp.length, 0) : group.length;
+    causes.push({ kind, ...fileCauseWords(kind, group, network, unreached, zone), files: group.map((file) => file.file), costUsd: sumUsd(group), count: Math.max(count, 1), first, last });
   }
   // The causes no file carries: the agents, the tools, the survey.
   const lines = problems.filter((problem) => !problem.routine && !byCause.has(problem.cause));
@@ -2073,7 +2146,7 @@ const ROUTINE_WORDS: Readonly<Record<string, (count: number, lines: number) => s
 };
 
 /** The crew working as designed: hand-backs that ended in a pass, restarts that redid nothing, survey parts redone. */
-function routineOf(problems: readonly Problem[], files: readonly FileFact[], restarts: readonly RestartFact[], events: readonly NightEvent[]): RoutineFact[] {
+function routineOf(problems: readonly Problem[], files: readonly FileFact[], restarts: readonly RestartFact[], events: readonly NightEvent[], zone: string): RoutineFact[] {
   const found: RoutineFact[] = [];
   const passed = files.flatMap((file) => file.handbacks.filter((handback) => handback.fixed && !networkTask(file, handback.task)).map((handback) => ({ file, handback })));
   if (passed.length > 0) {
@@ -2091,7 +2164,7 @@ function routineOf(problems: readonly Problem[], files: readonly FileFact[], res
     if (restart.stoppedAt === undefined || redone > 0 || restart.redoneStages.length > 0) continue;
     const down = durationText(Math.max(0, Date.parse(restart.pickedUpAt) - Date.parse(restart.stoppedAt)));
     const from = restart.step === undefined ? '' : ` from step ${String(restart.step)} of ${String(restart.steps)}`;
-    found.push({ kind: 'restart', text: `the restart at ${localTime(restart.stoppedAt)} redid nothing (${down} down, picked up${from})`, count: 1 });
+    found.push({ kind: 'restart', text: `the restart at ${localTime(restart.stoppedAt, zone)} redid nothing (${down} down, picked up${from})`, count: 1 });
   }
   for (const kind of Object.keys(ROUTINE_WORDS)) {
     const own = problems.filter((problem) => problem.routine && problem.kind === kind);
@@ -2240,6 +2313,48 @@ export function bestFixOf(files: readonly FileFact[]): FileFact | undefined {
   return [...ready].sort((a, b) => gain(b) - gain(a) || issues(b) - issues(a) || (a.prNumber ?? 0) - (b.prNumber ?? 0))[0];
 }
 
+// ---- the run's own time zone -----------------------------------------------------------------------------------
+
+const DAY_MINUTES = 24 * 60;
+const ENDS_AT = /the night ends at (\d{1,2}):(\d{2})/;
+const LOG_TIME = /^(\d{2}):(\d{2}) {2}/;
+/** The events that may record the run's zone, or its end on its own clock. */
+const ZONE_EVENTS: ReadonlySet<string> = new Set(['night.started', 'night.picked_up', 'night.restarted', 'shift.started']);
+
+/** Minutes ahead of UTC that the wall clock `hours:minutes` was at the instant `at` (a whole minute off UTC's). */
+function offsetFrom(hours: number, minutes: number, at: number): number {
+  const utc = new Date(at);
+  const ahead = (((hours * 60 + minutes - (utc.getUTCHours() * 60 + utc.getUTCMinutes())) % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
+  // Zones run from 12 hours behind UTC to 14 ahead.
+  return ahead > 14 * 60 ? ahead - DAY_MINUTES : ahead;
+}
+
+/**
+ * The time zone the run's own clock was in, from its records, never the machine reading them: the zone the night
+ * recorded when it started (`timeZone`, since P16); else the offset between a time the night wrote on its own clock and
+ * the same moment in UTC: the night's end (`the night ends at 06:55` beside `end`), or the first night.log line beside
+ * its event. Only a run whose records say neither is read in the machine's zone. An offset is named by the zone that
+ * has it (`+05:30` is IST).
+ */
+export function runZoneOf(events: readonly NightEvent[], runDir: string): string {
+  const starts = events.filter((event) => ZONE_EVENTS.has(event.type));
+  const recorded = starts.map((event) => str(event.data, 'timeZone')).find((zone) => zone !== undefined && isZone(zone));
+  if (recorded !== undefined) return recorded;
+  for (const event of starts) {
+    const end = Date.parse(str(event.data, 'end') ?? '');
+    const clock = ENDS_AT.exec(event.message ?? '');
+    if (clock !== null && !Number.isNaN(end)) return zoneForOffset(offsetFrom(Number(clock[1]), Number(clock[2]), end), end);
+  }
+  const logPath = join(runDir, NIGHT_LOG_FILE);
+  const first = events.find((event) => event.message !== undefined);
+  const line = existsSync(logPath) ? LOG_TIME.exec(readFileSync(logPath, 'utf8')) : null;
+  if (first !== undefined && line !== null) {
+    const at = Date.parse(first.at);
+    return zoneForOffset(offsetFrom(Number(line[1]), Number(line[2]), at), at);
+  }
+  return machineZone();
+}
+
 // ---- the whole run -----------------------------------------------------------------------------------------------
 
 /** The facts of the run in `runDir`, from its events.jsonl and the files its events point to. */
@@ -2250,6 +2365,7 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
   const startAt = Date.parse(started?.at ?? events[0]?.at ?? '');
   const endAt = Math.max(...events.map((event) => Date.parse(event.at)));
   const times = nightTimes(events, new Date(startAt), new Date(endAt));
+  const zone = runZoneOf(events, runDir);
   const unknown: Partial<Record<FactPart, string>> = {};
   // One part that throws is left out with why; the rest of the facts, and of the report, stand.
   const part = <T>(name: FactPart, fallback: T, work: () => T): T => {
@@ -2288,11 +2404,11 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
   const crewCommit = str(started?.data, 'commit');
   const kind = runKind(started, basename(runDir), events);
   const restarts = part<RestartFact[]>('restarts', [], () => restartsOf(events));
-  const hours = part<HourFact[]>('hours', [], () => hoursOf(events, startAt, endAt));
-  const problems = part<Problem[]>('problems', [], () => problemsOf(events, files, restarts));
+  const hours = part<HourFact[]>('hours', [], () => hoursOf(events, startAt, endAt, zone));
+  const problems = part<Problem[]>('problems', [], () => problemsOf(events, files, restarts, zone));
   const network = part<NetworkFact | undefined>('problems', undefined, () => networkFactOf(events, files));
-  const causes = part<CauseFact[]>('problems', [], () => causesOf(problems, files, network, surveyUnreached(events)));
-  const routine = part<RoutineFact[]>('problems', [], () => routineOf(problems, files, restarts, events));
+  const causes = part<CauseFact[]>('problems', [], () => causesOf(problems, files, network, surveyUnreached(events), zone));
+  const routine = part<RoutineFact[]>('problems', [], () => routineOf(problems, files, restarts, events, zone));
   const cost = part<CostFact>('cost', { tirionUsd: 0, writerRuns: 0, agentUsd: {}, agentCalls: {}, totalUsd: 0 }, () => costOf(events));
   // A file whose tests caught every planted bug before needs no new tests: its count after is its count before.
   const afterOf = (file: FileFact): BreakCount | undefined => file.afterTests ?? (file.before !== undefined && file.before.caught === file.before.total ? file.before : undefined);
@@ -2310,8 +2426,9 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
   return {
     run: basename(runDir),
     kind,
-    runWord: runWordOf(kind, new Date(startAt)),
-    zone: zoneName(new Date(startAt)),
+    runWord: runWordOf(kind, new Date(startAt), zone),
+    zone: zoneName(new Date(startAt), zone),
+    timeZone: zone,
     repos,
     startedAt: new Date(startAt).toISOString(),
     endedAt: new Date(endAt).toISOString(),

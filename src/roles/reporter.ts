@@ -8,7 +8,7 @@ import { type ModelProvider, type RunOutput, runAgent } from '@future-agi/omega-
 import type { Secrets } from '../env.ts';
 import { type NightBudget, anthropicModel } from '../state/budget.ts';
 import { NO_TRACING, type Tracing } from '../tracing.ts';
-import type { RunFacts } from '../report/facts.ts';
+import { type RunFacts, fileCause } from '../report/facts.ts';
 import { COMIC_PANELS, type ComicPanels, type ReporterWords, factsOnlyWords } from '../report/render.ts';
 import { contentText } from './scout.ts';
 import { type NetworkWait, networkError } from '../workflow/network.ts';
@@ -40,7 +40,9 @@ export const REPORTER_INSTRUCTIONS = [
   'funniest true line wins; but no jokes about people, and what went wrong is still said plainly in its panel. Start no',
   'panel with an emoji, its name or its time: the report adds them. The best fix is always the facts\' bestFix, a pull',
   'request that is ready to merge; name no other pull request in it (none at all when bestFix is absent). Say the time',
-  'a person needs as the facts\' needsYouTime says it ("about 2 h 30 min"), never as a count of minutes.',
+  'a person needs as the facts\' needsYouTime says it ("about 2 h 30 min"), never as a count of minutes. Part-way means',
+  'started: when time ran out, say it as the facts\' clock cause does ("1 file part-way and 9 not started"), never count',
+  'a file that never started as part-way. When time ran out, the headline says so in those words.',
   'Answer with JSON only, no code fence:',
   '{"headline": "one sentence that leads with what was fixed (SonarQube issues, pull requests) and what needs a person (how many things, about how many minutes); never lead with the number of planted bugs",',
   '"wentWrong": "one sentence before the list of what went wrong",',
@@ -86,6 +88,24 @@ export function allowedFacts(facts: RunFacts, factsText: string): AllowedFacts {
 function wordTexts(words: ReporterWords): string[] {
   const comic = words.comic === undefined ? [] : COMIC_PANELS.map((panel) => words.comic?.[panel.key]);
   return [words.headline, words.wentWrong, words.signoff, ...(words.suggestions ?? []), ...comic].filter((text): text is string => text !== undefined);
+}
+
+const PART_WAY = /(\d+) files? (?:(?:were|was|left|stopped) )?part-way|stopped (\d+) files? part-way/gi;
+
+/**
+ * The counts of files the Reporter's words call part-way that are not how many the clock stopped after they started
+ * (Run 3's "10 files part-way", when 1 had started and 9 never did); empty when the words may be sent.
+ */
+export function wrongPartWay(words: ReporterWords, facts: Pick<RunFacts, 'files'>): string[] {
+  const started = facts.files.filter((file) => fileCause(file) === 'clock' && file.started).length;
+  const wrong = new Set<string>();
+  for (const text of wordTexts(words)) {
+    for (const match of text.matchAll(PART_WAY)) {
+      const count = match[1] ?? match[2] ?? '';
+      if (Number(count) !== started) wrong.add(`${count} part-way (${String(started)} started)`);
+    }
+  }
+  return [...wrong];
 }
 
 /** The numbers and SHAs in the Reporter's words that are not in the facts; empty when the words may be sent. */
@@ -249,6 +269,8 @@ export async function reporterWords(facts: RunFacts, factsText: string, options:
     }
     const unknown = unknownNumbers(words, allowedFacts(facts, factsText));
     if (unknown.length > 0) return { words: plain, by: 'facts', why: `the Reporter's words hold numbers that are not in the facts: ${unknown.join(', ')}`, tries };
+    const partWay = wrongPartWay(words, facts);
+    if (partWay.length > 0) return { words: plain, by: 'facts', why: `the Reporter's words count files part-way that never started: ${partWay.join(', ')}`, tries };
     return { words: { ...words, suggestions: words.suggestions ?? plain.suggestions ?? [] }, by: 'agent', tries };
   }
   const stop = last?.stopReason;

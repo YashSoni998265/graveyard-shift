@@ -6,8 +6,8 @@
 // (src/roles/reporter.ts), when they pass the number check, replace only the plain facts-only sentences.
 import { durationText } from '../workflow/clock.ts';
 import { type CauseFact, FACT_PART_WORDS, type FactPart, type FileFact, type MutantNote, type Problem, type RestartFact, type RunFacts, checksText, fileCause, issuesText, whyOf } from './facts.ts';
-import { type ReporterWords, type ShortReport, capital, factsOnlyWords, listText, markdownTop, money, plural, safeSuggestions, shortRepo, shortReport, time } from './short.ts';
-import { spanText } from './when.ts';
+import { type ReporterWords, type ShortReport, capital, factsOnlyWords, listText, markdownTop, money, plural, safeSuggestions, shortRepo, shortReport, spanOf, time } from './short.ts';
+import { dateIn, spanText } from './when.ts';
 
 export {
   COMIC_PANELS,
@@ -109,18 +109,14 @@ function runTitle(facts: RunFacts): string {
 
 // ---- what went wrong -----------------------------------------------------------------------------------------------
 
-function whenText(problem: Problem): string {
-  return time(problem.first) === time(problem.last) ? time(problem.first) : `${time(problem.first)}\u2013${time(problem.last)}`;
-}
-
-/** One sentence: what happened, what it cost, whether it is fixed. */
-export function problemLine(problem: Problem): string {
-  return `- **${whenText(problem)}** ${capital(problem.text)}; it cost ${problem.cost}; ${problem.outcome}.`;
+/** One sentence: what happened, what it cost, whether it is fixed; its time in the run's own zone. */
+export function problemLine(problem: Problem, zone: string): string {
+  return `- **${spanOf(problem.first, problem.last, zone)}** ${capital(problem.text)}; it cost ${problem.cost}; ${problem.outcome}.`;
 }
 
 /** One cause in one sentence: what happened (and when, for a drop or a restart), what it cost, what happens next. */
-export function causeLine(cause: CauseFact): string {
-  const when = cause.timed ? `**${time(cause.first) === time(cause.last) ? time(cause.first) : `${time(cause.first)}\u2013${time(cause.last)}`}** ` : '';
+export function causeLine(cause: CauseFact, zone: string): string {
+  const when = cause.timed ? `**${spanOf(cause.first, cause.last, zone)}** ` : '';
   return `- ${when}${capital(cause.text)}. Cost: ${cause.cost}; ${cause.outcome}.`;
 }
 
@@ -131,7 +127,7 @@ function causeDetail(facts: RunFacts, cause: CauseFact): string[] {
     const raw = problem.details.slice(0, MAX_RAW_PER_PROBLEM).map((line) => `    - ${escapeRaw(clip(line, MAX_RAW_CHARS))}`);
     const more = problem.details.length - raw.length;
     const rest = more > 0 ? [`    - \u2026 and ${String(more)} more like it in [night.log](night.log)`] : [];
-    return [`  - ${escapeRaw(`${whenText(problem)} ${capital(problem.text)}; ${problem.outcome}`)}.`, ...raw, ...rest];
+    return [`  - ${escapeRaw(`${spanOf(problem.first, problem.last, facts.timeZone)} ${capital(problem.text)}; ${problem.outcome}`)}.`, ...raw, ...rest];
   });
   return [`- **${escapeRaw(capital(cause.text))}**`, ...lines];
 }
@@ -143,7 +139,7 @@ function intro(text: string | undefined): string[] {
 /** Every cause, the costliest first, then file by file, then the crew's routine: one fold, nothing cut. */
 function wentWrongLines(facts: RunFacts, words: ReporterWords): string[] {
   const routine = facts.routine.length === 0 ? [`Nothing to count this ${facts.runWord}.`] : facts.routine.map((entry) => `- ${capital(entry.text)}.`);
-  const causes = facts.causes.length === 0 ? ['Nothing went wrong that the records show.'] : facts.causes.map(causeLine);
+  const causes = facts.causes.length === 0 ? ['Nothing went wrong that the records show.'] : facts.causes.map((cause) => causeLine(cause, facts.timeZone));
   const byFile = facts.causes.flatMap((cause) => causeDetail(facts, cause));
   return [
     `> ${words.headline}`,
@@ -181,11 +177,11 @@ function proofText(file: FileFact): string {
 }
 
 /** The newest reading in one line: the CI checks and SonarQube's gate apart, the open issues, who read it and when. */
-function readingText(file: FileFact): string {
+function readingText(file: FileFact, zone: string): string {
   const gate = file.gate;
   if (gate === undefined) return 'Newest reading: none (the gate was never read)';
   const links = [file.sonarUrl === undefined ? '' : `[SonarQube](${file.sonarUrl})`, file.prUrl === undefined ? '' : `[checks](${file.prUrl}/checks)`].filter((link) => link !== '');
-  const who = `${gate.by === 'watch' ? 'watch mode' : 'the Gatekeeper'} at ${time(gate.at)}`;
+  const who = `${gate.by === 'watch' ? 'watch mode' : 'the Gatekeeper'} at ${time(gate.at, zone)}`;
   let checks = 'still running';
   if (gate.checks === 'passed') checks = 'passed';
   else if (gate.checks === 'failed') checks = escapeRaw(checksText(gate.failedChecks));
@@ -195,11 +191,11 @@ function readingText(file: FileFact): string {
   return `Newest reading (${who}, at \`${sha(gate.sha)}\`): CI checks ${gate.checks === 'failed' ? `failed: ${checks}` : checks}; SonarQube quality gate: ${sonar}; ${plural(gate.issues, 'open issue')}${ready}${links.length === 0 ? '' : ` (${links.join(', ')})`}`;
 }
 
-function decisionText(note: MutantNote): string {
+function decisionText(note: MutantNote, zone: string): string {
   const decision = note.decision;
   if (decision === undefined) return '';
   if (decision.status === 'approved') {
-    const when = decision.decidedAt === undefined ? '' : `, ${decision.decidedAt.slice(0, 10)} ${time(decision.decidedAt)}`;
+    const when = decision.decidedAt === undefined ? '' : `, ${dateIn(new Date(decision.decidedAt), zone)} ${time(decision.decidedAt, zone)}`;
     return `approved by a person (${decision.reviewer ?? 'unnamed'}${when}): \u201c${decision.reason ?? 'no reason given'}\u201d`;
   }
   return decision.status === 'pending' ? 'still waits in the inbox' : `${decision.status} in the inbox`;
@@ -209,23 +205,23 @@ function proverText(note: MutantNote): string {
   return note.proverWhy === undefined ? (note.noReason ?? 'the Prover agent gave no reason') : `the Prover: ${note.proverWhy}`;
 }
 
-function mutantLine(note: MutantNote): string {
-  const decided = decisionText(note);
+function mutantLine(note: MutantNote, zone: string): string {
+  const decided = decisionText(note, zone);
   return `- \`${note.description}\` \u2014 ${escapeRaw(proverText(note))}${decided === '' ? '' : ` \u2014 ${escapeRaw(decided)}`}`;
 }
 
 /** The reason the mutants share, when they all share one: said once instead of once per mutant. */
-function sharedReason(notes: readonly MutantNote[]): { prover: string; decided: string } | undefined {
+function sharedReason(notes: readonly MutantNote[], zone: string): { prover: string; decided: string } | undefined {
   const [first] = notes;
   if (first === undefined) return undefined;
   const prover = proverText(first);
-  const decided = decisionText(first);
-  return notes.every((note) => proverText(note) === prover && decisionText(note) === decided) ? { prover, decided } : undefined;
+  const decided = decisionText(first, zone);
+  return notes.every((note) => proverText(note) === prover && decisionText(note, zone) === decided) ? { prover, decided } : undefined;
 }
 
-function approvedLines(file: FileFact): string[] {
+function approvedLines(file: FileFact, zone: string): string[] {
   if (file.approved.length === 0) return [];
-  const shared = sharedReason(file.approved);
+  const shared = sharedReason(file.approved, zone);
   const head = `${plural(file.approved.length, 'planted bug')} the tests cannot reach count as caught, because a person approved ${file.approved.length === 1 ? 'it' : 'them'}`;
   const why = shared === undefined ? ': the reasons are in the details below.' : `: ${shared.decided === '' ? 'no decision recorded' : shared.decided}. ${capital(shared.prover)}`;
   return [`  - ${head}${why}`];
@@ -271,17 +267,17 @@ function pullRequestLines(facts: RunFacts): string[] {
     const approved = file.approved.length === 0 ? '' : `; ${plural(file.approved.length, 'planted bug')} approved by a person`;
     lines.push(`- ${readyMark(file)} ${prRef(file)} \`${file.file}\`${repoCount > 1 ? ` (${shortRepo(file.repo)})` : ''}: ${plural(issues, 'issue')} fixed${notReadyWords(file)}${approved}.`);
     const rules = rulesText(file);
-    const shared = sharedReason(file.approved) !== undefined;
+    const shared = sharedReason(file.approved, facts.timeZone) !== undefined;
     const commits = file.commits.map((commit) => `${commit.task === 'A' ? 'tests' : 'fix'} \`${sha(commit.sha)}\``);
     const issueLines = file.issues.map((issue) => `  - fixed, line ${issue.line === undefined ? '?' : String(issue.line)}: ${escapeRaw(issue.message)}`);
     const open = file.gate === undefined || file.gate.issueList.length === 0 ? [] : [`  - Open now: ${escapeRaw(issuesText(file.gate.issueList))}.`];
     proof.push(
       `- **#${String(file.prNumber)}** \`${file.file}\`${rules === '' ? '' : `: ${rules}`}`,
       `  - Proof: ${proofText(file) || 'no planted bugs recorded'}.`,
-      `  - ${readingText(file)}.`,
+      `  - ${readingText(file, facts.timeZone)}.`,
       ...open,
-      ...approvedLines(file).map((line) => `  ${line}`),
-      ...file.approved.map((note) => `    ${shared ? `- \`${note.description}\`` : mutantLine(note)}`),
+      ...approvedLines(file, facts.timeZone).map((line) => `  ${line}`),
+      ...file.approved.map((note) => `    ${shared ? `- \`${note.description}\`` : mutantLine(note, facts.timeZone)}`),
       ...issueLines,
       ...(commits.length === 0 ? [] : [`  - Commits: ${commits.join(', ')}.`]),
     );
@@ -387,9 +383,9 @@ function waitingDetails(facts: RunFacts): string[] {
   return facts.files.flatMap((file) => {
     const open = openWaiting(file);
     if (open.length === 0) return [];
-    const shared = sharedReason(open);
+    const shared = sharedReason(open, facts.timeZone);
     const head = `- **\`${file.file}\`**${inRepo(file.repo)}: ${plural(open.length, 'planted bug')}${shared === undefined ? '' : `; ${escapeRaw(shared.prover)}`}`;
-    return [head, ...open.map((note) => `  ${shared === undefined ? mutantLine(note) : `- \`${note.description}\``}`)];
+    return [head, ...open.map((note) => `  ${shared === undefined ? mutantLine(note, facts.timeZone) : `- \`${note.description}\``}`)];
   });
 }
 
@@ -415,7 +411,7 @@ function needsYouLines(facts: RunFacts): string[] {
   }
   const decided = facts.files
     .filter((file) => file.waiting.length > 0 && openWaiting(file).length === 0)
-    .flatMap((file) => ['', `**Decided since the ${facts.runWord}: ${plural(file.waiting.length, 'planted bug')} in ${file.file}**`, '', ...file.waiting.map(mutantLine)]);
+    .flatMap((file) => ['', `**Decided since the ${facts.runWord}: ${plural(file.waiting.length, 'planted bug')} in ${file.file}**`, '', ...file.waiting.map((note) => mutantLine(note, facts.timeZone))]);
   const head = lines.length === 0 ? ['Nothing. Have a coffee.'] : [`${capital(plural(facts.needsYouItems, 'thing'))}, about ${facts.needsYouTime} in all:`, '', ...lines];
   return [...head, ...(waiting.length === 0 ? [] : ['', ...waiting]), ...decided, ...nextRunLine(facts)];
 }
@@ -431,14 +427,14 @@ function costLines(facts: RunFacts): string[] {
   ];
 }
 
-function restartText(restart: RestartFact): string {
-  if (restart.stoppedAt === undefined) return `${time(restart.pickedUpAt)} started over (an earlier start had left nothing to pick up)`;
+function restartText(restart: RestartFact, zone: string): string {
+  if (restart.stoppedAt === undefined) return `${time(restart.pickedUpAt, zone)} started over (an earlier start had left nothing to pick up)`;
   const from = restart.step === undefined ? 'from the beginning' : `from step ${String(restart.step)} of ${String(restart.steps)}`;
-  return `${time(restart.stoppedAt)} stopped, ${time(restart.pickedUpAt)} picked up again ${from}`;
+  return `${time(restart.stoppedAt, zone)} stopped, ${time(restart.pickedUpAt, zone)} picked up again ${from}`;
 }
 
 function timeLine(facts: RunFacts): string {
-  const gapFrom = facts.longestGapFrom === undefined || facts.longestGapMs < 60_000 ? '' : ` (from ${time(facts.longestGapFrom)})`;
+  const gapFrom = facts.longestGapFrom === undefined || facts.longestGapMs < 60_000 ? '' : ` (from ${time(facts.longestGapFrom, facts.timeZone)})`;
   const down = facts.downMs >= 60_000 ? `; down ${durationText(facts.downMs)} between a stop and the pick-up` : '';
   return `Active ${durationText(facts.activeMs)} of the ${durationText(facts.ranMs)} it ran unattended; longest quiet gap ${durationText(facts.longestGapMs)}${gapFrom}${down}.`;
 }
@@ -447,11 +443,11 @@ function timeLine(facts: RunFacts): string {
 function whereLine(facts: RunFacts): string {
   const repos = facts.repos.map(shortRepo);
   const commit = facts.crewCommit === undefined ? '' : ` \u00b7 graveyard-shift ${facts.crewCommit}`;
-  return `${runTitle(facts)} on ${listText(repos) || 'no repo'} \u00b7 ${spanText(new Date(facts.startedAt), new Date(facts.endedAt), facts.zone)} \u00b7 [night.log](night.log)${commit}`;
+  return `${runTitle(facts)} on ${listText(repos) || 'no repo'} \u00b7 ${spanText(new Date(facts.startedAt), new Date(facts.endedAt), facts.timeZone, facts.zone)} \u00b7 [night.log](night.log)${commit}`;
 }
 
 function costTimeLines(facts: RunFacts): string[] {
-  const restarts = facts.restarts.length === 0 ? 'No restarts.' : `Restarts: ${facts.restarts.map(restartText).join('; ')}.`;
+  const restarts = facts.restarts.length === 0 ? 'No restarts.' : `Restarts: ${facts.restarts.map((restart) => restartText(restart, facts.timeZone)).join('; ')}.`;
   return [
     ...section(facts, ['cost'], () => costLines(facts)),
     ...section(facts, [], () => [timeLine(facts)]),
@@ -465,7 +461,7 @@ function costTimeLines(facts: RunFacts): string[] {
 
 /** `Morning report · Tue 22 Dec 2026`. */
 function reportTitle(facts: RunFacts): string {
-  const day = spanText(new Date(facts.startedAt), new Date(facts.endedAt), facts.zone).split(', ')[0] ?? facts.run;
+  const day = spanText(new Date(facts.startedAt), new Date(facts.endedAt), facts.timeZone, facts.zone).split(', ')[0] ?? facts.run;
   return `Morning report \u00b7 ${day}`;
 }
 

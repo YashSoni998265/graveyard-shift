@@ -47,11 +47,13 @@ describe('the network', () => {
   });
 
   it("reads the Writer runs' stderr and the agents' errors: when it dropped, for how long, and the files it lost", () => {
+    const blip = new Date(2026, 11, 20, 2 + 24, 23).toISOString();
     expect(facts.network).toEqual({
       from: new Date(2026, 11, 21, 5, 31).toISOString(),
       to: new Date(2026, 11, 21, 6, 6).toISOString(),
-      blips: [{ at: new Date(2026, 11, 20, 2 + 24, 23).toISOString(), error: 'error sending request' }],
-      writerRuns: 6,
+      // Each drop counts its own: the Writer run at 02:23 is the short drop's, not the long one's.
+      blips: [{ at: blip, to: blip, error: 'error sending request', writerRuns: 1, agentErrors: 0, others: [], gaveUp: [] }],
+      writerRuns: 5,
       writerError: 'host not found',
       agentErrors: 3,
       agentError: 'fetch failed',
@@ -64,10 +66,10 @@ describe('the network', () => {
 
   it('says it in one line, and never blames Tirion for the files it lost', () => {
     const wrong = visible(section('## \u26a0\ufe0f What went wrong'));
-    expect(wrong).toContain("- **05:31\u201306:06** The network was down for 35 min: Tirion could not start 6 times and the Prover agent's calls failed 3 times\n");
+    expect(wrong).toContain("- **05:31\u201306:06** The network was down for 35 min: Tirion could not start 5 times and the Prover agent's calls failed 3 times\n");
     expect(wrong.match(/network/g)).toHaveLength(1);
     expect(report).toContain(
-      '- **05:31\u201306:06** The network was down for 35 min (and briefly at 02:23, \u201cerror sending request\u201d): Tirion could not start 6 times (\u201chost not found\u201d) ' +
+      '- **05:31\u201306:06** The network was down for 35 min (and briefly at 02:23, \u201cerror sending request\u201d, when Tirion could not start once): Tirion could not start 5 times (\u201chost not found\u201d) ' +
         "and the Prover agent's calls failed 3 times (\u201cfetch failed\u201d). Cost: 2 files: src/jsx/dom/render.ts, src/server/budget/base.ts; fixed: it came back.",
     );
     expect(visible(report)).not.toContain('only allowed files changed');
@@ -169,7 +171,8 @@ describe('needs you', () => {
     );
     // 2 pull requests (10 min each), 1 file of 2 planted bugs (2 min each), 1 failed gate (10 min): 34, rounded to 35.
     expect(facts).toMatchObject({ needsYouItems: 4, needsYouMinutes: 35, needsYouTime: '35 min', waitingMutants: 2, waitingFiles: 1 });
-    expect(factsOnlyWords(facts).headline).toMatch(/^Good morning\. I fixed 3 SonarQube issues in 2 pull requests, and 4 things need you, about 35 min\./);
+    // The clock's line is in the headline too (P16: part-way means started).
+    expect(factsOnlyWords(facts).headline).toMatch(/^Good morning\. I fixed 3 SonarQube issues in 2 pull requests, and 4 things need you, about 35 min; time ran out at 06:55 with 1 file part-way\./);
   });
 
   it('says the same in the voice note, in the same order, with the numbers of the short version', () => {
