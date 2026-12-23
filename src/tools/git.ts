@@ -74,6 +74,12 @@ export async function cloneRepo(url: string, dir: string, branch: string, parent
   }
 }
 
+/** The paths (from the repo's root) that differ between commits `from` and `to`. */
+export async function changedFiles(repoDir: string, from: string, to: string): Promise<string[]> {
+  const out = await git(repoDir, ['diff', '--name-only', '--no-renames', from, to, '--']);
+  return out.split('\n').filter((line) => line.trim() !== '');
+}
+
 /** The SHA of HEAD. */
 export async function headSha(repoDir: string): Promise<string> {
   return (await git(repoDir, ['rev-parse', 'HEAD'])).trim();

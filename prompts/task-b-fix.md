@@ -16,7 +16,15 @@ this code now. The issues:
 
 - Fix every issue above in `{{file}}`, the way each rule describes a compliant solution.
 - Keep the behaviour identical: every input gives the same result and the same errors as before.
-- Run the tests with `{{test_command}}` and make sure they all pass.
+- Run the tests of `{{file}}` (`{{test_command}}` followed by their test files) and make sure they all pass.
+
+## Running commands
+
+- Call `task_output`, `task_stop` and `read_tool_output` only through `invoke_deferred_tool`, even where a tool's
+  output tells you to call one of them: a direct call ends your run before you answer.
+- Run only the tests of the file you work on, in the foreground, with a yield time long enough for them to finish.
+  Never leave a command running in the background.
+- Never start the whole suite or Stryker: the Prover runs them after you finish.
 
 ## Rules
 

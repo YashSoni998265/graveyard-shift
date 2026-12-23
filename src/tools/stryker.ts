@@ -8,7 +8,7 @@
 // work folder's root: its own npm folder, so npm never touches the target's packages (a yarn workspace like Actual's
 // would break), while Node still finds the target's test runner in the folders above it.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { z } from 'zod';
 import { CREW_VITEST_CONFIG } from '../config.ts';
@@ -268,6 +268,38 @@ export function runnerPackage(testRunner: TestRunner): string {
 export const STRYKER_HOME = '.graveyard-stryker';
 
 /**
+ * Where Stryker puts its sandbox, a copy of the project, in the package folder (its `tempDirName`). `cleanTempDir:
+ * 'always'` removes it only when Stryker ends by itself; a run the crew stops leaves it, and the target's own test
+ * command then runs the tests of every copy too (Run 4 lost 6 files to that).
+ */
+export const STRYKER_TEMP_DIR = '.stryker-tmp';
+
+/** The entries of the package folder's Stryker temp folder (empty when it has none). */
+function tempEntries(cwd: string): string[] {
+  try {
+    return readdirSync(join(cwd, STRYKER_TEMP_DIR));
+  } catch {
+    return [];
+  }
+}
+
+/** Removes the temp folder when nothing is left in it. */
+function removeTempIfEmpty(cwd: string): void {
+  if (existsSync(join(cwd, STRYKER_TEMP_DIR)) && tempEntries(cwd).length === 0) rmSync(join(cwd, STRYKER_TEMP_DIR), { recursive: true, force: true });
+}
+
+/**
+ * Removes the whole Stryker temp folder of a package folder: every sandbox an earlier run left behind. For when no
+ * Stryker runs there (before the full suite, when a night starts or picks up again). True when there was one.
+ */
+export function clearStrykerTemp(cwd: string): boolean {
+  const dir = join(cwd, STRYKER_TEMP_DIR);
+  if (!existsSync(dir)) return false;
+  rmSync(dir, { recursive: true, force: true });
+  return true;
+}
+
+/**
  * The folder of an installed package, looked up from `cwd` upwards as Node does, also in each folder's
  * `.graveyard-stryker/`; undefined when missing.
  */
@@ -356,6 +388,8 @@ export interface RunStrykerOptions {
   readonly env?: EnvSettings;
   /** Gets Stryker's progress as it prints it (about every 10 s once mutants are being tested). */
   readonly onProgress?: (progress: StrykerProgress) => void;
+  /** Stops the run when aborted (a gate's result is in): it throws a StrykerRunError whose result says `stopped`. */
+  readonly signal?: AbortSignal;
 }
 
 /** One progress line: `12/30 tested (3 survived, 0 timed out)`. */
@@ -401,7 +435,10 @@ export interface StrykerRun extends MutantGroups {
   readonly mutate: string;
 }
 
-/** Runs Stryker on `file`, mutating only `ranges`, and reads the report. */
+/**
+ * Runs Stryker on `file`, mutating only `ranges`, and reads the report. However the run ends (by itself, a time limit,
+ * a stop), once its processes are gone the sandbox it made in the package folder is removed.
+ */
 export async function runStryker(options: RunStrykerOptions): Promise<StrykerRun> {
   const mutate = mutateArg(options.file, options.ranges);
   const bin = resolveStryker(options.cwd, options.testRunner);
@@ -414,10 +451,14 @@ export async function runStryker(options: RunStrykerOptions): Promise<StrykerRun
 
   const onProgress = options.onProgress;
   let pending = '';
+  // The sandboxes there before this run belong to someone else (or to a crash: cleared before the full suite).
+  const before = new Set(tempEntries(options.cwd));
   const result = await runProcess([process.execPath, bin, 'run', configPath, '--mutate', mutate], {
     cwd: options.cwd,
     timeoutMs: options.timeoutMs ?? 30 * 60_000,
     env: minimalEnv(process.env, options.env),
+    waitForGroup: true,
+    ...(options.signal === undefined ? {} : { signal: options.signal }),
     ...(onProgress === undefined
       ? {}
       : {
@@ -430,7 +471,13 @@ export async function runStryker(options: RunStrykerOptions): Promise<StrykerRun
             if (progress !== undefined) onProgress(progress);
           },
         }),
+  }).finally(() => {
+    for (const entry of tempEntries(options.cwd)) {
+      if (!before.has(entry)) rmSync(join(options.cwd, STRYKER_TEMP_DIR, entry), { recursive: true, force: true });
+    }
+    removeTempIfEmpty(options.cwd);
   });
+  if (result.stopped === true) throw new StrykerRunError(`Stryker was stopped on ${mutate}`, result);
   if (result.timedOut) throw new StrykerRunError(`Stryker timed out on ${mutate}`, result);
   if (result.exitCode !== 0) throw new StrykerRunError(`Stryker failed on ${mutate} (exit ${String(result.exitCode)})`, result);
   if (!existsSync(reportPath)) throw new StrykerRunError(`Stryker left no report for ${mutate}`, result);

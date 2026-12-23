@@ -24,6 +24,8 @@ export interface ProcessResult {
   readonly signal: NodeJS.Signals | null;
   /** True when the time limit ended the process. */
   readonly timedOut: boolean;
+  /** True when the caller stopped the process (`signal` in the options) before it ended by itself. */
+  readonly stopped?: boolean;
   readonly durationMs: number;
   /** stdout and stderr in arrival order; only the last `maxOutputChars` characters. */
   readonly output: string;
@@ -41,6 +43,13 @@ export interface RunProcessOptions {
   readonly onOutput?: (chunk: string) => void;
   /** Written to the program's stdin, which is then closed; without it, stdin is closed from the start. */
   readonly input?: string;
+  /** Stops the program (and its process group) when aborted, as a time-out does; the result says `stopped`. */
+  readonly signal?: AbortSignal;
+  /**
+   * Resolve only once every process of the program's group is gone (its workers too), killing what is left after a
+   * grace: for a caller that removes the files those processes use (Stryker's sandbox).
+   */
+  readonly waitForGroup?: boolean;
 }
 
 /** Thrown when a program cannot be started at all (not found, not executable, missing folder). */
@@ -146,6 +155,35 @@ function signalGroup(pid: number | undefined, signal: NodeJS.Signals): void {
   }
 }
 
+/** True while any process of the group led by `pid` is alive. */
+export function groupAlive(pid: number): boolean {
+  try {
+    process.kill(process.platform === 'win32' ? pid : -pid, 0);
+    return true;
+  } catch (error) {
+    // EPERM: it exists, but belongs to someone else (never ours): it is alive all the same.
+    return (error as NodeJS.ErrnoException).code === 'EPERM';
+  }
+}
+
+/** How often `untilGroupGone` looks. */
+const GROUP_POLL_MS = 50;
+
+/** Waits until the group led by `pid` is gone: a grace for it to end, then SIGKILL, then a last wait. */
+export async function untilGroupGone(pid: number | undefined, graceMs: number = KILL_GRACE_MS): Promise<void> {
+  if (pid === undefined) return;
+  const wait = async (ms: number): Promise<boolean> => {
+    for (let waited = 0; waited < ms; waited += GROUP_POLL_MS) {
+      if (!groupAlive(pid)) return true;
+      await new Promise<void>((resolve) => setTimeout(resolve, GROUP_POLL_MS));
+    }
+    return !groupAlive(pid);
+  };
+  if (await wait(graceMs)) return;
+  signalGroup(pid, 'SIGKILL');
+  await wait(graceMs);
+}
+
 /**
  * Runs `command` (program first) in `cwd` and resolves when it ends, whatever its exit code. Rejects only with
  * `ProcessStartError` when the program cannot be started.
@@ -171,14 +209,27 @@ export function runProcess(command: readonly string[], options: RunProcessOption
         ? spawn(program, args, { ...spawnOptions, stdio: ['ignore', 'pipe', 'pipe'] })
         : spawn(program, args, { ...spawnOptions, stdio: ['pipe', 'pipe', 'pipe'] });
     let timedOut = false;
+    let stopped = false;
     let killTimer: NodeJS.Timeout | undefined;
-    const timer = setTimeout(() => {
-      timedOut = true;
+    const stop = (): void => {
+      if (killTimer !== undefined) return;
       signalGroup(child.pid, 'SIGTERM');
       killTimer = setTimeout(() => {
         signalGroup(child.pid, 'SIGKILL');
       }, KILL_GRACE_MS);
+    };
+    const timer = setTimeout(() => {
+      if (stopped) return;
+      timedOut = true;
+      stop();
     }, timeoutMs);
+    const onAbort = (): void => {
+      if (timedOut) return;
+      stopped = true;
+      stop();
+    };
+    if (options.signal?.aborted === true) onAbort();
+    else options.signal?.addEventListener('abort', onAbort, { once: true });
 
     if (options.input !== undefined && child.stdin !== null) {
       // A program that exits before reading all of it closes the pipe: that is its own outcome, not an error here.
@@ -201,19 +252,29 @@ export function runProcess(command: readonly string[], options: RunProcessOption
     child.on('error', (error) => {
       clearTimeout(timer);
       clearTimeout(killTimer);
+      options.signal?.removeEventListener('abort', onAbort);
       reject(new ProcessStartError(words, error));
     });
     child.on('close', (exitCode, signal) => {
       clearTimeout(timer);
       clearTimeout(killTimer);
-      resolve({
+      options.signal?.removeEventListener('abort', onAbort);
+      const result: ProcessResult = {
         command: words,
         exitCode,
         signal,
         timedOut,
+        ...(stopped ? { stopped } : {}),
         durationMs: Date.now() - started,
         output: output.toString(),
         stdout: stdout.toString(),
+      };
+      if (options.waitForGroup !== true || process.platform === 'win32') {
+        resolve(result);
+        return;
+      }
+      void untilGroupGone(child.pid).then(() => {
+        resolve(result);
       });
     });
   });

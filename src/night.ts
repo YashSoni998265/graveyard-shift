@@ -46,7 +46,7 @@ import type { OmegaWorkflow, JsonObject as StepOutput } from '@future-agi/omega-
 import { ConfigError, DEFAULT_CONFIG_PATH, type GraveyardConfig, loadConfig } from './config.ts';
 import { Secrets } from './env.ts';
 import { PauseSwitch, type SwitchIssue, readNightSwitch, slugFromRemote, waitWhilePaused } from './guards/pause.ts';
-import { type JsonObject, NightLog, nightRunDir, readEvents } from './log.ts';
+import { type JsonObject, type NightEvent, NightLog, nightRunDir, readEvents } from './log.ts';
 import { describeNightTimes, nightTimes } from './report/night-time.ts';
 import { machineZone } from './report/when.ts';
 import { type GitHubPort, READY_LABEL, type SonarPort, describeFindings, gateReasons, labelReady, splitFindings } from './roles/gatekeeper.ts';
@@ -67,8 +67,8 @@ import { type CloneOptions, cloneUrl, cloneWorkFolder, defaultWorkRoot, prepareW
 import { GitHubRepo, openPullRequests, repoSlug } from './tools/github.ts';
 import { type EnvSettings, minimalEnv, runProcess, splitCommand } from './tools/process.ts';
 import { SonarQubeClient } from './tools/sonarqube.ts';
-import { git } from './tools/git.ts';
-import { type TestRunner, ensureStryker } from './tools/stryker.ts';
+import { changedFiles, git } from './tools/git.ts';
+import { STRYKER_TEMP_DIR, type TestRunner, clearStrykerTemp, ensureStryker } from './tools/stryker.ts';
 import { NO_TRACING, type Tracing, futureAgiTracing } from './tracing.ts';
 import { type CrewCommit, crewCommit, describeCommit } from './version.ts';
 import { type NightWindow, type StageCheck, checkStage, checkTime, describeNightEnd, durationText, hhmm, nightWindow, parseStopAt } from './workflow/clock.ts';
@@ -530,12 +530,23 @@ function workReposArg(args: Readonly<Record<string, unknown>>): WorkRepo[] {
   });
 }
 
-/** The real Scout's sources: SonarQube's Web API, gh and the Scout's model, with the secrets from .env. */
-function realScoutSources(ctx: NightContext): ScoutSources {
+/**
+ * The real Scout's sources: SonarQube's Web API, gh and the Scout's model, with the secrets from .env; the fresh clones
+ * of the work folders say which files changed since SonarQube's newest analysis of main.
+ */
+function realScoutSources(ctx: NightContext, repos: readonly WorkRepo[]): ScoutSources {
   const sonar = new SonarQubeClient({ token: ctx.secrets.require('SONARQUBE_TOKEN') });
   // A read that fails because the network is down waits for it, so a drop at the start does not lose a repo for the night.
   const net = ctx.network;
   return {
+    analysisLag: async (target) => {
+      const repo = repos.find((candidate) => candidate.repo === target.config.repo);
+      if (repo === undefined) return undefined;
+      const project = target.config.sonarqube_project;
+      const analysed = await net.retry(`the Scout's read of ${project}'s newest analysis`, () => sonar.mainAnalysisCommit(project));
+      if (analysed === undefined || analysed === repo.baseSha) return undefined;
+      return { analysedCommit: analysed, headCommit: repo.baseSha, changedFiles: await changedFiles(repo.workDir, analysed, repo.baseSha) };
+    },
     openIssues: (project) => net.retry(`the Scout's read of ${project}'s issues`, () => sonar.openIssues(project)),
     fileMeasures: (project) => net.retry(`the Scout's read of ${project}'s measures`, () => sonar.fileMeasures(project)),
     openPullRequests: (repo) => net.retry(`the Scout's read of ${repo}'s pull requests`, () => openPullRequests(repo)),
@@ -565,7 +576,7 @@ async function scoutStep(ctx: NightContext, args: Readonly<Record<string, unknow
     const dryRun = ctx.mode === 'dry-run';
     const { planPath, plan } = await scout({
       targets: ctx.targets,
-      sources: ctx.deps.scoutSources ?? realScoutSources(ctx),
+      sources: ctx.deps.scoutSources ?? realScoutSources(ctx, repos),
       runDir: ctx.runDir,
       log: ctx.log,
       dryRun,
@@ -701,7 +712,7 @@ function gateContext(ctx: NightContext, target: ScoutTarget, workDir: string): G
     ...(Object.keys(gitEnv).length === 0 ? {} : { gitEnv }),
     ...(wait === undefined ? {} : { waitMs: wait.waitMs, pollMs: wait.pollMs }),
     ...(ctx.deps.sleep === undefined ? {} : { sleep: ctx.deps.sleep }),
-    ...(ctx.isNight ? { idle: (leftMs: number) => surveyWhileWaiting(ctx, leftMs) } : {}),
+    ...(ctx.isNight ? { idle: (leftMs: number, gateIn: () => Promise<boolean>) => surveyWhileWaiting(ctx, leftMs, gateIn) } : {}),
   };
 }
 
@@ -736,16 +747,17 @@ function surveyOf(ctx: NightContext): Survey | undefined {
 }
 
 /**
- * The Gatekeeper's idle time: one survey part of a few minutes, cut off (and redone later) only when the wait's time is
- * up. The Gatekeeper reads the checks after each part. True when it surveyed.
+ * The Gatekeeper's idle time: one survey part of at most GATE_WAIT_PART_MS, stopped (and redone later) as soon as the
+ * gate's result is in or the wait is over (`gateIn`). The Gatekeeper reads the checks after each part. True when it
+ * surveyed.
  */
-async function surveyWhileWaiting(ctx: NightContext, leftMs: number): Promise<boolean> {
+async function surveyWhileWaiting(ctx: NightContext, leftMs: number, gateIn: () => Promise<boolean>): Promise<boolean> {
   const survey = surveyOf(ctx);
   if (survey === undefined || ctx.surveyBusy === true || !checkTime(ctx.window, ctx.now()).ok) return false;
   ctx.surveyBusy = true;
   try {
     const limitMs = Math.min(leftMs, ctx.window.end.getTime() - ctx.now().getTime());
-    return (await survey.runNext({ limitMs, inGateWait: true })) !== 'none';
+    return (await survey.runNext({ limitMs, inGateWait: true, stopWhen: gateIn })) !== 'none';
   } catch (error) {
     ctx.log.say('breaker', `survey: could not run while waiting for CI (${errorText(error)}); the gate wait goes on`, { type: 'survey.error' });
     return false;
@@ -887,13 +899,22 @@ async function handleFindings(ctx: NightContext, findings: readonly WatchFinding
 function pullRequestsSoFar(ctx: NightContext): WatchedPullRequest[] {
   const planPath = join(ctx.runDir, PLAN_FILE);
   const plan = existsSync(planPath) ? (readPlan(planPath) as Partial<ScoutPlan>) : undefined;
-  const opened = new Map<number, WatchedPullRequest>();
-  for (const event of readEvents(ctx.log.eventsPath)) {
-    if (event.type !== 'gatekeeper.pr' || event.at < ctx.night.startedAt) continue;
+  return pullRequestsFrom(readEvents(ctx.log.eventsPath), plan, ctx.night.startedAt);
+}
+
+/**
+ * The pull requests the Gatekeeper opened since `since` (its `gatekeeper.pr` events), and the crew's open ones from
+ * earlier runs in the plan. Keyed by repo and number: numbers repeat across repos, and a map by number alone let
+ * hono #16 push actual #16 out of watch mode in Run 4 (and hono #8 to #10 three others in Run 3).
+ */
+export function pullRequestsFrom(events: readonly NightEvent[], plan: Partial<ScoutPlan> | undefined, since: string): WatchedPullRequest[] {
+  const opened = new Map<string, WatchedPullRequest>();
+  for (const event of events) {
+    if (event.type !== 'gatekeeper.pr' || event.at < since) continue;
     const prNumber = event.data?.prNumber;
     const item = plan?.files?.find((candidate) => candidate.fileId === event.data?.fileId);
     if (typeof prNumber !== 'number' || item === undefined) continue;
-    opened.set(prNumber, { fileId: item.fileId, file: item.file, repo: item.repo, prNumber, status: 'gate_pending' });
+    opened.set(`${item.repo}#${String(prNumber)}`, { fileId: item.fileId, file: item.file, repo: item.repo, prNumber, status: 'gate_pending' });
   }
   const earlier = (plan?.waiting ?? []).map((pr) => ({ fileId: pr.fileId, file: pr.file, repo: pr.repo, prNumber: pr.prNumber, status: 'waiting' as const }));
   return [...opened.values(), ...earlier.filter((pr) => ![...opened.values()].some((own) => own.repo === pr.repo && own.prNumber === pr.prNumber))];
@@ -1481,6 +1502,7 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
       });
     }
     log.say('night', tracing.on ? `traces go to Future AGI (project ${tracing.project ?? ''})` : 'traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env', { type: 'night.tracing' });
+    clearStrykerSandboxes(ctx);
     if (options.drill === true) {
       const after = options.drillAt === undefined ? 'each saved step' : options.drillAt.join(', ');
       log.say('night', `drill: pausing ${String(options.drillSeconds ?? 30)} s after ${after}`, { type: 'drill.on' });
@@ -1517,6 +1539,20 @@ async function runLocked(options: NightOptions, request: NightRequest, stateDir:
     intents?.close();
     await tracing.flush();
   }
+}
+
+/**
+ * Removes the Stryker sandboxes an earlier process left in the work folders, when a night starts or picks up again: a
+ * crash or a stop leaves them, and the target's test command would run their tests too. No Stryker runs yet.
+ */
+function clearStrykerSandboxes(ctx: NightContext): void {
+  const folders = ctx.practice ? [ctx.workDir] : ctx.targets.map((target) => join(ctx.workRoot, target.idPrefix, target.config.package_path));
+  const cleared = folders.filter((folder) => clearStrykerTemp(folder));
+  if (cleared.length === 0) return;
+  ctx.log.say('night', `removed the Stryker sandboxes an earlier run left behind (${STRYKER_TEMP_DIR} in ${cleared.join(', ')})`, {
+    type: 'night.stryker_temp_cleared',
+    data: { folders: cleared },
+  });
 }
 
 /** When this run ends, for its first line. */

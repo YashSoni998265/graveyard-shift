@@ -10,7 +10,9 @@
 //   4. groups the rest by file and ranks the files by risk: cognitive complexity times the share of the file the tests
 //      do not cover, so complex, poorly tested code comes first;
 //   5. leaves out what earlier runs' records show cannot be proven (src/state/run-records.ts): files no test reaches,
-//      and issues on lines no mutant reaches; plan.md says so;
+//      and issues on lines no mutant reaches; plan.md says so; and, when SonarQube's newest analysis of main is of an
+//      older commit than main's head (analyses can finish in another order than their merges), the issues in files that
+//      changed between the two: they may be fixed already (Run 4 planned 3 such files);
 //   6. keeps the repo's first max_prs_per_night files.
 // Then it merges the repos into one list in which the repos take turns, each repo's files in its own ranking (Run 2
 // ranked all 39 files together, and Hono's first file was #25 and cron-parser's #39), and has the model (models.scout)
@@ -74,7 +76,35 @@ export interface ScoutSources {
   readonly pendingApprovals?: (repo: string) => Promise<ReadonlyMap<string, number>>;
   /** Asks the model for the reason lines; returns its raw answer. */
   readonly writeReasons: (request: ReasonRequest) => Promise<string>;
+  /**
+   * Compares the commit of SonarQube's newest analysis of the base branch with the branch's head: undefined when they
+   * are the same (or SonarQube names none), else the files that changed between them.
+   */
+  readonly analysisLag?: (target: ScoutTarget) => Promise<AnalysisLag | undefined>;
 }
+
+/** SonarQube's newest analysis of the base branch is of an older commit than the branch's head. */
+export interface AnalysisLag {
+  /** The commit SonarQube's newest analysis of the base branch is of. */
+  readonly analysedCommit: string;
+  /** The base branch's head tonight. */
+  readonly headCommit: string;
+  /** The paths from the repo's root (SonarQube's project paths) that changed between the two. */
+  readonly changedFiles: readonly string[];
+}
+
+/** What the Scout left out of one repo because SonarQube's analysis of main was older than main (plain JSON). */
+export type AnalysisLagLeftOut = {
+  /** The base branch (SonarQube's main branch). */
+  readonly branch: string;
+  readonly analysedCommit: string;
+  readonly headCommit: string;
+  /** How many files changed between the two commits. */
+  readonly changedFiles: number;
+  /** The files left out, relative to the package folder. */
+  readonly files: readonly string[];
+  readonly issues: number;
+};
 
 export interface SkippedIssue {
   readonly repo: string;
@@ -109,6 +139,8 @@ export interface RepoSummary {
   readonly openPrsByPeople: number;
   /** False when SonarQube has no coverage for any file (no report imported): the ranking is by complexity alone. */
   readonly coverageMeasured: boolean;
+  /** When SonarQube's newest analysis of main was older than main: what the Scout left out for it. */
+  readonly analysisLag?: AnalysisLagLeftOut;
   /** Why the whole repo was left out tonight, when it was. */
   readonly error?: string;
 }
@@ -485,6 +517,52 @@ export async function leaveOutApprovals(filtered: FilteredIssues, target: ScoutT
   }
 }
 
+function short(sha: string): string {
+  return sha.slice(0, 7);
+}
+
+/**
+ * Leaves out the issues in files that changed since the commit of SonarQube's newest analysis of the base branch, when
+ * that commit is not the branch's head: SonarQube's picture of them is older than the code (Run 4: five merges within
+ * 77 seconds were analysed in the wrong order, and the Scout planned 3 files that were already fixed). Logs it; a failed
+ * comparison is logged too, and the issues are kept. Returns what it left out.
+ */
+export async function leaveOutAnalysisLag(filtered: FilteredIssues, target: ScoutTarget, sources: ScoutSources, log: NightLog): Promise<AnalysisLagLeftOut | undefined> {
+  if (sources.analysisLag === undefined) return undefined;
+  const { config } = target;
+  let lag: AnalysisLag | undefined;
+  try {
+    lag = await sources.analysisLag(target);
+  } catch (error) {
+    log.say('scout', `${config.repo}: could not compare SonarQube's newest analysis of ${config.base_branch} with its head (${errorText(error)}); its issues are planned as SonarQube shows them`, {
+      type: 'scout.analysis_lag_unknown',
+      data: { repo: config.repo, error: errorText(error) },
+    });
+    return undefined;
+  }
+  if (lag === undefined || lag.analysedCommit === lag.headCommit) return undefined;
+  const changed = new Set(lag.changedFiles);
+  const prefix = folderPrefix(config.package_path);
+  const files: string[] = [];
+  let issues = 0;
+  const why = `changed since SonarQube's newest analysis of ${config.base_branch} (${short(lag.analysedCommit)}; ${config.base_branch} is at ${short(lag.headCommit)}): its issues may be fixed already`;
+  for (const [file, list] of [...filtered.byFile]) {
+    if (!changed.has(`${prefix}${file}`)) continue;
+    filtered.byFile.delete(file);
+    files.push(file);
+    issues += list.length;
+    for (const issue of list) filtered.skipped.push({ repo: config.repo, key: issue.key, file: `${prefix}${file}`, why });
+  }
+  const left: AnalysisLagLeftOut = { branch: config.base_branch, analysedCommit: lag.analysedCommit, headCommit: lag.headCommit, changedFiles: changed.size, files, issues };
+  log.say(
+    'scout',
+    `${config.repo}: SonarQube's newest analysis of ${config.base_branch} is of ${short(lag.analysedCommit)}, older than its head ${short(lag.headCommit)} ` +
+      `(${plural(changed.size, 'file')} changed between them): left out ${plural(issues, 'issue')} in ${plural(files.length, 'file')} that changed${files.length === 0 ? '' : ` (${files.join(', ')})`}, until SonarQube analyses ${config.base_branch} again`,
+    { type: 'scout.analysis_lag', data: { repo: config.repo, ...left, files: [...files] } },
+  );
+  return left;
+}
+
 function rangeWords(range: { readonly startLine: number; readonly endLine: number }): string {
   return range.startLine === range.endLine ? `line ${String(range.startLine)}` : `lines ${String(range.startLine)}-${String(range.endLine)}`;
 }
@@ -564,6 +642,7 @@ async function scoutRepo(target: ScoutTarget, sources: ScoutSources, log: NightL
       });
     }
     const filtered = filterIssues(issues, config, touched, filesInCrewPullRequests(prs));
+    const analysisLag = config.survey_only ? undefined : await leaveOutAnalysisLag(filtered, target, sources, log);
     if (!config.survey_only) await leaveOutApprovals(filtered, target, sources, log);
     const fromRecords = config.survey_only ? { noTests: [], noMutants: [] } : leaveOutFromRecords(filtered, target, records, log);
     const measures = await sources.fileMeasures(config.sonarqube_project);
@@ -601,7 +680,8 @@ async function scoutRepo(target: ScoutTarget, sources: ScoutSources, log: NightL
         `${plural(capped.kept.length, 'file')} kept (max_prs_per_night ${String(config.max_prs_per_night)}), ${plural(skipped.length, 'issue')} left out`,
       { type: 'scout.repo', data: { ...summary } },
     );
-    return { target, summary, files: capped.kept, skipped, survey, waiting, fromRecords };
+    // The scout.analysis_lag line logged what SonarQube's late analysis left out; plan.json keeps it with the repo.
+    return { target, summary: { ...summary, ...(analysisLag === undefined ? {} : { analysisLag }) }, files: capped.kept, skipped, survey, waiting, fromRecords };
   } catch (error) {
     const why = errorText(error);
     log.say('scout', `${config.repo}: left out tonight: ${why}`, { type: 'scout.repo_failed', data: { ...base, error: why } });
@@ -655,6 +735,13 @@ export function renderPlan(plan: ScoutPlan, title: string): string {
         ? `${plural(repo.openIssues, 'open issue')}, ${plural(repo.files, 'file')} tonight, ${plural(repo.skipped, 'issue')} left out${coverage}`
         : `left out: ${repo.error}`;
     lines.push(`- **${repo.repo}** (SonarQube \`${repo.project}\`, ${repo.configPath}): ${state}`);
+    const lag = repo.analysisLag;
+    if (lag !== undefined) {
+      lines.push(
+        `  - SonarQube's newest analysis of ${lag.branch} is of ${short(lag.analysedCommit)}, older than its head ${short(lag.headCommit)} (${plural(lag.changedFiles, 'file')} changed between them): ` +
+          `${plural(lag.issues, 'issue')} in ${plural(lag.files.length, 'file')} that changed are left out tonight, as they may be fixed already`,
+      );
+    }
   }
   lines.push('', '| # | File | Issues | Coverage | Cognitive complexity | Risk | Why |', '| --- | --- | --- | --- | --- | --- | --- |');
   for (const item of plan.files) {

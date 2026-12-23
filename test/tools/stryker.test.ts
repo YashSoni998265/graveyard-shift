@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -6,9 +6,11 @@ import { CREW_VITEST_CONFIG } from '../../src/config.ts';
 import type { ProcessResult } from '../../src/tools/process.ts';
 import {
   STRYKER_HOME,
+  STRYKER_TEMP_DIR,
   STRYKER_VERSION,
   StrykerNotInstalledError,
   StrykerRunError,
+  clearStrykerTemp,
   describeMutant,
   describeProgress,
   describeRanges,
@@ -129,7 +131,22 @@ if (command !== 'run' || flag !== '--mutate') { console.error('bad arguments'); 
 if (mutate.includes('fail.ts')) { console.error('Stryker exploded'); process.exit(2); }
 if (mutate.includes('noreport.ts')) process.exit(0);
 const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-fs.writeFileSync(config.jsonReporter.fileName, fs.readFileSync(path.join(__dirname, 'report.json')));
+if (mutate.includes('hang.ts') || mutate.includes('leaves.ts')) {
+  // Like Stryker: a copy of the project, tests included, in .stryker-tmp/sandbox-<random>.
+  fs.mkdirSync('.stryker-tmp', { recursive: true });
+  const sandbox = fs.mkdtempSync(path.join('.stryker-tmp', 'sandbox-'));
+  fs.mkdirSync(path.join(sandbox, 'test'), { recursive: true });
+  fs.writeFileSync(path.join(sandbox, 'test', 'grow.test.ts'), '// a copy');
+}
+if (mutate.includes('hang.ts')) {
+  // A test runner worker in the same process group that ignores SIGTERM: only SIGKILL ends it.
+  const worker = require('node:child_process').spawn(process.execPath, ['-e', "process.on('SIGTERM', () => {}); setInterval(() => {}, 1000);"], { stdio: 'ignore' });
+  fs.writeFileSync('worker.pid', String(worker.pid));
+  console.log('1/40 tested (0 survived, 0 timed out)');
+  setInterval(() => {}, 1000);
+} else {
+  fs.writeFileSync(config.jsonReporter.fileName, fs.readFileSync(path.join(__dirname, 'report.json')));
+}
 `;
 
 function fakeStrykerPackage(cannedReport: unknown): string {
@@ -327,6 +344,16 @@ describe('resolveStryker and ensureStryker', () => {
   });
 });
 
+/** True while the process exists. */
+function alive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 describe('runStryker (with a fake Stryker CLI)', () => {
   const canned = {
     files: {
@@ -374,6 +401,48 @@ describe('runStryker (with a fake Stryker CLI)', () => {
     const options = { cwd: pkg, ranges: [{ startLine: 1, endLine: 1 }], testRunner: 'vitest' as const, outDir: freshDir('out'), label: 'm' };
     await expect(runStryker({ ...options, file: 'src/fail.ts' })).rejects.toThrow(/Stryker failed on src\/fail\.ts:1-1 \(exit 2\)\nStryker exploded/);
     await expect(runStryker({ ...options, file: 'src/noreport.ts' })).rejects.toThrow(StrykerRunError);
+  });
+
+  it('leaves no sandbox behind when the crew stops a run, and removes it only once its processes are gone', async () => {
+    const pkg = fakeStrykerPackage(canned);
+    const stop = new AbortController();
+    const run = runStryker({
+      cwd: pkg,
+      file: 'src/hang.ts',
+      ranges: [{ startLine: 1, endLine: 1 }],
+      testRunner: 'vitest',
+      outDir: freshDir('out'),
+      label: 'm',
+      // Stopped once it is testing mutants, as a gate's result stops a survey part.
+      onProgress: () => {
+        stop.abort();
+      },
+      signal: stop.signal,
+    });
+    const error = await run.then(
+      () => undefined,
+      (caught: unknown) => caught,
+    );
+    expect(error).toBeInstanceOf(StrykerRunError);
+    expect((error as StrykerRunError).message).toMatch(/^Stryker was stopped on src\/hang\.ts:1-1/);
+    expect((error as StrykerRunError).result).toMatchObject({ stopped: true, timedOut: false });
+    // The worker that ignored SIGTERM is gone too, and then the sandbox, with its copy of the tests.
+    const worker = Number(readFileSync(join(pkg, 'worker.pid'), 'utf8'));
+    expect(alive(worker)).toBe(false);
+    expect(existsSync(join(pkg, STRYKER_TEMP_DIR))).toBe(false);
+  }, 30_000);
+
+  it("removes its own sandbox however the run ended, and leaves another run's alone", async () => {
+    const pkg = fakeStrykerPackage(canned);
+    // Another Stryker run's sandbox, there before this one started.
+    mkdirSync(join(pkg, STRYKER_TEMP_DIR, 'sandbox-other'), { recursive: true });
+    const run = await runStryker({ cwd: pkg, file: 'src/leaves.ts', ranges: [{ startLine: 1, endLine: 1 }], testRunner: 'vitest', outDir: freshDir('out'), label: 'm' });
+    expect(run.mutate).toBe('src/leaves.ts:1-1');
+    expect(readdirSync(join(pkg, STRYKER_TEMP_DIR))).toEqual(['sandbox-other']);
+    // When no Stryker runs (before the full suite, when a night starts), the whole folder goes.
+    expect(clearStrykerTemp(pkg)).toBe(true);
+    expect(existsSync(join(pkg, STRYKER_TEMP_DIR))).toBe(false);
+    expect(clearStrykerTemp(pkg)).toBe(false);
   });
 
   it('throws when Stryker is not installed in the target', async () => {

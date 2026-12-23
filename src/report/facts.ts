@@ -1889,6 +1889,19 @@ const PROBLEM_WORDS: Readonly<Record<string, WordsOf>> = {
     outcome: NOT_FIXED,
     ...detail(event),
   }),
+  'scout.analysis_lag': (event) => {
+    const repo = str(event.data, 'repo') ?? 'a repo';
+    const issues = num(event.data, 'issues') ?? 0;
+    const files = strings(event.data, 'files').length;
+    return {
+      kind: 'analysis_lag',
+      subject: repo,
+      text: () => `SonarQube's newest analysis of ${repo.replace(/^github\.com\//, '')}'s ${str(event.data, 'branch') ?? 'main branch'} was older than its head, so the Scout left out the files that changed since`,
+      cost: () => `${plural(issues, 'issue')} in ${plural(files, 'file')}, which may be fixed already, this run`,
+      outcome: 'not fixed: the next run plans them from a newer analysis',
+      ...detail(event),
+    };
+  },
   'pause.unreadable': (event) => ({ kind: 'pause', text: (count) => `the pause switch could not be read ${times(count)}`, cost: () => 'nothing, though a pause asked for then went unseen', outcome: NOT_FIXED, ...detail(event) }),
   'breaker.invalid_mutant': (event) => ({
     kind: 'invalid_mutants',

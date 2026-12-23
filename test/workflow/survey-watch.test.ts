@@ -123,6 +123,7 @@ describe('the survey', () => {
     run = '2026-12-19',
     commit = 'c0ffee1',
     partLines: number | null = 5,
+    commitOf: () => Promise<string> = () => Promise.resolve(commit),
   ): { survey: () => Survey; runDir: string; log: NightLog; historyPath: string; workDir: string } {
     const workDir = repo(name);
     const runDir = join(dir, name, run);
@@ -144,7 +145,7 @@ describe('the survey', () => {
         log,
         now,
         breakFile: fake,
-        commitOf: () => Promise.resolve(commit),
+        commitOf,
         ...(partLines === null ? {} : { partLines }),
       });
     return { survey, runDir, log, historyPath, workDir };
@@ -165,6 +166,23 @@ describe('the survey', () => {
 
   function timedOut(output = ''): StrykerRunError {
     return new StrykerRunError('Stryker timed out', { command: [], exitCode: null, signal: 'SIGTERM', timedOut: true, durationMs: 1, output, stdout: '' });
+  }
+
+  function stoppedRun(): StrykerRunError {
+    return new StrykerRunError('Stryker was stopped', { command: [], exitCode: null, signal: 'SIGTERM', timedOut: false, stopped: true, durationMs: 1, output: '', stdout: '' });
+  }
+
+  /** A fake Stryker run that tests mutants until it is stopped (its signal), a minute after it starts. */
+  function untilStopped(t: { value: number }, calls: BreakFileOptions[]): Fake {
+    return (options) =>
+      new Promise((_resolve, reject) => {
+        calls.push(options);
+        options.signal?.addEventListener('abort', () => {
+          reject(stoppedRun());
+        });
+        t.value += MINUTE;
+        options.onProgress?.({ tested: 3, total: 40, survived: 1, timedOut: 0 });
+      });
   }
 
   function messages(log: NightLog, type: string): (string | undefined)[] {
@@ -251,8 +269,10 @@ describe('the survey', () => {
     const t = { value: Date.parse('2026-12-19T02:00:00Z') };
     const calls: BreakFileOptions[] = [];
     const ok = parts(t, calls);
-    let stop: 'none' | 'timeout' | 'crash' = 'none';
+    let stop: 'none' | 'gate' | 'timeout' | 'crash' = 'none';
+    const gate = untilStopped(t, []);
     const fake: Fake = (options) => {
+      if (stop === 'gate') return gate(options);
       if (stop === 'timeout') {
         t.value += options.timeoutMs ?? 0;
         return Promise.reject(timedOut());
@@ -264,10 +284,15 @@ describe('the survey', () => {
     const s = survey();
     expect(await s.runNext({ limitMs: 2 * MINUTE })).toBe('none');
     await s.runNext({ limitMs: 60 * MINUTE });
-    stop = 'timeout';
-    expect(await s.runNext({ limitMs: 4 * MINUTE, inGateWait: true })).toMatchObject({ part: { startLine: 5, endLine: 8 }, status: 'interrupted', reason: 'paused to read the gate' });
+    stop = 'gate';
+    const gateIn = (): Promise<boolean> => Promise.resolve(true);
+    expect(await s.runNext({ limitMs: 4 * MINUTE, inGateWait: true, stopWhen: gateIn })).toMatchObject({
+      part: { startLine: 5, endLine: 8 },
+      status: 'interrupted',
+      reason: "the gate's result is in (or its wait is over), so the Gatekeeper reads it now",
+    });
     expect(messages(log, 'survey.paused_for_gate')).toEqual([
-      'survey: src/a.ts lines 5-8 stopped after 4 min: paused to read the gate (no mutant tested yet); only this part is measured again later, the parts before it are kept',
+      "survey: src/a.ts lines 5-8 stopped after 1 min: the gate's result is in (or its wait is over), so the Gatekeeper reads it now (3/40 mutants tested (1 survived)); only this part is measured again later, the parts before it are kept",
     ]);
     stop = 'none';
     expect(await s.runNext({ limitMs: 60 * MINUTE })).toMatchObject({ part: { startLine: 5, endLine: 8 }, status: 'done' });
@@ -304,7 +329,7 @@ describe('the survey', () => {
     const { survey, runDir, log } = setup('no-tests', fake, t);
     expect(await survey().runNext({ limitMs: 60 * MINUTE })).toMatchObject({ file: 'src/a.ts', status: 'no_tests', fileDone: true });
     expect(messages(log, 'survey.no_tests')).toEqual([
-      "survey: src/a.ts: no tests reach it with this target's test command (npx vitest run): Stryker's test run found no test that imports it; it is not tried again at c0ffee1",
+      "survey: src/a.ts: no tests reach it with this target's test command (npx vitest run): Stryker's test run found no test that imports it; it is not tried again tonight, nor later at c0ffee1",
     ]);
     const again = survey();
     await again.ready();
@@ -313,6 +338,106 @@ describe('the survey', () => {
     expect(await again.runNext({ limitMs: 60 * MINUTE })).toBe('none');
     expect(tries).toBe(2);
     expect(readFileSync(join(runDir, 'survey.md'), 'utf8')).toContain("| 1 | o/n: src/a.ts | 0 of 12 | 0 | 0 | 0 | — | no tests reach it with this target's test command (npx vitest run)");
+  });
+
+  it("stops a part as soon as the gate's result is in, and gives a part at most 5 minutes in a gate wait", async () => {
+    const t = { value: Date.parse('2026-12-19T02:00:00Z') };
+    const calls: BreakFileOptions[] = [];
+    const gate = untilStopped(t, calls);
+    const ok = parts(t, calls);
+    let waiting = true;
+    const { survey, log, historyPath } = setup('gate-result', (options) => (waiting ? gate(options) : ok(options)), t);
+    const s = survey();
+    // The gate's result is in at the first look, a minute in: the part stops then, not at its limit.
+    let looks = 0;
+    const gateIn = (): Promise<boolean> => Promise.resolve(++looks >= 1);
+    const result = await s.runNext({ limitMs: 20 * MINUTE, inGateWait: true, stopWhen: gateIn });
+    expect(result).toMatchObject({ file: 'src/a.ts', part: { startLine: 1, endLine: 4 }, status: 'interrupted', durationMs: MINUTE });
+    expect(looks).toBe(1);
+    // Run 4 gave a part up to 19 minutes in a 20-minute gate wait: now at most 5.
+    expect(calls[0]?.timeoutMs).toBe(5 * MINUTE);
+    expect(calls[0]?.signal?.aborted).toBe(true);
+    expect(messages(log, 'survey.started')[0]).toContain('at most 5 min while the Gatekeeper waits for CI');
+    expect(new SurveyHistory(historyPath).all().at(-1)).toMatchObject({ event: 'interrupted', why: 'gate', startLine: 1, endLine: 4 });
+    expect(new SurveyHistory(historyPath).all().at(-1)).not.toHaveProperty('hitLimit');
+    // Stopped for the gate, not by its limit: the same night measures it again.
+    waiting = false;
+    expect(await s.runNext({ limitMs: 60 * MINUTE })).toMatchObject({ file: 'src/a.ts', part: { startLine: 1, endLine: 4 }, status: 'done' });
+    expect(messages(log, 'survey.redone')).toEqual(['survey: measuring lines 1-4 of src/a.ts again: it was paused for a gate earlier in this run']);
+    // Outside a gate wait the 5-minute cap does not apply.
+    expect(calls.at(-1)?.timeoutMs).toBe(45 * MINUTE);
+  });
+
+  it('never starts a part again in the same night after it hit its limit, not even after a restart', async () => {
+    const t = { value: Date.parse('2026-12-19T02:00:00Z') };
+    const calls: BreakFileOptions[] = [];
+    const ok = parts(t, calls);
+    const fake: Fake = (options) => {
+      if (options.file === 'src/a.ts' && options.ranges[0]?.startLine === 1) {
+        calls.push(options);
+        t.value += options.timeoutMs ?? 0;
+        return Promise.reject(timedOut());
+      }
+      return ok(options);
+    };
+    const { survey, log, historyPath } = setup('limit', fake, t);
+    const s = survey();
+    expect(await s.runNext({ limitMs: 20 * MINUTE, inGateWait: true, stopWhen: () => Promise.resolve(false) })).toMatchObject({
+      file: 'src/a.ts',
+      status: 'interrupted',
+      reason: 'it hit its limit of 5 min in a gate wait',
+    });
+    expect(messages(log, 'survey.paused_for_gate')).toEqual([
+      'survey: src/a.ts lines 1-4 stopped after 5 min: it hit its limit of 5 min in a gate wait (no mutant tested yet); it is not started again tonight, the parts before it are kept',
+    ]);
+    expect(new SurveyHistory(historyPath).all().at(-1)).toMatchObject({ event: 'interrupted', why: 'gate', hitLimit: true });
+    expect(s.remaining().map((item) => item.file)).toEqual(['src/b.ts']);
+    // The next parts of the night go to src/b.ts, in a gate wait or not.
+    expect(await s.runNext({ limitMs: 20 * MINUTE, inGateWait: true })).toMatchObject({ file: 'src/b.ts' });
+    expect(await s.runNext({ limitMs: 60 * MINUTE })).toMatchObject({ file: 'src/b.ts' });
+    // The night restarts after a crash: the same run's history still says so.
+    const restarted = survey();
+    await restarted.ready();
+    expect(restarted.remaining().map((item) => item.file)).toEqual(['src/b.ts']);
+    expect(await restarted.runNext({ limitMs: 60 * MINUTE })).toMatchObject({ file: 'src/b.ts' });
+    expect(calls.filter((call) => call.file === 'src/a.ts')).toHaveLength(1);
+    // The next night tries it again.
+    const next = setup('limit', fake, t, '2026-12-20');
+    expect(await next.survey().runNext({ limitMs: 60 * MINUTE })).toMatchObject({ file: 'src/a.ts', part: { startLine: 1, endLine: 4 } });
+    expect(calls.filter((call) => call.file === 'src/a.ts')).toHaveLength(2);
+  });
+
+  it('measures a file no test reaches once in a night, even when the work folder moves to another commit', async () => {
+    const t = { value: Date.parse('2026-12-19T02:00:00Z') };
+    const output = 'ERROR Stryker No tests were executed. Stryker will exit prematurely.';
+    const calls: BreakFileOptions[] = [];
+    const ok = parts(t, calls);
+    let tries = 0;
+    const fake: Fake = (options) => {
+      if (options.file !== 'src/a.ts') return ok(options);
+      tries += 1;
+      return Promise.reject(new StrykerRunError('Stryker failed on src/a.ts:1-4 (exit 1)', { command: [], exitCode: 1, signal: null, timedOut: false, durationMs: 1, output, stdout: '' }));
+    };
+    // In a gate wait the work folder stands on the commit of the pull request being gated: a new one each time.
+    let commit = 'c0ffee1';
+    const { survey, log } = setup('no-tests-night', fake, t, '2026-12-19', 'c0ffee1', 5, () => Promise.resolve(commit));
+    const s = survey();
+    expect(await s.runNext({ limitMs: 60 * MINUTE })).toMatchObject({ file: 'src/a.ts', status: 'no_tests' });
+    for (const next of ['beef002', 'cafe003', 'face004']) {
+      commit = next;
+      expect(await s.runNext({ limitMs: 20 * MINUTE, inGateWait: true })).toMatchObject({ file: 'src/b.ts', commit: next });
+    }
+    // After a restart of the same night, at yet another commit.
+    commit = 'dead005';
+    const restarted = survey();
+    await restarted.ready();
+    expect(restarted.remaining().map((item) => item.file)).not.toContain('src/a.ts');
+    expect(tries).toBe(1);
+    expect(messages(log, 'survey.no_tests')).toHaveLength(1);
+    // The next night, at a new commit, tries it again: a new test elsewhere may reach it now.
+    const next = setup('no-tests-night', fake, t, '2026-12-20', 'dead005', 5, () => Promise.resolve('dead005'));
+    expect(await next.survey().runNext({ limitMs: 60 * MINUTE })).toMatchObject({ file: 'src/a.ts', status: 'no_tests' });
+    expect(tries).toBe(2);
   });
 
   it("keeps the last lines of Stryker's output when it fails for another reason", async () => {

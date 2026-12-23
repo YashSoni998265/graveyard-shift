@@ -347,6 +347,59 @@ describe('gatekeep', () => {
     expect(readFileSync(join(folder.dir, 'gate-1.json'), 'utf8')).toContain('"state": "passed"');
   });
 
+  it("tells the survey the gate's result is in as soon as CI finishes, reading the checks once per poll, so a part never holds up the gate", async () => {
+    const folder = workFolder();
+    let reads = 0;
+    // CI is still running for the first three reads of the checks.
+    class SlowChecks extends FakeGitHub {
+      override commitChecks(sha: string): Promise<CommitCheck[]> {
+        reads += 1;
+        return reads <= 3 ? Promise.resolve(REQUIRED_CHECKS.map((name) => check(name, null, 'in_progress'))) : super.commitChecks(sha);
+      }
+    }
+    let clock = 0;
+    const answers: boolean[] = [];
+    const result = await gatekeep(
+      input(folder, new SlowChecks(), new IntentJournal(new InMemoryOmegaDurableTaskJournalStore()), {
+        waitMs: 20 * 60_000,
+        pollMs: 30_000,
+        now: () => clock,
+        // A survey part: Stryker's progress every 10 s asks whether to stop.
+        idle: async (_leftMs, gateIn) => {
+          for (let beat = 0; beat < 200; beat += 1) {
+            clock += 10_000;
+            const done = await gateIn();
+            answers.push(done);
+            if (done) return true;
+          }
+          return true;
+        },
+      }),
+    );
+    expect(result.status).toBe('pr_ready');
+    // Read at 30 s and 60 s (still running), and at 90 s (done): the part stops 90 s in, not at the 20-minute end.
+    expect(answers).toEqual([false, false, false, false, false, false, false, false, true]);
+    expect(clock).toBe(90_000);
+
+    // A wait that runs out stops the part too.
+    clock = 0;
+    reads = -1_000;
+    let stoppedAt: number | undefined;
+    await gatekeep(
+      input(workFolder(), new SlowChecks(), new IntentJournal(new InMemoryOmegaDurableTaskJournalStore()), {
+        waitMs: 60_000,
+        pollMs: 30_000,
+        now: () => clock,
+        idle: async (_leftMs, gateIn) => {
+          while (!(await gateIn())) clock += 10_000;
+          stoppedAt ??= clock;
+          return true;
+        },
+      }),
+    );
+    expect(stoppedAt).toBe(60_000);
+  });
+
   it('after a crash, finds on GitHub what the journal never heard back about', async () => {
     const folder = workFolder();
     const effects = join(folder.dir, 'effects.jsonl');

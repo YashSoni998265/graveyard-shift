@@ -539,9 +539,11 @@ export interface GatekeeperInput {
   readonly now?: () => number;
   /**
    * Called instead of a plain wait between polls of the checks, with the milliseconds left in this wait: the night
-   * runs survey work there. True when it did some work (the checks are read again at once).
+   * runs survey work there. True when it did some work (the checks are read again at once). `gateIn` reads the checks
+   * (at most once per poll interval) and says true once they are no longer pending or the wait is over: the work stops
+   * then, so it never holds up the gate.
    */
-  readonly idle?: (leftMs: number) => Promise<boolean>;
+  readonly idle?: (leftMs: number, gateIn: () => Promise<boolean>) => Promise<boolean>;
 }
 
 export type GatekeeperStatus = 'pr_ready' | 'gate_pending' | 'gate_failed';
@@ -678,11 +680,20 @@ class Gatekeeper {
       required: required === undefined ? null : [...required],
     });
     let checks = judgeChecks(await github.commitChecks(sha), required);
+    const pollMs = this.input.pollMs ?? GATE_POLL_MS;
+    let lastRead = this.now();
+    const gateIn = async (): Promise<boolean> => {
+      if (this.now() >= deadline) return true;
+      if (this.now() - lastRead < pollMs) return false;
+      lastRead = this.now();
+      return judgeChecks(await github.commitChecks(sha), required).state !== 'pending';
+    };
     while (checks.state === 'pending' && this.now() < deadline) {
       const left = Math.max(deadline - this.now(), 0);
-      const worked = this.input.idle === undefined ? false : await this.input.idle(left);
-      if (!worked) await this.sleep(Math.min(this.input.pollMs ?? GATE_POLL_MS, Math.max(deadline - this.now(), 0)));
+      const worked = this.input.idle === undefined ? false : await this.input.idle(left, gateIn);
+      if (!worked) await this.sleep(Math.min(pollMs, Math.max(deadline - this.now(), 0)));
       checks = judgeChecks(await github.commitChecks(sha), required);
+      lastRead = this.now();
     }
     const reading = await readGateDetails(this.input, pr.number, { round, sha, state: checks.state, checks, issues: [] });
     writeFileSync(join(this.input.outDir, `gate-${String(round)}.json`), `${JSON.stringify(reading, null, 2)}\n`);

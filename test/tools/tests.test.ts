@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -94,6 +94,17 @@ describe('runSuite', () => {
   it('runs with the environment it is given, like a target\u2019s TZ setting', async () => {
     const run = await runSuite({ cwd: root, command: [node, '-e', 'process.stdout.write(String(process.env.TZ))'], env: minimalEnv(process.env, { TZ: 'UTC' }) });
     expect(run.stdout).toBe('UTC');
+  });
+
+  it('removes a Stryker sandbox an earlier crash left before the full suite runs, so it never runs the copies\' tests', async () => {
+    const cwd = join(root, 'leftover');
+    // Run 4: a stopped mutation run's copy of the project, with its tests, which the test command found too.
+    mkdirSync(join(cwd, '.stryker-tmp', 'sandbox-Ab12Cd', 'test'), { recursive: true });
+    writeFileSync(join(cwd, '.stryker-tmp', 'sandbox-Ab12Cd', 'test', 'grow.test.ts'), '// a copy\n');
+    // The suite fails when it can see the copy.
+    const run = await runSuite({ cwd, command: [node, '-e', "process.exit(require('node:fs').existsSync('.stryker-tmp') ? 1 : 0)"] });
+    expect(run.passed).toBe(true);
+    expect(existsSync(join(cwd, '.stryker-tmp'))).toBe(false);
   });
 
   it('accepts the command as one string, as graveyard.yml writes it', async () => {

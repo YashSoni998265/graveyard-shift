@@ -109,6 +109,27 @@ describe('SonarQubeClient.openIssues', () => {
   });
 });
 
+describe('SonarQubeClient.mainAnalysisCommit', () => {
+  it("reads the commit of main's newest analysis from api/project_branches/list, which can be older than main (Run 4)", async () => {
+    const { fetch, calls } = fakeFetch([
+      json({
+        branches: [
+          { name: 'feature', isMain: false, commit: { sha: 'f00' } },
+          { name: 'master', isMain: true, analysisDate: '2026-12-22T12:06:30+0000', commit: { sha: 'a1a1a1a' } },
+        ],
+      }),
+      json({ branches: [{ name: 'master', isMain: true }] }),
+      json({ branch: 'master' }),
+    ]);
+    const client = new SonarQubeClient({ token: TOKEN, baseUrl: 'https://sonar.example', fetch });
+    expect(await client.mainAnalysisCommit('o_n')).toBe('a1a1a1a');
+    expect(calls[0]?.url.href).toBe('https://sonar.example/api/project_branches/list?project=o_n');
+    // No commit said: nothing to compare.
+    expect(await client.mainAnalysisCommit('o_n')).toBeUndefined();
+    await expect(client.mainAnalysisCommit('o_n')).rejects.toThrow('SonarQube api/project_branches/list: unexpected answer');
+  });
+});
+
 describe('SonarQubeClient.qualityGate', () => {
   it("reads a pull request's gate with each condition from api/qualitygates/project_status", async () => {
     const { fetch, calls } = fakeFetch([
