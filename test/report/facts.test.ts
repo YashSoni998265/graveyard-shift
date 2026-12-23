@@ -36,7 +36,7 @@ describe('computeFacts', () => {
 
   it('computes the headline, each file, the cost and the times from events.jsonl', () => {
     const facts = computeFacts(writeRun(join(root, 'run-a')));
-    expect(facts).toMatchObject({ run: 'run-a', kind: 'night', repos: ['github.com/o/cron'], crewCommit: 'abc1234', planted: 12, fixedIssues: 2, refusedFiles: 1 });
+    expect(facts).toMatchObject({ run: 'run-a', kind: 'night', repos: ['github.com/o/cron'], crewCommit: 'abc1234', planted: 12, issuesInPullRequests: 2, refusedFiles: 1 });
     expect(facts.ranMs).toBe(at(10, 5).getTime() - at(7, 3).getTime());
     expect(facts.activeMs).toBe(facts.ranMs);
     expect(facts.longestGapMs).toBe(at(9, 10).getTime() - at(7, 51).getTime());
@@ -119,7 +119,9 @@ describe('computeFacts', () => {
         // A hand-back that ended in a pass is the crew working as designed.
         kind: 'handback_passed',
         routine: true,
-        text: 'the Prover sent task A on src/a.ts back to the Writer once, because its check \u201ca mutant still survives on line 3\u201d failed',
+        text: 'the Prover sent task A on src/a.ts back to the Writer once',
+        // Each hand-back on a line of its own: its time, its check and why.
+        lines: [expect.stringMatching(/^\d\d:\d\d \u201ca mutant still survives on line 3\u201d$/) as string],
         cost: '1 more Writer run ($0.10)',
         outcome: 'fixed: the last try passed',
         first: at(7, 17).toISOString(),
@@ -214,7 +216,7 @@ describe('computeFacts', () => {
       expect.objectContaining({ text: 'the checks of pull request #8 had not finished within the wait', outcome: 'not fixed: its gate is still unread' }),
     ]);
     expect(byKind('file').map((problem) => problem.text)).toEqual([
-      'pull request #7 on src/p.ts fails its SonarQube gate',
+      'pull request p #7 on src/p.ts fails its SonarQube gate',
       'the crew gave up on src/g.ts',
       'the crew refused src/r.ts',
       'the file src/s.ts was stopped part-way',
@@ -225,7 +227,7 @@ describe('computeFacts', () => {
     expect(pending).toMatchObject({ notFixed: 1, rules: [{ rule: 'typescript:S1', name: 'Fix this', count: 1 }], gate: { state: 'failed' } });
     expect(facts.gatesPassed).toBe(0);
     // Its gate failed at the last read: no fix to merge, and a person closes it or adds the test.
-    expect(facts).toMatchObject({ fixedIssues: 0, pullRequests: 0, openedPullRequests: 1, gatesFailed: [7], needsYouItems: 1, needsYouMinutes: 10 });
+    expect(facts).toMatchObject({ issuesInPullRequests: 0, pullRequests: 0, openedPullRequests: 1, gatesFailed: [7], needsYouItems: 1, needsYouMinutes: 10 });
     // The other files the crew stopped on are no to-do for a person.
     expect(facts.causes.map((cause) => [cause.kind, cause.files.length])).toEqual(
       expect.arrayContaining([
@@ -314,7 +316,7 @@ describe('computeFacts', () => {
     const facts = computeFacts(runDir);
     expect(facts.survey).toBeUndefined();
     expect(facts.unknown).toEqual({ survey: expect.stringMatching(/JSON/) as unknown });
-    expect(facts).toMatchObject({ fixedIssues: 2, pullRequests: 1, planted: 12 });
+    expect(facts).toMatchObject({ issuesInPullRequests: 2, pullRequests: 1, planted: 12 });
     expect(facts.files).toHaveLength(2);
   });
 

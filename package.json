@@ -19,6 +19,7 @@
     "report": "node --disable-warning=ExperimentalWarning src/report.ts",
     "board": "node --disable-warning=ExperimentalWarning src/board.ts",
     "results": "node --disable-warning=ExperimentalWarning src/results.ts",
+    "confirm": "node --disable-warning=ExperimentalWarning src/confirm.ts",
     "onboard": "node --disable-warning=ExperimentalWarning src/onboard.ts",
     "plug-test": "node --disable-warning=ExperimentalWarning scripts/plug-test.ts",
     "target-ci": "node --disable-warning=ExperimentalWarning scripts/target-ci.ts",

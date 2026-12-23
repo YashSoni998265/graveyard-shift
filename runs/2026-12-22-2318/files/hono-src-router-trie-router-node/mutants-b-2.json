@@ -1,0 +1,2658 @@
+{
+  "file": "src/router/trie-router/node.ts",
+  "label": "mutants-b-2",
+  "ranges": [
+    {
+      "startLine": 180,
+      "endLine": 183
+    }
+  ],
+  "counts": {
+    "total": 5,
+    "caught": 5,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "3dc1a6d31662bc0c",
+      "file": "src/router/trie-router/node.ts",
+      "functionName": "Node.search",
+      "mutator": "LogicalOperator",
+      "original": "m[0].match(/\\//g)?.length ?? 0",
+      "replacement": "m[0].match(/\\//g)?.length && 0",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected +0 to be 1 // Object.is equality",
+      "start": {
+        "line": 181,
+        "column": 38
+      },
+      "end": {
+        "line": 181,
+        "column": 68
+      },
+      "killedBy": [
+        {
+          "id": "1222",
+          "name": "SmartRouter > Common > Capture complex multiple directories > GET /part1/middle-b/latest",
+          "file": "src/router/smart-router/router.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "280",
+          "name": "Multiple handler > Duplicate param name > different regular expression > Should return a correct param - GET /123/create",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "281",
+          "name": "Multiple handler > Duplicate param name > different regular expression > Should return a correct param - GET /456/update",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "282",
+          "name": "Multiple handler > Duplicate param name > different regular expression > Should return a correct param - GET /789/delete",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "320",
+          "name": "Catch-all route with empty segment > Should return empty string for empty catch-all param",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "321",
+          "name": "Param pattern that matches an empty string > Should match an empty segment",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "322",
+          "name": "Param pattern that matches an empty string > Should match a non-empty segment",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "325",
+          "name": "A regex parameter that starts with ^ > Should match with the default router",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "326",
+          "name": "A regex parameter that has a named group > Should match with the default router",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "1141",
+          "name": "SmartRouter > Common > Complex > Parameter with {.*} regexp",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1209",
+          "name": "SmartRouter > Common > Including slashes > GET /js/main.js",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1222",
+          "name": "SmartRouter > Common > Capture complex multiple directories > GET /part1/middle-b/latest",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1223",
+          "name": "SmartRouter > Common > Capture complex multiple directories > GET /part1/middle-b/end-c/latest",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1353",
+          "name": "SmartRouter > Common > Capture Group > Complex capturing group > GET request",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1775",
+          "name": "except > Should skip the middleware only for the alternatives in a constrained param - /api/login",
+          "file": "src/middleware/combine/index.test.ts"
+        },
+        {
+          "id": "1776",
+          "name": "except > Should skip the middleware only for the alternatives in a constrained param - /api/health",
+          "file": "src/middleware/combine/index.test.ts"
+        },
+        {
+          "id": "1982",
+          "name": "TrieRouter - alternation in a constrained param > Should match /api/login only when it equals an alternative",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "1983",
+          "name": "TrieRouter - alternation in a constrained param > Should match /api/health only when it equals an alternative",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "1986",
+          "name": "TrieRouter - alternation in a constrained param > Should match an alternation followed by a static segment",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2033",
+          "name": "TrieRouter > Common > Complex > Regexp",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2038",
+          "name": "TrieRouter > Common > Complex > Parameter with {.*} regexp",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2076",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /abc",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2077",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /reverse/abc in reverse registration order",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2078",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > POST /all/abc with ALL middleware",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2079",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /posts/2024/comments with nested braces",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2080",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /files/foo/detail with regexp meta characters",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2106",
+          "name": "TrieRouter > Common > Including slashes > GET /js/main.js",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2107",
+          "name": "TrieRouter > Common > Including slashes > GET /js/chunk/123.js",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2108",
+          "name": "TrieRouter > Common > Including slashes > GET /js/chunk/nest/123.js",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2109",
+          "name": "TrieRouter > Common > Including slashes > GET /x/aa/b/x with a quantifier before a slash",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2110",
+          "name": "TrieRouter > Common > Capture simple multiple directories > GET /foo/bar/file.html",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2111",
+          "name": "TrieRouter > Common > Capture simple multiple directories > GET /foo/bar/baz/file.html",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2112",
+          "name": "TrieRouter > Common > Capture simple multiple directories > GET /a/b/c/d/file.html",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2113",
+          "name": "TrieRouter > Common > Capture multiple directories with a trailing slash > GET /admin/settings/",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2114",
+          "name": "TrieRouter > Common > Capture multiple directories with a trailing slash > GET /admin/a/b/",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2117",
+          "name": "TrieRouter > Common > Capture regex param with trailing wildcard on empty remainder > GET /123",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2119",
+          "name": "TrieRouter > Common > Capture complex multiple directories > GET /part1/middle-b/latest",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2120",
+          "name": "TrieRouter > Common > Capture complex multiple directories > GET /part1/middle-b/end-c/latest",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2121",
+          "name": "TrieRouter > Common > Capture multiple directories and optional > GET /foo/bar/contents",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2122",
+          "name": "TrieRouter > Common > Capture multiple directories and optional > GET /foo/bar/contents/123",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2129",
+          "name": "TrieRouter > Common > REST API > GET /users/hono",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2130",
+          "name": "TrieRouter > Common > REST API > GET /users/hono/posts",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2137",
+          "name": "TrieRouter > Common > Routes registered with a trailing slash > matches /users/:id{[0-9]+}/ only with its trailing slash",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2177",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2178",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2179",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2180",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2195",
+          "name": "TrieRouter > Common > Parameter pattern identical to the label pattern > Should receive wildcard middleware",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2196",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2197",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2198",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2199",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2200",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2201",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2202",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2203",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2204",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2205",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2206",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2207",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2208",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2209",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2210",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2211",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2212",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2213",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2214",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2215",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2216",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2217",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2218",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2219",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2220",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2221",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2222",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2223",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2224",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2225",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2226",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2227",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2241",
+          "name": "TrieRouter > Common > Capture Group > Simple capturing group > GET /foo/bar",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2242",
+          "name": "TrieRouter > Common > Capture Group > Simple capturing group > GET /foo/baz",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2244",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group > GET /foo/bar",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2245",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group > GET /foo/baz",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2247",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group with prefix > GET /foo/bar",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2248",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group with prefix > GET /foo/baz",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2250",
+          "name": "TrieRouter > Common > Capture Group > Complex capturing group > GET request",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2796",
+          "name": "Regexp > /regexp-abc/123/comment/abc",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2798",
+          "name": "Regexp > /regexp-abc/123/comment/123",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2819",
+          "name": "Multi match > Regexp > /regex-abc/123/def",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2821",
+          "name": "Multi match > Regexp > /regex-abc/123",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2825",
+          "name": "Multi match > Including slashes > get /js/main.js",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2826",
+          "name": "Multi match > Including slashes > get /js/chunk/123.js",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2827",
+          "name": "Multi match > Including slashes > get /js/chunk/nest/123.js",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2828",
+          "name": "Multi match > REST API > get /users/hono",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2829",
+          "name": "Multi match > REST API > get /users/hono/posts",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2833",
+          "name": "Duplicate param name > self with regexp matcher",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2837",
+          "name": "Duplicate param name > regular expression > get /123/create",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2838",
+          "name": "Duplicate param name > regular expression > get /123/delete",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2856",
+          "name": "Pattern spanning multiple parts > followed by a wildcard > should return the handler once per matching part count",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2857",
+          "name": "Pattern spanning multiple parts > followed by a static part > should match however many parts the pattern spans",
+          "file": "src/router/trie-router/node.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "41c258c2d4b61d69",
+      "file": "src/router/trie-router/node.ts",
+      "functionName": "Node.search",
+      "mutator": "OptionalChaining",
+      "original": "m[0].match(/\\//g)?.length",
+      "replacement": "m[0].match(/\\//g).length",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of null (reading 'length')",
+      "start": {
+        "line": 181,
+        "column": 38
+      },
+      "end": {
+        "line": 181,
+        "column": 63
+      },
+      "killedBy": [
+        {
+          "id": "280",
+          "name": "Multiple handler > Duplicate param name > different regular expression > Should return a correct param - GET /123/create",
+          "file": "src/hono.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "280",
+          "name": "Multiple handler > Duplicate param name > different regular expression > Should return a correct param - GET /123/create",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "281",
+          "name": "Multiple handler > Duplicate param name > different regular expression > Should return a correct param - GET /456/update",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "282",
+          "name": "Multiple handler > Duplicate param name > different regular expression > Should return a correct param - GET /789/delete",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "320",
+          "name": "Catch-all route with empty segment > Should return empty string for empty catch-all param",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "321",
+          "name": "Param pattern that matches an empty string > Should match an empty segment",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "322",
+          "name": "Param pattern that matches an empty string > Should match a non-empty segment",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "325",
+          "name": "A regex parameter that starts with ^ > Should match with the default router",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "326",
+          "name": "A regex parameter that has a named group > Should match with the default router",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "1141",
+          "name": "SmartRouter > Common > Complex > Parameter with {.*} regexp",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1209",
+          "name": "SmartRouter > Common > Including slashes > GET /js/main.js",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1222",
+          "name": "SmartRouter > Common > Capture complex multiple directories > GET /part1/middle-b/latest",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1223",
+          "name": "SmartRouter > Common > Capture complex multiple directories > GET /part1/middle-b/end-c/latest",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1353",
+          "name": "SmartRouter > Common > Capture Group > Complex capturing group > GET request",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1775",
+          "name": "except > Should skip the middleware only for the alternatives in a constrained param - /api/login",
+          "file": "src/middleware/combine/index.test.ts"
+        },
+        {
+          "id": "1776",
+          "name": "except > Should skip the middleware only for the alternatives in a constrained param - /api/health",
+          "file": "src/middleware/combine/index.test.ts"
+        },
+        {
+          "id": "1982",
+          "name": "TrieRouter - alternation in a constrained param > Should match /api/login only when it equals an alternative",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "1983",
+          "name": "TrieRouter - alternation in a constrained param > Should match /api/health only when it equals an alternative",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "1986",
+          "name": "TrieRouter - alternation in a constrained param > Should match an alternation followed by a static segment",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2033",
+          "name": "TrieRouter > Common > Complex > Regexp",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2038",
+          "name": "TrieRouter > Common > Complex > Parameter with {.*} regexp",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2076",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /abc",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2077",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /reverse/abc in reverse registration order",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2078",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > POST /all/abc with ALL middleware",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2079",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /posts/2024/comments with nested braces",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2080",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /files/foo/detail with regexp meta characters",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2106",
+          "name": "TrieRouter > Common > Including slashes > GET /js/main.js",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2107",
+          "name": "TrieRouter > Common > Including slashes > GET /js/chunk/123.js",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2108",
+          "name": "TrieRouter > Common > Including slashes > GET /js/chunk/nest/123.js",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2109",
+          "name": "TrieRouter > Common > Including slashes > GET /x/aa/b/x with a quantifier before a slash",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2110",
+          "name": "TrieRouter > Common > Capture simple multiple directories > GET /foo/bar/file.html",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2111",
+          "name": "TrieRouter > Common > Capture simple multiple directories > GET /foo/bar/baz/file.html",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2112",
+          "name": "TrieRouter > Common > Capture simple multiple directories > GET /a/b/c/d/file.html",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2113",
+          "name": "TrieRouter > Common > Capture multiple directories with a trailing slash > GET /admin/settings/",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2114",
+          "name": "TrieRouter > Common > Capture multiple directories with a trailing slash > GET /admin/a/b/",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2117",
+          "name": "TrieRouter > Common > Capture regex param with trailing wildcard on empty remainder > GET /123",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2119",
+          "name": "TrieRouter > Common > Capture complex multiple directories > GET /part1/middle-b/latest",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2120",
+          "name": "TrieRouter > Common > Capture complex multiple directories > GET /part1/middle-b/end-c/latest",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2121",
+          "name": "TrieRouter > Common > Capture multiple directories and optional > GET /foo/bar/contents",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2122",
+          "name": "TrieRouter > Common > Capture multiple directories and optional > GET /foo/bar/contents/123",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2129",
+          "name": "TrieRouter > Common > REST API > GET /users/hono",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2130",
+          "name": "TrieRouter > Common > REST API > GET /users/hono/posts",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2137",
+          "name": "TrieRouter > Common > Routes registered with a trailing slash > matches /users/:id{[0-9]+}/ only with its trailing slash",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2177",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2178",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2179",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2180",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2195",
+          "name": "TrieRouter > Common > Parameter pattern identical to the label pattern > Should receive wildcard middleware",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2196",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2197",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2198",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2199",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2200",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2201",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2202",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2203",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2204",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2205",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2206",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2207",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2208",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2209",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2210",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2211",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2212",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2213",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2214",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2215",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2216",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2217",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2218",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2219",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2220",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2221",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2222",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2223",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2224",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2225",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2226",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2227",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2241",
+          "name": "TrieRouter > Common > Capture Group > Simple capturing group > GET /foo/bar",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2242",
+          "name": "TrieRouter > Common > Capture Group > Simple capturing group > GET /foo/baz",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2244",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group > GET /foo/bar",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2245",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group > GET /foo/baz",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2247",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group with prefix > GET /foo/bar",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2248",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group with prefix > GET /foo/baz",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2250",
+          "name": "TrieRouter > Common > Capture Group > Complex capturing group > GET request",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2796",
+          "name": "Regexp > /regexp-abc/123/comment/abc",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2798",
+          "name": "Regexp > /regexp-abc/123/comment/123",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2819",
+          "name": "Multi match > Regexp > /regex-abc/123/def",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2821",
+          "name": "Multi match > Regexp > /regex-abc/123",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2825",
+          "name": "Multi match > Including slashes > get /js/main.js",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2826",
+          "name": "Multi match > Including slashes > get /js/chunk/123.js",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2827",
+          "name": "Multi match > Including slashes > get /js/chunk/nest/123.js",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2828",
+          "name": "Multi match > REST API > get /users/hono",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2829",
+          "name": "Multi match > REST API > get /users/hono/posts",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2833",
+          "name": "Duplicate param name > self with regexp matcher",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2837",
+          "name": "Duplicate param name > regular expression > get /123/create",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2838",
+          "name": "Duplicate param name > regular expression > get /123/delete",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2856",
+          "name": "Pattern spanning multiple parts > followed by a wildcard > should return the handler once per matching part count",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2857",
+          "name": "Pattern spanning multiple parts > followed by a static part > should match however many parts the pattern spans",
+          "file": "src/router/trie-router/node.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "2188ec33ec0706a7",
+      "file": "src/router/trie-router/node.ts",
+      "functionName": "Node.search",
+      "mutator": "AssignmentOperator",
+      "original": "curNodesQueue[componentCount] ||= []",
+      "replacement": "curNodesQueue[componentCount] &&= []",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of undefined (reading 'push')",
+      "start": {
+        "line": 182,
+        "column": 39
+      },
+      "end": {
+        "line": 182,
+        "column": 75
+      },
+      "killedBy": [
+        {
+          "id": "280",
+          "name": "Multiple handler > Duplicate param name > different regular expression > Should return a correct param - GET /123/create",
+          "file": "src/hono.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "280",
+          "name": "Multiple handler > Duplicate param name > different regular expression > Should return a correct param - GET /123/create",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "281",
+          "name": "Multiple handler > Duplicate param name > different regular expression > Should return a correct param - GET /456/update",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "282",
+          "name": "Multiple handler > Duplicate param name > different regular expression > Should return a correct param - GET /789/delete",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "320",
+          "name": "Catch-all route with empty segment > Should return empty string for empty catch-all param",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "321",
+          "name": "Param pattern that matches an empty string > Should match an empty segment",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "322",
+          "name": "Param pattern that matches an empty string > Should match a non-empty segment",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "325",
+          "name": "A regex parameter that starts with ^ > Should match with the default router",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "326",
+          "name": "A regex parameter that has a named group > Should match with the default router",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "1141",
+          "name": "SmartRouter > Common > Complex > Parameter with {.*} regexp",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1209",
+          "name": "SmartRouter > Common > Including slashes > GET /js/main.js",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1222",
+          "name": "SmartRouter > Common > Capture complex multiple directories > GET /part1/middle-b/latest",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1223",
+          "name": "SmartRouter > Common > Capture complex multiple directories > GET /part1/middle-b/end-c/latest",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1353",
+          "name": "SmartRouter > Common > Capture Group > Complex capturing group > GET request",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1775",
+          "name": "except > Should skip the middleware only for the alternatives in a constrained param - /api/login",
+          "file": "src/middleware/combine/index.test.ts"
+        },
+        {
+          "id": "1776",
+          "name": "except > Should skip the middleware only for the alternatives in a constrained param - /api/health",
+          "file": "src/middleware/combine/index.test.ts"
+        },
+        {
+          "id": "1982",
+          "name": "TrieRouter - alternation in a constrained param > Should match /api/login only when it equals an alternative",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "1983",
+          "name": "TrieRouter - alternation in a constrained param > Should match /api/health only when it equals an alternative",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "1986",
+          "name": "TrieRouter - alternation in a constrained param > Should match an alternation followed by a static segment",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2033",
+          "name": "TrieRouter > Common > Complex > Regexp",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2038",
+          "name": "TrieRouter > Common > Complex > Parameter with {.*} regexp",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2076",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /abc",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2077",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /reverse/abc in reverse registration order",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2078",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > POST /all/abc with ALL middleware",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2079",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /posts/2024/comments with nested braces",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2080",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /files/foo/detail with regexp meta characters",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2106",
+          "name": "TrieRouter > Common > Including slashes > GET /js/main.js",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2107",
+          "name": "TrieRouter > Common > Including slashes > GET /js/chunk/123.js",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2108",
+          "name": "TrieRouter > Common > Including slashes > GET /js/chunk/nest/123.js",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2109",
+          "name": "TrieRouter > Common > Including slashes > GET /x/aa/b/x with a quantifier before a slash",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2110",
+          "name": "TrieRouter > Common > Capture simple multiple directories > GET /foo/bar/file.html",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2111",
+          "name": "TrieRouter > Common > Capture simple multiple directories > GET /foo/bar/baz/file.html",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2112",
+          "name": "TrieRouter > Common > Capture simple multiple directories > GET /a/b/c/d/file.html",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2113",
+          "name": "TrieRouter > Common > Capture multiple directories with a trailing slash > GET /admin/settings/",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2114",
+          "name": "TrieRouter > Common > Capture multiple directories with a trailing slash > GET /admin/a/b/",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2117",
+          "name": "TrieRouter > Common > Capture regex param with trailing wildcard on empty remainder > GET /123",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2119",
+          "name": "TrieRouter > Common > Capture complex multiple directories > GET /part1/middle-b/latest",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2120",
+          "name": "TrieRouter > Common > Capture complex multiple directories > GET /part1/middle-b/end-c/latest",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2121",
+          "name": "TrieRouter > Common > Capture multiple directories and optional > GET /foo/bar/contents",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2122",
+          "name": "TrieRouter > Common > Capture multiple directories and optional > GET /foo/bar/contents/123",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2129",
+          "name": "TrieRouter > Common > REST API > GET /users/hono",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2130",
+          "name": "TrieRouter > Common > REST API > GET /users/hono/posts",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2137",
+          "name": "TrieRouter > Common > Routes registered with a trailing slash > matches /users/:id{[0-9]+}/ only with its trailing slash",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2177",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2178",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2179",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2180",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2195",
+          "name": "TrieRouter > Common > Parameter pattern identical to the label pattern > Should receive wildcard middleware",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2196",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2197",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2198",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2199",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2200",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2201",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2202",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2203",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2204",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2205",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2206",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2207",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2208",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2209",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2210",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2211",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2212",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2213",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2214",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2215",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2216",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2217",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2218",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2219",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2220",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2221",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2222",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2223",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2224",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2225",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2226",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2227",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2241",
+          "name": "TrieRouter > Common > Capture Group > Simple capturing group > GET /foo/bar",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2242",
+          "name": "TrieRouter > Common > Capture Group > Simple capturing group > GET /foo/baz",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2244",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group > GET /foo/bar",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2245",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group > GET /foo/baz",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2247",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group with prefix > GET /foo/bar",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2248",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group with prefix > GET /foo/baz",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2250",
+          "name": "TrieRouter > Common > Capture Group > Complex capturing group > GET request",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2796",
+          "name": "Regexp > /regexp-abc/123/comment/abc",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2798",
+          "name": "Regexp > /regexp-abc/123/comment/123",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2819",
+          "name": "Multi match > Regexp > /regex-abc/123/def",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2821",
+          "name": "Multi match > Regexp > /regex-abc/123",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2825",
+          "name": "Multi match > Including slashes > get /js/main.js",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2826",
+          "name": "Multi match > Including slashes > get /js/chunk/123.js",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2827",
+          "name": "Multi match > Including slashes > get /js/chunk/nest/123.js",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2828",
+          "name": "Multi match > REST API > get /users/hono",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2829",
+          "name": "Multi match > REST API > get /users/hono/posts",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2833",
+          "name": "Duplicate param name > self with regexp matcher",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2837",
+          "name": "Duplicate param name > regular expression > get /123/create",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2838",
+          "name": "Duplicate param name > regular expression > get /123/delete",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2856",
+          "name": "Pattern spanning multiple parts > followed by a wildcard > should return the handler once per matching part count",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2857",
+          "name": "Pattern spanning multiple parts > followed by a static part > should match however many parts the pattern spans",
+          "file": "src/router/trie-router/node.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "364d399e88986934",
+      "file": "src/router/trie-router/node.ts",
+      "functionName": "Node.search",
+      "mutator": "ArrayDeclaration",
+      "original": "[]",
+      "replacement": "[\"Stryker was here\"]",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read private member #children from an object whose class did not declare it",
+      "start": {
+        "line": 182,
+        "column": 73
+      },
+      "end": {
+        "line": 182,
+        "column": 75
+      },
+      "killedBy": [
+        {
+          "id": "1222",
+          "name": "SmartRouter > Common > Capture complex multiple directories > GET /part1/middle-b/latest",
+          "file": "src/router/smart-router/router.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "280",
+          "name": "Multiple handler > Duplicate param name > different regular expression > Should return a correct param - GET /123/create",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "281",
+          "name": "Multiple handler > Duplicate param name > different regular expression > Should return a correct param - GET /456/update",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "282",
+          "name": "Multiple handler > Duplicate param name > different regular expression > Should return a correct param - GET /789/delete",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "320",
+          "name": "Catch-all route with empty segment > Should return empty string for empty catch-all param",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "321",
+          "name": "Param pattern that matches an empty string > Should match an empty segment",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "322",
+          "name": "Param pattern that matches an empty string > Should match a non-empty segment",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "325",
+          "name": "A regex parameter that starts with ^ > Should match with the default router",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "326",
+          "name": "A regex parameter that has a named group > Should match with the default router",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "1141",
+          "name": "SmartRouter > Common > Complex > Parameter with {.*} regexp",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1209",
+          "name": "SmartRouter > Common > Including slashes > GET /js/main.js",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1222",
+          "name": "SmartRouter > Common > Capture complex multiple directories > GET /part1/middle-b/latest",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1223",
+          "name": "SmartRouter > Common > Capture complex multiple directories > GET /part1/middle-b/end-c/latest",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1353",
+          "name": "SmartRouter > Common > Capture Group > Complex capturing group > GET request",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1775",
+          "name": "except > Should skip the middleware only for the alternatives in a constrained param - /api/login",
+          "file": "src/middleware/combine/index.test.ts"
+        },
+        {
+          "id": "1776",
+          "name": "except > Should skip the middleware only for the alternatives in a constrained param - /api/health",
+          "file": "src/middleware/combine/index.test.ts"
+        },
+        {
+          "id": "1982",
+          "name": "TrieRouter - alternation in a constrained param > Should match /api/login only when it equals an alternative",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "1983",
+          "name": "TrieRouter - alternation in a constrained param > Should match /api/health only when it equals an alternative",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "1986",
+          "name": "TrieRouter - alternation in a constrained param > Should match an alternation followed by a static segment",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2033",
+          "name": "TrieRouter > Common > Complex > Regexp",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2038",
+          "name": "TrieRouter > Common > Complex > Parameter with {.*} regexp",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2076",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /abc",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2077",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /reverse/abc in reverse registration order",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2078",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > POST /all/abc with ALL middleware",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2079",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /posts/2024/comments with nested braces",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2080",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /files/foo/detail with regexp meta characters",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2106",
+          "name": "TrieRouter > Common > Including slashes > GET /js/main.js",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2107",
+          "name": "TrieRouter > Common > Including slashes > GET /js/chunk/123.js",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2108",
+          "name": "TrieRouter > Common > Including slashes > GET /js/chunk/nest/123.js",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2109",
+          "name": "TrieRouter > Common > Including slashes > GET /x/aa/b/x with a quantifier before a slash",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2110",
+          "name": "TrieRouter > Common > Capture simple multiple directories > GET /foo/bar/file.html",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2111",
+          "name": "TrieRouter > Common > Capture simple multiple directories > GET /foo/bar/baz/file.html",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2112",
+          "name": "TrieRouter > Common > Capture simple multiple directories > GET /a/b/c/d/file.html",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2113",
+          "name": "TrieRouter > Common > Capture multiple directories with a trailing slash > GET /admin/settings/",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2114",
+          "name": "TrieRouter > Common > Capture multiple directories with a trailing slash > GET /admin/a/b/",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2117",
+          "name": "TrieRouter > Common > Capture regex param with trailing wildcard on empty remainder > GET /123",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2119",
+          "name": "TrieRouter > Common > Capture complex multiple directories > GET /part1/middle-b/latest",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2120",
+          "name": "TrieRouter > Common > Capture complex multiple directories > GET /part1/middle-b/end-c/latest",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2121",
+          "name": "TrieRouter > Common > Capture multiple directories and optional > GET /foo/bar/contents",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2122",
+          "name": "TrieRouter > Common > Capture multiple directories and optional > GET /foo/bar/contents/123",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2129",
+          "name": "TrieRouter > Common > REST API > GET /users/hono",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2130",
+          "name": "TrieRouter > Common > REST API > GET /users/hono/posts",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2137",
+          "name": "TrieRouter > Common > Routes registered with a trailing slash > matches /users/:id{[0-9]+}/ only with its trailing slash",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2177",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2178",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2179",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2180",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2195",
+          "name": "TrieRouter > Common > Parameter pattern identical to the label pattern > Should receive wildcard middleware",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2196",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2197",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2198",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2199",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2200",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2201",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2202",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2203",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2204",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2205",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2206",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2207",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2208",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2209",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2210",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2211",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2212",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2213",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2214",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2215",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2216",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2217",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2218",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2219",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2220",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2221",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2222",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2223",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2224",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2225",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2226",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2227",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2241",
+          "name": "TrieRouter > Common > Capture Group > Simple capturing group > GET /foo/bar",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2242",
+          "name": "TrieRouter > Common > Capture Group > Simple capturing group > GET /foo/baz",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2244",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group > GET /foo/bar",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2245",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group > GET /foo/baz",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2247",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group with prefix > GET /foo/bar",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2248",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group with prefix > GET /foo/baz",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2250",
+          "name": "TrieRouter > Common > Capture Group > Complex capturing group > GET request",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2796",
+          "name": "Regexp > /regexp-abc/123/comment/abc",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2798",
+          "name": "Regexp > /regexp-abc/123/comment/123",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2819",
+          "name": "Multi match > Regexp > /regex-abc/123/def",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2821",
+          "name": "Multi match > Regexp > /regex-abc/123",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2825",
+          "name": "Multi match > Including slashes > get /js/main.js",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2826",
+          "name": "Multi match > Including slashes > get /js/chunk/123.js",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2827",
+          "name": "Multi match > Including slashes > get /js/chunk/nest/123.js",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2828",
+          "name": "Multi match > REST API > get /users/hono",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2829",
+          "name": "Multi match > REST API > get /users/hono/posts",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2833",
+          "name": "Duplicate param name > self with regexp matcher",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2837",
+          "name": "Duplicate param name > regular expression > get /123/create",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2838",
+          "name": "Duplicate param name > regular expression > get /123/delete",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2856",
+          "name": "Pattern spanning multiple parts > followed by a wildcard > should return the handler once per matching part count",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2857",
+          "name": "Pattern spanning multiple parts > followed by a static part > should match however many parts the pattern spans",
+          "file": "src/router/trie-router/node.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "ddb4badd0e5f4c19",
+      "file": "src/router/trie-router/node.ts",
+      "functionName": "Node.search",
+      "mutator": "CallExpression",
+      "original": "targetCurNodes.push(child)",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected +0 to be 1 // Object.is equality",
+      "start": {
+        "line": 183,
+        "column": 15
+      },
+      "end": {
+        "line": 183,
+        "column": 41
+      },
+      "killedBy": [
+        {
+          "id": "1222",
+          "name": "SmartRouter > Common > Capture complex multiple directories > GET /part1/middle-b/latest",
+          "file": "src/router/smart-router/router.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "280",
+          "name": "Multiple handler > Duplicate param name > different regular expression > Should return a correct param - GET /123/create",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "281",
+          "name": "Multiple handler > Duplicate param name > different regular expression > Should return a correct param - GET /456/update",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "282",
+          "name": "Multiple handler > Duplicate param name > different regular expression > Should return a correct param - GET /789/delete",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "320",
+          "name": "Catch-all route with empty segment > Should return empty string for empty catch-all param",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "321",
+          "name": "Param pattern that matches an empty string > Should match an empty segment",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "322",
+          "name": "Param pattern that matches an empty string > Should match a non-empty segment",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "325",
+          "name": "A regex parameter that starts with ^ > Should match with the default router",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "326",
+          "name": "A regex parameter that has a named group > Should match with the default router",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "1141",
+          "name": "SmartRouter > Common > Complex > Parameter with {.*} regexp",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1209",
+          "name": "SmartRouter > Common > Including slashes > GET /js/main.js",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1222",
+          "name": "SmartRouter > Common > Capture complex multiple directories > GET /part1/middle-b/latest",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1223",
+          "name": "SmartRouter > Common > Capture complex multiple directories > GET /part1/middle-b/end-c/latest",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1353",
+          "name": "SmartRouter > Common > Capture Group > Complex capturing group > GET request",
+          "file": "src/router/smart-router/router.test.ts"
+        },
+        {
+          "id": "1775",
+          "name": "except > Should skip the middleware only for the alternatives in a constrained param - /api/login",
+          "file": "src/middleware/combine/index.test.ts"
+        },
+        {
+          "id": "1776",
+          "name": "except > Should skip the middleware only for the alternatives in a constrained param - /api/health",
+          "file": "src/middleware/combine/index.test.ts"
+        },
+        {
+          "id": "1982",
+          "name": "TrieRouter - alternation in a constrained param > Should match /api/login only when it equals an alternative",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "1983",
+          "name": "TrieRouter - alternation in a constrained param > Should match /api/health only when it equals an alternative",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "1986",
+          "name": "TrieRouter - alternation in a constrained param > Should match an alternation followed by a static segment",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2033",
+          "name": "TrieRouter > Common > Complex > Regexp",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2038",
+          "name": "TrieRouter > Common > Complex > Parameter with {.*} regexp",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2076",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /abc",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2077",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /reverse/abc in reverse registration order",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2078",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > POST /all/abc with ALL middleware",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2079",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /posts/2024/comments with nested braces",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2080",
+          "name": "TrieRouter > Common > Trailing wildcard after a pattern label > GET /files/foo/detail with regexp meta characters",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2106",
+          "name": "TrieRouter > Common > Including slashes > GET /js/main.js",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2107",
+          "name": "TrieRouter > Common > Including slashes > GET /js/chunk/123.js",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2108",
+          "name": "TrieRouter > Common > Including slashes > GET /js/chunk/nest/123.js",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2109",
+          "name": "TrieRouter > Common > Including slashes > GET /x/aa/b/x with a quantifier before a slash",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2110",
+          "name": "TrieRouter > Common > Capture simple multiple directories > GET /foo/bar/file.html",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2111",
+          "name": "TrieRouter > Common > Capture simple multiple directories > GET /foo/bar/baz/file.html",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2112",
+          "name": "TrieRouter > Common > Capture simple multiple directories > GET /a/b/c/d/file.html",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2113",
+          "name": "TrieRouter > Common > Capture multiple directories with a trailing slash > GET /admin/settings/",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2114",
+          "name": "TrieRouter > Common > Capture multiple directories with a trailing slash > GET /admin/a/b/",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2117",
+          "name": "TrieRouter > Common > Capture regex param with trailing wildcard on empty remainder > GET /123",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2119",
+          "name": "TrieRouter > Common > Capture complex multiple directories > GET /part1/middle-b/latest",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2120",
+          "name": "TrieRouter > Common > Capture complex multiple directories > GET /part1/middle-b/end-c/latest",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2121",
+          "name": "TrieRouter > Common > Capture multiple directories and optional > GET /foo/bar/contents",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2122",
+          "name": "TrieRouter > Common > Capture multiple directories and optional > GET /foo/bar/contents/123",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2129",
+          "name": "TrieRouter > Common > REST API > GET /users/hono",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2130",
+          "name": "TrieRouter > Common > REST API > GET /users/hono/posts",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2137",
+          "name": "TrieRouter > Common > Routes registered with a trailing slash > matches /users/:id{[0-9]+}/ only with its trailing slash",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2177",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2178",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2179",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2180",
+          "name": "TrieRouter > Common > Parameter middleware /prefix/:x{a}/* with static route /prefix/a > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2195",
+          "name": "TrieRouter > Common > Parameter pattern identical to the label pattern > Should receive wildcard middleware",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2196",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2197",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2198",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2199",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+} and :account > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2200",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2201",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2202",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2203",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant and :account{[^/]+} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2204",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2205",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2206",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2207",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([^/]+)} and :account{(?:[^/]+)} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2208",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2209",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2210",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2211",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{([a-z]+)} and :account{(?:[a-z]+)} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2212",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2213",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2214",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2215",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{(?:[a-z]+)} and :account{([a-z]+)} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2216",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2217",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2218",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2219",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]{1,}} and :account{[^/]{1,}} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2220",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2221",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2222",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2223",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^/]+?} and :account{[^/]+?} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2224",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > GET with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2225",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > GET with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2226",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > ALL with reverse registration: false",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2227",
+          "name": "TrieRouter > Common > Equivalent parameter syntax in wildcard coverage > :tenant{[^\\/]+} and :account{[^\\/]+} > ALL with reverse registration: true",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2241",
+          "name": "TrieRouter > Common > Capture Group > Simple capturing group > GET /foo/bar",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2242",
+          "name": "TrieRouter > Common > Capture Group > Simple capturing group > GET /foo/baz",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2244",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group > GET /foo/bar",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2245",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group > GET /foo/baz",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2247",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group with prefix > GET /foo/bar",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2248",
+          "name": "TrieRouter > Common > Capture Group > Non-capturing group with prefix > GET /foo/baz",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2250",
+          "name": "TrieRouter > Common > Capture Group > Complex capturing group > GET request",
+          "file": "src/router/trie-router/router.test.ts"
+        },
+        {
+          "id": "2796",
+          "name": "Regexp > /regexp-abc/123/comment/abc",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2798",
+          "name": "Regexp > /regexp-abc/123/comment/123",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2819",
+          "name": "Multi match > Regexp > /regex-abc/123/def",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2821",
+          "name": "Multi match > Regexp > /regex-abc/123",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2825",
+          "name": "Multi match > Including slashes > get /js/main.js",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2826",
+          "name": "Multi match > Including slashes > get /js/chunk/123.js",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2827",
+          "name": "Multi match > Including slashes > get /js/chunk/nest/123.js",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2828",
+          "name": "Multi match > REST API > get /users/hono",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2829",
+          "name": "Multi match > REST API > get /users/hono/posts",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2833",
+          "name": "Duplicate param name > self with regexp matcher",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2837",
+          "name": "Duplicate param name > regular expression > get /123/create",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2838",
+          "name": "Duplicate param name > regular expression > get /123/delete",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2856",
+          "name": "Pattern spanning multiple parts > followed by a wildcard > should return the handler once per matching part count",
+          "file": "src/router/trie-router/node.test.ts"
+        },
+        {
+          "id": "2857",
+          "name": "Pattern spanning multiple parts > followed by a static part > should match however many parts the pattern spans",
+          "file": "src/router/trie-router/node.test.ts"
+        }
+      ]
+    }
+  ]
+}

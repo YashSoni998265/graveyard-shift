@@ -1,0 +1,211 @@
+{
+  "at": "2026-12-23T05:31:12.243Z",
+  "run": "2026-12-19",
+  "runStartedAt": "2026-12-19T01:33:15.885Z",
+  "issues": [
+    {
+      "key": "AaKAKGHIi1fEi6AzsH95",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/CronExpression.ts",
+      "prNumber": 4,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T11:24:24+0000"
+    },
+    {
+      "key": "AaKAKGHhi1fEi6AzsH-G",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/CronExpressionParser.ts",
+      "prNumber": 5,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T11:35:52+0000"
+    },
+    {
+      "key": "AaKAKGHhi1fEi6AzsH97",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/CronExpressionParser.ts",
+      "prNumber": 5,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T11:35:52+0000"
+    },
+    {
+      "key": "AaKAKGHhi1fEi6AzsH98",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/CronExpressionParser.ts",
+      "prNumber": 5,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T11:35:52+0000"
+    },
+    {
+      "key": "AaKAKGHhi1fEi6AzsH99",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/CronExpressionParser.ts",
+      "prNumber": 5,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T11:35:52+0000"
+    },
+    {
+      "key": "AaKAKGHhi1fEi6AzsH9-",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/CronExpressionParser.ts",
+      "prNumber": 5,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T11:35:52+0000"
+    },
+    {
+      "key": "AaKAKGHhi1fEi6AzsH9_",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/CronExpressionParser.ts",
+      "prNumber": 5,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T11:35:52+0000"
+    },
+    {
+      "key": "AaKAKGHhi1fEi6AzsH-A",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/CronExpressionParser.ts",
+      "prNumber": 5,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T11:35:52+0000"
+    },
+    {
+      "key": "AaKAKGHhi1fEi6AzsH-E",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/CronExpressionParser.ts",
+      "prNumber": 5,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T11:35:52+0000"
+    },
+    {
+      "key": "AaKAKGHhi1fEi6AzsH-H",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/CronExpressionParser.ts",
+      "prNumber": 5,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T11:35:52+0000"
+    },
+    {
+      "key": "AaKAKGHhi1fEi6AzsH-B",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/CronExpressionParser.ts",
+      "prNumber": 5,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T11:35:52+0000"
+    },
+    {
+      "key": "AaKAKGHhi1fEi6AzsH-C",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/CronExpressionParser.ts",
+      "prNumber": 5,
+      "answer": "fixed elsewhere",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-22T12:08:55+0000",
+      "fixedBy": {
+        "repo": "github.com/YashSoni998265/cron-parser",
+        "number": 8,
+        "mergedAt": "2026-12-22T12:07:37Z",
+        "run": "2026-12-22"
+      }
+    },
+    {
+      "key": "AaKAKGHhi1fEi6AzsH-D",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/CronExpressionParser.ts",
+      "prNumber": 5,
+      "answer": "fixed elsewhere",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-22T12:08:55+0000",
+      "fixedBy": {
+        "repo": "github.com/YashSoni998265/cron-parser",
+        "number": 8,
+        "mergedAt": "2026-12-22T12:07:37Z",
+        "run": "2026-12-22"
+      }
+    },
+    {
+      "key": "AaKAKGHhi1fEi6AzsH-F",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/CronExpressionParser.ts",
+      "prNumber": 5,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T11:35:52+0000"
+    },
+    {
+      "key": "AaKAKGHJi1fEi6AzsH96",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/CronFileParser.ts",
+      "prNumber": 6,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T11:36:05+0000"
+    }
+  ],
+  "pullRequests": [
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "number": 4,
+      "url": "https://github.com/YashSoni998265/cron-parser/pull/4",
+      "file": "src/CronExpression.ts",
+      "state": "MERGED",
+      "mergeCommit": "c2b48051641f01de5a73fbe94d92eca7936e15a7",
+      "mergedAt": "2026-12-19T11:23:16Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "number": 5,
+      "url": "https://github.com/YashSoni998265/cron-parser/pull/5",
+      "file": "src/CronExpressionParser.ts",
+      "state": "MERGED",
+      "mergeCommit": "55eea83a236b0067f31dd62ee4cae4708e09a6bf",
+      "mergedAt": "2026-12-19T11:34:27Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "number": 6,
+      "url": "https://github.com/YashSoni998265/cron-parser/pull/6",
+      "file": "src/CronFileParser.ts",
+      "state": "MERGED",
+      "mergeCommit": "57d80743d0273454837b9bb7d18c8fa9d19b48dc",
+      "mergedAt": "2026-12-19T11:34:43Z",
+      "analysed": true
+    }
+  ],
+  "alreadyFixed": [],
+  "main": [
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "project": "YashSoni998265_cron-parser",
+      "branch": "master",
+      "commit": "d5c8833922068e87b9acde2ecb0ffc5c93ce2c20",
+      "analysedAt": "2026-12-22T12:08:55+0000"
+    }
+  ]
+}

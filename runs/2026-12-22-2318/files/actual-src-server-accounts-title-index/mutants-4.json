@@ -1,0 +1,179 @@
+{
+  "file": "src/server/accounts/title/index.ts",
+  "label": "mutants-4",
+  "ranges": [
+    {
+      "startLine": 33,
+      "endLine": 33
+    }
+  ],
+  "counts": {
+    "total": 1,
+    "caught": 0,
+    "notCaught": 1,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "34268d1977551f94",
+      "file": "src/server/accounts/title/index.ts",
+      "functionName": "title",
+      "mutator": "ObjectLiteral",
+      "original": "{ special: undefined }",
+      "replacement": "{}",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 33,
+        "column": 37
+      },
+      "end": {
+        "line": 33,
+        "column": 59
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "72",
+          "name": "Account sync > reconcile creates payees correctly",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "73",
+          "name": "Account sync > reconcile title-cases the payee name by default",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "Account sync > transactions-import title-cases the payee name by default",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "84",
+          "name": "Account sync > reconcile run rules with inferred payee",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "86",
+          "name": "Account sync > reconcile run rules dont create unnecessary payees",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "87",
+          "name": "Account sync > reconcile matches unmapped and mapped payees (v1)",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "88",
+          "name": "Account sync > reconcile matches unmapped and mapped payees (v2)",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "90",
+          "name": "Account sync > reconcile matches a skipped transaction but does not import it",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "91",
+          "name": "Account sync > reconcile does not merge transactions with different 'imported_id' values",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "94",
+          "name": "Account sync > given two equally-dated candidates, an unlinked one is preferred over one that already has its own imported_id",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "97",
+          "name": "Account sync > given an imported tx with no imported_id, when using fuzzy search V2, existing transaction has an imported_id, matches amount, and is within 7 days of imported tx, then imported tx should reconcile with existing transaction from fuzzy match",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "98",
+          "name": "Account sync > given an imported tx has an imported_id, when not using fuzzy search V2, existing transaction has an imported_id, matches amount, and is within 7 days of imported tx, then imported tx should reconcile with existing transaction from fuzzy match",
+          "file": "src/server/accounts/sync.test.ts"
+        },
+        {
+          "id": "154",
+          "name": "File import > qif import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "156",
+          "name": "File import > ofx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "157",
+          "name": "File import > ofx import works (credit card)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "158",
+          "name": "File import > qfx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "159",
+          "name": "File import > import notes are respected when importing",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "160",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "161",
+          "name": "File import > handles non-ASCII characters",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "162",
+          "name": "File import > handles windows-1252 charset",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "163",
+          "name": "File import > handles UTF-8 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "164",
+          "name": "File import > handles html escaped plaintext",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "165",
+          "name": "File import > CAMT.053 import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "548",
+          "name": "title > capitalizes each word",
+          "file": "src/server/accounts/title/index.test.ts"
+        },
+        {
+          "id": "549",
+          "name": "title > lowercases the rest of each word",
+          "file": "src/server/accounts/title/index.test.ts"
+        },
+        {
+          "id": "550",
+          "name": "title > keeps small words lowercase except at the start",
+          "file": "src/server/accounts/title/index.test.ts"
+        },
+        {
+          "id": "551",
+          "name": "title > applies built-in special casing",
+          "file": "src/server/accounts/title/index.test.ts"
+        },
+        {
+          "id": "553",
+          "name": "title > does not apply custom casing when options are omitted",
+          "file": "src/server/accounts/title/index.test.ts"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "file": "src/helper/css/index.ts",
+  "label": "mutants-b-1",
+  "ranges": [
+    {
+      "startLine": 163,
+      "endLine": 163
+    }
+  ],
+  "counts": {
+    "total": 0,
+    "caught": 0,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": []
+}

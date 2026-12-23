@@ -5,7 +5,7 @@
 //   left, or paused) and the time before a restart picked the night up again (the process was down);
 // - longest quiet gap: the longest time between two night.log lines.
 import type { NightEvent } from '../log.ts';
-import { durationText, hhmm } from '../workflow/clock.ts';
+import { durationText, durationUpText, hhmm } from '../workflow/clock.ts';
 
 /**
  * Records written when a new process picks the night up: the gap before them is downtime. Taking over a dead process's
@@ -71,6 +71,6 @@ export function describeNightTimes(times: NightTimes): string {
   const from = times.longestGapFrom === undefined || times.longestGapMs < 60_000 ? '' : ` (from ${hhmm(times.longestGapFrom)})`;
   return (
     `ran ${durationText(times.ranMs)} unattended (${hhmm(times.start)} to ${hhmm(times.end)}); active ${durationText(times.activeMs)}; ` +
-    `longest quiet gap ${durationText(times.longestGapMs)}${from}${down}`
+    `longest quiet gap ${durationUpText(times.longestGapMs)}${from}${down}`
   );
 }

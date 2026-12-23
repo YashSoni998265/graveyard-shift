@@ -33,18 +33,33 @@ describe('the email digest', () => {
     expect(html).not.toMatch(/<style|class=|display:\s*(flex|grid)|<script|<link /i);
   });
 
-  it('opens with the greeting and three big numbers: issues fixed, pull requests ready, quality gates passed', () => {
+  it('opens with the greeting and three big numbers: on a fresh morning the pull requests ready, the issues they are for, the gates passed; never "fixed"', () => {
     const short = shortReport(facts);
     const { html } = renderEmail(facts, short, discordText(short));
     expect(html).toContain('\u2600\ufe0f Good morning</td>');
     expect(html).toContain('Here is what happened while you were asleep.');
     for (const [number, label] of [
-      [String(short.tiles.fixed), 'SonarQube issues fixed'],
       [String(facts.readyPullRequests), 'pull requests ready to merge'],
+      [String(short.readyIssues), 'SonarQube issues they are for; SonarQube confirms a fix after the merge'],
       [`${String(facts.gatesPassed)} / ${String(facts.openedPullRequests)}`, 'quality gates passed'],
     ]) {
       expect(html).toMatch(new RegExp(`font-size:28px[^>]*>${number ?? ''}</div><div[^>]*>${label ?? ''}</div>`));
     }
+    expect(html).not.toMatch(/\bfixed\b/);
+  });
+
+  it('with confirmed.json, its first tile is the issues SonarQube confirmed fixed after the merge, and the subject says so', () => {
+    const confirmed: RunFacts = { ...facts, confirmed: { at: '2026-12-20T10:00:00.000Z', fixed: 3, stillOpen: 1, waiting: 0, notMerged: 0, merged: 2, closed: 0, alreadyFixed: 0 } };
+    const short = shortReport(confirmed);
+    const digest = renderEmail(confirmed, short, discordText(short));
+    const tiles: readonly (readonly [string, string])[] = [
+      ['3', 'SonarQube issues fixed, confirmed by SonarQube after the merge'],
+      ['2', 'pull requests merged'],
+    ];
+    for (const [number, label] of tiles) {
+      expect(digest.html).toMatch(new RegExp(`font-size:28px[^>]*>${number}</div><div[^>]*>${label}</div>`));
+    }
+    expect(digest.subject).toMatch(/^\u2600\ufe0f Morning report, Sun 20 Dec: 3 SonarQube issues fixed, confirmed by SonarQube after the merge/);
   });
 
   it('puts What went wrong and Needs you in coloured boxes, and links every pull request, grouped by repo', () => {
@@ -78,7 +93,7 @@ describe('the email digest', () => {
     const text = discordText(short);
     const digest = renderEmail(facts, short, text);
     expect(digest.text).toBe(`${text}\n`);
-    expect(digest.subject).toBe(`\u2600\ufe0f Morning report, Sun 20 Dec: ${String(short.readyIssues)} fixes ready, 1 needs a look`);
+    expect(digest.subject).toBe(`\u2600\ufe0f Morning report, Sun 20 Dec: ${String(short.ready.length)} pull requests ready to merge, 1 needs a look`);
     expect(emailSubject({ ...facts, unknown: { files: 'boom' } }, short)).toBe('\u2600\ufe0f Morning report, Sun 20 Dec');
   });
 

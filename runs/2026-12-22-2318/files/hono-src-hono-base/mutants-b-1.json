@@ -1,0 +1,17 @@
+{
+  "file": "src/hono-base.ts",
+  "label": "mutants-b-1",
+  "ranges": [
+    {
+      "startLine": 228,
+      "endLine": 228
+    }
+  ],
+  "counts": {
+    "total": 0,
+    "caught": 0,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": []
+}

@@ -1,0 +1,734 @@
+{
+  "file": "src/server/budget/base.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 155,
+      "endLine": 155
+    },
+    {
+      "startLine": 413,
+      "endLine": 413
+    }
+  ],
+  "counts": {
+    "total": 4,
+    "caught": 4,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "cd5291af458b87b5",
+      "file": "src/server/budget/base.ts",
+      "functionName": "reseedSumAmounts",
+      "mutator": "StringLiteral",
+      "original": "'-'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected Map{ …(412) } to deeply equal Map{ …(412) }",
+      "start": {
+        "line": 155,
+        "column": 51
+      },
+      "end": {
+        "line": 155,
+        "column": 54
+      },
+      "killedBy": [
+        {
+          "id": "201",
+          "name": "Budget > resetting the budget cache computes each cell at most once",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "201",
+          "name": "Budget > resetting the budget cache computes each cell at most once",
+          "file": "src/server/main.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "5abc6b710fdd5656",
+      "file": "src/server/budget/base.ts",
+      "functionName": "reseedSumAmounts",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected Map{ …(412) } to deeply equal Map{ …(412) }",
+      "start": {
+        "line": 155,
+        "column": 56
+      },
+      "end": {
+        "line": 155,
+        "column": 58
+      },
+      "killedBy": [
+        {
+          "id": "201",
+          "name": "Budget > resetting the budget cache computes each cell at most once",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "201",
+          "name": "Budget > resetting the budget cache computes each cell at most once",
+          "file": "src/server/main.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "c590008693a0568b",
+      "file": "src/server/budget/base.ts",
+      "functionName": "createBudget.<anonymous>",
+      "mutator": "StringLiteral",
+      "original": "'-'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "ENOENT: no such file or directory, open '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-WEOvSj/src/mocks/files/budgets/test-budget/db.sqlite'",
+      "start": {
+        "line": 413,
+        "column": 51
+      },
+      "end": {
+        "line": 413,
+        "column": 54
+      },
+      "killedBy": [
+        {
+          "id": "189",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "189",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "190",
+          "name": "Budgets > a second request for the budget being loaded waits for that load",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "197",
+          "name": "Budgets > switching the budget type leaves no goals of the old type in the spreadsheet cache",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "199",
+          "name": "Budget > new budgets should be created",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "201",
+          "name": "Budget > resetting the budget cache computes each cell at most once",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "203",
+          "name": "Categories > requires a transfer when only a budgeted amount is left",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "204",
+          "name": "Categories > transfers properly when deleted",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "205",
+          "name": "Categories > do not count as overspent when deleted",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "208",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "209",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "210",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "211",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "212",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "213",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "214",
+          "name": "set budget average > sets a single category average from complete months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "215",
+          "name": "set budget average > sets a single category average from the first activity month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "216",
+          "name": "set budget average > rounds a single category average to an integer amount",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "217",
+          "name": "set budget average > sets a bulk 3 month average from complete months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "218",
+          "name": "set budget average > sets a bulk 3 month average from the first activity month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "219",
+          "name": "set budget average > sets a bulk 6 month average before resolving",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "220",
+          "name": "set budget average > sets a bulk 12 month average before resolving",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "221",
+          "name": "set budget average > sets a group 3 month average from complete months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "222",
+          "name": "copyGroupPreviousMonth > copies last month budgets for visible categories in the group only",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "223",
+          "name": "copyGroupPreviousMonth > overwrites amounts already budgeted in the month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "224",
+          "name": "copyGroupPreviousMonth > does nothing for a hidden group",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "226",
+          "name": "coverOverbudgeted > fully covers the overbudget when category has sufficient leftover",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "227",
+          "name": "coverOverbudgeted > partially covers the overbudget when category leftover is insufficient",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "228",
+          "name": "transferAvailable > adds the full amount when it is within To Budget",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "229",
+          "name": "transferAvailable > caps the amount at To Budget so it never goes negative",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "230",
+          "name": "transferAvailable > does not change the budget when To Budget is not positive",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "231",
+          "name": "transferAvailable > never lowers the budget for a negative amount",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "370",
+          "name": "API handlers > api/budget-month > envelope budget: income group returns only received",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "371",
+          "name": "API handlers > api/budget-month > tracking budget: income group returns budgeted, received, and balance",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "372",
+          "name": "API handlers > the last month of the budget range > api/budget-months includes the last month",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "373",
+          "name": "API handlers > the last month of the budget range > api/budget-month returns the last month",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "374",
+          "name": "API handlers > the last month of the budget range > api/budget-month rejects the month after it",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "375",
+          "name": "API handlers > the last month of the budget range > follows the range when budgeting the last month extends it",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "526",
+          "name": "forecast app > generates tracking budget forecasts only for tracking budget files",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "543",
+          "name": "Base budget > automatic range (tracking) > extends from saved allocations without rebuilding existing months",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "544",
+          "name": "Base budget > automatic range (tracking) > ignores amounts saved for the other budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "545",
+          "name": "Base budget > automatic range (tracking) > stays extended while open and shrinks on the next load",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "546",
+          "name": "Base budget > automatic range (tracking) > applies bulk changes to every visible month",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "547",
+          "name": "Base budget > automatic range (envelope) > extends from saved allocations without rebuilding existing months",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "548",
+          "name": "Base budget > automatic range (envelope) > ignores amounts saved for the other budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "549",
+          "name": "Base budget > automatic range (envelope) > stays extended while open and shrinks on the next load",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "550",
+          "name": "Base budget > automatic range (envelope) > applies bulk changes to every visible month",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "551",
+          "name": "Base budget > budget changes (tracking) > applies amounts and goals saved for the active budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "552",
+          "name": "Base budget > budget changes (tracking) > ignores amounts and goals saved for the other budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "553",
+          "name": "Base budget > budget changes (envelope) > applies amounts and goals saved for the active budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "554",
+          "name": "Base budget > budget changes (envelope) > ignores amounts and goals saved for the other budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "555",
+          "name": "Base budget > Recomputes budget cells when account fields change",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "556",
+          "name": "Base budget > Excludes hidden categories from group totals in Tracking Budget",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "557",
+          "name": "Base budget > Excludes hidden category groups from budget totals in Tracking Budget",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "558",
+          "name": "Base budget > Includes hidden categories in group totals for Envelope Budget",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "559",
+          "name": "Base budget > Includes hidden category groups in budget totals for Envelope Budget",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "560",
+          "name": "Base budget > Seeds sum-amount across all months on a cold build (Envelope Budget)",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "561",
+          "name": "Base budget > Seeds sum-amount across all months on a cold build (Tracking Budget)",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "562",
+          "name": "Base budget > Excludes off-budget account spending when seeding sum-amount",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "751",
+          "name": "compareMessages > switches the budget type when the preference arrives via sync",
+          "file": "src/server/sync/compare-messages.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a603cbf05ae8870a",
+      "file": "src/server/budget/base.ts",
+      "functionName": "createBudget.<anonymous>",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "EEXIST: file already exists, mkdir '/Users/yashsoni/.graveyard/work/actual/packages/loot-core/.stryker-tmp/sandbox-WEOvSj/src/mocks/files/budgets/test-budget'",
+      "start": {
+        "line": 413,
+        "column": 56
+      },
+      "end": {
+        "line": 413,
+        "column": 58
+      },
+      "killedBy": [
+        {
+          "id": "189",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "189",
+          "name": "Budgets > budget is successfully loaded",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "190",
+          "name": "Budgets > a second request for the budget being loaded waits for that load",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "197",
+          "name": "Budgets > switching the budget type leaves no goals of the old type in the spreadsheet cache",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "199",
+          "name": "Budget > new budgets should be created",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "201",
+          "name": "Budget > resetting the budget cache computes each cell at most once",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "203",
+          "name": "Categories > requires a transfer when only a budgeted amount is left",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "204",
+          "name": "Categories > transfers properly when deleted",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "205",
+          "name": "Categories > do not count as overspent when deleted",
+          "file": "src/server/main.test.ts"
+        },
+        {
+          "id": "208",
+          "name": "copyUntilYearEnd > copies the current month budget to all future months in the same year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "209",
+          "name": "copyUntilYearEnd > overwrites future months including those with zero budgets",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "210",
+          "name": "copyUntilYearEnd > does not affect months before or equal to the current month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "211",
+          "name": "copyUntilYearEnd > copies the current month budget to future months in tracking budget mode",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "212",
+          "name": "copyUntilYearEnd > does not copy to months beyond the current calendar year",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "213",
+          "name": "copyUntilYearEnd > copies every category in a group to future months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "214",
+          "name": "set budget average > sets a single category average from complete months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "215",
+          "name": "set budget average > sets a single category average from the first activity month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "216",
+          "name": "set budget average > rounds a single category average to an integer amount",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "217",
+          "name": "set budget average > sets a bulk 3 month average from complete months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "218",
+          "name": "set budget average > sets a bulk 3 month average from the first activity month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "219",
+          "name": "set budget average > sets a bulk 6 month average before resolving",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "220",
+          "name": "set budget average > sets a bulk 12 month average before resolving",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "221",
+          "name": "set budget average > sets a group 3 month average from complete months",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "222",
+          "name": "copyGroupPreviousMonth > copies last month budgets for visible categories in the group only",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "223",
+          "name": "copyGroupPreviousMonth > overwrites amounts already budgeted in the month",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "224",
+          "name": "copyGroupPreviousMonth > does nothing for a hidden group",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "226",
+          "name": "coverOverbudgeted > fully covers the overbudget when category has sufficient leftover",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "227",
+          "name": "coverOverbudgeted > partially covers the overbudget when category leftover is insufficient",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "228",
+          "name": "transferAvailable > adds the full amount when it is within To Budget",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "229",
+          "name": "transferAvailable > caps the amount at To Budget so it never goes negative",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "230",
+          "name": "transferAvailable > does not change the budget when To Budget is not positive",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "231",
+          "name": "transferAvailable > never lowers the budget for a negative amount",
+          "file": "src/server/budget/actions.test.ts"
+        },
+        {
+          "id": "370",
+          "name": "API handlers > api/budget-month > envelope budget: income group returns only received",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "371",
+          "name": "API handlers > api/budget-month > tracking budget: income group returns budgeted, received, and balance",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "372",
+          "name": "API handlers > the last month of the budget range > api/budget-months includes the last month",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "373",
+          "name": "API handlers > the last month of the budget range > api/budget-month returns the last month",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "374",
+          "name": "API handlers > the last month of the budget range > api/budget-month rejects the month after it",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "375",
+          "name": "API handlers > the last month of the budget range > follows the range when budgeting the last month extends it",
+          "file": "src/server/api.test.ts"
+        },
+        {
+          "id": "526",
+          "name": "forecast app > generates tracking budget forecasts only for tracking budget files",
+          "file": "src/server/forecast/app.test.ts"
+        },
+        {
+          "id": "543",
+          "name": "Base budget > automatic range (tracking) > extends from saved allocations without rebuilding existing months",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "544",
+          "name": "Base budget > automatic range (tracking) > ignores amounts saved for the other budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "545",
+          "name": "Base budget > automatic range (tracking) > stays extended while open and shrinks on the next load",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "546",
+          "name": "Base budget > automatic range (tracking) > applies bulk changes to every visible month",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "547",
+          "name": "Base budget > automatic range (envelope) > extends from saved allocations without rebuilding existing months",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "548",
+          "name": "Base budget > automatic range (envelope) > ignores amounts saved for the other budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "549",
+          "name": "Base budget > automatic range (envelope) > stays extended while open and shrinks on the next load",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "550",
+          "name": "Base budget > automatic range (envelope) > applies bulk changes to every visible month",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "551",
+          "name": "Base budget > budget changes (tracking) > applies amounts and goals saved for the active budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "552",
+          "name": "Base budget > budget changes (tracking) > ignores amounts and goals saved for the other budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "553",
+          "name": "Base budget > budget changes (envelope) > applies amounts and goals saved for the active budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "554",
+          "name": "Base budget > budget changes (envelope) > ignores amounts and goals saved for the other budget type",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "555",
+          "name": "Base budget > Recomputes budget cells when account fields change",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "556",
+          "name": "Base budget > Excludes hidden categories from group totals in Tracking Budget",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "557",
+          "name": "Base budget > Excludes hidden category groups from budget totals in Tracking Budget",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "558",
+          "name": "Base budget > Includes hidden categories in group totals for Envelope Budget",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "559",
+          "name": "Base budget > Includes hidden category groups in budget totals for Envelope Budget",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "560",
+          "name": "Base budget > Seeds sum-amount across all months on a cold build (Envelope Budget)",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "561",
+          "name": "Base budget > Seeds sum-amount across all months on a cold build (Tracking Budget)",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "562",
+          "name": "Base budget > Excludes off-budget account spending when seeding sum-amount",
+          "file": "src/server/budget/base.test.ts"
+        },
+        {
+          "id": "751",
+          "name": "compareMessages > switches the budget type when the preference arrives via sync",
+          "file": "src/server/sync/compare-messages.test.ts"
+        }
+      ]
+    }
+  ]
+}

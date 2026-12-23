@@ -1,0 +1,32 @@
+{
+  "status": "failed",
+  "exitCode": 1,
+  "attempts": [
+    {
+      "status": "failed",
+      "exitCode": 1,
+      "durationMs": 116883,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/actual-src-server-migrate-schema-diff/writer-a-3/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_a0ce5bee6aa42760",
+        "provider": "claude_code",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 800853,
+        "sonarCalls": [],
+        "toolCalls": 2,
+        "outcome": "failed",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_a0ce5bee6aa42760\ntirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session\nwarning: session finalization is waiting for 1 background task (#13 shell running — shell yielded its task handle after 10000 ms and is still running); no later turn can use its result, so it has 60s to finish before this run stops it and exits\nwarning: 1 background task (#13 shell running — shell yielded its task handle after 10000 ms and is still running) still running after the 60s grace for work no later turn can use; requesting stop before this one-shot run exits\nerror: provider stream failed: Claude Code stopped before it answered · try again; gave up after 5 reconnect attempts over 23s; try again\n  next: retry it in the session with `tirion --resume sess_a0ce5bee6aa42760`\n"
+    }
+  ],
+  "sessionId": "sess_a0ce5bee6aa42760",
+  "costUsdMicros": 800853,
+  "savingsUsdMicros": 30591,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "task": "A",
+  "label": "a-3",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/actual-src-server-migrate-schema-diff/writer-a-3/handback.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/actual-src-server-migrate-schema-diff/writer-a-3/result.json"
+}

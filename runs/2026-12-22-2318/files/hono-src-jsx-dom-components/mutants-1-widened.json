@@ -1,0 +1,17 @@
+{
+  "file": "src/jsx/dom/components.ts",
+  "label": "mutants-1-widened",
+  "ranges": [
+    {
+      "startLine": 30,
+      "endLine": 37
+    }
+  ],
+  "counts": {
+    "total": 0,
+    "caught": 0,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": []
+}

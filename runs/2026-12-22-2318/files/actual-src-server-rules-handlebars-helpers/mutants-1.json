@@ -1,0 +1,17 @@
+{
+  "file": "src/server/rules/handlebars-helpers.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 19,
+      "endLine": 19
+    }
+  ],
+  "counts": {
+    "total": 0,
+    "caught": 0,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": []
+}

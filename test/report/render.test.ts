@@ -73,7 +73,7 @@ describe('the short version on top of morning-report.md', () => {
       expect(bullets.length).toBeLessThanOrEqual(SHORT_MAX_BULLETS);
     }
     expect(sectionOf(report, '## \u2705 Done').filter((line) => line.startsWith('- '))).toEqual([
-      '- **2 SonarQube issues fixed** in 1 pull request, ready to merge',
+      '- **1 pull request ready to merge**, for 2 SonarQube issues; SonarQube confirms a fix after the merge',
       "- SonarQube's quality gate passed on the 1 pull request",
       '- Tests: 6 of 7 planted bugs caught before, **7 of 7** after',
     ]);
@@ -111,7 +111,7 @@ describe('the short version on top of morning-report.md', () => {
     expect(report).toContain(
       '| \ud83c\udf19 The start | \u26c8\ufe0f The hardest moment | \ud83d\udee0\ufe0f The best fix | \u2615 The handover |\n| --- | --- | --- | --- |\n| **07:03** I clocked in on cron with 2 files on the list. |',
     );
-    expect(report).toContain('| **#4** 2 SonarQube issues fixed in `a.ts`; the tests went from catching 6 of 7 planted bugs to 7, and it is ready to merge. |');
+    expect(report).toContain('| **#4** A fix for 2 SonarQube issues in `a.ts`; the tests went from catching 6 of 7 planted bugs to 7, and it is ready to merge. |');
     expect(report).toContain('\u00b7 no restarts \u00b7 cost $0.50</sub>');
     expect(comicTitle(facts)).toBe('The run in 4 panels');
   });
@@ -125,7 +125,7 @@ describe('the short version on top of morning-report.md', () => {
     expect(seen).not.toMatch(/checks passed, \d+ failed/);
     expect(seen).not.toMatch(/\bnight\b(?!\.log)/i);
     const night: RunFacts = { ...facts, runWord: 'night' };
-    expect(factsOnlyWords(night).headline).toMatch(/^Good morning\. I fixed/);
+    expect(factsOnlyWords(night).headline).toMatch(/^Good morning\. I opened 1 pull request for 2 SonarQube issues; SonarQube confirms a fix after the merge/);
     expect(renderReport(night)).toContain('**Good morning. Here is what happened while you were asleep.**');
   });
 });
@@ -146,13 +146,13 @@ describe('the details, each part in its own fold', () => {
 
   it('gives each pull request its proof, its newest reading (checks and gate apart), its issues and its commits', () => {
     const report = renderReport(facts);
-    expect(report).toContain('- \u2705 [#4](https://github.com/o/cron/pull/4) `src/a.ts`: 2 issues fixed.');
+    expect(report).toContain('- \u2705 [#4](https://github.com/o/cron/pull/4) `src/a.ts`: a fix for 2 issues.');
     expect(report).toContain('- **#4** `src/a.ts`: \u201cNumber static methods and properties should be preferred over global equivalents\u201d \u00d72');
     expect(report).toContain("  - Proof: the tests caught 6 of 7 planted bugs before; 7 of 7 after the Writer's tests; 5 of 5 on the changed lines after the fix; the Prover's checks all passed.");
     expect(report).toContain(
       '  - Newest reading (watch mode at 09:10, at `88a2a4e`): CI checks passed; SonarQube quality gate: Passed; 0 open issues; ready to merge ([SonarQube](https://sonarcloud.io/summary/new_code?id=o_cron&pullRequest=4), [checks](https://github.com/o/cron/pull/4/checks)).',
     );
-    expect(report).toContain('  - fixed, line 12: Prefer \\`Number.parseInt\\` over \\`parseInt\\`.\n  - fixed, line 30: Prefer \\`Number.isNaN\\` over \\`isNaN\\`.\n  - Commits: tests `26da161`, fix `88a2a4e`.');
+    expect(report).toContain('  - line 12: Prefer \\`Number.parseInt\\` over \\`parseInt\\`.\n  - line 30: Prefer \\`Number.isNaN\\` over \\`isNaN\\`.\n  - Commits: tests `26da161`, fix `88a2a4e`.');
   });
 
   it('says what needs a person in full, with the time given once and the Prover reason of each planted bug', () => {
@@ -188,7 +188,7 @@ describe('the details, each part in its own fold', () => {
     const [fixed] = facts.files;
     if (fixed === undefined) throw new Error('the fixture has a fixed file');
     const approved = renderReport({ ...facts, files: [{ ...fixed, approved: notes }] });
-    expect(approved).toContain('- \u2705 [#4](https://github.com/o/cron/pull/4) `src/a.ts`: 2 issues fixed; 4 planted bugs approved by a person.');
+    expect(approved).toContain('- \u2705 [#4](https://github.com/o/cron/pull/4) `src/a.ts`: a fix for 2 issues; 4 planted bugs approved by a person.');
     expect(approved.split('the real-date branch only runs when IS_TESTING is false')).toHaveLength(2);
     expect(approved.match(/currentWeek StringLiteral/g)).toHaveLength(4);
   });
@@ -248,20 +248,20 @@ describe('the details, each part in its own fold', () => {
     const rough = computeFacts(writeProblemRun(join(root, 'rough')));
     const report = renderReport(rough);
     expect(rough.runWord).toBe('night');
-    expect(report).toContain('- Nothing fixed this night is ready to merge\n- SonarQube\'s quality gate passed on 0 of 1 pull request\n');
-    expect(report).toContain('- [#7](https://github.com/o/p/pull/7) fails its SonarQube gate\n');
-    expect(report).toContain('- \u26a0\ufe0f [#7](https://github.com/o/p/pull/7) `src/p.ts`: 1 issue fixed; its quality gate failed (Needs you).');
+    expect(report).toContain('- No pull request this night is ready to merge\n- SonarQube\'s quality gate passed on 0 of 1 pull request\n');
+    expect(report).toContain('- [p #7](https://github.com/o/p/pull/7) fails its SonarQube gate\n');
+    expect(report).toContain('- \u26a0\ufe0f [#7](https://github.com/o/p/pull/7) `src/p.ts`: a fix for 1 issue; its quality gate failed (Needs you).');
     expect(report).toContain('- Close [#7](https://github.com/o/p/pull/7) (`src/p.ts`), or add the test: its SonarQube gate fails.');
     expect(report).toContain('Not for you: of the 4 files left unfinished, the Scout can retry the 1 it gave up on and the 3 others.');
     expect(report).toContain('No survey ran in this night, so there is no new test-strength map.');
     expect(report).toContain("Tirion's own savings: not reported.");
     // The hardest moment keeps the pull request it is about.
-    expect(shortReport(rough).panels[1]?.text).toBe('#7 fails its SonarQube gate.');
+    expect(shortReport(rough).panels[1]?.text).toBe('p #7 fails its SonarQube gate.');
     expect(factsOnlyComic(rough)).toMatchObject({ bestFix: 'No pull request is ready to merge this night, so no best fix.', handover: '1 thing needs you, about 10 min.' });
     expect(discordText(shortReport(rough))).not.toContain('\u2705 Ready');
     expect(discordEmbeds(shortReport(rough))[0]?.fields?.map((field) => field.name)).toEqual(['\u26a0\ufe0f Needs a look']);
-    const none: RunFacts = { ...rough, fixedIssues: 0, pullRequests: 0 };
-    expect(factsOnlyWords(none).headline).toBe('Good morning. Not my best night: I fixed no SonarQube issues this night, and 1 thing needs you, about 10 min.');
+    const none: RunFacts = { ...rough, issuesInPullRequests: 0, pullRequests: 0 };
+    expect(factsOnlyWords(none).headline).toBe('Good morning. Not my best night: I have no pull request ready for you this night, and 1 thing needs you, about 10 min.');
     expect(factsOnlyWords({ ...none, needsYouItems: 0 }).headline).toMatch(/, and nothing needs you\.$/);
   });
 
@@ -288,7 +288,7 @@ describe('Discord', () => {
     }
     expect(message).toContain('- Review and merge 1 pull request (links in the card below)');
     expect(message).toContain('\n\n-# \ud83c\udfa7 Voice note attached \u00b7 \ud83d\udcc4 Full report: runs/run/morning-report.md \u00b7 no restarts \u00b7 cost $0.50');
-    expect(message).toContain('\ud83d\udee0\ufe0f **#4** 2 SonarQube issues fixed in `a.ts`');
+    expect(message).toContain('\ud83d\udee0\ufe0f **#4** A fix for 2 SonarQube issues in `a.ts`');
   });
 
   it('puts every pull request link in a card under it, Ready to merge and Needs a look, grouped by repo, within the limits', () => {
@@ -337,14 +337,16 @@ describe('the comic strip', () => {
     expect(panelWords('00:12\u201300:15: x')).toBe('X');
     expect(panelWords('#6 in hono: y')).toBe('Y');
     expect(panelWords('#7 fails its gate.')).toBe('#7 fails its gate.');
-    // Words that only repeat the panel's tag lose it: `Actual #6 fixed …` under `actual #6` (Run 2).
-    const repeated = shortReport(facts, { headline: 'Hi.', comic: { ...comic, bestFix: '#4 fixed 2 issues.' } });
-    expect(repeated.panels[2]?.text).toBe('Fixed 2 issues.');
+    // Words that only repeat the panel's tag lose it: `Actual #6 got …` under `actual #6` (Run 2).
+    const repeated = shortReport(facts, { headline: 'Hi.', comic: { ...comic, bestFix: '#4 got 2 issues out.' } });
+    expect(repeated.panels[2]?.text).toBe('Got 2 issues out.');
   });
 
   it('only ever picks a ready pull request for the best fix: a panel about another gives way to the facts', () => {
-    expect(bestFixStands(facts, '#4 fixed a.ts')).toBe(true);
-    expect(bestFixStands(facts, '#14 fixed xlsx2csv.ts')).toBe(false);
+    expect(bestFixStands(facts, '#4 got its fix for a.ts')).toBe(true);
+    expect(bestFixStands(facts, '#14 got its fix for xlsx2csv.ts')).toBe(false);
+    // Before SonarQube confirmed it after the merge, nothing is "fixed".
+    expect(bestFixStands(facts, '#4 fixed a.ts')).toBe(false);
     const notReady: RunFacts = { ...facts, files: facts.files.map((file) => ({ ...file, ready: false })) };
     const { bestFix, ...rest } = notReady;
     expect(bestFix).toBeDefined();
@@ -362,7 +364,7 @@ describe('the voice note', () => {
     expect(lines.map((line) => line.text)).toEqual([
       // A daytime run: only a night says good morning.
       "Hello, this is the Graveyard Shift's Reporter.",
-      'Done: 2 SonarQube issues fixed in 1 pull request, ready to merge.',
+      'Done: 1 pull request ready to merge, for 2 SonarQube issues; SonarQube confirms a fix after the merge.',
       "SonarQube's quality gate passed on the 1 pull request.",
       'The tests caught 6 of 7 planted bugs before, and 7 of 7 after.',
       'What went wrong: the tests could not catch 1 planted bug in 1 file.',

@@ -1,0 +1,160 @@
+{
+  "ranges": [
+    {
+      "startLine": 18,
+      "endLine": 20
+    }
+  ],
+  "widened": [
+    {
+      "from": {
+        "startLine": 19,
+        "endLine": 19
+      },
+      "to": {
+        "startLine": 18,
+        "endLine": 20
+      },
+      "functionName": "registerHandlebarsHelpers.mathHelper.<anonymous>"
+    }
+  ],
+  "inScope": [
+    {
+      "key": "c314fef2b7666d06",
+      "file": "src/server/rules/handlebars-helpers.ts",
+      "functionName": "registerHandlebarsHelpers.mathHelper.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n      return b.map(Number).reduce(fn, Number(a));\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected +0 to be 15 // Object.is equality",
+      "start": {
+        "line": 18,
+        "column": 45
+      },
+      "end": {
+        "line": 20,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "911",
+          "name": "Action > templating > math helpers > {{add amount 5}}",
+          "file": "src/server/rules/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "898",
+          "name": "Action > templating > should create actions with balance math operations",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "911",
+          "name": "Action > templating > math helpers > {{add amount 5}}",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "912",
+          "name": "Action > templating > math helpers > {{add amount 5 10}}",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "913",
+          "name": "Action > templating > math helpers > {{sub amount 5}}",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "914",
+          "name": "Action > templating > math helpers > {{sub amount 5 10}}",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "915",
+          "name": "Action > templating > math helpers > {{mul amount 5}}",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "916",
+          "name": "Action > templating > math helpers > {{mul amount 5 10}}",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "917",
+          "name": "Action > templating > math helpers > {{div amount 5}}",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "918",
+          "name": "Action > templating > math helpers > {{div amount 5 10}}",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "919",
+          "name": "Action > templating > math helpers > {{mod amount 3}}",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "920",
+          "name": "Action > templating > math helpers > {{mod amount 6 5}}",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "921",
+          "name": "Action > templating > math helpers > {{floor (div amount 3)}}",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "922",
+          "name": "Action > templating > math helpers > {{ceil (div amount 3)}}",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "923",
+          "name": "Action > templating > math helpers > {{round (div amount 3)}}",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "924",
+          "name": "Action > templating > math helpers > {{round (div amount 4)}}",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "927",
+          "name": "Action > templating > math helpers > {{min amount 5 500}}",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "928",
+          "name": "Action > templating > math helpers > {{max amount 5 500}}",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "929",
+          "name": "Action > templating > math helpers > {{fixed (div 10 4) 2}}",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "965",
+          "name": "Action > templating > should allow math operations on balance",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "966",
+          "name": "Action > templating > should handle undefined balance gracefully in number fields",
+          "file": "src/server/rules/index.test.ts"
+        },
+        {
+          "id": "967",
+          "name": "Action > templating > should calculate with balance in number fields",
+          "file": "src/server/rules/index.test.ts"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": true,
+  "approved": [],
+  "message": "task B may start on src/server/rules/handlebars-helpers.ts: all 1 mutants on line 18-20 caught"
+}

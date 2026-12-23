@@ -1,0 +1,34 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 48782,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/hono-src-helper-streaming-utils/writer-a-2/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_a3f8dc0e7ebd7ace",
+        "provider": "claude_code",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 136073,
+        "sonarCalls": [],
+        "toolCalls": 6,
+        "outcome": "completed",
+        "finalText": "I removed every `vi.stubGlobal('Bun', …)` call from `src/helper/streaming/utils.test.ts`. That is the only file I changed. The streaming tests passed in 5 runs in a row, with exit 0 each time. I did not re-run the whole suite after this edit. It passed with the earlier, larger version of this file.\n\nThe file now has two tests. Both run on Node, where `Bun` is undefined, and load a fresh copy of the module each time:\n- **Not on Bun:** `isOldBunVersion()` returns `false`. This catches the line 5 mutant `false` → `true`.\n- **Repeated calls:** the same call returns `false` three times in a row. This also fails on the line 5 mutant.\n\nThe other seven mutants are left for a person to decide. They all sit behind `Bun.version` being defined:\n- line 7: `startsWith('1.1')`, `startsWith('1.0')` and `startsWith('0.')` replaced with `true` or `\"\"`, and the two `endsWith` swaps\n- line 9: `() => result` → `() => undefined`\n\nUnder Node, `typeof Bun` is `'undefined'`, so `isOldBunVersion` returns on line 5. It never reaches the version check or the self-replacing function. The only way to reach them is to define a global `Bun`, which the check forbids. Assigning `globalThis.Bun` directly would be the same as stubbing it, so I didn't.\n\nIn real use, these mutants would show up only on Bun. Wrong version prefixes would make `stream.ts` and `sse.ts` take, or skip, the old-Bun path. The line 9 mutant would make later calls return `undefined` instead of the cached boolean. Testing them would need a Bun runtime test such as one under `runtime-tests/bun`.\n\nThe full suite now passes with the final `utils.test.ts`. It ran as a plain command with exit 0: 111 test files, 5735 passed, 0 failed, 98 skipped.\n\nThe earlier 5 runs of `src/helper/streaming` also exited 0 each time, but through a loop that hides the vitest exit code. So that \"5 in a row\" claim rests on that loop's `exit 0` lines and the 175/175 merged total, not on a clean per-run check. If you need a stricter result, the single streaming run is the one to repeat on its own.\n\nThe mutant coverage is the same as I reported: only the line 5 mutant (`false` → `true`) is caught. The seven mutants behind a defined `Bun.version` are left for a person to decide.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_a3f8dc0e7ebd7ace\ntirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session\n"
+    }
+  ],
+  "sessionId": "sess_a3f8dc0e7ebd7ace",
+  "costUsdMicros": 136073,
+  "savingsUsdMicros": 91234,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "finalText": "I removed every `vi.stubGlobal('Bun', …)` call from `src/helper/streaming/utils.test.ts`. That is the only file I changed. The streaming tests passed in 5 runs in a row, with exit 0 each time. I did not re-run the whole suite after this edit. It passed with the earlier, larger version of this file.\n\nThe file now has two tests. Both run on Node, where `Bun` is undefined, and load a fresh copy of the module each time:\n- **Not on Bun:** `isOldBunVersion()` returns `false`. This catches the line 5 mutant `false` → `true`.\n- **Repeated calls:** the same call returns `false` three times in a row. This also fails on the line 5 mutant.\n\nThe other seven mutants are left for a person to decide. They all sit behind `Bun.version` being defined:\n- line 7: `startsWith('1.1')`, `startsWith('1.0')` and `startsWith('0.')` replaced with `true` or `\"\"`, and the two `endsWith` swaps\n- line 9: `() => result` → `() => undefined`\n\nUnder Node, `typeof Bun` is `'undefined'`, so `isOldBunVersion` returns on line 5. It never reaches the version check or the self-replacing function. The only way to reach them is to define a global `Bun`, which the check forbids. Assigning `globalThis.Bun` directly would be the same as stubbing it, so I didn't.\n\nIn real use, these mutants would show up only on Bun. Wrong version prefixes would make `stream.ts` and `sse.ts` take, or skip, the old-Bun path. The line 9 mutant would make later calls return `undefined` instead of the cached boolean. Testing them would need a Bun runtime test such as one under `runtime-tests/bun`.\n\nThe full suite now passes with the final `utils.test.ts`. It ran as a plain command with exit 0: 111 test files, 5735 passed, 0 failed, 98 skipped.\n\nThe earlier 5 runs of `src/helper/streaming` also exited 0 each time, but through a loop that hides the vitest exit code. So that \"5 in a row\" claim rests on that loop's `exit 0` lines and the 175/175 merged total, not on a clean per-run check. If you need a stricter result, the single streaming run is the one to repeat on its own.\n\nThe mutant coverage is the same as I reported: only the line 5 mutant (`false` → `true`) is caught. The seven mutants behind a defined `Bun.version` are left for a person to decide.",
+  "task": "A",
+  "label": "a-2",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/hono-src-helper-streaming-utils/writer-a-2/handback.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/hono-src-helper-streaming-utils/writer-a-2/result.json"
+}

@@ -1,0 +1,8 @@
+Good morning, this is the Graveyard Shift's Reporter.
+Done: 6 SonarQube issues fixed in 6 pull requests, ready to merge.
+SonarQube's quality gate passed on 6 of 7 pull requests.
+The tests caught 36 of 36 planted bugs before, and 36 of 36 after; then CI found 2 more on number 16's changed lines that no test catches.
+What went wrong: number 16 fails its SonarQube gate.
+The Prover could not prove the tests or the fix on 10 files.
+Time ran out at 06:55 with 6 files not started.
+Needs you, about 1 hour 45 minutes: review and merge 6 pull requests; add the test or close actual number 16; decide on 17 planted bugs in 4 files.

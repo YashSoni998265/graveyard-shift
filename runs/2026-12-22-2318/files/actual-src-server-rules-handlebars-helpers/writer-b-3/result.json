@@ -1,0 +1,32 @@
+{
+  "status": "failed",
+  "exitCode": 1,
+  "attempts": [
+    {
+      "status": "failed",
+      "exitCode": 1,
+      "durationMs": 29538,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/actual-src-server-rules-handlebars-helpers/writer-b-3/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_f679e74abd3c3581",
+        "provider": "claude_code",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 449946,
+        "sonarCalls": [],
+        "toolCalls": 0,
+        "outcome": "failed",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_f679e74abd3c3581\ntirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session\nerror: provider stream failed: Claude Code stopped before it answered · try again; try again\n  next: retry it in the session with `tirion --resume sess_f679e74abd3c3581`\n"
+    }
+  ],
+  "sessionId": "sess_f679e74abd3c3581",
+  "costUsdMicros": 449946,
+  "savingsUsdMicros": 37447,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "task": "B",
+  "label": "b-3",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/actual-src-server-rules-handlebars-helpers/writer-b-3/handback.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/actual-src-server-rules-handlebars-helpers/writer-b-3/result.json"
+}

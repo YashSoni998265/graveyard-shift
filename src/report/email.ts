@@ -1,11 +1,11 @@
 // The email digest (docs/morning-report.md): the short version as a real HTML email that looks right in Gmail: a 600 px
-// card with three big numbers at the top (issues fixed, pull requests ready, quality gates passed), What went wrong and
+// card with three big numbers at the top (the issues SonarQube confirmed fixed after the merge, the pull requests merged and the quality gates passed; on a fresh morning the pull requests ready to merge, the issues they are for and the gates), What went wrong and
 // Needs you in coloured boxes, every pull request as a link grouped by repo, the hours as a small table, the 4 panels
 // as a 2 × 2 grid of cards, and a small footer. Tables and inline styles only: Gmail strips <style> blocks, classes,
 // flexbox and grid. Every word comes from the short version (src/report/short.ts), so the email and Discord never
 // disagree; the plain-text part is the Discord text itself. The voice note goes with it as morning-report.m4a.
 import type { RunFacts } from './facts.ts';
-import { type PullRequestLink, type ShortItem, type ShortReport, byRepo, plural } from './short.ts';
+import { CONFIRMED_AFTER_MERGE, type PullRequestLink, type ShortItem, type ShortReport, byRepo, plural } from './short.ts';
 
 export interface EmailDigest {
   readonly subject: string;
@@ -71,7 +71,9 @@ export function emailSubject(facts: RunFacts, short: ShortReport): string {
   const day = short.when.split(' \u00b7 ')[0]?.replace(/ \d{4}$/, '') ?? facts.run;
   const title = `\u2600\ufe0f Morning report, ${day}`;
   if (facts.unknown?.files !== undefined) return title;
-  const ready = short.readyIssues === 0 ? 'nothing ready to merge' : `${plural(short.readyIssues, 'fix', 'fixes')} ready`;
+  const confirmed = facts.confirmed;
+  let ready = short.ready.length === 0 ? 'nothing ready to merge' : `${plural(short.ready.length, 'pull request')} ready to merge`;
+  if (confirmed !== undefined) ready = `${plural(confirmed.fixed, 'SonarQube issue')} fixed, ${CONFIRMED_AFTER_MERGE}`;
   const look = short.look.length === 0 ? '' : `, ${String(short.look.length)} ${short.look.length === 1 ? 'needs' : 'need'} a look`;
   const waiting = short.look.length === 0 && facts.waitingMutants > 0 ? `, ${plural(facts.waitingMutants, 'planted bug')} to decide on` : '';
   return `${title}: ${ready}${look}${waiting}`;
@@ -122,11 +124,7 @@ function needsHtml(short: ShortReport, entry: ShortItem): string {
 function tiles(short: ShortReport): string {
   const tile = (number: string, label: string): string =>
     `<td width="33%" valign="top" bgcolor="#f6f8fa" style="background:#f6f8fa;border-radius:10px;padding:12px 14px"><div style="${FONT};font-size:28px;font-weight:800;line-height:1.1;color:#1f2328">${escape(number)}</div><div style="${FONT};font-size:12.5px;line-height:1.35;color:#57606a;padding-top:4px">${escape(label)}</div></td>`;
-  return `<tr><td style="padding:22px 0 8px 0"><table ${TABLE} width="100%"><tr>${[
-    tile(String(short.tiles.fixed), 'SonarQube issues fixed'),
-    tile(String(short.tiles.ready), 'pull requests ready to merge'),
-    tile(short.tiles.gates, 'quality gates passed'),
-  ].join(GAP)}</tr></table></td></tr>`;
+  return `<tr><td style="padding:22px 0 8px 0"><table ${TABLE} width="100%"><tr>${short.tiles.map((entry) => tile(entry.value, entry.label)).join(GAP)}</tr></table></td></tr>`;
 }
 
 function hoursTable(short: ShortReport): string {

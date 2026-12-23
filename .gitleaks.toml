@@ -13,9 +13,20 @@ useDefault = true
 #   SHA-256, "-2", "-3" ... for a repeat) in the "key" field of the night's
 #   mutants-*.json, events.jsonl and Writer results, allowed only as that whole match;
 # - the target forks' public SonarQube project keys (YashSoni998265_actual and the
-#   like) where the night's records name them as projectKey.
+#   like) where the night's records name them as projectKey, or as the scanner's
+#   -Dsonar.projectKey=... in a Writer transcript that quotes a target's CI workflow.
 # The regexes test gitleaks' whole match. (gitleaks 8.24 ignores [[allowlists]]
 # and the "condition" key here, so a path filter would allow the whole file.)
+# A contributor's email address in the "author" field of SonarQube's answers, kept in a run's records (events.jsonl,
+# a Writer's result.json and tirion-1.jsonl, at any level of JSON escaping): it is private, and a run folder is
+# committed with "(author)" there instead (as commit 39bb53d did for Run 3).
+[[rules]]
+id = "contributor-email-in-author"
+description = "A contributor's email address in an author field of a run's records: write (author) instead"
+regex = '''\\*"author\\*"\s*:\s*\\*"([^"\\]*@[^"\\]+)'''
+secretGroup = 1
+keywords = ["author"]
+
 [allowlist]
 description = "Public SonarQube project and issue keys"
 regexTarget = "match"
@@ -24,4 +35,5 @@ regexes = [
   '''^key":\s?"[A-Za-z0-9_-]{20}"$''',
   '''^key":\s?"[0-9a-f]{16}(-[0-9]+)?"$''',
   '''^projectKey["=:\s]*"?YashSoni998265_[a-z-]+"?$''',
+  '''^-Dsonar\.projectKey=YashSoni998265_[a-z-]+(?:["'\s;]|\\[nr])?$''',
 ]

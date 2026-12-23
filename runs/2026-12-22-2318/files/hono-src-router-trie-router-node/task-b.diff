@@ -1,0 +1,22 @@
+diff --git a/src/router/trie-router/node.ts b/src/router/trie-router/node.ts
+index 043f14fe..9c0c2dd5 100644
+--- a/src/router/trie-router/node.ts
++++ b/src/router/trie-router/node.ts
+@@ -177,13 +177,10 @@ export class Node<T> {
+                 )
+               }
+ 
+-              for (const _ in child.#children) {
+-                child.#params = params
+-                const componentCount = m[0].match(/\//g)?.length ?? 0
+-                const targetCurNodes = (curNodesQueue[componentCount] ||= [])
+-                targetCurNodes.push(child)
+-                break
+-              }
++              child.#params = params
++              const componentCount = m[0].match(/\//g)?.length ?? 0
++              const targetCurNodes = (curNodesQueue[componentCount] ||= [])
++              targetCurNodes.push(child)
+ 
+               continue
+             }

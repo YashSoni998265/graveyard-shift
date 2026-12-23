@@ -1,0 +1,17 @@
+{
+  "file": "src/jsx/dom/hooks/index.ts",
+  "label": "mutants-b-1",
+  "ranges": [
+    {
+      "startLine": 63,
+      "endLine": 63
+    }
+  ],
+  "counts": {
+    "total": 0,
+    "caught": 0,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": []
+}

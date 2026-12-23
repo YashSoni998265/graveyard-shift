@@ -1,0 +1,91 @@
+{
+  "ranges": [
+    {
+      "startLine": 63,
+      "endLine": 65
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "f7be8cc8b372c753",
+      "file": "src/jsx/dom/hooks/index.ts",
+      "functionName": "useOptimistic.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n      setOptimisticState(state)\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<form><div>1</div><input type=\"text\" …' to be '<form><div>2</div><input type=\"text\" …' // Object.is equality",
+      "start": {
+        "line": 63,
+        "column": 44
+      },
+      "end": {
+        "line": 65,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "754",
+          "name": "Hooks > useOptimistic > should return updated state",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "754",
+          "name": "Hooks > useOptimistic > should return updated state",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "755",
+          "name": "Hooks > useOptimistic > should revert when the action rejects",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "8c9692406bc09e69",
+      "file": "src/jsx/dom/hooks/index.ts",
+      "functionName": "useOptimistic.<anonymous>",
+      "mutator": "CallExpression",
+      "original": "setOptimisticState(state)",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<form><div>1</div><input type=\"text\" …' to be '<form><div>2</div><input type=\"text\" …' // Object.is equality",
+      "start": {
+        "line": 64,
+        "column": 7
+      },
+      "end": {
+        "line": 64,
+        "column": 32
+      },
+      "killedBy": [
+        {
+          "id": "754",
+          "name": "Hooks > useOptimistic > should return updated state",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "754",
+          "name": "Hooks > useOptimistic > should return updated state",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "755",
+          "name": "Hooks > useOptimistic > should revert when the action rejects",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": true,
+  "approved": [],
+  "message": "task B may start on src/jsx/dom/hooks/index.ts: all 2 mutants on line 63-65 caught"
+}

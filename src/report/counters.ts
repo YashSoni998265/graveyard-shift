@@ -20,14 +20,20 @@ export function runCounters(facts: RunFacts): RunCounter[] {
   const look = facts.needsLook.length;
   const opened = plural(facts.openedPullRequests, 'pull request');
   const tirionRuns = facts.hours.reduce((sum, hour) => sum + hour.tirionRuns, 0);
+  const confirmed = facts.confirmed;
+  // "Fixed" is SonarQube's word: once it was asked after the night, the board shows what it confirmed.
+  const prs: RunCounter =
+    confirmed === undefined
+      ? {
+          key: 'pullRequests',
+          value: String(facts.readyPullRequests),
+          label: 'pull requests ready to merge',
+          note: look === 0 ? `of ${opened} opened` : `of ${opened} opened; ${String(look)} ${look === 1 ? 'needs' : 'need'} a look`,
+        }
+      : { key: 'pullRequests', value: String(confirmed.fixed), label: 'SonarQube issues fixed', note: `confirmed by SonarQube after the merge; ${String(confirmed.merged)} of ${opened} opened merged` };
   return [
     { key: 'files', value: `${String(worked)} of ${String(facts.files.length)}`, label: 'files worked on', ...(notStarted === 0 ? {} : { note: `${String(notStarted)} not started` }) },
-    {
-      key: 'pullRequests',
-      value: String(facts.readyPullRequests),
-      label: 'pull requests ready to merge',
-      note: look === 0 ? `of ${opened} opened` : `of ${opened} opened; ${String(look)} ${look === 1 ? 'needs' : 'need'} a look`,
-    },
+    prs,
     { key: 'tirion', value: String(tirionRuns), label: 'Tirion runs', note: `cost ${money(facts.cost.tirionUsd)}` },
     { key: 'breaker', value: String(facts.breakerRuns), label: 'Breaker runs', note: plural(facts.planted, 'planted bug') },
     { key: 'survey', value: String(facts.surveyParts), label: 'survey parts' },

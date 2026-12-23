@@ -4,9 +4,9 @@
 // reading, its issues, its commits), the night hour by hour, the test-strength map, the planted bugs waiting for a
 // person, suggestions, and cost and time. Every number comes from the facts; the Reporter agent's words
 // (src/roles/reporter.ts), when they pass the number check, replace only the plain facts-only sentences.
-import { durationText } from '../workflow/clock.ts';
-import { type CauseFact, FACT_PART_WORDS, type FactPart, type FileFact, type MutantNote, type Problem, type RestartFact, type RunFacts, checksText, fileCause, issuesText, whyOf } from './facts.ts';
-import { type ReporterWords, type ShortReport, capital, costWords, factsOnlyWords, listText, markdownTop, money, plural, safeSuggestions, shortRepo, shortReport, spanOf, time } from './short.ts';
+import { durationText, durationUpText } from '../workflow/clock.ts';
+import { type CauseFact, FACT_PART_WORDS, FOUND_LATER, type FactPart, type FileFact, type MutantNote, type Problem, type RestartFact, type RunFacts, checksText, fileCause, issuesText, stillOpenPr, whyOf } from './facts.ts';
+import { CONFIRMED_AFTER_MERGE, type ReporterWords, type ShortReport, capital, checkedSuggestions, costWords, factsOnlyWords, listText, markdownTop, money, plural, safeSuggestions, shortRepo, shortReport, spanOf, time } from './short.ts';
 import { dateIn, spanText } from './when.ts';
 
 export {
@@ -127,7 +127,9 @@ function causeDetail(facts: RunFacts, cause: CauseFact): string[] {
     const raw = problem.details.slice(0, MAX_RAW_PER_PROBLEM).map((line) => `    - ${escapeRaw(clip(line, MAX_RAW_CHARS))}`);
     const more = problem.details.length - raw.length;
     const rest = more > 0 ? [`    - \u2026 and ${String(more)} more like it in [night.log](night.log)`] : [];
-    return [`  - ${escapeRaw(`${spanOf(problem.first, problem.last, facts.timeZone)} ${capital(problem.text)}; ${problem.outcome}`)}.`, ...raw, ...rest];
+    const each = (problem.lines ?? []).map((line) => `    - ${escapeRaw(line)}`);
+    const when = problem.when ?? spanOf(problem.first, problem.last, facts.timeZone);
+    return [`  - ${escapeRaw(`${when} ${capital(problem.text)}; ${problem.outcome}`)}.`, ...each, ...raw, ...rest];
   });
   return [`- **${escapeRaw(capital(cause.text))}**`, ...lines];
 }
@@ -229,6 +231,12 @@ function approvedLines(file: FileFact, zone: string): string[] {
 
 /** Its mark: ✅ ready to merge, ⚠️ needs a look, ⏳ not finished, ❔ never read. */
 function readyMark(file: FileFact): string {
+  const after = file.afterMerge;
+  if (after?.state === 'CLOSED') return '\u2716\ufe0f';
+  if (after?.state === 'MERGED') {
+    if (after.stillOpen > 0) return '\u26a0\ufe0f';
+    return after.waiting > 0 ? '\u23f3' : '\u2705';
+  }
   if (file.gate === undefined) return '\u2754';
   if (file.ready) return '\u2705';
   return fileCause(file) === undefined ? '\u23f3' : '\u26a0\ufe0f';
@@ -236,7 +244,7 @@ function readyMark(file: FileFact): string {
 
 /** What a pull request that is not ready says beside its mark. */
 function notReadyWords(file: FileFact): string {
-  if (file.ready) return '';
+  if (file.ready || (file.afterMerge !== undefined && file.afterMerge.state !== 'OPEN')) return '';
   const cause = fileCause(file);
   if (file.gate === undefined) return '; never read';
   if (cause === 'new_issues') return `; SonarQube found ${plural(file.gate.issues, 'new issue')} in the fix (Needs you)`;
@@ -255,6 +263,23 @@ function allRules(files: readonly FileFact[]): string {
     .join(', ');
 }
 
+/**
+ * What a pull request did: before it is merged it is a fix for its issues; after the night, SonarQube's word on them
+ * (confirmed.json): fixed, still open on main, or waiting for SonarQube's next analysis of main.
+ */
+function prWords(file: FileFact, issues: number): string {
+  const after = file.afterMerge;
+  if (after?.state === 'CLOSED') return `closed without merging; it was a fix for ${plural(issues, 'issue')}`;
+  if (after?.state !== 'MERGED') return `a fix for ${plural(issues, 'issue')}`;
+  // Only what is so: no "0 issues fixed" (Run 3's hono #10 fixed none, and its issue is still open on main).
+  if (after.fixed === 0 && after.waiting === 0 && after.stillOpen > 0) return `merged; ${after.stillOpen === 1 ? 'its issue is' : `its ${String(after.stillOpen)} issues are`} still open on main`;
+  const parts = after.fixed === 0 ? [] : [`${plural(after.fixed, 'issue')} fixed, ${CONFIRMED_AFTER_MERGE}`];
+  if (after.stillOpen > 0) parts.push(`${String(after.stillOpen)} still open on main`);
+  if (after.waiting > 0) parts.push(`${String(after.waiting)} waiting for SonarQube's next analysis of main`);
+  if ((after.fixedElsewhere ?? 0) > 0) parts.push(`${String(after.fixedElsewhere ?? 0)} fixed by another pull request`);
+  return parts.length === 0 ? 'merged' : `merged; ${parts.join(', ')}`;
+}
+
 /** One line per pull request, then its proof, its newest reading, its rules, its issues and its commits. */
 function pullRequestLines(facts: RunFacts): string[] {
   const prs = facts.files.filter((file) => file.prNumber !== undefined);
@@ -265,11 +290,11 @@ function pullRequestLines(facts: RunFacts): string[] {
   for (const file of prs) {
     const issues = Math.max(file.issueKeys.length - file.notFixed, 0);
     const approved = file.approved.length === 0 ? '' : `; ${plural(file.approved.length, 'planted bug')} approved by a person`;
-    lines.push(`- ${readyMark(file)} ${prRef(file)} \`${file.file}\`${repoCount > 1 ? ` (${shortRepo(file.repo)})` : ''}: ${plural(issues, 'issue')} fixed${notReadyWords(file)}${approved}.`);
+    lines.push(`- ${readyMark(file)} ${prRef(file)} \`${file.file}\`${repoCount > 1 ? ` (${shortRepo(file.repo)})` : ''}: ${prWords(file, issues)}${notReadyWords(file)}${approved}.`);
     const rules = rulesText(file);
     const shared = sharedReason(file.approved, facts.timeZone) !== undefined;
     const commits = file.commits.map((commit) => `${commit.task === 'A' ? 'tests' : 'fix'} \`${sha(commit.sha)}\``);
-    const issueLines = file.issues.map((issue) => `  - fixed, line ${issue.line === undefined ? '?' : String(issue.line)}: ${escapeRaw(issue.message)}`);
+    const issueLines = file.issues.map((issue) => `  - ${issue.answer === undefined ? '' : `${issue.said ?? issue.answer}, `}line ${issue.line === undefined ? '?' : String(issue.line)}: ${escapeRaw(issue.message)}`);
     const open = file.gate === undefined || file.gate.issueList.length === 0 ? [] : [`  - Open now: ${escapeRaw(issuesText(file.gate.issueList))}.`];
     proof.push(
       `- **#${String(file.prNumber)}** \`${file.file}\`${rules === '' ? '' : `: ${rules}`}`,
@@ -283,7 +308,7 @@ function pullRequestLines(facts: RunFacts): string[] {
     );
   }
   const fixedRules = allRules(prs.filter((file) => file.ready && fileCause(file) === undefined));
-  const rules = fixedRules === '' ? [] : ['', `The rules the pull requests that are ready to merge fix: ${fixedRules}.`];
+  const rules = fixedRules === '' ? [] : ['', `The rules the issues of the pull requests that are ready to merge come from: ${fixedRules}.`];
   return [...lines, ...rules, '', ...proof];
 }
 
@@ -359,13 +384,18 @@ function surveyLines(facts: RunFacts): string[] {
 const NEXT_RUN_GROUPS: readonly { readonly causes: readonly string[]; readonly words: (count: number) => string }[] = [
   { causes: ['clock'], words: (count) => `the ${String(count)} the clock stopped` },
   { causes: ['network'], words: (count) => `the ${String(count)} lost to the network` },
-  { causes: ['stryker_failed', 'not_proven', 'gave_up'], words: (count) => `the ${String(count)} it gave up on` },
+  { causes: ['stryker_failed', 'not_proven', 'gave_up', 'found_later'], words: (count) => `the ${String(count)} it gave up on` },
   { causes: ['stopped', 'unfinished', 'refused'], words: (count) => `the ${String(count)} ${count === 1 ? 'other' : 'others'}` },
 ];
 
 /** One short line on what happens next run, without a person, to the files the crew did not finish. */
 function nextRunLine(facts: RunFacts): string[] {
-  const count = (causes: readonly string[]): number => facts.files.filter((file) => causes.includes(fileCause(file) ?? '')).length;
+  // Each cause found after the night is one kind of giving up.
+  const causeOf = (file: FileFact): string => {
+    const cause = fileCause(file) ?? '';
+    return cause.startsWith(FOUND_LATER) ? 'found_later' : cause;
+  };
+  const count = (causes: readonly string[]): number => facts.files.filter((file) => causes.includes(causeOf(file))).length;
   const again = NEXT_RUN_GROUPS.map((group) => ({ group, count: count(group.causes) }))
     .filter((entry) => entry.count > 0)
     .map((entry) => entry.group.words(entry.count));
@@ -374,7 +404,7 @@ function nextRunLine(facts: RunFacts): string[] {
     ...(again.length === 0 ? [] : [`the Scout can retry ${listText(again)}`]),
     ...(refused === 0 ? [] : [`the ${String(refused)} with nothing to prove ${refused === 1 ? 'stays refused unless its' : 'stay refused unless their'} code changes`]),
   ];
-  const files = facts.files.filter((file) => [...NEXT_RUN_GROUPS.flatMap((group) => group.causes), 'nothing_to_prove'].includes(fileCause(file) ?? '')).length;
+  const files = facts.files.filter((file) => [...NEXT_RUN_GROUPS.flatMap((group) => group.causes), 'nothing_to_prove'].includes(causeOf(file))).length;
   return parts.length === 0 ? [] : ['', `Not for you: of the ${plural(files, 'file')} left unfinished, ${parts.join('; ')}.`];
 }
 
@@ -393,7 +423,7 @@ function waitingDetails(facts: RunFacts): string[] {
 function needsYouLines(facts: RunFacts): string[] {
   const lines: string[] = [];
   const review = facts.files.filter((file) => file.prNumber !== undefined && file.ready && fileCause(file) === undefined);
-  const pending = facts.files.filter((file) => file.prNumber !== undefined && !file.ready && fileCause(file) === undefined && ['pr_ready', 'gate_pending', 'fixed'].includes(file.status));
+  const pending = facts.files.filter((file) => stillOpenPr(file) && !file.ready && fileCause(file) === undefined && ['pr_ready', 'gate_pending', 'fixed'].includes(file.status));
   if (review.length > 0) lines.push(`- Review and merge ${listText(review.map(prRef))}; the crew never merges.`);
   if (pending.length > 0) lines.push(`- Review ${listText(pending.map(prRef))} once ${pending.length === 1 ? 'its checks finish' : 'their checks finish'}.`);
   for (const file of facts.files) {
@@ -438,7 +468,7 @@ function restartText(restart: RestartFact, zone: string): string {
 function timeLine(facts: RunFacts): string {
   const gapFrom = facts.longestGapFrom === undefined || facts.longestGapMs < 60_000 ? '' : ` (from ${time(facts.longestGapFrom, facts.timeZone)})`;
   const down = facts.downMs >= 60_000 ? `; down ${durationText(facts.downMs)} between a stop and the pick-up` : '';
-  return `Active ${durationText(facts.activeMs)} of the ${durationText(facts.ranMs)} it ran unattended; longest quiet gap ${durationText(facts.longestGapMs)}${gapFrom}${down}.`;
+  return `Active ${durationText(facts.activeMs)} of the ${durationText(facts.ranMs)} it ran unattended; longest quiet gap ${durationUpText(facts.longestGapMs)}${gapFrom}${down}.`;
 }
 
 /** `A night on cron and actual · Sat 19 Dec 2026, 07:03–13:05 IST · night.log · graveyard-shift abc1234`. */
@@ -469,7 +499,7 @@ function reportTitle(facts: RunFacts): string {
 
 /** The full morning report: the short version on top, then every detail, each part in its own fold. */
 export function renderReport(facts: RunFacts, words: ReporterWords = factsOnlyWords(facts), short: ShortReport = shortReport(facts, words)): string {
-  const suggestions = words.suggestions ?? safeSuggestions(facts);
+  const suggestions = words.suggestions === undefined ? safeSuggestions(facts) : checkedSuggestions(facts, words.suggestions);
   const waitingTitle =
     facts.waitingMutants > 0
       ? `\ud83d\ude4b Needs you, in full: the ${plural(facts.waitingMutants, 'planted bug')} waiting for you, with the Prover's reasons`

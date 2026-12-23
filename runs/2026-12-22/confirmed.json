@@ -1,0 +1,359 @@
+{
+  "at": "2026-12-23T05:56:48.091Z",
+  "run": "2026-12-22",
+  "runStartedAt": "2026-12-21T18:42:45.702Z",
+  "issues": [
+    {
+      "key": "AaKAK-Qia4-zqrQvUEDQ",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/server/main.ts",
+      "prNumber": 9,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-22T12:07:31+0000"
+    },
+    {
+      "key": "AaKTD5CdJ7EgO8WEZdLO",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/jsx/dom/render.ts",
+      "prNumber": 5,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-22T12:06:55+0000"
+    },
+    {
+      "key": "AaKTD5CdJ7EgO8WEZdLP",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/jsx/dom/render.ts",
+      "prNumber": 5,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-22T12:06:55+0000"
+    },
+    {
+      "key": "AaKAKGHhi1fEi6AzsH-C",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/CronExpressionParser.ts",
+      "prNumber": 8,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-22T12:08:55+0000"
+    },
+    {
+      "key": "AaKAKGHhi1fEi6AzsH-D",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/CronExpressionParser.ts",
+      "prNumber": 8,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-22T12:08:55+0000"
+    },
+    {
+      "key": "AaKTD5FMJ7EgO8WEZdLk",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "prNumber": 6,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-22T12:07:08+0000"
+    },
+    {
+      "key": "AaKTD5AHJ7EgO8WEZdLN",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/jsx/utils.ts",
+      "prNumber": 7,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-22T12:07:42+0000"
+    },
+    {
+      "key": "AaKTD5AGJ7EgO8WEZdLM",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/jsx/utils.ts",
+      "prNumber": 7,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-22T12:07:42+0000"
+    },
+    {
+      "key": "AaKAK-RCa4-zqrQvUEDn",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/shared/rules.ts",
+      "prNumber": 10,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-22T12:08:28+0000"
+    },
+    {
+      "key": "AaKTD5FsJ7EgO8WEZdLp",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/utils/jwt/jws.ts",
+      "prNumber": 8,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-22T12:07:42+0000"
+    },
+    {
+      "key": "AaKAK-Oba4-zqrQvUECy",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/server/transactions/import/qif2json.ts",
+      "prNumber": 11,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-23T03:09:23+0000"
+    },
+    {
+      "key": "AaKTD5ELJ7EgO8WEZdLh",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/helper/streaming/sse.ts",
+      "prNumber": 9,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-22T12:08:17+0000"
+    },
+    {
+      "key": "AaKTD5ELJ7EgO8WEZdLi",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/helper/streaming/sse.ts",
+      "prNumber": 9,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-22T12:08:17+0000"
+    },
+    {
+      "key": "AaKAK-Nla4-zqrQvUECq",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/server/budget/base.ts",
+      "prNumber": 12,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-23T03:09:23+0000"
+    },
+    {
+      "key": "AaKAK-Nla4-zqrQvUECr",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/server/budget/base.ts",
+      "prNumber": 12,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-23T03:09:23+0000"
+    },
+    {
+      "key": "AaKTD5G7J7EgO8WEZdLv",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/router/reg-exp-router/trie.ts",
+      "prNumber": 10,
+      "answer": "still open",
+      "status": "OPEN"
+    },
+    {
+      "key": "AaKAK-Pwa4-zqrQvUEC8",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/server/migrate/migrations.ts",
+      "prNumber": 13,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-23T03:09:23+0000"
+    },
+    {
+      "key": "AaKAK-O3a4-zqrQvUEC1",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "prNumber": 14,
+      "answer": "not merged",
+      "status": "OPEN"
+    },
+    {
+      "key": "AaKAK-PQa4-zqrQvUEC4",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/server/spreadsheet/globals.ts",
+      "prNumber": 15,
+      "answer": "not merged",
+      "status": "OPEN"
+    },
+    {
+      "key": "AaKAK-PQa4-zqrQvUEC5",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/server/spreadsheet/globals.ts",
+      "prNumber": 15,
+      "answer": "not merged",
+      "status": "OPEN"
+    }
+  ],
+  "pullRequests": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "number": 9,
+      "url": "https://github.com/YashSoni998265/actual/pull/9",
+      "file": "src/server/main.ts",
+      "state": "MERGED",
+      "mergeCommit": "10dac3d5af62ae2cba4d4504f88621369fdca424",
+      "mergedAt": "2026-12-22T12:04:25Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "number": 5,
+      "url": "https://github.com/YashSoni998265/hono/pull/5",
+      "file": "src/jsx/dom/render.ts",
+      "state": "MERGED",
+      "mergeCommit": "4987b34b0c3e34098d78c698627a8004b7f09c81",
+      "mergedAt": "2026-12-22T12:05:55Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "number": 8,
+      "url": "https://github.com/YashSoni998265/cron-parser/pull/8",
+      "file": "src/CronExpressionParser.ts",
+      "state": "MERGED",
+      "mergeCommit": "d5c8833922068e87b9acde2ecb0ffc5c93ce2c20",
+      "mergedAt": "2026-12-22T12:07:37Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "number": 6,
+      "url": "https://github.com/YashSoni998265/hono/pull/6",
+      "file": "src/middleware/ip-restriction/index.ts",
+      "state": "MERGED",
+      "mergeCommit": "6dbf9e67f34eff63e343eed897bd055e0de9d14b",
+      "mergedAt": "2026-12-22T12:06:15Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "number": 7,
+      "url": "https://github.com/YashSoni998265/hono/pull/7",
+      "file": "src/jsx/utils.ts",
+      "state": "MERGED",
+      "mergeCommit": "02a2fb52eb000478a1b36ab55e3e427a60c3eaa0",
+      "mergedAt": "2026-12-22T12:06:33Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "number": 10,
+      "url": "https://github.com/YashSoni998265/actual/pull/10",
+      "file": "src/shared/rules.ts",
+      "state": "MERGED",
+      "mergeCommit": "66b8a5d8727fa418305f8ec46181eea5bfc3baa3",
+      "mergedAt": "2026-12-22T12:04:40Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "number": 8,
+      "url": "https://github.com/YashSoni998265/hono/pull/8",
+      "file": "src/utils/jwt/jws.ts",
+      "state": "MERGED",
+      "mergeCommit": "68fc77fa07943d311754c2afe488a6e537496b6d",
+      "mergedAt": "2026-12-22T12:06:51Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "number": 11,
+      "url": "https://github.com/YashSoni998265/actual/pull/11",
+      "file": "src/server/transactions/import/qif2json.ts",
+      "state": "MERGED",
+      "mergeCommit": "7a59fc780ac2b72883f576635ae3ddb87ef0e3cd",
+      "mergedAt": "2026-12-22T12:04:57Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "number": 9,
+      "url": "https://github.com/YashSoni998265/hono/pull/9",
+      "file": "src/helper/streaming/sse.ts",
+      "state": "MERGED",
+      "mergeCommit": "aa834a2a3dcd13e519aeeb3b04b650830c0e3b17",
+      "mergedAt": "2026-12-22T12:07:07Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "number": 12,
+      "url": "https://github.com/YashSoni998265/actual/pull/12",
+      "file": "src/server/budget/base.ts",
+      "state": "MERGED",
+      "mergeCommit": "944cd35e640aceb4e1cd913a364b8a985fcb50a2",
+      "mergedAt": "2026-12-22T12:05:13Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "number": 10,
+      "url": "https://github.com/YashSoni998265/hono/pull/10",
+      "file": "src/router/reg-exp-router/trie.ts",
+      "state": "MERGED",
+      "mergeCommit": "c877f495aae3bc4f5cac285cbf3e32ed24587da4",
+      "mergedAt": "2026-12-22T12:07:25Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "number": 13,
+      "url": "https://github.com/YashSoni998265/actual/pull/13",
+      "file": "src/server/migrate/migrations.ts",
+      "state": "MERGED",
+      "mergeCommit": "d67d932f5c9a390808a1071abdf9ca5ddbc8560a",
+      "mergedAt": "2026-12-22T12:05:42Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "number": 14,
+      "url": "https://github.com/YashSoni998265/actual/pull/14",
+      "file": "src/server/transactions/import/xlsx2csv.ts",
+      "state": "OPEN"
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "number": 15,
+      "url": "https://github.com/YashSoni998265/actual/pull/15",
+      "file": "src/server/spreadsheet/globals.ts",
+      "state": "OPEN"
+    }
+  ],
+  "alreadyFixed": [],
+  "main": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "project": "YashSoni998265_actual",
+      "branch": "master",
+      "commit": "2175ed81e9adab43474b475a2390f759c9d6742f",
+      "analysedAt": "2026-12-23T05:29:20+0000"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "project": "YashSoni998265_hono",
+      "branch": "main",
+      "commit": "69372a8489c89c7e349dbb536dbab4515378eb73",
+      "analysedAt": "2026-12-23T05:07:12+0000"
+    },
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "project": "YashSoni998265_cron-parser",
+      "branch": "master",
+      "commit": "d5c8833922068e87b9acde2ecb0ffc5c93ce2c20",
+      "analysedAt": "2026-12-22T12:08:55+0000"
+    }
+  ]
+}

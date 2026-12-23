@@ -1,0 +1,471 @@
+{
+  "file": "src/helper/css/index.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 163,
+      "endLine": 163
+    }
+  ],
+  "counts": {
+    "total": 1,
+    "caught": 1,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "73cdee8cdb72b9ed",
+      "file": "src/helper/css/index.ts",
+      "functionName": "createCssContext.newCssClassNameObject",
+      "mutator": "CallExpression",
+      "original": "Object.assign(promise, cssClassName)",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of undefined (reading 'forEach')",
+      "start": {
+        "line": 163,
+        "column": 5
+      },
+      "end": {
+        "line": 163,
+        "column": 41
+      },
+      "killedBy": [
+        {
+          "id": "0",
+          "name": "Style and css for jsx/dom > <Style />",
+          "file": "src/jsx/dom/css.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "0",
+          "name": "Style and css for jsx/dom > <Style />",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "2",
+          "name": "Style and css for jsx/dom > <Style>{css`global`}</Style>",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "3",
+          "name": "Style and css for jsx/dom > classNameSlug with createCssContext",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "4",
+          "name": "render > render css > Should render CSS styles with JSX",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "5",
+          "name": "render > render css > Should render CSS with keyframes",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "6",
+          "name": "render > render css > Should not output the same class name multiple times.",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "7",
+          "name": "render > render css > Should render CSS with variable",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "8",
+          "name": "render > render css > Should escape </style>",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "9",
+          "name": "render > render css > Should escape </style> split between the template and a value",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "10",
+          "name": "render > render css > Should escape </style> split between a value and the template",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "11",
+          "name": "render > render css > Should escape </style> formed after CSS comments are removed",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "12",
+          "name": "render > render css > Should escape </style> split between the template and a nested css",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "13",
+          "name": "render > render css > Should escape </style> split between two values",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "14",
+          "name": "render > render css > Should escape </style> split between array values",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "15",
+          "name": "render > render css > Should not escape URL",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "16",
+          "name": "render > render css > Should render CSS with escaped variable",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "17",
+          "name": "render > render css > Should render CSS with number",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "18",
+          "name": "render > render css > Should render CSS with array",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "19",
+          "name": "render > render css > Should be inserted to global if style string starts with :-hono-root",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "20",
+          "name": "render > render css > Should be inserted as global css if passed css`` to Style component",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "21",
+          "name": "render > render css > Should be ignored :-hono-root inside Style component",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "22",
+          "name": "render > render css > viewTransition > Should render CSS with unique view-transition-name",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "23",
+          "name": "render > render css > viewTransition > Should render CSS with css and keyframes",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "24",
+          "name": "render > render css > viewTransition > Should works as a template tag function",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "25",
+          "name": "render > render css > Should be generated deferent class name for deferent first line comment even if the content is the same",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "26",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > true",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "27",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > false",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "28",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > undefined",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "29",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > null",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "30",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > falsy value",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "31",
+          "name": "render > render css > Booleans, Null, and Undefined Are Ignored > Should render CSS styles with CSP nonce",
+          "file": "src/jsx/dom/css.test.tsx"
+        },
+        {
+          "id": "32",
+          "name": "CSS Helper > render css > Should render CSS styles with JSX",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "33",
+          "name": "CSS Helper > render css > Should render CSS with keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "34",
+          "name": "CSS Helper > render css > Should not output the same class name multiple times.",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "35",
+          "name": "CSS Helper > render css > Should render CSS with variable",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "36",
+          "name": "CSS Helper > render css > Should escape </style>",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "37",
+          "name": "CSS Helper > render css > Should escape </style> split between the template and a value",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "38",
+          "name": "CSS Helper > render css > Should escape </style> split between a value and the template",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "39",
+          "name": "CSS Helper > render css > Should escape </style> formed after CSS comments are removed",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "40",
+          "name": "CSS Helper > render css > Should escape </style> split between the template and a nested css",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "41",
+          "name": "CSS Helper > render css > Should escape </style> split between two values",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "42",
+          "name": "CSS Helper > render css > Should escape </style> split between array values",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "43",
+          "name": "CSS Helper > render css > Should not escape URL",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "44",
+          "name": "CSS Helper > render css > Should render CSS with escaped variable",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "45",
+          "name": "CSS Helper > render css > Should render CSS with number",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "46",
+          "name": "CSS Helper > render css > Should render CSS with array",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "47",
+          "name": "CSS Helper > render css > Should be used as a class name for syntax `${className} {`",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "48",
+          "name": "CSS Helper > render css > Should be inserted to global if style string starts with :-hono-root",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "49",
+          "name": "CSS Helper > render css > Should be inserted to global if style string starts with :-hono-root and extends class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "50",
+          "name": "CSS Helper > render css > Should be inserted as global css if passed css`` to Style component",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "51",
+          "name": "CSS Helper > render css > Should be ignored :-hono-root inside Style component",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "52",
+          "name": "CSS Helper > render css > viewTransition > Should render CSS with unique view-transition-name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "53",
+          "name": "CSS Helper > render css > viewTransition > Should render CSS with css and keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "54",
+          "name": "CSS Helper > render css > viewTransition > Should works as a template tag function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "55",
+          "name": "CSS Helper > render css > Should render sub CSS with keyframe",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "56",
+          "name": "CSS Helper > render css > Should be generated deferent class name for deferent first line comment even if the content is the same",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "57",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > true",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "58",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > false",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "59",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > undefined",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "60",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > null",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "61",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > falsy value",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "62",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > Should render CSS styles with CSP nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "63",
+          "name": "CSS Helper > with `html` tag function > Should render CSS styles with `html` tag function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "64",
+          "name": "CSS Helper > with `html` tag function > Should render CSS styles with `html` tag function and CSP nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "65",
+          "name": "CSS Helper > Style with content > Should append styles when the content has a newline",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "66",
+          "name": "CSS Helper > cx() > Should render CSS with cx()",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "67",
+          "name": "CSS Helper > cx() > Should render CSS with cx() includes external class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "68",
+          "name": "CSS Helper > cx() > Should render CSS with cx() includes nested external class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "69",
+          "name": "CSS Helper > cx() > Should escape external class name to prevent XSS via attribute injection",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "70",
+          "name": "CSS Helper > cx() > Should keep special characters in external class name working in attribute context",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "71",
+          "name": "CSS Helper > cx() > Should keep special characters in external class name working as a selector",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "72",
+          "name": "CSS Helper > cx() > Should drop external class names that could break out of a style element",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "79",
+          "name": "CSS Helper > createCssContext() > Should create a new CSS context",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "80",
+          "name": "CSS Helper > classNameSlug > Should use custom classNameSlug function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "81",
+          "name": "CSS Helper > classNameSlug > Should pass label to classNameSlug",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "82",
+          "name": "CSS Helper > classNameSlug > Should fall back to different hash values for labels with special characters",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "83",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when label is empty",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "84",
+          "name": "CSS Helper > classNameSlug > Should not affect default context when classNameSlug is not set",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "85",
+          "name": "CSS Helper > classNameSlug > Should apply classNameSlug to keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "86",
+          "name": "CSS Helper > classNameSlug > Should apply classNameSlug to viewTransition",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "87",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when classNameSlug returns invalid characters",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "88",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when classNameSlug starts with a number",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "89",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when label is empty and classNameSlug returns label",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "90",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when keyframes name is a reserved keyword",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "91",
+          "name": "CSS Helper > classNameSlug > Should call onInvalidSlug when an invalid slug is returned",
+          "file": "src/helper/css/index.test.tsx"
+        }
+      ]
+    }
+  ]
+}

@@ -18,8 +18,8 @@ import { discordText, missedWords, shortReport } from '../../src/report/short.ts
 import { at, writeRun } from '../helpers/run-fixture.ts';
 
 const PR = 'https://github.com/o/cron/pull/4';
-const LINE = `Tests: 6 of 7 planted bugs caught before, **7 of 7** after; then CI found 1 more on [#4](${PR})'s changed lines that no test catches`;
-const SAID = "The tests caught 6 of 7 planted bugs before, and 7 of 7 after; then CI found 1 more on number 4's changed lines that no test catches.";
+const LINE = `Tests: 6 of 7 planted bugs caught before, **7 of 7** after; then CI found 1 more on [cron #4](${PR})'s changed lines that no test catches`;
+const SAID = "The tests caught 6 of 7 planted bugs before, and 7 of 7 after; then CI found 1 more on cron number 4's changed lines that no test catches.";
 
 let root: string;
 let runDir: string;
@@ -68,8 +68,9 @@ describe('planted bugs CI found on the changed lines that no test catches', () =
 
   it('names each pull request, linked, and counts them all', () => {
     const two = { testsMissedByCi: { count: 3, prs: [{ prNumber: 3, repo: 'a', prUrl: 'https://github.com/o/a/pull/3', count: 1 }, { prNumber: 5, repo: 'a', count: 2 }] } };
-    expect(missedWords(two, true)).toBe('; then CI found 3 more on the changed lines of [#3](https://github.com/o/a/pull/3) and #5 that no test catches');
-    expect(missedWords(two, false)).toBe('; then CI found 3 more on the changed lines of #3 and #5 that no test catches');
+    // The repo before every number: numbers repeat across repos.
+    expect(missedWords(two, true)).toBe('; then CI found 3 more on the changed lines of [a #3](https://github.com/o/a/pull/3) and a #5 that no test catches');
+    expect(missedWords(two, false)).toBe('; then CI found 3 more on the changed lines of a #3 and a #5 that no test catches');
     expect(missedByCi([{ repo: 'a' }])).toEqual([]);
   });
 
@@ -83,7 +84,7 @@ describe('planted bugs CI found on the changed lines that no test catches', () =
     const discord = discordText(short);
     expect(discord).toContain(`- ${LINE.replace(`(${PR})`, `(<${PR}>)`)}\n`);
     const { html } = renderEmail(facts, short, discord);
-    expect(html).toContain(`>#4</a>'s changed lines that no test catches.`);
+    expect(html).toContain(`>cron #4</a>'s changed lines that no test catches.`);
     expect(spokenLines(short, discord).map((line) => line.text)).toContain(SAID);
   });
 
@@ -103,14 +104,14 @@ describe('planted bugs CI found on the changed lines that no test catches', () =
     });
     const reader = new BoardReader(runDir);
     expect(reader.board({ at: reader.end() }).top?.top.done).toContain(LINE);
-    expect(readFileSync(saveNightBoard(runDir), 'utf8')).toContain(`<a href="${PR}">#4</a>'s changed lines that no test catches`);
+    expect(readFileSync(saveNightBoard(runDir), 'utf8')).toContain(`<a href="${PR}">cron #4</a>'s changed lines that no test catches`);
   });
 
   it.skipIf(!existsSync('runs/2026-12-20-2245/events.jsonl'))("on Run 2 itself: #3's planted bug on line 506", () => {
     const facts = computeFacts('runs/2026-12-20-2245');
     expect(facts.testsMissedByCi).toEqual({ count: 1, prs: [{ prNumber: 3, repo: 'github.com/YashSoni998265/actual', prUrl: 'https://github.com/YashSoni998265/actual/pull/3', count: 1 }] });
     expect(shortReport(facts).done.map((item) => item.md)).toContain(
-      "Tests: 51 of 59 planted bugs caught before, **59 of 59** after; then CI found 1 more on [#3](https://github.com/YashSoni998265/actual/pull/3)'s changed lines that no test catches",
+      "Tests: 51 of 59 planted bugs caught before, **59 of 59** after; then CI found 1 more on [actual #3](https://github.com/YashSoni998265/actual/pull/3)'s changed lines that no test catches",
     );
   });
 });

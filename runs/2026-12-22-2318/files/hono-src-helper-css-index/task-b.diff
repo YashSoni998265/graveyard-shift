@@ -1,0 +1,13 @@
+diff --git a/src/helper/css/index.ts b/src/helper/css/index.ts
+index 4ce846ae..4a3bdf43 100644
+--- a/src/helper/css/index.ts
++++ b/src/helper/css/index.ts
+@@ -160,7 +160,7 @@ export const createCssContext = ({
+     ;(className as HtmlEscapedString).isEscaped = true
+     ;(className as HtmlEscapedString).callbacks = [addClassNameToContext]
+     const promise = Promise.resolve(className)
+-    Object.assign(promise, cssClassName)
++    void Object.assign(promise, cssClassName)
+ 
+     promise.toString = cssJsxDomObject.toString
+     return promise

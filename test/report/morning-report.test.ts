@@ -87,7 +87,7 @@ describe('writeMorningReport', () => {
     const result = await writeMorningReport(options(runDir, { makeVoiceNote: fakeVoice(voices) }));
     const report = readFileSync(join(runDir, 'morning-report.md'), 'utf8');
     expect(report).toMatch(/<summary>\ud83e\uddea The test-strength map<\/summary>\n\nCould not work out the test-strength map \(.*JSON.*\); \[night\.log\]\(night\.log\) has the run's own lines\.\n\n<\/details>/);
-    expect(report).toContain('- **2 SonarQube issues fixed** in 1 pull request, ready to merge');
+    expect(report).toContain('- **1 pull request ready to merge**, for 2 SonarQube issues; SonarQube confirms a fix after the merge');
     expect(readFileSync(join(runDir, 'morning-report-short.md'), 'utf8')).toContain('### \ud83d\ude4b Needs you \u00b7 about 10 min');
     expect(existsSync(join(runDir, 'morning-report.m4a'))).toBe(true);
     expect(voices).toHaveLength(1);
@@ -149,7 +149,7 @@ describe('writeMorningReport', () => {
     const secrets = new Secrets({ RESEND_API_KEY: 're_secret_key', REPORT_EMAIL_TO: 'me@example.com' });
     const result = await writeMorningReport(options(runDir, { secrets, sendEmail: (post) => (emails.push(post), Promise.resolve({ ok: true, status: 200 })) }));
     expect(emails).toHaveLength(1);
-    expect(emails[0]).toMatchObject({ apiKey: 're_secret_key', to: 'me@example.com', subject: '\u2600\ufe0f Morning report, Sat 19 Dec: 2 fixes ready, 1 planted bug to decide on' });
+    expect(emails[0]).toMatchObject({ apiKey: 're_secret_key', to: 'me@example.com', subject: '\u2600\ufe0f Morning report, Sat 19 Dec: 1 pull request ready to merge, 1 planted bug to decide on' });
     expect(emails[0]?.text).toBe(`${result.discord}\n`);
     expect(emails[0]?.html).toBe(readFileSync(join(runDir, 'morning-report-email.html'), 'utf8'));
     expect(emails[0]?.attachments).toEqual([{ filename: 'morning-report.m4a', path: join(runDir, 'morning-report.m4a') }]);
@@ -208,7 +208,7 @@ describe('writeMorningReport', () => {
     );
     expect(asked).toEqual([{ repo: 'github.com/o/cron', prUrl: 'https://github.com/o/cron/pull/4', sha: '88a2a4ebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', name: 'Tests, mutants and SonarQube Cloud' }]);
     expect(result.discord).toContain(
-      '- [#4](<https://github.com/o/cron/pull/4>): the check \u201cTests, mutants and SonarQube Cloud\u201d failed: \u201cStryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step\u201d',
+      '- [cron #4](<https://github.com/o/cron/pull/4>): the check \u201cTests, mutants and SonarQube Cloud\u201d failed: \u201cStryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step\u201d',
     );
     expect(result.discord).toContain("- SonarQube's quality gate passed on the 1 pull request");
     expect(result.discord).toContain('\n-# Written again at 10:40 from the run\'s records; first sent at 10:08.');
