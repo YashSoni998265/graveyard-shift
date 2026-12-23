@@ -1,7 +1,7 @@
 // The Night Board (docs/design.md, step 12): the short version on top in the morning report's own words, the night
 // itself worked out from events.jsonl at any moment (live, offline, over), the SonarQube chart, the page in its two
 // modes (the live page and the saved night-board.html), the read-only server, and `npm run board`.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -432,11 +432,15 @@ describe('npm run board', () => {
     expect(newestRun(join(repo, 'runs'))).toBe(older);
     expect(newestRun(join(repo, 'none'))).toBeUndefined();
     const live = writeLive(join(repo, 'runs', 'tonight'));
+    // The older run is the newest by file time, so only current-night.json can lead liveRun to tonight's run.
+    utimesSync(join(live, 'events.jsonl'), at(1, 0), at(1, 0));
+    utimesSync(join(older, 'events.jsonl'), at(2, 0), at(2, 0));
+    expect(newestRun(join(repo, 'runs'))).toBe(older);
     mkdirSync(join(repo, 'state'), { recursive: true });
-    writeFileSync(join(repo, 'state', 'current-night.json'), JSON.stringify({ threadId: 't', startedAt: at(0, 0).toISOString(), mode: 'real', runDir: 'runs/tonight' }));
+    writeFileSync(join(repo, 'state', 'current-night.json'), JSON.stringify({ threadId: 'night-2026-12-22-real-ab12cd34', startedAt: at(0, 0).toISOString(), mode: 'real', runDir: 'runs/tonight' }));
     expect(liveRun(repo)).toBe(live);
     writeFileSync(join(repo, 'state', 'current-night.json'), '{broken');
-    expect(liveRun(repo)).toBe(newestRun(join(repo, 'runs')));
+    expect(liveRun(repo)).toBe(older);
   });
 
   it('--save writes only night-board.html; serving writes nothing; a folder without events is refused', async () => {
