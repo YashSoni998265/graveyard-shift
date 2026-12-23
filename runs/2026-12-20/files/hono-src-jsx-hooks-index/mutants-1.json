@@ -1,0 +1,5356 @@
+{
+  "file": "src/jsx/hooks/index.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 110,
+      "endLine": 110
+    },
+    {
+      "startLine": 115,
+      "endLine": 115
+    },
+    {
+      "startLine": 173,
+      "endLine": 173
+    },
+    {
+      "startLine": 213,
+      "endLine": 236
+    },
+    {
+      "startLine": 238,
+      "endLine": 238
+    }
+  ],
+  "counts": {
+    "total": 41,
+    "caught": 32,
+    "notCaught": 6,
+    "invalid": 3
+  },
+  "mutants": [
+    {
+      "key": "ce202e9c50ad8405",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "runCallback",
+      "mutator": "CallExpression",
+      "original": "res.then(resolve, resolve)",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>Pending...</button></div>' to be '<div><button>Click me</button></div>' // Object.is equality",
+      "start": {
+        "line": 110,
+        "column": 7
+      },
+      "end": {
+        "line": 110,
+        "column": 33
+      },
+      "killedBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "e058d9a6c9c59fce",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "runCallback",
+      "mutator": "CallExpression",
+      "original": "pendingStack.pop()",
+      "replacement": ";",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 115,
+        "column": 5
+      },
+      "end": {
+        "line": 115,
+        "column": 23
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "274415380721f9ff",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useDeferredValue",
+      "mutator": "CallExpression",
+      "original": "pendingStack.pop()",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>+1</button></div><div>99…' to be '<div><button>+1</button></div><div>3<…' // Object.is equality",
+      "start": {
+        "line": 173,
+        "column": 3
+      },
+      "end": {
+        "line": 173,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "1fcdc4b3ac6f8619",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>",
+      "mutator": "CallExpression",
+      "original": "Promise.all([\n            pendingType === 3\n              ? node\n              : update([pendingType, false, localUpdateHook as UpdateHook], node),\n            pendingPromise,\n          ]).then(([node]) => {\n            if (!node || !(pendingType === 2 || pendingType === 3)) {\n              return\n            }\n\n            const lastVC = node.vC\n\n            const addUpdateTask = () => {\n              setTimeout(() => {\n                // return if `node` is rerendered after current transition\n                if (lastVC !== node.vC) {\n                  return\n                }\n                update([pendingType === 3 ? 1 : 0, false, localUpdateHook as UpdateHook], node)\n              })\n            }\n\n            requestAnimationFrame(addUpdateTask)\n          })",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>0</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 213,
+        "column": 11
+      },
+      "end": {
+        "line": 236,
+        "column": 13
+      },
+      "killedBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "fbb02e7bb9d98c17",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>",
+      "mutator": "ArrayDeclaration",
+      "original": "[\n            pendingType === 3\n              ? node\n              : update([pendingType, false, localUpdateHook as UpdateHook], node),\n            pendingPromise,\n          ]",
+      "replacement": "[]",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>0</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 213,
+        "column": 23
+      },
+      "end": {
+        "line": 218,
+        "column": 12
+      },
+      "killedBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "e9a613ac9e653a8c",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "pendingType === 3",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>0</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 214,
+        "column": 13
+      },
+      "end": {
+        "line": 214,
+        "column": 30
+      },
+      "killedBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "b78d1ca91bb3aabe",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "pendingType === 3",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>+1</button></div><div>Lo…' to be '<div><button>+1</button></div><div>0<…' // Object.is equality",
+      "start": {
+        "line": 214,
+        "column": 13
+      },
+      "end": {
+        "line": 214,
+        "column": 30
+      },
+      "killedBy": [
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "1ffb6848d8353206",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "pendingType === 3",
+      "replacement": "pendingType !== 3",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>0</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 214,
+        "column": 13
+      },
+      "end": {
+        "line": 214,
+        "column": 30
+      },
+      "killedBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "3b0179b0348f42f3",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>",
+      "mutator": "ArrayDeclaration",
+      "original": "[pendingType, false, localUpdateHook as UpdateHook]",
+      "replacement": "[]",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>1</button></div>' to be '<div><button>Pending...</button></div>' // Object.is equality",
+      "start": {
+        "line": 216,
+        "column": 24
+      },
+      "end": {
+        "line": 216,
+        "column": 75
+      },
+      "killedBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "956a78a93a1393c4",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>",
+      "mutator": "BooleanLiteral",
+      "original": "false",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>0</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 216,
+        "column": 38
+      },
+      "end": {
+        "line": 216,
+        "column": 43
+      },
+      "killedBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "e8b353bce16f2620",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n            if (!node || !(pendingType === 2 || pendingType === 3)) {\n              return\n            }\n\n            const lastVC = node.vC\n\n            const addUpdateTask = () => {\n              setTimeout(() => {\n                // return if `node` is rerendered after current transition\n                if (lastVC !== node.vC) {\n                  return\n                }\n                update([pendingType === 3 ? 1 : 0, false, localUpdateHook as UpdateHook], node)\n              })\n            }\n\n            requestAnimationFrame(addUpdateTask)\n          }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>Pending...</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 218,
+        "column": 31
+      },
+      "end": {
+        "line": 236,
+        "column": 12
+      },
+      "killedBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "b6bdffff1b149d0c",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>",
+      "mutator": "BooleanLiteral",
+      "original": "!node",
+      "replacement": "node",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>Pending...</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 219,
+        "column": 17
+      },
+      "end": {
+        "line": 219,
+        "column": 22
+      },
+      "killedBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "5e713cd2f0d36821",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "!node || !(pendingType === 2 || pendingType === 3)",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>Pending...</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 219,
+        "column": 17
+      },
+      "end": {
+        "line": 219,
+        "column": 67
+      },
+      "killedBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "3fce7d629658d600",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "!node || !(pendingType === 2 || pendingType === 3)",
+      "replacement": "false",
+      "status": "RuntimeError",
+      "verdict": "invalid",
+      "statusReason": "Test runner crashed. Tried twice to restart it without any luck. Last time the error message was: Error: TypeError: Cannot convert object to primitive value\nTypeError: Cannot convert object to primitive value\n    at String (<anonymous>)\n    at errorToString (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/util/dist/src/errors.js:22:12)\n    at Array.map (<anonymous>)\n    at VitestTestRunner.run (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/vitest-runner/dist/src/vitest-test-runner.js:250:50)\n    at VitestTestRunner.mutantRun (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/vitest-runner/dist/src/vitest-test-runner.js:187:30)\n    at ChildProcessTestRunnerWorker.mutantRun (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/core/dist/src/test-runner/child-process-test-runner-worker.js:38:24)\n    at ChildProcessProxyWorker.handleCall (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/core/dist/src/child-proxy/child-process-proxy-worker.js:87:28)\nError: TypeError: Cannot convert object to primitive value\nTypeError: Cannot convert object to primitive value\n    at String (<anonymous>)\n    at errorToString (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/util/dist/src/errors.js:22:12)\n    at Array.map (<anonymous>)\n    at VitestTestRunner.run (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/vitest-runner/dist/src/vitest-test-runner.js:250:50)\n    at VitestTestRunner.mutantRun (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/vitest-runner/dist/src/vitest-test-runner.js:187:30)\n    at ChildProcessTestRunnerWorker.mutantRun (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/core/dist/src/test-runner/child-process-test-runner-worker.js:38:24)\n    at ChildProcessProxyWorker.handleCall (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/core/dist/src/child-proxy/child-process-proxy-worker.js:87:28)\n    at ChildProcess.<anonymous> (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/core/dist/src/child-proxy/child-process-proxy.js:123:33)\n    at ChildProcess.emit (node:events:514:20)\n    at emit (node:internal/child_process:973:14)\n    at process.processTicksAndRejections (node:internal/process/task_queues:91:21)",
+      "start": {
+        "line": 219,
+        "column": 17
+      },
+      "end": {
+        "line": 219,
+        "column": 67
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "ce4fd7a1e310e0f9",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>",
+      "mutator": "LogicalOperator",
+      "original": "!node || !(pendingType === 2 || pendingType === 3)",
+      "replacement": "!node && !(pendingType === 2 || pendingType === 3)",
+      "status": "RuntimeError",
+      "verdict": "invalid",
+      "statusReason": "Test runner crashed. Tried twice to restart it without any luck. Last time the error message was: Error: TypeError: Cannot convert object to primitive value\nTypeError: Cannot convert object to primitive value\n    at String (<anonymous>)\n    at errorToString (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/util/dist/src/errors.js:22:12)\n    at Array.map (<anonymous>)\n    at VitestTestRunner.run (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/vitest-runner/dist/src/vitest-test-runner.js:250:50)\n    at VitestTestRunner.mutantRun (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/vitest-runner/dist/src/vitest-test-runner.js:187:30)\n    at ChildProcessTestRunnerWorker.mutantRun (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/core/dist/src/test-runner/child-process-test-runner-worker.js:38:24)\n    at ChildProcessProxyWorker.handleCall (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/core/dist/src/child-proxy/child-process-proxy-worker.js:87:28)\nError: TypeError: Cannot convert object to primitive value\nTypeError: Cannot convert object to primitive value\n    at String (<anonymous>)\n    at errorToString (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/util/dist/src/errors.js:22:12)\n    at Array.map (<anonymous>)\n    at VitestTestRunner.run (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/vitest-runner/dist/src/vitest-test-runner.js:250:50)\n    at VitestTestRunner.mutantRun (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/vitest-runner/dist/src/vitest-test-runner.js:187:30)\n    at ChildProcessTestRunnerWorker.mutantRun (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/core/dist/src/test-runner/child-process-test-runner-worker.js:38:24)\n    at ChildProcessProxyWorker.handleCall (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/core/dist/src/child-proxy/child-process-proxy-worker.js:87:28)\n    at ChildProcess.<anonymous> (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/core/dist/src/child-proxy/child-process-proxy.js:123:33)\n    at ChildProcess.emit (node:events:514:20)\n    at emit (node:internal/child_process:973:14)\n    at process.processTicksAndRejections (node:internal/process/task_queues:91:21)",
+      "start": {
+        "line": 219,
+        "column": 17
+      },
+      "end": {
+        "line": 219,
+        "column": 67
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "d6654cfcba390cd9",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>",
+      "mutator": "BooleanLiteral",
+      "original": "!(pendingType === 2 || pendingType === 3)",
+      "replacement": "pendingType === 2 || pendingType === 3",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>Pending...</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 219,
+        "column": 26
+      },
+      "end": {
+        "line": 219,
+        "column": 67
+      },
+      "killedBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "6e49ccc3fbd37200",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "pendingType === 2 || pendingType === 3",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 219,
+        "column": 28
+      },
+      "end": {
+        "line": 219,
+        "column": 66
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "6f32355b119dd3f6",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "pendingType === 2 || pendingType === 3",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>Pending...</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 219,
+        "column": 28
+      },
+      "end": {
+        "line": 219,
+        "column": 66
+      },
+      "killedBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "3009a3635f966c75",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "pendingType === 2",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>Pending...</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 219,
+        "column": 28
+      },
+      "end": {
+        "line": 219,
+        "column": 45
+      },
+      "killedBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "d17a15107febc838",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "pendingType === 2",
+      "replacement": "pendingType !== 2",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>Pending...</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 219,
+        "column": 28
+      },
+      "end": {
+        "line": 219,
+        "column": 45
+      },
+      "killedBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "b31352240195a7d1",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>",
+      "mutator": "LogicalOperator",
+      "original": "pendingType === 2 || pendingType === 3",
+      "replacement": "pendingType === 2 && pendingType === 3",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>Pending...</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 219,
+        "column": 28
+      },
+      "end": {
+        "line": 219,
+        "column": 66
+      },
+      "killedBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "5a787ee2cc68ea67",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "pendingType === 3",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>+1</button></div><div>0<…' to be '<div><button>+1</button></div><div>2<…' // Object.is equality",
+      "start": {
+        "line": 219,
+        "column": 49
+      },
+      "end": {
+        "line": 219,
+        "column": 66
+      },
+      "killedBy": [
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "215ffb25d6554a32",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "pendingType === 3",
+      "replacement": "pendingType !== 3",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>+1</button></div><div>0<…' to be '<div><button>+1</button></div><div>2<…' // Object.is equality",
+      "start": {
+        "line": 219,
+        "column": 49
+      },
+      "end": {
+        "line": 219,
+        "column": 66
+      },
+      "killedBy": [
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "0aa8913309de3f34",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n              return\n            }",
+      "replacement": "{}",
+      "status": "RuntimeError",
+      "verdict": "invalid",
+      "statusReason": "Test runner crashed. Tried twice to restart it without any luck. Last time the error message was: Error: TypeError: Cannot convert object to primitive value\nTypeError: Cannot convert object to primitive value\n    at String (<anonymous>)\n    at errorToString (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/util/dist/src/errors.js:22:12)\n    at Array.map (<anonymous>)\n    at VitestTestRunner.run (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/vitest-runner/dist/src/vitest-test-runner.js:250:50)\n    at VitestTestRunner.mutantRun (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/vitest-runner/dist/src/vitest-test-runner.js:187:30)\n    at ChildProcessTestRunnerWorker.mutantRun (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/core/dist/src/test-runner/child-process-test-runner-worker.js:38:24)\n    at ChildProcessProxyWorker.handleCall (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/core/dist/src/child-proxy/child-process-proxy-worker.js:87:28)\nError: TypeError: Cannot convert object to primitive value\nTypeError: Cannot convert object to primitive value\n    at String (<anonymous>)\n    at errorToString (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/util/dist/src/errors.js:22:12)\n    at Array.map (<anonymous>)\n    at VitestTestRunner.run (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/vitest-runner/dist/src/vitest-test-runner.js:250:50)\n    at VitestTestRunner.mutantRun (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/vitest-runner/dist/src/vitest-test-runner.js:187:30)\n    at ChildProcessTestRunnerWorker.mutantRun (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/core/dist/src/test-runner/child-process-test-runner-worker.js:38:24)\n    at ChildProcessProxyWorker.handleCall (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/core/dist/src/child-proxy/child-process-proxy-worker.js:87:28)\n    at ChildProcess.<anonymous> (file:///Users/yashsoni/.graveyard/work/hono/.graveyard-stryker/node_modules/@stryker-mutator/core/dist/src/child-proxy/child-process-proxy.js:123:33)\n    at ChildProcess.emit (node:events:514:20)\n    at emit (node:internal/child_process:973:14)\n    at process.processTicksAndRejections (node:internal/process/task_queues:91:21)",
+      "start": {
+        "line": 219,
+        "column": 69
+      },
+      "end": {
+        "line": 221,
+        "column": 14
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "933",
+          "name": "Hooks > startTransition() > no error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "934",
+          "name": "Hooks > startTransition() > got an error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "1df89a46005188d7",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>.addUpdateTask",
+      "mutator": "BlockStatement",
+      "original": "{\n              setTimeout(() => {\n                // return if `node` is rerendered after current transition\n                if (lastVC !== node.vC) {\n                  return\n                }\n                update([pendingType === 3 ? 1 : 0, false, localUpdateHook as UpdateHook], node)\n              })\n            }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>Pending...</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 225,
+        "column": 41
+      },
+      "end": {
+        "line": 233,
+        "column": 14
+      },
+      "killedBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "ca31b5874ca84d9b",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>.addUpdateTask",
+      "mutator": "CallExpression",
+      "original": "setTimeout(() => {\n                // return if `node` is rerendered after current transition\n                if (lastVC !== node.vC) {\n                  return\n                }\n                update([pendingType === 3 ? 1 : 0, false, localUpdateHook as UpdateHook], node)\n              })",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>Pending...</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 226,
+        "column": 15
+      },
+      "end": {
+        "line": 232,
+        "column": 17
+      },
+      "killedBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "2ad504d4577af0f1",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>.addUpdateTask.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n                // return if `node` is rerendered after current transition\n                if (lastVC !== node.vC) {\n                  return\n                }\n                update([pendingType === 3 ? 1 : 0, false, localUpdateHook as UpdateHook], node)\n              }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>Pending...</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 226,
+        "column": 32
+      },
+      "end": {
+        "line": 232,
+        "column": 16
+      },
+      "killedBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "314fe5bc7181f225",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>.addUpdateTask.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "lastVC !== node.vC",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>Pending...</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 228,
+        "column": 21
+      },
+      "end": {
+        "line": 228,
+        "column": 39
+      },
+      "killedBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "56cca124c4b4fc04",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>.addUpdateTask.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "lastVC !== node.vC",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 228,
+        "column": 21
+      },
+      "end": {
+        "line": 228,
+        "column": 39
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "b59dd9db11174d5c",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>.addUpdateTask.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "lastVC !== node.vC",
+      "replacement": "lastVC === node.vC",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>Pending...</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 228,
+        "column": 21
+      },
+      "end": {
+        "line": 228,
+        "column": 39
+      },
+      "killedBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "a5f5680e11d32b76",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>.addUpdateTask.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n                  return\n                }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 228,
+        "column": 41
+      },
+      "end": {
+        "line": 230,
+        "column": 18
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "b992b62457a36e88",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>.addUpdateTask.<anonymous>",
+      "mutator": "CallExpression",
+      "original": "update([pendingType === 3 ? 1 : 0, false, localUpdateHook as UpdateHook], node)",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>Pending...</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 231,
+        "column": 17
+      },
+      "end": {
+        "line": 231,
+        "column": 96
+      },
+      "killedBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "b65580e3f3b3ba0a",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>.addUpdateTask.<anonymous>",
+      "mutator": "ArrayDeclaration",
+      "original": "[pendingType === 3 ? 1 : 0, false, localUpdateHook as UpdateHook]",
+      "replacement": "[]",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>+1</button></div><div>Lo…' to be '<div><button>+1</button></div><div>0<…' // Object.is equality",
+      "start": {
+        "line": 231,
+        "column": 24
+      },
+      "end": {
+        "line": 231,
+        "column": 89
+      },
+      "killedBy": [
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "01215af1d8d2be8f",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>.addUpdateTask.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "pendingType === 3",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 231,
+        "column": 25
+      },
+      "end": {
+        "line": 231,
+        "column": 42
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "94eb563ec5772935",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>.addUpdateTask.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "pendingType === 3",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>+1</button></div><div>Lo…' to be '<div><button>+1</button></div><div>0<…' // Object.is equality",
+      "start": {
+        "line": 231,
+        "column": 25
+      },
+      "end": {
+        "line": 231,
+        "column": 42
+      },
+      "killedBy": [
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "00789fe9853342e8",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>.addUpdateTask.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "pendingType === 3",
+      "replacement": "pendingType !== 3",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>+1</button></div><div>Lo…' to be '<div><button>+1</button></div><div>0<…' // Object.is equality",
+      "start": {
+        "line": 231,
+        "column": 25
+      },
+      "end": {
+        "line": 231,
+        "column": 42
+      },
+      "killedBy": [
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "9f807b921ec98f37",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>.addUpdateTask.<anonymous>",
+      "mutator": "BooleanLiteral",
+      "original": "false",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 231,
+        "column": 52
+      },
+      "end": {
+        "line": 231,
+        "column": 57
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "63bcb6a73ecd7ee5",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>.<anonymous>",
+      "mutator": "CallExpression",
+      "original": "requestAnimationFrame(addUpdateTask)",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>Pending...</button></div>' to be '<div><button>1</button></div>' // Object.is equality",
+      "start": {
+        "line": 235,
+        "column": 13
+      },
+      "end": {
+        "line": 235,
+        "column": 49
+      },
+      "killedBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "935",
+          "name": "Hooks > useTransition() > pending",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "937",
+          "name": "Hooks > useTransition() > multiple setState at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "938",
+          "name": "Hooks > useTransition() > multiple startTransaction at once",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "943",
+          "name": "Hooks > startViewTransition() > with useTransition()",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "8d24db4a0f3bddda",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>",
+      "mutator": "CallExpression",
+      "original": "update([0, false, localUpdateHook as UpdateHook], node)",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected <button></button>\n…(39) to have a length of 38 but got 40",
+      "start": {
+        "line": 238,
+        "column": 11
+      },
+      "end": {
+        "line": 238,
+        "column": 66
+      },
+      "killedBy": [
+        {
+          "id": "32",
+          "name": "DOM > large keyed updates > preserves state and cleanup order after indexing followed by keyed children",
+          "file": "src/jsx/dom/index.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "32",
+          "name": "DOM > large keyed updates > preserves state and cleanup order after indexing followed by keyed children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "33",
+          "name": "DOM > large keyed updates > preserves state and cleanup order after indexing followed by unkeyed children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "34",
+          "name": "DOM > large keyed updates > preserves state and cleanup order after indexing followed by text children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "41",
+          "name": "DOM > attribute > style with string",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "43",
+          "name": "DOM > attribute > ignores invalid attribute keys without interrupting updates",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "49",
+          "name": "DOM > attribute > remove node with ref object",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "50",
+          "name": "DOM > attribute > remove node with ref function",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "51",
+          "name": "DOM > attribute > ref cleanup function",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "52",
+          "name": "DOM > attribute > ref function that returns a value other than a function",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "53",
+          "name": "DOM > attribute > ref cleanup on ref prop change",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "54",
+          "name": "DOM > attribute > does not call ref cleanup when ref reference does not change on re-render",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "55",
+          "name": "DOM > attribute > ref cleanup on ref prop removal",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "56",
+          "name": "DOM > child component > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "57",
+          "name": "DOM > child component > returning an array",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "58",
+          "name": "DOM > child component > typed as FC returning an array",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "59",
+          "name": "DOM > child component > multiple children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "60",
+          "name": "DOM > child component > keeps sibling order when a null sibling exists after parent update",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "61",
+          "name": "DOM > child component > multiple children with dynamic addition and rerender",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "64",
+          "name": "DOM > replace content > text to text",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "65",
+          "name": "DOM > replace content > text to element",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "66",
+          "name": "DOM > replace content > element to element",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "67",
+          "name": "DOM > replace content > element to text to element",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "68",
+          "name": "DOM > replace content > text to child component to text",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "69",
+          "name": "DOM > replace content > one child is updated",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "70",
+          "name": "DOM > replace content > should not move existing children when a child is added before a sibling",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "71",
+          "name": "DOM > replace content > should keep children before a sibling when they are reordered",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "72",
+          "name": "DOM > replace content > should not call insertBefore for unchanged complex dom tree",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "73",
+          "name": "DOM > replace content > should not call textContent for unchanged text",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "79",
+          "name": "DOM > children > toggle empty array and non-empty array on update",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "80",
+          "name": "DOM > children > reshape nested array on update",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "82",
+          "name": "DOM > update properties > input > value",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "83",
+          "name": "DOM > update properties > input > assign undefined",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "84",
+          "name": "DOM > update properties > input > checked",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "85",
+          "name": "DOM > update properties > textarea > value",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "86",
+          "name": "DOM > update properties > textarea > assign undefined",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "87",
+          "name": "DOM > update properties > select > value",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "88",
+          "name": "DOM > update properties > select > invalid value",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "89",
+          "name": "DOM > update properties > select > assign undefined",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "90",
+          "name": "DOM > update properties > select > apply value after options are added",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "91",
+          "name": "DOM > update properties > select > select the first option when undefined after options are added",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "93",
+          "name": "DOM > update properties > select > keep invalid multiple value unselected after options are added",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "94",
+          "name": "DOM > update properties > option > selected",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "99",
+          "name": "DOM > Event > remove capture phase event",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "104",
+          "name": "DOM > simple Counter",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "105",
+          "name": "DOM > multiple useState()",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "106",
+          "name": "DOM > multiple update state calls at once in onClick attributes",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "107",
+          "name": "DOM > multiple update state calls at once in dom events",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "108",
+          "name": "DOM > nested useState()",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "109",
+          "name": "DOM > nested useState() with children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "110",
+          "name": "DOM > consecutive fragment",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "111",
+          "name": "DOM > switch child component",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "112",
+          "name": "DOM > add/remove/swap item",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "113",
+          "name": "DOM > reconciles large keyed list updates and reordering efficiently",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "114",
+          "name": "DOM > preserves keyed child identity and state when reordering",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "115",
+          "name": "DOM > reuses duplicate keyed children in their previous order",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "116",
+          "name": "DOM > does not reuse children already consumed by an earlier keyed child",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "117",
+          "name": "DOM > does not reuse children already consumed by an earlier unkeyed child",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "118",
+          "name": "DOM > preserves existing keyed children when prepending",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "119",
+          "name": "DOM > unmounts a keyed child removed from the middle",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "120",
+          "name": "DOM > cleans up removed keyed children in their previous order",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "121",
+          "name": "DOM > allows an unkeyed child to reuse a keyed child with the same tag",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "122",
+          "name": "DOM > preserves unkeyed elements and text when removing a leading sibling",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "123",
+          "name": "DOM > resumes unkeyed matching after a keyed sibling consumes the next candidate",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "124",
+          "name": "DOM > does not reuse children with NaN keys",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "125",
+          "name": "DOM > swap deferent type of child component",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "126",
+          "name": "DOM > useState for unnamed function",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "127",
+          "name": "DOM > useState for grand child function",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "131",
+          "name": "DOM > memo > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "132",
+          "name": "DOM > memo > useState",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "133",
+          "name": "DOM > memo > react compiler",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "134",
+          "name": "DOM > memo > should not return memoized result when context is not changed",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "138",
+          "name": "DOM > useRef > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "139",
+          "name": "DOM > useRef > update current",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "140",
+          "name": "DOM > useEffect > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "141",
+          "name": "DOM > useEffect > multiple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "142",
+          "name": "DOM > useEffect > cleanup",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "143",
+          "name": "DOM > useEffect > cleanup for deps",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "144",
+          "name": "DOM > useLayoutEffect > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "145",
+          "name": "DOM > useLayoutEffect > multiple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "146",
+          "name": "DOM > useLayoutEffect > cleanup",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "147",
+          "name": "DOM > useLayoutEffect > cleanup for deps",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "148",
+          "name": "DOM > useInsertionEffect > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "149",
+          "name": "DOM > useInsertionEffect > multiple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "150",
+          "name": "DOM > useInsertionEffect > with useLayoutEffect",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "151",
+          "name": "DOM > useInsertionEffect > cleanup",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "152",
+          "name": "DOM > useInsertionEffect > cleanup for deps",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "153",
+          "name": "DOM > useCallback > deferent callbacks",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "154",
+          "name": "DOM > useCallback > same callback",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "155",
+          "name": "DOM > useMemo > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "158",
+          "name": "DOM > createElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "160",
+          "name": "DOM > dom-specific createElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "162",
+          "name": "DOM > cloneElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "163",
+          "name": "DOM > dom-specific cloneElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "164",
+          "name": "DOM > flushSync > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "165",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside an element > reorders [\"x\",\"a\",\"c\"] to [\"a\",\"c\",\"x\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "166",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside an element > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"d\",\"c\",\"b\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "167",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside an element > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"b\",\"c\",\"d\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "168",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside an element > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"c\",\"a\",\"d\",\"b\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "169",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside an element > reorders [\"a\",\"b\",\"c\"] to [\"c\",\"b\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "170",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside a fragment > reorders [\"x\",\"a\",\"c\"] to [\"a\",\"c\",\"x\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "171",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside a fragment > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"d\",\"c\",\"b\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "172",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside a fragment > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"b\",\"c\",\"d\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "173",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside a fragment > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"c\",\"a\",\"d\",\"b\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "174",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside a fragment > reorders [\"a\",\"b\",\"c\"] to [\"c\",\"b\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "175",
+          "name": "DOM > keyed components that update in the same tick as a reorder > keeps the order when the updates are only scheduled in the same tick",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "176",
+          "name": "DOM > keyed components that update in the same tick as a reorder > keeps the order when the rows update before the list",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "177",
+          "name": "DOM > createPortal > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "178",
+          "name": "DOM > createPortal > update",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "388",
+          "name": "DOM > child > should keep the subscription when the component is re-rendered",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "389",
+          "name": "DOM > child > should switch the subscription when the signal is replaced",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "390",
+          "name": "DOM > child > should unsubscribe when the signal is replaced with a text",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "391",
+          "name": "DOM > child > should unsubscribe on unmount",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "406",
+          "name": "DOM > component > should work with useState in the same component",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "436",
+          "name": "DOM > attribute > should keep the subscription when the component is re-rendered",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "437",
+          "name": "DOM > attribute > should switch between a signal and a static value",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "438",
+          "name": "DOM > attribute > should not touch the other attributes",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "439",
+          "name": "DOM > attribute > should unsubscribe on unmount",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "726",
+          "name": "intrinsic element > document metadata > title element > should be updated",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "727",
+          "name": "intrinsic element > document metadata > title element > should be removed when unmounted",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "728",
+          "name": "intrinsic element > document metadata > title element > should be inserted bottom of head if existing element is removed",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "729",
+          "name": "intrinsic element > document metadata > title element > should be inserted before existing title element",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "731",
+          "name": "intrinsic element > document metadata > link element > should be updated",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "734",
+          "name": "intrinsic element > document metadata > link element > should be de-duplicated by href attribute",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "735",
+          "name": "intrinsic element > document metadata > link element > should be preserved when unmounted",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "736",
+          "name": "intrinsic element > document metadata > link element > should be blocked by blocking attribute",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "751",
+          "name": "intrinsic element > document metadata > style element > should be updated",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "752",
+          "name": "intrinsic element > document metadata > style element > should be preserved when unmounted",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "753",
+          "name": "intrinsic element > document metadata > style element > should be de-duplicated by href attribute",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "757",
+          "name": "intrinsic element > document metadata > meta element > should be updated",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "760",
+          "name": "intrinsic element > document metadata > meta element > should be de-duplicated by name attribute",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "762",
+          "name": "intrinsic element > document metadata > script element > should be updated",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "763",
+          "name": "intrinsic element > document metadata > script element > should be de-duplicated by src attribute with async=true",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "764",
+          "name": "intrinsic element > document metadata > script element > should be preserved when unmounted",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "768",
+          "name": "intrinsic element > document metadata > script element > should be blocked by blocking attribute",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "773",
+          "name": "intrinsic element > form element > should accept Function as action",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "775",
+          "name": "intrinsic element > form element > toggle show / hide form",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "776",
+          "name": "intrinsic element > input element > should accept Function as formAction",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "778",
+          "name": "intrinsic element > input element > toggle show / hide input",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "779",
+          "name": "intrinsic element > button element > should accept Function as formAction",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "781",
+          "name": "intrinsic element > button element > toggle show / hide",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "932",
+          "name": "Hooks > useReducer() > simple",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "941",
+          "name": "Hooks > startViewTransition() > supported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "942",
+          "name": "Hooks > startViewTransition() > unsupported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "944",
+          "name": "Hooks > useViewTransition() > supported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "946",
+          "name": "Hooks > useId() > memoized",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "951",
+          "name": "Hooks > useImperativeHandle() > simple",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "952",
+          "name": "Hooks > useSyncExternalStore() > simple",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "953",
+          "name": "Hooks > useSyncExternalStore() > updates the snapshot when subscribe changes",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "954",
+          "name": "Hooks > useSyncExternalStore() > updates the snapshot when getSnapshot changes",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "955",
+          "name": "Hooks > useSyncExternalStore() > uses the latest getSnapshot when subscribing after a layout effect update",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "956",
+          "name": "Hooks > useSyncExternalStore() > does not loop when subscribe changes on every render",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "957",
+          "name": "Hooks > useSyncExternalStore() > with getServerSnapshot",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "1111",
+          "name": "Common > Suspense > keeps attributes and runs effects again when children suspend again",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1114",
+          "name": "Common > Suspense > keeps the state of children with fallback={null} when they suspend again",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1115",
+          "name": "Common > Suspense > with use() update",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1117",
+          "name": "Common > Suspense > race condition",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1118",
+          "name": "Common > Suspense > Suspense at child",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1119",
+          "name": "Common > Suspense > Suspense at child counter",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1124",
+          "name": "Common > ErrorBoundary > when the parent re-renders > keeps one boundary in sync (child throws: false)",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1125",
+          "name": "Common > ErrorBoundary > when the parent re-renders > keeps one boundary in sync (child throws: true)",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1126",
+          "name": "Common > ErrorBoundary > when the parent re-renders > keeps a keyed list in sync after a row is removed and the rest reordered",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1127",
+          "name": "Common > ErrorBoundary > when the parent re-renders > keeps a unkeyed list in sync after a row is removed and the rest reordered",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1130",
+          "name": "DOM > Suspense > keeps attributes and runs effects again when children suspend again",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1133",
+          "name": "DOM > Suspense > keeps the state of children with fallback={null} when they suspend again",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1134",
+          "name": "DOM > Suspense > with use() update",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1136",
+          "name": "DOM > Suspense > race condition",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1137",
+          "name": "DOM > Suspense > Suspense at child",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1138",
+          "name": "DOM > Suspense > Suspense at child counter",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1143",
+          "name": "DOM > ErrorBoundary > when the parent re-renders > keeps one boundary in sync (child throws: false)",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1144",
+          "name": "DOM > ErrorBoundary > when the parent re-renders > keeps one boundary in sync (child throws: true)",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1145",
+          "name": "DOM > ErrorBoundary > when the parent re-renders > keeps a keyed list in sync after a row is removed and the rest reordered",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1146",
+          "name": "DOM > ErrorBoundary > when the parent re-renders > keeps a unkeyed list in sync after a row is removed and the rest reordered",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1164",
+          "name": "Hooks > useActionState > should return updated state",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1165",
+          "name": "Hooks > useActionState > should return isPending while the action is running",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1166",
+          "name": "Hooks > useActionState > should return the same dispatch function across renders",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1167",
+          "name": "Hooks > useActionState > should run queued actions in order with the previous state",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1169",
+          "name": "Hooks > useFormStatus > should return updated state",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1170",
+          "name": "Hooks > useFormStatus > should not stay pending when the action rejects",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1171",
+          "name": "Hooks > useOptimistic > should return updated state",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1172",
+          "name": "Hooks > useOptimistic > should revert when the action rejects",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1234",
+          "name": "Common > Context > simple context with state",
+          "file": "src/jsx/dom/context.test.tsx"
+        },
+        {
+          "id": "1240",
+          "name": "DOM > Context > simple context with state",
+          "file": "src/jsx/dom/context.test.tsx"
+        },
+        {
+          "id": "1276",
+          "name": "createRoot > render / unmount",
+          "file": "src/jsx/dom/client.test.tsx"
+        },
+        {
+          "id": "1277",
+          "name": "createRoot > call render twice",
+          "file": "src/jsx/dom/client.test.tsx"
+        },
+        {
+          "id": "1278",
+          "name": "createRoot > call render after unmount",
+          "file": "src/jsx/dom/client.test.tsx"
+        },
+        {
+          "id": "1279",
+          "name": "hydrateRoot > should return root object",
+          "file": "src/jsx/dom/client.test.tsx"
+        },
+        {
+          "id": "1280",
+          "name": "hydrateRoot > call render",
+          "file": "src/jsx/dom/client.test.tsx"
+        },
+        {
+          "id": "1281",
+          "name": "hydrateRoot > call render after unmount",
+          "file": "src/jsx/dom/client.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "1f34ca98d66cd4e9",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>",
+      "mutator": "ArrayDeclaration",
+      "original": "[0, false, localUpdateHook as UpdateHook]",
+      "replacement": "[]",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div><button>1</button></div>' to be '<div><button>0</button></div>' // Object.is equality",
+      "start": {
+        "line": 238,
+        "column": 18
+      },
+      "end": {
+        "line": 238,
+        "column": 59
+      },
+      "killedBy": [
+        {
+          "id": "941",
+          "name": "Hooks > startViewTransition() > supported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "32",
+          "name": "DOM > large keyed updates > preserves state and cleanup order after indexing followed by keyed children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "33",
+          "name": "DOM > large keyed updates > preserves state and cleanup order after indexing followed by unkeyed children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "34",
+          "name": "DOM > large keyed updates > preserves state and cleanup order after indexing followed by text children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "41",
+          "name": "DOM > attribute > style with string",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "43",
+          "name": "DOM > attribute > ignores invalid attribute keys without interrupting updates",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "49",
+          "name": "DOM > attribute > remove node with ref object",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "50",
+          "name": "DOM > attribute > remove node with ref function",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "51",
+          "name": "DOM > attribute > ref cleanup function",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "52",
+          "name": "DOM > attribute > ref function that returns a value other than a function",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "53",
+          "name": "DOM > attribute > ref cleanup on ref prop change",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "54",
+          "name": "DOM > attribute > does not call ref cleanup when ref reference does not change on re-render",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "55",
+          "name": "DOM > attribute > ref cleanup on ref prop removal",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "56",
+          "name": "DOM > child component > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "57",
+          "name": "DOM > child component > returning an array",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "58",
+          "name": "DOM > child component > typed as FC returning an array",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "59",
+          "name": "DOM > child component > multiple children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "60",
+          "name": "DOM > child component > keeps sibling order when a null sibling exists after parent update",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "61",
+          "name": "DOM > child component > multiple children with dynamic addition and rerender",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "64",
+          "name": "DOM > replace content > text to text",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "65",
+          "name": "DOM > replace content > text to element",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "66",
+          "name": "DOM > replace content > element to element",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "67",
+          "name": "DOM > replace content > element to text to element",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "68",
+          "name": "DOM > replace content > text to child component to text",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "69",
+          "name": "DOM > replace content > one child is updated",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "70",
+          "name": "DOM > replace content > should not move existing children when a child is added before a sibling",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "71",
+          "name": "DOM > replace content > should keep children before a sibling when they are reordered",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "72",
+          "name": "DOM > replace content > should not call insertBefore for unchanged complex dom tree",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "73",
+          "name": "DOM > replace content > should not call textContent for unchanged text",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "79",
+          "name": "DOM > children > toggle empty array and non-empty array on update",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "80",
+          "name": "DOM > children > reshape nested array on update",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "82",
+          "name": "DOM > update properties > input > value",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "83",
+          "name": "DOM > update properties > input > assign undefined",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "84",
+          "name": "DOM > update properties > input > checked",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "85",
+          "name": "DOM > update properties > textarea > value",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "86",
+          "name": "DOM > update properties > textarea > assign undefined",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "87",
+          "name": "DOM > update properties > select > value",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "88",
+          "name": "DOM > update properties > select > invalid value",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "89",
+          "name": "DOM > update properties > select > assign undefined",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "90",
+          "name": "DOM > update properties > select > apply value after options are added",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "91",
+          "name": "DOM > update properties > select > select the first option when undefined after options are added",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "93",
+          "name": "DOM > update properties > select > keep invalid multiple value unselected after options are added",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "94",
+          "name": "DOM > update properties > option > selected",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "99",
+          "name": "DOM > Event > remove capture phase event",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "104",
+          "name": "DOM > simple Counter",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "105",
+          "name": "DOM > multiple useState()",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "106",
+          "name": "DOM > multiple update state calls at once in onClick attributes",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "107",
+          "name": "DOM > multiple update state calls at once in dom events",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "108",
+          "name": "DOM > nested useState()",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "109",
+          "name": "DOM > nested useState() with children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "110",
+          "name": "DOM > consecutive fragment",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "111",
+          "name": "DOM > switch child component",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "112",
+          "name": "DOM > add/remove/swap item",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "113",
+          "name": "DOM > reconciles large keyed list updates and reordering efficiently",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "114",
+          "name": "DOM > preserves keyed child identity and state when reordering",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "115",
+          "name": "DOM > reuses duplicate keyed children in their previous order",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "116",
+          "name": "DOM > does not reuse children already consumed by an earlier keyed child",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "117",
+          "name": "DOM > does not reuse children already consumed by an earlier unkeyed child",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "118",
+          "name": "DOM > preserves existing keyed children when prepending",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "119",
+          "name": "DOM > unmounts a keyed child removed from the middle",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "120",
+          "name": "DOM > cleans up removed keyed children in their previous order",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "121",
+          "name": "DOM > allows an unkeyed child to reuse a keyed child with the same tag",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "122",
+          "name": "DOM > preserves unkeyed elements and text when removing a leading sibling",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "123",
+          "name": "DOM > resumes unkeyed matching after a keyed sibling consumes the next candidate",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "124",
+          "name": "DOM > does not reuse children with NaN keys",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "125",
+          "name": "DOM > swap deferent type of child component",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "126",
+          "name": "DOM > useState for unnamed function",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "127",
+          "name": "DOM > useState for grand child function",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "131",
+          "name": "DOM > memo > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "132",
+          "name": "DOM > memo > useState",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "133",
+          "name": "DOM > memo > react compiler",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "134",
+          "name": "DOM > memo > should not return memoized result when context is not changed",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "138",
+          "name": "DOM > useRef > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "139",
+          "name": "DOM > useRef > update current",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "140",
+          "name": "DOM > useEffect > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "141",
+          "name": "DOM > useEffect > multiple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "142",
+          "name": "DOM > useEffect > cleanup",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "143",
+          "name": "DOM > useEffect > cleanup for deps",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "144",
+          "name": "DOM > useLayoutEffect > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "145",
+          "name": "DOM > useLayoutEffect > multiple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "146",
+          "name": "DOM > useLayoutEffect > cleanup",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "147",
+          "name": "DOM > useLayoutEffect > cleanup for deps",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "148",
+          "name": "DOM > useInsertionEffect > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "149",
+          "name": "DOM > useInsertionEffect > multiple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "150",
+          "name": "DOM > useInsertionEffect > with useLayoutEffect",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "151",
+          "name": "DOM > useInsertionEffect > cleanup",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "152",
+          "name": "DOM > useInsertionEffect > cleanup for deps",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "153",
+          "name": "DOM > useCallback > deferent callbacks",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "154",
+          "name": "DOM > useCallback > same callback",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "155",
+          "name": "DOM > useMemo > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "158",
+          "name": "DOM > createElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "160",
+          "name": "DOM > dom-specific createElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "162",
+          "name": "DOM > cloneElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "163",
+          "name": "DOM > dom-specific cloneElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "164",
+          "name": "DOM > flushSync > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "165",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside an element > reorders [\"x\",\"a\",\"c\"] to [\"a\",\"c\",\"x\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "166",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside an element > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"d\",\"c\",\"b\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "167",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside an element > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"b\",\"c\",\"d\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "168",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside an element > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"c\",\"a\",\"d\",\"b\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "169",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside an element > reorders [\"a\",\"b\",\"c\"] to [\"c\",\"b\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "170",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside a fragment > reorders [\"x\",\"a\",\"c\"] to [\"a\",\"c\",\"x\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "171",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside a fragment > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"d\",\"c\",\"b\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "172",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside a fragment > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"b\",\"c\",\"d\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "173",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside a fragment > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"c\",\"a\",\"d\",\"b\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "174",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside a fragment > reorders [\"a\",\"b\",\"c\"] to [\"c\",\"b\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "175",
+          "name": "DOM > keyed components that update in the same tick as a reorder > keeps the order when the updates are only scheduled in the same tick",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "176",
+          "name": "DOM > keyed components that update in the same tick as a reorder > keeps the order when the rows update before the list",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "177",
+          "name": "DOM > createPortal > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "178",
+          "name": "DOM > createPortal > update",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "388",
+          "name": "DOM > child > should keep the subscription when the component is re-rendered",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "389",
+          "name": "DOM > child > should switch the subscription when the signal is replaced",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "390",
+          "name": "DOM > child > should unsubscribe when the signal is replaced with a text",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "391",
+          "name": "DOM > child > should unsubscribe on unmount",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "406",
+          "name": "DOM > component > should work with useState in the same component",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "436",
+          "name": "DOM > attribute > should keep the subscription when the component is re-rendered",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "437",
+          "name": "DOM > attribute > should switch between a signal and a static value",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "438",
+          "name": "DOM > attribute > should not touch the other attributes",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "439",
+          "name": "DOM > attribute > should unsubscribe on unmount",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "726",
+          "name": "intrinsic element > document metadata > title element > should be updated",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "727",
+          "name": "intrinsic element > document metadata > title element > should be removed when unmounted",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "728",
+          "name": "intrinsic element > document metadata > title element > should be inserted bottom of head if existing element is removed",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "729",
+          "name": "intrinsic element > document metadata > title element > should be inserted before existing title element",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "731",
+          "name": "intrinsic element > document metadata > link element > should be updated",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "734",
+          "name": "intrinsic element > document metadata > link element > should be de-duplicated by href attribute",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "735",
+          "name": "intrinsic element > document metadata > link element > should be preserved when unmounted",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "736",
+          "name": "intrinsic element > document metadata > link element > should be blocked by blocking attribute",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "751",
+          "name": "intrinsic element > document metadata > style element > should be updated",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "752",
+          "name": "intrinsic element > document metadata > style element > should be preserved when unmounted",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "753",
+          "name": "intrinsic element > document metadata > style element > should be de-duplicated by href attribute",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "757",
+          "name": "intrinsic element > document metadata > meta element > should be updated",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "760",
+          "name": "intrinsic element > document metadata > meta element > should be de-duplicated by name attribute",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "762",
+          "name": "intrinsic element > document metadata > script element > should be updated",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "763",
+          "name": "intrinsic element > document metadata > script element > should be de-duplicated by src attribute with async=true",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "764",
+          "name": "intrinsic element > document metadata > script element > should be preserved when unmounted",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "768",
+          "name": "intrinsic element > document metadata > script element > should be blocked by blocking attribute",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "773",
+          "name": "intrinsic element > form element > should accept Function as action",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "775",
+          "name": "intrinsic element > form element > toggle show / hide form",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "776",
+          "name": "intrinsic element > input element > should accept Function as formAction",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "778",
+          "name": "intrinsic element > input element > toggle show / hide input",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "779",
+          "name": "intrinsic element > button element > should accept Function as formAction",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "781",
+          "name": "intrinsic element > button element > toggle show / hide",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "932",
+          "name": "Hooks > useReducer() > simple",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "941",
+          "name": "Hooks > startViewTransition() > supported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "942",
+          "name": "Hooks > startViewTransition() > unsupported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "944",
+          "name": "Hooks > useViewTransition() > supported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "946",
+          "name": "Hooks > useId() > memoized",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "951",
+          "name": "Hooks > useImperativeHandle() > simple",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "952",
+          "name": "Hooks > useSyncExternalStore() > simple",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "953",
+          "name": "Hooks > useSyncExternalStore() > updates the snapshot when subscribe changes",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "954",
+          "name": "Hooks > useSyncExternalStore() > updates the snapshot when getSnapshot changes",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "955",
+          "name": "Hooks > useSyncExternalStore() > uses the latest getSnapshot when subscribing after a layout effect update",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "956",
+          "name": "Hooks > useSyncExternalStore() > does not loop when subscribe changes on every render",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "957",
+          "name": "Hooks > useSyncExternalStore() > with getServerSnapshot",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "1111",
+          "name": "Common > Suspense > keeps attributes and runs effects again when children suspend again",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1114",
+          "name": "Common > Suspense > keeps the state of children with fallback={null} when they suspend again",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1115",
+          "name": "Common > Suspense > with use() update",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1117",
+          "name": "Common > Suspense > race condition",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1118",
+          "name": "Common > Suspense > Suspense at child",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1119",
+          "name": "Common > Suspense > Suspense at child counter",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1124",
+          "name": "Common > ErrorBoundary > when the parent re-renders > keeps one boundary in sync (child throws: false)",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1125",
+          "name": "Common > ErrorBoundary > when the parent re-renders > keeps one boundary in sync (child throws: true)",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1126",
+          "name": "Common > ErrorBoundary > when the parent re-renders > keeps a keyed list in sync after a row is removed and the rest reordered",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1127",
+          "name": "Common > ErrorBoundary > when the parent re-renders > keeps a unkeyed list in sync after a row is removed and the rest reordered",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1130",
+          "name": "DOM > Suspense > keeps attributes and runs effects again when children suspend again",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1133",
+          "name": "DOM > Suspense > keeps the state of children with fallback={null} when they suspend again",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1134",
+          "name": "DOM > Suspense > with use() update",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1136",
+          "name": "DOM > Suspense > race condition",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1137",
+          "name": "DOM > Suspense > Suspense at child",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1138",
+          "name": "DOM > Suspense > Suspense at child counter",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1143",
+          "name": "DOM > ErrorBoundary > when the parent re-renders > keeps one boundary in sync (child throws: false)",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1144",
+          "name": "DOM > ErrorBoundary > when the parent re-renders > keeps one boundary in sync (child throws: true)",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1145",
+          "name": "DOM > ErrorBoundary > when the parent re-renders > keeps a keyed list in sync after a row is removed and the rest reordered",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1146",
+          "name": "DOM > ErrorBoundary > when the parent re-renders > keeps a unkeyed list in sync after a row is removed and the rest reordered",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1164",
+          "name": "Hooks > useActionState > should return updated state",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1165",
+          "name": "Hooks > useActionState > should return isPending while the action is running",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1166",
+          "name": "Hooks > useActionState > should return the same dispatch function across renders",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1167",
+          "name": "Hooks > useActionState > should run queued actions in order with the previous state",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1169",
+          "name": "Hooks > useFormStatus > should return updated state",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1170",
+          "name": "Hooks > useFormStatus > should not stay pending when the action rejects",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1171",
+          "name": "Hooks > useOptimistic > should return updated state",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1172",
+          "name": "Hooks > useOptimistic > should revert when the action rejects",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1234",
+          "name": "Common > Context > simple context with state",
+          "file": "src/jsx/dom/context.test.tsx"
+        },
+        {
+          "id": "1240",
+          "name": "DOM > Context > simple context with state",
+          "file": "src/jsx/dom/context.test.tsx"
+        },
+        {
+          "id": "1276",
+          "name": "createRoot > render / unmount",
+          "file": "src/jsx/dom/client.test.tsx"
+        },
+        {
+          "id": "1277",
+          "name": "createRoot > call render twice",
+          "file": "src/jsx/dom/client.test.tsx"
+        },
+        {
+          "id": "1278",
+          "name": "createRoot > call render after unmount",
+          "file": "src/jsx/dom/client.test.tsx"
+        },
+        {
+          "id": "1279",
+          "name": "hydrateRoot > should return root object",
+          "file": "src/jsx/dom/client.test.tsx"
+        },
+        {
+          "id": "1280",
+          "name": "hydrateRoot > call render",
+          "file": "src/jsx/dom/client.test.tsx"
+        },
+        {
+          "id": "1281",
+          "name": "hydrateRoot > call render after unmount",
+          "file": "src/jsx/dom/client.test.tsx"
+        }
+      ]
+    },
+    {
+      "key": "956a78a93a1393c4-2",
+      "file": "src/jsx/hooks/index.ts",
+      "functionName": "useState.<anonymous>",
+      "mutator": "BooleanLiteral",
+      "original": "false",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '<div id=\":r0:\">0</div>' to be '<div id=\":r1:\">0</div>' // Object.is equality",
+      "start": {
+        "line": 238,
+        "column": 22
+      },
+      "end": {
+        "line": 238,
+        "column": 27
+      },
+      "killedBy": [
+        {
+          "id": "946",
+          "name": "Hooks > useId() > memoized",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "32",
+          "name": "DOM > large keyed updates > preserves state and cleanup order after indexing followed by keyed children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "33",
+          "name": "DOM > large keyed updates > preserves state and cleanup order after indexing followed by unkeyed children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "34",
+          "name": "DOM > large keyed updates > preserves state and cleanup order after indexing followed by text children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "41",
+          "name": "DOM > attribute > style with string",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "43",
+          "name": "DOM > attribute > ignores invalid attribute keys without interrupting updates",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "49",
+          "name": "DOM > attribute > remove node with ref object",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "50",
+          "name": "DOM > attribute > remove node with ref function",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "51",
+          "name": "DOM > attribute > ref cleanup function",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "52",
+          "name": "DOM > attribute > ref function that returns a value other than a function",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "53",
+          "name": "DOM > attribute > ref cleanup on ref prop change",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "54",
+          "name": "DOM > attribute > does not call ref cleanup when ref reference does not change on re-render",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "55",
+          "name": "DOM > attribute > ref cleanup on ref prop removal",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "56",
+          "name": "DOM > child component > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "57",
+          "name": "DOM > child component > returning an array",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "58",
+          "name": "DOM > child component > typed as FC returning an array",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "59",
+          "name": "DOM > child component > multiple children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "60",
+          "name": "DOM > child component > keeps sibling order when a null sibling exists after parent update",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "61",
+          "name": "DOM > child component > multiple children with dynamic addition and rerender",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "64",
+          "name": "DOM > replace content > text to text",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "65",
+          "name": "DOM > replace content > text to element",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "66",
+          "name": "DOM > replace content > element to element",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "67",
+          "name": "DOM > replace content > element to text to element",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "68",
+          "name": "DOM > replace content > text to child component to text",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "69",
+          "name": "DOM > replace content > one child is updated",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "70",
+          "name": "DOM > replace content > should not move existing children when a child is added before a sibling",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "71",
+          "name": "DOM > replace content > should keep children before a sibling when they are reordered",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "72",
+          "name": "DOM > replace content > should not call insertBefore for unchanged complex dom tree",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "73",
+          "name": "DOM > replace content > should not call textContent for unchanged text",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "79",
+          "name": "DOM > children > toggle empty array and non-empty array on update",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "80",
+          "name": "DOM > children > reshape nested array on update",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "82",
+          "name": "DOM > update properties > input > value",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "83",
+          "name": "DOM > update properties > input > assign undefined",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "84",
+          "name": "DOM > update properties > input > checked",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "85",
+          "name": "DOM > update properties > textarea > value",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "86",
+          "name": "DOM > update properties > textarea > assign undefined",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "87",
+          "name": "DOM > update properties > select > value",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "88",
+          "name": "DOM > update properties > select > invalid value",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "89",
+          "name": "DOM > update properties > select > assign undefined",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "90",
+          "name": "DOM > update properties > select > apply value after options are added",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "91",
+          "name": "DOM > update properties > select > select the first option when undefined after options are added",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "93",
+          "name": "DOM > update properties > select > keep invalid multiple value unselected after options are added",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "94",
+          "name": "DOM > update properties > option > selected",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "99",
+          "name": "DOM > Event > remove capture phase event",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "104",
+          "name": "DOM > simple Counter",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "105",
+          "name": "DOM > multiple useState()",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "106",
+          "name": "DOM > multiple update state calls at once in onClick attributes",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "107",
+          "name": "DOM > multiple update state calls at once in dom events",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "108",
+          "name": "DOM > nested useState()",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "109",
+          "name": "DOM > nested useState() with children",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "110",
+          "name": "DOM > consecutive fragment",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "111",
+          "name": "DOM > switch child component",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "112",
+          "name": "DOM > add/remove/swap item",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "113",
+          "name": "DOM > reconciles large keyed list updates and reordering efficiently",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "114",
+          "name": "DOM > preserves keyed child identity and state when reordering",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "115",
+          "name": "DOM > reuses duplicate keyed children in their previous order",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "116",
+          "name": "DOM > does not reuse children already consumed by an earlier keyed child",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "117",
+          "name": "DOM > does not reuse children already consumed by an earlier unkeyed child",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "118",
+          "name": "DOM > preserves existing keyed children when prepending",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "119",
+          "name": "DOM > unmounts a keyed child removed from the middle",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "120",
+          "name": "DOM > cleans up removed keyed children in their previous order",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "121",
+          "name": "DOM > allows an unkeyed child to reuse a keyed child with the same tag",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "122",
+          "name": "DOM > preserves unkeyed elements and text when removing a leading sibling",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "123",
+          "name": "DOM > resumes unkeyed matching after a keyed sibling consumes the next candidate",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "124",
+          "name": "DOM > does not reuse children with NaN keys",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "125",
+          "name": "DOM > swap deferent type of child component",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "126",
+          "name": "DOM > useState for unnamed function",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "127",
+          "name": "DOM > useState for grand child function",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "131",
+          "name": "DOM > memo > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "132",
+          "name": "DOM > memo > useState",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "133",
+          "name": "DOM > memo > react compiler",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "134",
+          "name": "DOM > memo > should not return memoized result when context is not changed",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "138",
+          "name": "DOM > useRef > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "139",
+          "name": "DOM > useRef > update current",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "140",
+          "name": "DOM > useEffect > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "141",
+          "name": "DOM > useEffect > multiple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "142",
+          "name": "DOM > useEffect > cleanup",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "143",
+          "name": "DOM > useEffect > cleanup for deps",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "144",
+          "name": "DOM > useLayoutEffect > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "145",
+          "name": "DOM > useLayoutEffect > multiple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "146",
+          "name": "DOM > useLayoutEffect > cleanup",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "147",
+          "name": "DOM > useLayoutEffect > cleanup for deps",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "148",
+          "name": "DOM > useInsertionEffect > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "149",
+          "name": "DOM > useInsertionEffect > multiple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "150",
+          "name": "DOM > useInsertionEffect > with useLayoutEffect",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "151",
+          "name": "DOM > useInsertionEffect > cleanup",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "152",
+          "name": "DOM > useInsertionEffect > cleanup for deps",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "153",
+          "name": "DOM > useCallback > deferent callbacks",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "154",
+          "name": "DOM > useCallback > same callback",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "155",
+          "name": "DOM > useMemo > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "158",
+          "name": "DOM > createElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "160",
+          "name": "DOM > dom-specific createElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "162",
+          "name": "DOM > cloneElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "163",
+          "name": "DOM > dom-specific cloneElement > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "164",
+          "name": "DOM > flushSync > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "165",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside an element > reorders [\"x\",\"a\",\"c\"] to [\"a\",\"c\",\"x\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "166",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside an element > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"d\",\"c\",\"b\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "167",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside an element > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"b\",\"c\",\"d\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "168",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside an element > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"c\",\"a\",\"d\",\"b\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "169",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside an element > reorders [\"a\",\"b\",\"c\"] to [\"c\",\"b\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "170",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside a fragment > reorders [\"x\",\"a\",\"c\"] to [\"a\",\"c\",\"x\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "171",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside a fragment > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"d\",\"c\",\"b\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "172",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside a fragment > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"b\",\"c\",\"d\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "173",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside a fragment > reorders [\"a\",\"b\",\"c\",\"d\"] to [\"c\",\"a\",\"d\",\"b\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "174",
+          "name": "DOM > keyed components that update in the same tick as a reorder > inside a fragment > reorders [\"a\",\"b\",\"c\"] to [\"c\",\"b\",\"a\"]",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "175",
+          "name": "DOM > keyed components that update in the same tick as a reorder > keeps the order when the updates are only scheduled in the same tick",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "176",
+          "name": "DOM > keyed components that update in the same tick as a reorder > keeps the order when the rows update before the list",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "177",
+          "name": "DOM > createPortal > simple",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "178",
+          "name": "DOM > createPortal > update",
+          "file": "src/jsx/dom/index.test.tsx"
+        },
+        {
+          "id": "388",
+          "name": "DOM > child > should keep the subscription when the component is re-rendered",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "389",
+          "name": "DOM > child > should switch the subscription when the signal is replaced",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "390",
+          "name": "DOM > child > should unsubscribe when the signal is replaced with a text",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "391",
+          "name": "DOM > child > should unsubscribe on unmount",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "406",
+          "name": "DOM > component > should work with useState in the same component",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "436",
+          "name": "DOM > attribute > should keep the subscription when the component is re-rendered",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "437",
+          "name": "DOM > attribute > should switch between a signal and a static value",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "438",
+          "name": "DOM > attribute > should not touch the other attributes",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "439",
+          "name": "DOM > attribute > should unsubscribe on unmount",
+          "file": "src/jsx/signal/index.test.tsx"
+        },
+        {
+          "id": "726",
+          "name": "intrinsic element > document metadata > title element > should be updated",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "727",
+          "name": "intrinsic element > document metadata > title element > should be removed when unmounted",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "728",
+          "name": "intrinsic element > document metadata > title element > should be inserted bottom of head if existing element is removed",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "729",
+          "name": "intrinsic element > document metadata > title element > should be inserted before existing title element",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "731",
+          "name": "intrinsic element > document metadata > link element > should be updated",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "734",
+          "name": "intrinsic element > document metadata > link element > should be de-duplicated by href attribute",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "735",
+          "name": "intrinsic element > document metadata > link element > should be preserved when unmounted",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "736",
+          "name": "intrinsic element > document metadata > link element > should be blocked by blocking attribute",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "751",
+          "name": "intrinsic element > document metadata > style element > should be updated",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "752",
+          "name": "intrinsic element > document metadata > style element > should be preserved when unmounted",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "753",
+          "name": "intrinsic element > document metadata > style element > should be de-duplicated by href attribute",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "757",
+          "name": "intrinsic element > document metadata > meta element > should be updated",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "760",
+          "name": "intrinsic element > document metadata > meta element > should be de-duplicated by name attribute",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "762",
+          "name": "intrinsic element > document metadata > script element > should be updated",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "763",
+          "name": "intrinsic element > document metadata > script element > should be de-duplicated by src attribute with async=true",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "764",
+          "name": "intrinsic element > document metadata > script element > should be preserved when unmounted",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "768",
+          "name": "intrinsic element > document metadata > script element > should be blocked by blocking attribute",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "773",
+          "name": "intrinsic element > form element > should accept Function as action",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "775",
+          "name": "intrinsic element > form element > toggle show / hide form",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "776",
+          "name": "intrinsic element > input element > should accept Function as formAction",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "778",
+          "name": "intrinsic element > input element > toggle show / hide input",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "779",
+          "name": "intrinsic element > button element > should accept Function as formAction",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "781",
+          "name": "intrinsic element > button element > toggle show / hide",
+          "file": "src/jsx/dom/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "932",
+          "name": "Hooks > useReducer() > simple",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "936",
+          "name": "Hooks > useTransition() > pending - error",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "939",
+          "name": "Hooks > useDeferredValue() > deferred",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "940",
+          "name": "Hooks > useDeferredValue() > initial value",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "941",
+          "name": "Hooks > startViewTransition() > supported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "942",
+          "name": "Hooks > startViewTransition() > unsupported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "944",
+          "name": "Hooks > useViewTransition() > supported browser",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "946",
+          "name": "Hooks > useId() > memoized",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "951",
+          "name": "Hooks > useImperativeHandle() > simple",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "952",
+          "name": "Hooks > useSyncExternalStore() > simple",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "953",
+          "name": "Hooks > useSyncExternalStore() > updates the snapshot when subscribe changes",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "954",
+          "name": "Hooks > useSyncExternalStore() > updates the snapshot when getSnapshot changes",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "955",
+          "name": "Hooks > useSyncExternalStore() > uses the latest getSnapshot when subscribing after a layout effect update",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "956",
+          "name": "Hooks > useSyncExternalStore() > does not loop when subscribe changes on every render",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "957",
+          "name": "Hooks > useSyncExternalStore() > with getServerSnapshot",
+          "file": "src/jsx/hooks/dom.test.tsx"
+        },
+        {
+          "id": "1111",
+          "name": "Common > Suspense > keeps attributes and runs effects again when children suspend again",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1114",
+          "name": "Common > Suspense > keeps the state of children with fallback={null} when they suspend again",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1115",
+          "name": "Common > Suspense > with use() update",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1117",
+          "name": "Common > Suspense > race condition",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1118",
+          "name": "Common > Suspense > Suspense at child",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1119",
+          "name": "Common > Suspense > Suspense at child counter",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1124",
+          "name": "Common > ErrorBoundary > when the parent re-renders > keeps one boundary in sync (child throws: false)",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1125",
+          "name": "Common > ErrorBoundary > when the parent re-renders > keeps one boundary in sync (child throws: true)",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1126",
+          "name": "Common > ErrorBoundary > when the parent re-renders > keeps a keyed list in sync after a row is removed and the rest reordered",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1127",
+          "name": "Common > ErrorBoundary > when the parent re-renders > keeps a unkeyed list in sync after a row is removed and the rest reordered",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1130",
+          "name": "DOM > Suspense > keeps attributes and runs effects again when children suspend again",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1133",
+          "name": "DOM > Suspense > keeps the state of children with fallback={null} when they suspend again",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1134",
+          "name": "DOM > Suspense > with use() update",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1136",
+          "name": "DOM > Suspense > race condition",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1137",
+          "name": "DOM > Suspense > Suspense at child",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1138",
+          "name": "DOM > Suspense > Suspense at child counter",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1143",
+          "name": "DOM > ErrorBoundary > when the parent re-renders > keeps one boundary in sync (child throws: false)",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1144",
+          "name": "DOM > ErrorBoundary > when the parent re-renders > keeps one boundary in sync (child throws: true)",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1145",
+          "name": "DOM > ErrorBoundary > when the parent re-renders > keeps a keyed list in sync after a row is removed and the rest reordered",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1146",
+          "name": "DOM > ErrorBoundary > when the parent re-renders > keeps a unkeyed list in sync after a row is removed and the rest reordered",
+          "file": "src/jsx/dom/components.test.tsx"
+        },
+        {
+          "id": "1164",
+          "name": "Hooks > useActionState > should return updated state",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1165",
+          "name": "Hooks > useActionState > should return isPending while the action is running",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1166",
+          "name": "Hooks > useActionState > should return the same dispatch function across renders",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1167",
+          "name": "Hooks > useActionState > should run queued actions in order with the previous state",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1169",
+          "name": "Hooks > useFormStatus > should return updated state",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1170",
+          "name": "Hooks > useFormStatus > should not stay pending when the action rejects",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1171",
+          "name": "Hooks > useOptimistic > should return updated state",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1172",
+          "name": "Hooks > useOptimistic > should revert when the action rejects",
+          "file": "src/jsx/dom/hooks/index.test.tsx"
+        },
+        {
+          "id": "1234",
+          "name": "Common > Context > simple context with state",
+          "file": "src/jsx/dom/context.test.tsx"
+        },
+        {
+          "id": "1240",
+          "name": "DOM > Context > simple context with state",
+          "file": "src/jsx/dom/context.test.tsx"
+        },
+        {
+          "id": "1276",
+          "name": "createRoot > render / unmount",
+          "file": "src/jsx/dom/client.test.tsx"
+        },
+        {
+          "id": "1277",
+          "name": "createRoot > call render twice",
+          "file": "src/jsx/dom/client.test.tsx"
+        },
+        {
+          "id": "1278",
+          "name": "createRoot > call render after unmount",
+          "file": "src/jsx/dom/client.test.tsx"
+        },
+        {
+          "id": "1279",
+          "name": "hydrateRoot > should return root object",
+          "file": "src/jsx/dom/client.test.tsx"
+        },
+        {
+          "id": "1280",
+          "name": "hydrateRoot > call render",
+          "file": "src/jsx/dom/client.test.tsx"
+        },
+        {
+          "id": "1281",
+          "name": "hydrateRoot > call render after unmount",
+          "file": "src/jsx/dom/client.test.tsx"
+        }
+      ]
+    }
+  ]
+}

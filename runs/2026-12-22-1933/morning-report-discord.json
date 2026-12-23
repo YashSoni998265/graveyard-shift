@@ -1,0 +1,15 @@
+{
+  "content": "## ☀️ Hello\nHere is what happened during the run.\n-# Tue 22 Dec 2026 · 19:33–19:41 IST · hono\n\n### ✅ Done\n- **2 SonarQube issues fixed** in 1 pull request, ready to merge\n- SonarQube's quality gate passed on the 1 pull request\n- Tests: 2 of 2 planted bugs caught before, **2 of 2** after\n\n### ⚠️ What went wrong\n- **19:38–19:40** The network was down for 2 min: the crew waited for the network once\n\n### 🙋 Needs you · about 10 min\n- Review and merge 1 pull request (links in the card below)\n\n### 🕐 Every hour\n🟩 Tirion · 1 run\n🟩 SonarQube · 4 gate reads\n🟩 Omega agents · 4 calls\n-# One square per hour, 19:00–19:41; ⬜ = idle.\n\n### 🎞️ The run in 4 panels\n🌙 **19:33** I clocked in on hono with 1 file on the list and a fresh pot of coffee.\n⛈️ **19:38–19:40** The network went dark for 2 min; I waited without spending a single try, and it was still down when I left.\n🛠️ **#11** In #11, `fn` stops getting shoved straight into `.map` and `.forEach`: 2 SonarQube issues fixed in `children.ts`, the tests caught 2 of 2 planted bugs before and after, and it is ready to merge.\n☕ **19:41** 1 pull request is ready and I never merge, so the button is yours: 1 thing needs you, about 10 min.\n\n-# 🎧 Voice note attached · 📄 Full report: runs/2026-12-22-1933/morning-report.md · no restarts · cost $0.18 (the agents' part: Claude Code estimates, Team plan)",
+  "embeds": [
+    {
+      "title": "🔗 This run’s pull requests",
+      "color": 2336090,
+      "fields": [
+        {
+          "name": "✅ Ready to merge",
+          "value": "**hono** [#11](https://github.com/YashSoni998265/hono/pull/11)"
+        }
+      ]
+    }
+  ]
+}

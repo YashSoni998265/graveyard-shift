@@ -1,0 +1,5 @@
+Hello, this is the Graveyard Shift's Reporter.
+Done: nothing fixed this run, so no pull requests.
+What went wrong: the Prover could not prove the fix on 1 file.
+Needs you: nothing. Have a coffee.
+The written report has every detail. Have a good day.

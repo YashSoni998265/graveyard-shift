@@ -1,0 +1,3 @@
+tirion: session sess_2caf9b9fffa7fece
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+warning: stopped early because the model did not produce a usable result after retrying. Completion recovery stopped: the check still fails after one request, with no file changed since. The check `npx prettier --check src/jsx/hooks/__orig_check.ts && npx prettier --check src/jsx/hooks/index.ts` still fails, continue it in the session with `tirion --resume sess_2caf9b9fffa7fece`

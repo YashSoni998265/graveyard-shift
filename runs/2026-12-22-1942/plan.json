@@ -1,0 +1,187 @@
+{
+  "source": "sonarqube",
+  "dryRun": false,
+  "repos": [
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "project": "YashSoni998265_hono",
+      "configPath": "targets/hono.yml",
+      "openIssues": 25,
+      "files": 1,
+      "skipped": 11,
+      "openPrsByPeople": 0,
+      "coverageMeasured": true
+    }
+  ],
+  "files": [
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "fileId": "hono-src-middleware-logger-index",
+      "file": "src/middleware/logger/index.ts",
+      "projectPath": "src/middleware/logger/index.ts",
+      "issues": [
+        {
+          "key": "AaKTD5FQJ7EgO8WEZdLo",
+          "rule": "typescript:S7767",
+          "component": "YashSoni998265_hono:src/middleware/logger/index.ts",
+          "message": "Use `Math.trunc` instead of `| 0`.",
+          "line": 30,
+          "textRange": {
+            "startLine": 30,
+            "endLine": 30,
+            "startOffset": 12,
+            "endOffset": 30
+          },
+          "impacts": [
+            {
+              "softwareQuality": "MAINTAINABILITY",
+              "severity": "HIGH"
+            },
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "HIGH"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKTD5FQJ7EgO8WEZdLn",
+          "rule": "typescript:S8786",
+          "component": "YashSoni998265_hono:src/middleware/logger/index.ts",
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "line": 18,
+          "textRange": {
+            "startLine": 18,
+            "endLine": 18,
+            "startOffset": 48,
+            "endOffset": 74
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "CODE_SMELL",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 100,
+      "cognitiveComplexity": 4,
+      "risk": 0,
+      "rank": 1,
+      "reason": "Two reliability and maintainability issues, including a regex with super-linear backtracking risk, in a fully covered logger file with cognitive complexity 4.",
+      "reasonBy": "model"
+    }
+  ],
+  "skipped": [
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5FOJ7EgO8WEZdLm",
+      "file": "src/middleware/body-limit/index.ts",
+      "why": "waiting for review in #3 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5C6J7EgO8WEZdLc",
+      "file": "src/jsx/children.ts",
+      "why": "waiting for review in #11 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5C6J7EgO8WEZdLd",
+      "file": "src/jsx/children.ts",
+      "why": "waiting for review in #11 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5FOJ7EgO8WEZdLl",
+      "file": "src/middleware/body-limit/index.ts",
+      "why": "waiting for review in #3 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5C5J7EgO8WEZdLa",
+      "file": "src/jsx/base.ts",
+      "why": "waiting for review in #4 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5C5J7EgO8WEZdLb",
+      "file": "src/jsx/base.ts",
+      "why": "waiting for review in #4 (the crew's own pull request from an earlier run)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5C-J7EgO8WEZdLe",
+      "file": "src/helper/streaming/stream.ts",
+      "why": "waiting for you: approve 3 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5C-J7EgO8WEZdLf",
+      "file": "src/helper/streaming/stream.ts",
+      "why": "waiting for you: approve 3 mutants (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5CvJ7EgO8WEZdLR",
+      "file": "src/jsx/dom/css.ts",
+      "why": "waiting for you: approve 1 mutant (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5CvJ7EgO8WEZdLS",
+      "file": "src/jsx/dom/css.ts",
+      "why": "waiting for you: approve 1 mutant (npm run approve)"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "key": "AaKTD5HKJ7EgO8WEZdLy",
+      "file": "src/client/client.ts",
+      "why": "no mutant reaches line 204 (run 2026-12-22: no mutants even in the enclosing function): there is nothing to prove there"
+    }
+  ],
+  "waiting": [
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "prNumber": 11,
+      "branch": "graveyard/hono-src-jsx-children",
+      "fileId": "hono-src-jsx-children",
+      "file": "src/jsx/children.ts"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "prNumber": 4,
+      "branch": "graveyard/hono-src-jsx-base",
+      "fileId": "hono-src-jsx-base",
+      "file": "src/jsx/base.ts"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "prNumber": 3,
+      "branch": "graveyard/hono-src-middleware-body-limit-index",
+      "fileId": "hono-src-middleware-body-limit-index",
+      "file": "src/middleware/body-limit/index.ts"
+    }
+  ],
+  "fromRecords": {
+    "noTests": [],
+    "noMutants": [
+      {
+        "repo": "github.com/YashSoni998265/hono",
+        "file": "src/client/client.ts",
+        "range": {
+          "startLine": 155,
+          "endLine": 249
+        },
+        "run": "2026-12-22",
+        "detail": "no mutants even in the enclosing function",
+        "key": "AaKTD5HKJ7EgO8WEZdLy"
+      }
+    ]
+  }
+}

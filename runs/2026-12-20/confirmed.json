@@ -1,0 +1,89 @@
+{
+  "at": "2026-12-23T05:31:32.957Z",
+  "run": "2026-12-20",
+  "runStartedAt": "2026-12-20T10:54:15.967Z",
+  "issues": [
+    {
+      "key": "AaKTD5C0J7EgO8WEZdLU",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/jsx/hooks/index.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-20T12:24:16+0000"
+    },
+    {
+      "key": "AaKTD5C0J7EgO8WEZdLW",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/jsx/hooks/index.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-20T12:24:16+0000"
+    },
+    {
+      "key": "AaKTD5C0J7EgO8WEZdLX",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/jsx/hooks/index.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-20T12:24:16+0000"
+    },
+    {
+      "key": "AaKTD5C0J7EgO8WEZdLY",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/jsx/hooks/index.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-20T12:24:16+0000"
+    },
+    {
+      "key": "AaKTD5C0J7EgO8WEZdLZ",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/jsx/hooks/index.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-20T12:24:16+0000"
+    },
+    {
+      "key": "AaKTD5C0J7EgO8WEZdLV",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/jsx/hooks/index.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-20T12:24:16+0000"
+    }
+  ],
+  "pullRequests": [
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "number": 2,
+      "url": "https://github.com/YashSoni998265/hono/pull/2",
+      "file": "src/jsx/hooks/index.ts",
+      "state": "MERGED",
+      "mergeCommit": "4d4cedbb3012e97cfba0fbb5d4eb4805a8e5f77f",
+      "mergedAt": "2026-12-20T12:23:16Z",
+      "analysed": true
+    }
+  ],
+  "alreadyFixed": [],
+  "main": [
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "project": "YashSoni998265_hono",
+      "branch": "main",
+      "commit": "69372a8489c89c7e349dbb536dbab4515378eb73",
+      "analysedAt": "2026-12-23T05:07:12+0000"
+    }
+  ]
+}

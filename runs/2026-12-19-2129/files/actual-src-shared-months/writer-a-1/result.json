@@ -1,0 +1,33 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 205898,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-2129/files/actual-src-shared-months/writer-a-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_2fef480a01ff1487",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 202663,
+        "sonarCalls": [],
+        "toolCalls": 13,
+        "outcome": "completed",
+        "finalText": "The new tests in `months.test.ts` passed five runs in a row (5 of 5, exit 0).\n\nThe earlier full-suite run was also green: 1836 passed, 0 failed, 2 skipped. That is the one I called a single run, so the five-run check now covers it.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_2fef480a01ff1487\n"
+    }
+  ],
+  "sessionId": "sess_2fef480a01ff1487",
+  "costUsdMicros": 202663,
+  "savingsUsdMicros": 276852,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "finalText": "The new tests in `months.test.ts` passed five runs in a row (5 of 5, exit 0).\n\nThe earlier full-suite run was also green: 1836 passed, 0 failed, 2 skipped. That is the one I called a single run, so the five-run check now covers it.",
+  "task": "A",
+  "label": "a-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-2129/files/actual-src-shared-months/writer-a-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-19-2129/files/actual-src-shared-months/writer-a-1/result.json"
+}

@@ -1,0 +1,99 @@
+16:24  night       starting thread night-2026-12-20-real-bcdb19e3 again: it has no run to resume; runs from graveyard-shift fa75392 (with uncommitted changes)
+16:24  night       traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env
+16:24  night       preflight: ok — SONARQUBE_TOKEN in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+16:24  night       preflight: ok — ANTHROPIC_API_KEY in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+16:24  night       preflight: ok — gh auth status for YashSoni998265/hono (signed in (gh's own login))
+16:24  night       work folder /Users/yashsoni/.graveyard/work/hono: a fresh clone of github.com/YashSoni998265/hono main, base cea4595
+16:25  night       preflight: ok — install github.com/YashSoni998265/hono (npx --yes pnpm@12.6.0 install --frozen-lockfile) (npx --yes pnpm@12.6.0 install --frozen-lockfile done; Stryker installed)
+16:25  night       preflight: ok — tirion mcp test sonarqube (the sonarqube server answered)
+16:25  night       preflight: ok — tirion permissions check mcp --target mcp__sonarqube__show_rule (Allow)
+16:25  scout       github.com/YashSoni998265/hono: --only src/jsx/hooks/index.ts: kept its 6 issues, left out 23 other files
+16:25  scout       github.com/YashSoni998265/hono: 39 open issues in SonarQube (YashSoni998265_hono), measures for 157 files, 0 open pull requests by people; 1 file kept (max_prs_per_night 8), 0 issues left out
+16:25  scout       budget: charged $0.000134 for one scout-claude-haiku-5-5 call (852 input, 98 output tokens)
+16:25  scout       github.com/YashSoni998265/hono: claude-haiku-5-5 wrote 1 of 1 reason lines
+16:25  scout       plan: 1 file from 1 repo, 0 issues left out (plan.md)
+16:25  scout       #1 src/jsx/hooks/index.ts (YashSoni998265/hono): 6 issues, 95.7% covered, cognitive complexity 71, risk 3.05 — Six unhandled-Promise reliability warnings (S9383) sit in this hooks file, which has high cognitive complexity (71) and 95.7% test coverage, so a rejected promise here could slip through quietly.
+16:25  night       src/jsx/hooks/index.ts: started (6 issues)
+16:25  breaker     mutants-1: src/jsx/hooks/index.ts lines 110, 115, 173, 213-236, 238: 41 mutants, 32 caught, 6 not caught, 3 invalid
+16:25  breaker     invalid mutant (RuntimeError), counted neither way: src/jsx/hooks/index.ts:219:17 useState.<anonymous>.<anonymous> ConditionalExpression: !node || !(pendingType === 2 || pendingType === 3) → false
+16:25  breaker     invalid mutant (RuntimeError), counted neither way: src/jsx/hooks/index.ts:219:17 useState.<anonymous>.<anonymous> LogicalOperator: !node || !(pendingType === 2 || pendingType === 3) → !node && !(pendingType === 2 || pendingType === 3)
+16:25  breaker     invalid mutant (RuntimeError), counted neither way: src/jsx/hooks/index.ts:219:69 useState.<anonymous>.<anonymous> BlockStatement: { return } → {}
+16:25  night       the tests miss 6 of 38 planted bugs (mutants) on line 110, 115, 173, 213-236, 238 of src/jsx/hooks/index.ts, so Writer A writes tests that catch them first: src/jsx/hooks/index.ts:115:5 runCallback CallExpression: pendingStack.pop() → ;; src/jsx/hooks/index.ts:219:28 useState.<anonymous>.<anonymous> ConditionalExpression: pendingType === 2 || pendingType === 3 → true; src/jsx/hooks/index.ts:228:21 useState.<anonymous>.<anonymous>.addUpdateTask.<anonymous> ConditionalExpression: lastVC !== node.vC → false; src/jsx/hooks/index.ts:228:41 useState.<anonymous>.<anonymous>.addUpdateTask.<anonymous> BlockStatement: { return } → {}; src/jsx/hooks/index.ts:231:25 useState.<anonymous>.<anonymous>.addUpdateTask.<anonymous> ConditionalExpression: pendingType === 3 → true; src/jsx/hooks/index.ts:231:52 useState.<anonymous>.<anonymous>.addUpdateTask.<anonymous> BooleanLiteral: false → true
+16:25  writer      task A run a-1: Tirion on src/jsx/hooks/index.ts (claude-sonnet-5-5, new session)
+16:31  night       still working: src/jsx/hooks/index.ts (its file job: Breaker, Writer, Prover or the gate wait) (6 min so far)
+16:35  writer      task A run a-1: Tirion finished (exit 0), session sess_67fed497438521c5, cost $0.4339, saved $0.3759, 0 SonarQube calls
+16:35  prover      budget: charged $0.003656 for one prover-claude-sonnet-5-5 call (1563 input, 53 output tokens)
+16:35  prover      task A: passed — only allowed files changed (1 file(s), 133 lines changed)
+16:35  prover      task A: passed — the new tests check behaviour, not how the code is written (no new test spies on, stubs or replaces a built-in or switches the code's mode)
+16:35  prover      task A: passed — new tests pass 5 runs in a row (src/jsx/hooks/dom.test.tsx: 5 runs in a row passed)
+16:35  prover      task A: failed — full suite passes (the whole suite failed: / 142|       expect.stringMatching(/^--> GET \/plain 200 \d+ms$/), / ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯ / Test Files  3 failed | 106 passed (109) / Tests  12 failed | 5705 passed | 98 skipped (5815) / Start at  16:35:21 / Duration  7.68s (tests 55%, import 22%, transform 15%, worker 8%) / Isolate  109 workers spawned · ~156ms startup each (spawn + environment, per file) / at least ~1.73s faster with isolate: false — reuses workers across files instead of one per file)
+16:35  prover      task A: skipped — every surviving mutant is killed by a new test (not run: the tests fail)
+16:35  prover      task A on src/jsx/hooks/index.ts: FAILED (3 passed, 1 failed, 1 skipped)
+16:35  prover      budget: charged $0.022596 for one prover-claude-sonnet-5-5 call (8524 input, 851 output tokens)
+16:35  prover      the Prover agent (claude-sonnet-5-5) wrote 2 hand-back reason(s) for task A on src/jsx/hooks/index.ts: The full_suite check failed: 3 test files and 12 tests failed, including a logger assertion on `--> GET /plain 200 \d+ms`. The Writer reported a clean run (5717 passed, 0 failed), but the run didn't confirm it. Rerun the whole suite and find out whether the failures come from the new `setState during transitions` block in src/jsx/hooks/dom.test.tsx or were already failing. Fix any that come from … / The survivors_killed_by_new_tests check was skipped because the suite fails, so the six mutants at lines 115, 219, 228 (two) and 231 (two) are not confirmed as killed. Rerun it once the suite is green.
+16:35  prover      task A: skipped — the Prover agent's review of the new tests in src/jsx/hooks/index.ts (not decisive: a check failed (The five new tests each assert an observable behaviour through rendered DOM or render counts: a plain setState after a finished transition, a single render for startTransition, skipping the follow-up update after an intervening rerender, a normal-priority follow-up that can suspend, and useDeferredValue reaching the DOM.; They don't overlap with the existing tests. The existing 'pending' tests don't cover the cases the new ones target.; tests_observe_behaviour passed. The tests use no spies, no stubs and no mode or built-in globals.; The tests rely on real setTimeout ordering between ticks, which is timing-sensitive. new_tests_repeat passed 5 runs in a row, so I am not asking for a change.; The 'is not treated as part of the transition' test and the 'skips the follow-up update' test share setup. They assert different behaviours, so I am not asking for a change.))
+16:35  writer      task A run a-2: Tirion on src/jsx/hooks/index.ts (claude-sonnet-5-5, hand-back, resuming sess_67fed497438521c5)
+16:36  writer      task A run a-2: Tirion finished (exit 0), session sess_67fed497438521c5, cost $0.0355, saved $0.0242, 0 SonarQube calls
+16:36  prover      budget: charged $0.000694 for one prover-claude-sonnet-5-5 call (1563 input, 53 output tokens)
+16:36  prover      task A: passed — only allowed files changed (1 file(s), 133 lines changed)
+16:36  prover      task A: passed — the new tests check behaviour, not how the code is written (no new test spies on, stubs or replaces a built-in or switches the code's mode)
+16:36  prover      task A: passed — new tests pass 5 runs in a row (src/jsx/hooks/dom.test.tsx: 5 runs in a row passed)
+16:36  prover      task A: failed — full suite passes (the whole suite failed: / 142|       expect.stringMatching(/^--> GET \/plain 200 \d+ms$/), / ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯ / Test Files  3 failed | 106 passed (109) / Tests  12 failed | 5705 passed | 98 skipped (5815) / Start at  16:36:43 / Duration  7.58s (tests 56%, import 21%, transform 15%, worker 8%) / Isolate  109 workers spawned · ~159ms startup each (spawn + environment, per file) / at least ~1.76s faster with isolate: false — reuses workers across files instead of one per file)
+16:36  prover      task A: skipped — every surviving mutant is killed by a new test (not run: the tests fail)
+16:36  prover      task A on src/jsx/hooks/index.ts: FAILED (3 passed, 1 failed, 1 skipped)
+16:37  prover      budget: charged $0.024360 for one prover-claude-sonnet-5-5 call (8551 input, 1022 output tokens)
+16:37  prover      the Prover agent (claude-sonnet-5-5) wrote 1 hand-back reason(s) for task A on src/jsx/hooks/index.ts: full_suite failed: 3 test files and 12 tests failed. The output shows the logger assertion `--> GET /plain 200 \d+ms`, which is not in src/jsx/hooks/dom.test.tsx. Rerun the whole suite with your 133 added lines in src/jsx/hooks/dom.test.tsx and then without them, and find out whether they cause the failures. Look at what state they leave behind, such as the global `requestAnimationFrame`, `docume…
+16:37  prover      task A: skipped — the Prover agent's review of the new tests in src/jsx/hooks/index.ts (not decisive: a check failed (The five new tests in src/jsx/hooks/dom.test.tsx are meaningful. Each asserts a behaviour through rendered output and render counts. None spies on or stubs a built-in, and none switches the code's mode. The tests_observe_behaviour check passed.; The tests cover different behaviours. Stale transition state does not leak into a later setState. startTransition() renders once. The follow-up update is skipped if the node was rerendered. The follow-up update is a normal-priority update, so it can suspend. useDeferredValue lands in the DOM.; The first and third tests use a similar App. They differ in timing: one waits for everything to settle, the other clicks between the animation-frame callback and its update task. I don't count them as duplicates.; Check that the 'useDeferredValue() applies the deferred value to the DOM' test adds something beyond the existing 'deferred' test in the same file. The existing test is cut off in the output I received, so I could not compare them.; The tests depend on the order of setTimeout ticks against the animation-frame stub. That is fragile under load, though new_tests_repeat passed 5 runs in a row. This may be relevant to the full_suite failure.))
+16:37  writer      task A run a-3: Tirion on src/jsx/hooks/index.ts (claude-sonnet-5-5, hand-back, resuming sess_67fed497438521c5)
+16:42  night       took over the lock of pid 45859, which is gone
+16:42  night       picked up again: thread night-2026-12-20-real-bcdb19e3; run workflow_run_4035f829-98ef-45ae-a244-66e60f2063ce; steps done: preflight, scout; files done: 0; next: files; runs from graveyard-shift fc2492e
+16:42  night       traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env
+16:42  night       picked up again: src/jsx/hooks/index.ts after break-1; work folder reset to cea4595
+16:42  night       redoing src/jsx/hooks/index.ts task-a: a crash cut it off before it finished
+16:42  writer      task A run a-1: Tirion on src/jsx/hooks/index.ts (claude-sonnet-5-5, new session)
+16:45  writer      task A run a-1: Tirion finished (exit 0), session sess_8f52d2b1f54e5d35, cost $0.2427, saved $0.3016, 0 SonarQube calls
+16:45  prover      budget: charged $0.003656 for one prover-claude-sonnet-5-5 call (1563 input, 53 output tokens)
+16:45  breaker     mutants-2: src/jsx/hooks/index.ts lines 110, 115, 173, 213-236, 238: 41 mutants, 41 caught, 0 not caught, 0 invalid
+16:45  prover      task A: passed — only allowed files changed (1 file(s), 147 lines changed)
+16:45  prover      task A: passed — the new tests check behaviour, not how the code is written (no new test spies on, stubs or replaces a built-in or switches the code's mode)
+16:45  prover      task A: passed — new tests pass 5 runs in a row (src/jsx/hooks/dom.test.tsx: 5 runs in a row passed)
+16:45  prover      task A: passed — full suite passes (the whole suite passed)
+16:45  prover      task A: passed — every surviving mutant is killed by a new test (all 6 killed by the new tests)
+16:45  prover      task A on src/jsx/hooks/index.ts: PASSED (5 passed, 0 failed, 0 skipped)
+16:46  prover      budget: charged $0.017264 for one prover-claude-sonnet-5-5 call (8248 input, 373 output tokens)
+16:46  prover      task A: passed — the Prover agent's review of the new tests in src/jsx/hooks/index.ts (All checks passed, and all 6 surviving mutants are killed by the new tests.; The six tests in dom.test.tsx check behaviour through rendered HTML and render counts. None spies on or stubs a built-in or switches the code's mode.; The tests have distinct purposes: old content kept while still suspended, a later plain setState not treated as part of a finished transition, the follow-up update rendering normally, no extra update after a rerender, and the deferred value being applied. The visible part of the file shows no duplicates.; The test names say what behaviour each one keeps.)
+16:46  night       src/jsx/hooks/index.ts: task A proven and committed as 1953425
+16:46  night       task B may start on src/jsx/hooks/index.ts: all 41 mutants on line 110, 115, 173, 213-236, 238 caught
+16:46  writer      task B run b-1: Tirion on src/jsx/hooks/index.ts (claude-sonnet-5-5, new session)
+16:51  night       still working: src/jsx/hooks/index.ts (its file job: Breaker, Writer, Prover or the gate wait) (9 min so far)
+16:53  writer      b-1: SonarQube search_sonar_issues_in_projects files=["YashSoni998265_hono:src/jsx/hooks/index.ts"] issueStatuses=["OPEN"] → Success
+16:53  writer      b-1: SonarQube show_rule key="typescript:S9383" → Success
+16:53  writer      task B run b-1: Tirion failed (exit 1), session sess_2caf9b9fffa7fece, cost $0.1667, saved $0.2915, 2 SonarQube calls
+16:53  prover      budget: charged $0.003146 for one prover-claude-sonnet-5-5 call (1438 input, 27 output tokens)
+16:53  breaker     mutants-b-1: src/jsx/hooks/index.ts lines 110, 115, 173, 213, 231, 238: 7 mutants, 7 caught, 0 not caught, 0 invalid
+16:53  prover      task B: passed — only allowed files changed (1 file(s), 12 lines changed)
+16:53  prover      task B: passed — full suite passes (the whole suite passed)
+16:53  prover      task B: passed — every mutant on the changed lines is caught (all 7 mutants on the changed lines caught)
+16:53  prover      task B: skipped — the SonarQube issues are gone (SonarQube Cloud checks this on the pull request (there is no local analyzer))
+16:53  prover      task B on src/jsx/hooks/index.ts: PASSED (3 passed, 0 failed, 1 skipped)
+16:53  prover      budget: charged $0.001375 for one prover-claude-sonnet-5-5 call (1715 input, 67 output tokens)
+16:53  night       src/jsx/hooks/index.ts: task B proven and committed as 862385e
+16:53  gatekeeper  push graveyard/hono-src-jsx-hooks-index at 862385e: done (journal hono-src-jsx-hooks-index:push:862385e439f0f23c5b25778b662f0c5d0575451d)
+16:53  gatekeeper  open a pull request from graveyard/hono-src-jsx-hooks-index into main: done (journal hono-src-jsx-hooks-index:open-pr)
+16:53  gatekeeper  pull request #2 for src/jsx/hooks/index.ts: https://github.com/YashSoni998265/hono/pull/2
+16:54  gatekeeper  pull request #2: waiting for "Tests, mutants and SonarQube Cloud" and "SonarCloud Code Analysis" on 862385e (at most 20 minutes)
+16:56  gatekeeper  pull request #2 at 862385e: PASSED (2 of 2 checks passed; SonarQube gate OK; 0 open issues)
+16:56  gatekeeper  create the label graveyard:ready in YashSoni998265/hono: done (journal YashSoni998265/hono:label:graveyard:ready)
+16:56  gatekeeper  label pull request #2 graveyard:ready: done (journal hono-src-jsx-hooks-index:label:graveyard:ready)
+16:56  gatekeeper  pull request #2 is green and labelled graveyard:ready: ready for a person to review and merge
+16:56  night       src/jsx/hooks/index.ts: pr_ready
+16:56  watch       watch check 1: 1 pull request from tonight and 1 base branch upstream (every 15 min, no model calls)
+16:56  watch       #2 (src/jsx/hooks/index.ts) at 862385e: PASSED (2 of 2 checks passed; SonarQube gate OK; 0 open issues); 0 comments by people; labelled graveyard:ready
+16:56  watch       github.com/YashSoni998265/hono main upstream: unchanged at cea4595 since the night began
+16:56  watch       test run (--only): not a night, so it ends now that its files are done: no survey of other files, no watch mode until an end time and no 6-hour wait
+16:56  reporter    1 file: 1 pull request ready, 0 gate pending, 0 refused, 0 waiting for a person's approval, 0 gave up, 0 stopped; pull requests #2 (hono-src-jsx-hooks-index, pr_ready)
+16:56  reporter    ran 32 min unattended (16:23 to 16:56); active 32 min; longest quiet gap 5 min (from 16:25)
+16:56  reporter    budget: charged $0.030436 for one reporter-claude-opus-5-5 call (3759 input, 770 output tokens)
+16:56  reporter    morning report written: ~/Toggle/graveyard-shift/runs/2026-12-20/morning-report.md (words by the Reporter agent, every number checked against the facts); not posted: DISCORD_WEBHOOK_URL is not set
+16:56  night       finished steps redone: 0
+16:56  night       night finished: run workflow_run_4035f829-98ef-45ae-a244-66e60f2063ce succeeded

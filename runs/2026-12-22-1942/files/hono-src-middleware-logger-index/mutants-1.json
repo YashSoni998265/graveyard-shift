@@ -1,0 +1,1239 @@
+{
+  "file": "src/middleware/logger/index.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 18,
+      "endLine": 18
+    },
+    {
+      "startLine": 30,
+      "endLine": 30
+    }
+  ],
+  "counts": {
+    "total": 11,
+    "caught": 3,
+    "notCaught": 8,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "eb5e3fb0b3c50dea",
+      "file": "src/middleware/logger/index.ts",
+      "functionName": "humanize.<anonymous>",
+      "mutator": "ArrowFunction",
+      "original": "(v) => v.replace(/(\\d)(?=(\\d\\d\\d)+(?!\\d))/g, '$1' + delimiter)",
+      "replacement": "() => undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '--> GET /empty \\u001b[32m200\\u001b[0m ' to match /m?s$/",
+      "start": {
+        "line": 18,
+        "column": 32
+      },
+      "end": {
+        "line": 18,
+        "column": 94
+      },
+      "killedBy": [
+        {
+          "id": "211",
+          "name": "Logger by Middleware > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "176",
+          "name": "Count of logger called > Should be called two times",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Count of logger called > Should be called two times / Custom Not Found",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "211",
+          "name": "Logger by Middleware > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "212",
+          "name": "Logger by Middleware > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "213",
+          "name": "Logger by Middleware > Log status 200 with small body and query param",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "214",
+          "name": "Logger by Middleware > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "215",
+          "name": "Logger by Middleware > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "216",
+          "name": "Logger by Middleware > Log status 301 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "217",
+          "name": "Logger by Middleware > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "218",
+          "name": "Logger by Middleware > Log status 511 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "219",
+          "name": "Logger by Middleware > Log status 100",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "220",
+          "name": "Logger by Middleware > Log status 700",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "221",
+          "name": "Logger by Middleware with environment bindings > uses each request's bindings without caching the color setting",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "222",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "223",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "224",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "225",
+          "name": "Logger by Middleware in NO_COLOR > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "226",
+          "name": "Logger by Middleware in NO_COLOR > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "eb6ee3c2789f7d5c",
+      "file": "src/middleware/logger/index.ts",
+      "functionName": "humanize.<anonymous>",
+      "mutator": "Regex",
+      "original": "/(\\d)(?=(\\d\\d\\d)+(?!\\d))/g",
+      "replacement": "/(\\d)(?!(\\d\\d\\d)+(?!\\d))/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '--> GET /seconds \\u001b[32m200\\u001b[…' to match /1s/",
+      "start": {
+        "line": 18,
+        "column": 49
+      },
+      "end": {
+        "line": 18,
+        "column": 75
+      },
+      "killedBy": [
+        {
+          "id": "215",
+          "name": "Logger by Middleware > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "176",
+          "name": "Count of logger called > Should be called two times",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Count of logger called > Should be called two times / Custom Not Found",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "211",
+          "name": "Logger by Middleware > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "212",
+          "name": "Logger by Middleware > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "213",
+          "name": "Logger by Middleware > Log status 200 with small body and query param",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "214",
+          "name": "Logger by Middleware > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "215",
+          "name": "Logger by Middleware > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "216",
+          "name": "Logger by Middleware > Log status 301 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "217",
+          "name": "Logger by Middleware > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "218",
+          "name": "Logger by Middleware > Log status 511 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "219",
+          "name": "Logger by Middleware > Log status 100",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "220",
+          "name": "Logger by Middleware > Log status 700",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "221",
+          "name": "Logger by Middleware with environment bindings > uses each request's bindings without caching the color setting",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "222",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "223",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "224",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "225",
+          "name": "Logger by Middleware in NO_COLOR > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "226",
+          "name": "Logger by Middleware in NO_COLOR > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "24ef1087d511ca90",
+      "file": "src/middleware/logger/index.ts",
+      "functionName": "humanize.<anonymous>",
+      "mutator": "Regex",
+      "original": "/(\\d)(?=(\\d\\d\\d)+(?!\\d))/g",
+      "replacement": "/(\\d)(?=(\\d\\d\\d)+(?!\\D))/g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 18,
+        "column": 49
+      },
+      "end": {
+        "line": 18,
+        "column": 75
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "176",
+          "name": "Count of logger called > Should be called two times",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Count of logger called > Should be called two times / Custom Not Found",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "211",
+          "name": "Logger by Middleware > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "212",
+          "name": "Logger by Middleware > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "213",
+          "name": "Logger by Middleware > Log status 200 with small body and query param",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "214",
+          "name": "Logger by Middleware > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "215",
+          "name": "Logger by Middleware > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "216",
+          "name": "Logger by Middleware > Log status 301 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "217",
+          "name": "Logger by Middleware > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "218",
+          "name": "Logger by Middleware > Log status 511 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "219",
+          "name": "Logger by Middleware > Log status 100",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "220",
+          "name": "Logger by Middleware > Log status 700",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "221",
+          "name": "Logger by Middleware with environment bindings > uses each request's bindings without caching the color setting",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "222",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "223",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "224",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "225",
+          "name": "Logger by Middleware in NO_COLOR > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "226",
+          "name": "Logger by Middleware in NO_COLOR > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d40efd3546dd96c6",
+      "file": "src/middleware/logger/index.ts",
+      "functionName": "humanize.<anonymous>",
+      "mutator": "Regex",
+      "original": "/(\\d)(?=(\\d\\d\\d)+(?!\\d))/g",
+      "replacement": "/(\\d)(?=(\\d\\d\\D)+(?!\\d))/g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 18,
+        "column": 49
+      },
+      "end": {
+        "line": 18,
+        "column": 75
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "176",
+          "name": "Count of logger called > Should be called two times",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Count of logger called > Should be called two times / Custom Not Found",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "211",
+          "name": "Logger by Middleware > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "212",
+          "name": "Logger by Middleware > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "213",
+          "name": "Logger by Middleware > Log status 200 with small body and query param",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "214",
+          "name": "Logger by Middleware > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "215",
+          "name": "Logger by Middleware > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "216",
+          "name": "Logger by Middleware > Log status 301 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "217",
+          "name": "Logger by Middleware > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "218",
+          "name": "Logger by Middleware > Log status 511 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "219",
+          "name": "Logger by Middleware > Log status 100",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "220",
+          "name": "Logger by Middleware > Log status 700",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "221",
+          "name": "Logger by Middleware with environment bindings > uses each request's bindings without caching the color setting",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "222",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "223",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "224",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "225",
+          "name": "Logger by Middleware in NO_COLOR > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "226",
+          "name": "Logger by Middleware in NO_COLOR > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "59430f440a76335c",
+      "file": "src/middleware/logger/index.ts",
+      "functionName": "humanize.<anonymous>",
+      "mutator": "Regex",
+      "original": "/(\\d)(?=(\\d\\d\\d)+(?!\\d))/g",
+      "replacement": "/(\\d)(?=(\\d\\d\\d)(?!\\d))/g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 18,
+        "column": 49
+      },
+      "end": {
+        "line": 18,
+        "column": 75
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "176",
+          "name": "Count of logger called > Should be called two times",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Count of logger called > Should be called two times / Custom Not Found",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "211",
+          "name": "Logger by Middleware > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "212",
+          "name": "Logger by Middleware > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "213",
+          "name": "Logger by Middleware > Log status 200 with small body and query param",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "214",
+          "name": "Logger by Middleware > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "215",
+          "name": "Logger by Middleware > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "216",
+          "name": "Logger by Middleware > Log status 301 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "217",
+          "name": "Logger by Middleware > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "218",
+          "name": "Logger by Middleware > Log status 511 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "219",
+          "name": "Logger by Middleware > Log status 100",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "220",
+          "name": "Logger by Middleware > Log status 700",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "221",
+          "name": "Logger by Middleware with environment bindings > uses each request's bindings without caching the color setting",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "222",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "223",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "224",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "225",
+          "name": "Logger by Middleware in NO_COLOR > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "226",
+          "name": "Logger by Middleware in NO_COLOR > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "44c67400aff8f128",
+      "file": "src/middleware/logger/index.ts",
+      "functionName": "humanize.<anonymous>",
+      "mutator": "Regex",
+      "original": "/(\\d)(?=(\\d\\d\\d)+(?!\\d))/g",
+      "replacement": "/(\\d)(?=(\\d\\D\\d)+(?!\\d))/g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 18,
+        "column": 49
+      },
+      "end": {
+        "line": 18,
+        "column": 75
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "176",
+          "name": "Count of logger called > Should be called two times",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Count of logger called > Should be called two times / Custom Not Found",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "211",
+          "name": "Logger by Middleware > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "212",
+          "name": "Logger by Middleware > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "213",
+          "name": "Logger by Middleware > Log status 200 with small body and query param",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "214",
+          "name": "Logger by Middleware > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "215",
+          "name": "Logger by Middleware > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "216",
+          "name": "Logger by Middleware > Log status 301 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "217",
+          "name": "Logger by Middleware > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "218",
+          "name": "Logger by Middleware > Log status 511 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "219",
+          "name": "Logger by Middleware > Log status 100",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "220",
+          "name": "Logger by Middleware > Log status 700",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "221",
+          "name": "Logger by Middleware with environment bindings > uses each request's bindings without caching the color setting",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "222",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "223",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "224",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "225",
+          "name": "Logger by Middleware in NO_COLOR > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "226",
+          "name": "Logger by Middleware in NO_COLOR > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "5a19e01ebaa0a21d",
+      "file": "src/middleware/logger/index.ts",
+      "functionName": "humanize.<anonymous>",
+      "mutator": "Regex",
+      "original": "/(\\d)(?=(\\d\\d\\d)+(?!\\d))/g",
+      "replacement": "/(\\D)(?=(\\d\\d\\d)+(?!\\d))/g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 18,
+        "column": 49
+      },
+      "end": {
+        "line": 18,
+        "column": 75
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "176",
+          "name": "Count of logger called > Should be called two times",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Count of logger called > Should be called two times / Custom Not Found",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "211",
+          "name": "Logger by Middleware > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "212",
+          "name": "Logger by Middleware > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "213",
+          "name": "Logger by Middleware > Log status 200 with small body and query param",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "214",
+          "name": "Logger by Middleware > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "215",
+          "name": "Logger by Middleware > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "216",
+          "name": "Logger by Middleware > Log status 301 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "217",
+          "name": "Logger by Middleware > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "218",
+          "name": "Logger by Middleware > Log status 511 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "219",
+          "name": "Logger by Middleware > Log status 100",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "220",
+          "name": "Logger by Middleware > Log status 700",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "221",
+          "name": "Logger by Middleware with environment bindings > uses each request's bindings without caching the color setting",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "222",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "223",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "224",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "225",
+          "name": "Logger by Middleware in NO_COLOR > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "226",
+          "name": "Logger by Middleware in NO_COLOR > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "47c549204368f24c",
+      "file": "src/middleware/logger/index.ts",
+      "functionName": "humanize.<anonymous>",
+      "mutator": "Regex",
+      "original": "/(\\d)(?=(\\d\\d\\d)+(?!\\d))/g",
+      "replacement": "/(\\d)(?=(\\D\\d\\d)+(?!\\d))/g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 18,
+        "column": 49
+      },
+      "end": {
+        "line": 18,
+        "column": 75
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "176",
+          "name": "Count of logger called > Should be called two times",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Count of logger called > Should be called two times / Custom Not Found",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "211",
+          "name": "Logger by Middleware > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "212",
+          "name": "Logger by Middleware > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "213",
+          "name": "Logger by Middleware > Log status 200 with small body and query param",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "214",
+          "name": "Logger by Middleware > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "215",
+          "name": "Logger by Middleware > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "216",
+          "name": "Logger by Middleware > Log status 301 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "217",
+          "name": "Logger by Middleware > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "218",
+          "name": "Logger by Middleware > Log status 511 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "219",
+          "name": "Logger by Middleware > Log status 100",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "220",
+          "name": "Logger by Middleware > Log status 700",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "221",
+          "name": "Logger by Middleware with environment bindings > uses each request's bindings without caching the color setting",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "222",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "223",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "224",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "225",
+          "name": "Logger by Middleware in NO_COLOR > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "226",
+          "name": "Logger by Middleware in NO_COLOR > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e914beda6042194c",
+      "file": "src/middleware/logger/index.ts",
+      "functionName": "humanize.<anonymous>",
+      "mutator": "Regex",
+      "original": "/(\\d)(?=(\\d\\d\\d)+(?!\\d))/g",
+      "replacement": "/(\\d)(?=(\\d\\d\\d)+(?=\\d))/g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 18,
+        "column": 49
+      },
+      "end": {
+        "line": 18,
+        "column": 75
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "176",
+          "name": "Count of logger called > Should be called two times",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Count of logger called > Should be called two times / Custom Not Found",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "211",
+          "name": "Logger by Middleware > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "212",
+          "name": "Logger by Middleware > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "213",
+          "name": "Logger by Middleware > Log status 200 with small body and query param",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "214",
+          "name": "Logger by Middleware > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "215",
+          "name": "Logger by Middleware > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "216",
+          "name": "Logger by Middleware > Log status 301 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "217",
+          "name": "Logger by Middleware > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "218",
+          "name": "Logger by Middleware > Log status 511 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "219",
+          "name": "Logger by Middleware > Log status 100",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "220",
+          "name": "Logger by Middleware > Log status 700",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "221",
+          "name": "Logger by Middleware with environment bindings > uses each request's bindings without caching the color setting",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "222",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "223",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "224",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "225",
+          "name": "Logger by Middleware in NO_COLOR > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "226",
+          "name": "Logger by Middleware in NO_COLOR > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d7ff884baaf72a7b",
+      "file": "src/middleware/logger/index.ts",
+      "functionName": "humanize.<anonymous>",
+      "mutator": "StringLiteral",
+      "original": "'$1'",
+      "replacement": "\"\"",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 18,
+        "column": 77
+      },
+      "end": {
+        "line": 18,
+        "column": 81
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "176",
+          "name": "Count of logger called > Should be called two times",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Count of logger called > Should be called two times / Custom Not Found",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "211",
+          "name": "Logger by Middleware > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "212",
+          "name": "Logger by Middleware > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "213",
+          "name": "Logger by Middleware > Log status 200 with small body and query param",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "214",
+          "name": "Logger by Middleware > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "215",
+          "name": "Logger by Middleware > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "216",
+          "name": "Logger by Middleware > Log status 301 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "217",
+          "name": "Logger by Middleware > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "218",
+          "name": "Logger by Middleware > Log status 511 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "219",
+          "name": "Logger by Middleware > Log status 100",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "220",
+          "name": "Logger by Middleware > Log status 700",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "221",
+          "name": "Logger by Middleware with environment bindings > uses each request's bindings without caching the color setting",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "222",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "223",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "224",
+          "name": "Logger by Middleware in NO_COLOR > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "225",
+          "name": "Logger by Middleware in NO_COLOR > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "226",
+          "name": "Logger by Middleware in NO_COLOR > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d330f5ec16d085ba",
+      "file": "src/middleware/logger/index.ts",
+      "functionName": "colorStatus",
+      "mutator": "ArithmeticOperator",
+      "original": "status / 100",
+      "replacement": "status * 100",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be true // Object.is equality",
+      "start": {
+        "line": 30,
+        "column": 14
+      },
+      "end": {
+        "line": 30,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "211",
+          "name": "Logger by Middleware > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "176",
+          "name": "Count of logger called > Should be called two times",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "177",
+          "name": "Count of logger called > Should be called two times / Custom Not Found",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "211",
+          "name": "Logger by Middleware > Log status 200 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "212",
+          "name": "Logger by Middleware > Log status 200 with small body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "213",
+          "name": "Logger by Middleware > Log status 200 with small body and query param",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "214",
+          "name": "Logger by Middleware > Log status 200 with big body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "215",
+          "name": "Logger by Middleware > Time in seconds",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "216",
+          "name": "Logger by Middleware > Log status 301 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "217",
+          "name": "Logger by Middleware > Log status 404",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "218",
+          "name": "Logger by Middleware > Log status 511 with empty body",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "219",
+          "name": "Logger by Middleware > Log status 100",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "220",
+          "name": "Logger by Middleware > Log status 700",
+          "file": "src/middleware/logger/index.test.ts"
+        },
+        {
+          "id": "221",
+          "name": "Logger by Middleware with environment bindings > uses each request's bindings without caching the color setting",
+          "file": "src/middleware/logger/index.test.ts"
+        }
+      ]
+    }
+  ]
+}

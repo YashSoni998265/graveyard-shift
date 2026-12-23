@@ -1,0 +1,70 @@
+21:29  night       night started (real night: one pull request per proven file, never merged; github.com/YashSoni998265/actual; only src/shared/months.ts); thread night-2026-12-19-real-ba4e2cff; a short test run (--only), not a night: it ends when its files are done, with no survey and no 6-hour wait; runs from graveyard-shift 98835db
+21:29  night       traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env
+21:29  night       preflight: ok — SONARQUBE_TOKEN in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+21:29  night       preflight: ok — ANTHROPIC_API_KEY in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+21:29  night       preflight: ok — gh auth status for YashSoni998265/actual (signed in (gh's own login))
+21:30  night       work folder /Users/yashsoni/.graveyard/work/actual: a fresh clone of github.com/YashSoni998265/actual master, base 0558bb8
+21:31  night       preflight: ok — install github.com/YashSoni998265/actual (corepack yarn install) (corepack yarn install done; Stryker installed)
+21:31  night       preflight: ok — tirion mcp test sonarqube (the sonarqube server answered)
+21:31  night       preflight: ok — tirion permissions check mcp --target mcp__sonarqube__show_rule (Allow)
+21:31  scout       github.com/YashSoni998265/actual: --only src/shared/months.ts: kept its 12 issues, left out 44 other files
+21:31  scout       github.com/YashSoni998265/actual: 115 open issues in SonarQube (YashSoni998265_actual), measures for 285 files, 0 open pull requests by people; 1 file kept (max_prs_per_night 30), 5 issues left out
+21:31  scout       budget: charged $0.000163 for one scout-claude-haiku-5-5 call (1144 input, 97 output tokens)
+21:31  scout       github.com/YashSoni998265/actual: claude-haiku-5-5 wrote 1 of 1 reason lines
+21:31  scout       plan: 1 file from 1 repo, 5 issues left out (plan.md)
+21:31  scout       #1 packages/loot-core/src/shared/months.ts (YashSoni998265/actual): 12 issues, 61.2% covered, cognitive complexity 34, risk 13.19 — Twelve issues, all preferring Number.parseInt over parseInt, across a file with cognitive complexity 34 and 61.2% coverage; low-risk fixes, but the file's complexity makes careful review worthwhile.
+21:31  scout       left out AaKAK-Pxa4-zqrQvUEC9 in packages/loot-core/src/server/migrate/cli.ts: has a SECURITY impact: a person handles it
+21:31  scout       left out AaKAK-Qda4-zqrQvUEDN in packages/loot-core/src/server/update.ts: has a SECURITY impact: a person handles it
+21:31  scout       left out AaKAK-Pxa4-zqrQvUEC- in packages/loot-core/src/server/migrate/cli.ts: has a SECURITY impact: a person handles it
+21:31  scout       left out AaKAK-Mua4-zqrQvUECe in packages/loot-core/src/server/rules/action.ts: has a SECURITY impact: a person handles it
+21:31  scout       left out AaKAK-Q3a4-zqrQvUEDf in packages/loot-core/src/platform/server/connection/index.ts: has a SECURITY impact: a person handles it
+21:31  night       src/shared/months.ts: started (12 issues)
+21:34  breaker     mutants-1: src/shared/months.ts lines 71, 73, 75, 117, 150, 270-271, 389, 437: 6 mutants, 4 caught, 2 not caught, 0 invalid
+21:40  night       still working: src/shared/months.ts (its file job: Breaker, Writer, Prover or the gate wait) (9 min so far)
+21:42  breaker     mutants-1-widened: src/shared/months.ts lines 13-82, 113-122, 144-156, 433-442: 41 mutants, 19 caught, 22 not caught, 0 invalid
+21:42  night       the tests miss 20 of 45 planted bugs (mutants) on line 13-82, 113-122, 144-156, 270-271, 389, 433-442 of src/shared/months.ts (4 approved as harmless), so Writer A writes tests that catch them first: src/shared/months.ts:389:10 getMonthIndex ArithmeticOperator: parseInt(month.slice(5, 7)) - 1 → parseInt(month.slice(5, 7)) + 1; src/shared/months.ts:389:19 getMonthIndex MethodExpression: month.slice(5, 7) → month; src/shared/months.ts:72:16 _parse ConditionalExpression: month != null → true; src/shared/months.ts:72:31 _parse BlockStatement: { return new Date(parseInt(year), parseInt(month) - 1, 1, 12); } → {}; src/shared/months.ts:74:12 _parse BlockStatement: { return new Date(parseInt(year), 0, 1, 12); } → {}; src/shared/months.ts:78:34 _parse BlockStatement: { return new Date(value); } → {}; src/shared/months.ts:116:11 weekFromDate BlockStatement: { const converted = parseInt(firstDayOfWeekIdx || '0') as Day; return d.format( _parse(d.startOfWeek(_parse(date), { weekStartsOn: converted })), 'yyyy-MM-dd', ); } → {}; src/shared/months.ts:119:40 weekFromDate ObjectLiteral: { weekStartsOn: converted } → {}; src/shared/months.ts:120:5 weekFromDate StringLiteral: 'yyyy-MM-dd' → ""; src/shared/months.ts:146:11 currentWeek BlockStatement: { if (global.IS_TESTING || Platform.isPlaywright) { return global.currentWeek || '2017-01-01'; } else { const converted = parseInt(firstDayOfWeekIdx || '0') as Day; return d.format( _parse(d.startOfWeek(new Date(), { weekStartsOn: converted })), 'yyyy-MM-dd', ); } } → {}; src/shared/months.ts:147:7 currentWeek ConditionalExpression: global.IS_TESTING || Platform.isPlaywright → false; src/shared/months.ts:147:7 currentWeek LogicalOperator: global.IS_TESTING || Platform.isPlaywright → global.IS_TESTING && Platform.isPlaywright; src/shared/months.ts:147:51 currentWeek BlockStatement: { return global.currentWeek || '2017-01-01'; } → {}; src/shared/months.ts:148:12 currentWeek ConditionalExpression: global.currentWeek || '2017-01-01' → true; src/shared/months.ts:148:12 currentWeek ConditionalExpression: global.currentWeek || '2017-01-01' → false; src/shared/months.ts:148:12 currentWeek LogicalOperator: global.currentWeek || '2017-01-01' → global.currentWeek && '2017-01-01'; src/shared/months.ts:148:34 currentWeek StringLiteral: '2017-01-01' → ""; src/shared/months.ts:436:11 getWeekEnd BlockStatement: { const converted = parseInt(firstDayOfWeekIdx || '0') as Day; return d.format( _parse(d.endOfWeek(_parse(date), { weekStartsOn: converted })), 'yyyy-MM-dd', ); } → {}; src/shared/months.ts:439:38 getWeekEnd ObjectLiteral: { weekStartsOn: converted } → {}; src/shared/months.ts:440:5 getWeekEnd StringLiteral: 'yyyy-MM-dd' → ""
+21:42  writer      task A run a-1: Tirion on src/shared/months.ts (claude-sonnet-5-5, new session)
+21:45  writer      task A run a-1: Tirion finished (exit 0), session sess_2fef480a01ff1487, cost $0.2027, saved $0.2769, 0 SonarQube calls
+21:45  prover      budget: charged $0.003028 for one prover-claude-sonnet-5-5 call (1249 input, 53 output tokens)
+21:51  night       still working: src/shared/months.ts (its file job: Breaker, Writer, Prover or the gate wait) (20 min so far)
+21:53  breaker     mutants-2: src/shared/months.ts lines 13-82, 113-122, 144-156, 270-271, 389, 433-442: 45 mutants, 41 caught, 4 not caught, 0 invalid
+21:53  prover      task A: passed — only allowed files changed (1 file(s), 65 lines changed)
+21:53  prover      task A: passed — the new tests check behaviour, not how the code is written (no new test spies on, stubs or replaces a global or a built-in)
+21:53  prover      task A: passed — new tests pass 5 runs in a row (src/shared/months.test.ts: 5 runs in a row passed)
+21:53  prover      task A: passed — full suite passes (the whole suite passed)
+21:53  prover      task A: passed — every surviving mutant is killed by a new test (all 20 killed by the new tests)
+21:53  prover      task A on src/shared/months.ts: PASSED (5 passed, 0 failed, 0 skipped)
+21:53  prover      budget: charged $0.018882 for one prover-claude-sonnet-5-5 call (6641 input, 560 output tokens)
+21:53  prover      task A: passed — the Prover agent's review of the new tests in src/shared/months.ts (All checks passed: diff guard, tests observe behaviour, 5 repeat runs, full suite, and all 20 mutants killed by the new tests.; The new tests assert concrete inputs and outputs: `_parse`, `getMonthIndex`, `weekFromDate`, `getWeekEnd` and `currentWeek`. Each covers different behaviour and none repeats an existing test in the file. The `weekFromDate` and `getWeekEnd` tests cover several week-start values, the default start and a Date input.; The `currentWeek` tests set `global.currentWeek`. That is the code's own test-mode override, not a built-in, and nothing is spied on or stubbed. `beforeEach` and `afterEach` restore the original value, so I don't see a problem.; The `as never` cast for the timestamp is explained in a comment. It exercises runtime behaviour the code does handle, so I'm not asking for a change.)
+21:53  night       src/shared/months.ts: task A proven and committed as cdcb073
+21:53  night       task B may start on src/shared/months.ts: all 45 mutants on line 13-82, 113-122, 144-156, 270-271, 389, 433-442 caught (4 approved as harmless)
+21:53  writer      task B run b-1: Tirion on src/shared/months.ts (claude-sonnet-5-5, new session)
+21:56  writer      b-1: SonarQube search_sonar_issues_in_projects files=["YashSoni998265_actual:packages/loot-core/src/shared/months.ts"] issueStatuses=["OPEN"] → Success
+21:56  writer      b-1: SonarQube show_rule key="typescript:S7773" → Success
+21:56  writer      task B run b-1: Tirion finished (exit 0), session sess_20f24636a20ab32d, cost $0.1341, saved $0.2288, 2 SonarQube calls
+21:56  prover      budget: charged $0.002518 for one prover-claude-sonnet-5-5 call (1124 input, 27 output tokens)
+22:02  breaker     mutants-b-1: src/shared/months.ts lines 71, 73, 75, 117, 150, 270-271, 389, 437: 6 mutants, 6 caught, 0 not caught, 0 invalid
+22:02  prover      task B: passed — only allowed files changed (1 file(s), 18 lines changed)
+22:02  prover      task B: passed — full suite passes (the whole suite passed)
+22:02  prover      task B: passed — every mutant on the changed lines is caught (all 6 mutants on the changed lines caught)
+22:02  prover      task B: skipped — the SonarQube issues are gone (SonarQube Cloud checks this on the pull request (there is no local analyzer))
+22:02  prover      task B on src/shared/months.ts: PASSED (3 passed, 0 failed, 1 skipped)
+22:02  prover      budget: charged $0.003352 for one prover-claude-sonnet-5-5 call (1401 input, 55 output tokens)
+22:02  night       src/shared/months.ts: task B proven and committed as a8f97bb
+22:02  gatekeeper  push graveyard/actual-src-shared-months at a8f97bb: done (journal actual-src-shared-months:push:a8f97bb4da73d05fdf203fe73bfe0289bdcce4ef)
+22:02  gatekeeper  open a pull request from graveyard/actual-src-shared-months into master: done (journal actual-src-shared-months:open-pr)
+22:02  gatekeeper  pull request #2 for packages/loot-core/src/shared/months.ts: https://github.com/YashSoni998265/actual/pull/2
+22:02  gatekeeper  pull request #2: waiting for every check (master requires none) on a8f97bb (at most 20 minutes)
+22:08  night       still working: src/shared/months.ts (its file job: Breaker, Writer, Prover or the gate wait) (36 min so far)
+22:09  gatekeeper  pull request #2 at a8f97bb: PASSED (2 of 2 checks passed; SonarQube gate OK; 0 open issues)
+22:09  gatekeeper  create the label graveyard:ready in YashSoni998265/actual: done (journal YashSoni998265/actual:label:graveyard:ready)
+22:09  gatekeeper  label pull request #2 graveyard:ready: done (journal actual-src-shared-months:label:graveyard:ready)
+22:09  gatekeeper  pull request #2 is green and labelled graveyard:ready: ready for a person to review and merge
+22:09  night       src/shared/months.ts: pr_ready
+22:09  watch       watch check 1: 1 pull request from tonight and 1 base branch upstream (every 15 min, no model calls)
+22:10  watch       #2 (src/shared/months.ts) at a8f97bb: PASSED (2 of 2 checks passed; SonarQube gate OK; 0 open issues); 0 comments by people; labelled graveyard:ready
+22:10  watch       github.com/YashSoni998265/actual master upstream: unchanged at 0558bb8 since the night began
+22:10  watch       test run (--only): not a night, so it ends now that its files are done: no survey of other files, no watch mode until an end time and no 6-hour wait
+22:10  reporter    1 file: 1 pull request ready, 0 gate pending, 0 refused, 0 gave up, 0 stopped; pull requests #2 (actual-src-shared-months, pr_ready) (the morning report comes in docs/plan.md §5 step 11)
+22:10  reporter    ran 40 min unattended (21:29 to 22:10); active 40 min; longest quiet gap 5 min (from 22:02)
+22:10  night       night finished: run workflow_run_261bb5e9-b8cb-4268-b2fa-e46870be851a succeeded

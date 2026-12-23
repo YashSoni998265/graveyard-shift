@@ -1,0 +1,82 @@
+19:24  night       night started (real night: one pull request per proven file, never merged; github.com/YashSoni998265/hono; only src/jsx/children.ts); thread night-2026-12-22-real-29e2d50e; a short test run (--only), not a night: it ends when its files are done, with no survey and no 6-hour wait; runs from graveyard-shift 3ba0a3c
+19:24  night       traces stay local: FI_API_KEY and FI_SECRET_KEY are not both in .env
+19:24  night       preflight: ok — SONARQUBE_TOKEN in /Users/yashsoni/Toggle/graveyard-shift/.env (set)
+19:24  night       preflight: ok — claude --version (2.1.355 (Claude Code))
+19:24  night       preflight: ok — claude auth status (signed in (claude.ai, team plan))
+19:24  night       preflight: ok — gh auth status for YashSoni998265/hono (signed in (gh's own login))
+19:24  night       work folder /Users/yashsoni/.graveyard/work/hono: a fresh clone of github.com/YashSoni998265/hono main, base c877f49
+19:25  night       preflight: ok — install github.com/YashSoni998265/hono (npx --yes pnpm@12.6.0 install --frozen-lockfile) (npx --yes pnpm@12.6.0 install --frozen-lockfile done; Stryker installed)
+19:25  night       preflight: ok — tirion mcp test sonarqube (the sonarqube server answered)
+19:25  night       preflight: ok — tirion permissions check mcp --target mcp__sonarqube__show_rule (Allow)
+19:25  scout       src/jsx/base.ts (github.com/YashSoni998265/hono): waiting for review in #4 (graveyard/hono-src-jsx-base, the crew's own pull request from an earlier run): not planned again; watch mode checks it every 15 min
+19:25  scout       src/middleware/body-limit/index.ts (github.com/YashSoni998265/hono): waiting for review in #3 (graveyard/hono-src-middleware-body-limit-index, the crew's own pull request from an earlier run): not planned again; watch mode checks it every 15 min
+19:25  scout       src/helper/streaming/stream.ts (github.com/YashSoni998265/hono): waiting for you: approve 3 mutants (npm run approve): not planned again until a person decides
+19:25  scout       src/jsx/dom/css.ts (github.com/YashSoni998265/hono): waiting for you: approve 1 mutant (npm run approve): not planned again until a person decides
+19:25  scout       AaKTD5HKJ7EgO8WEZdLy in src/client/client.ts (github.com/YashSoni998265/hono): no mutant reaches line 204 (run 2026-12-22: no mutants even in the enclosing function): there is nothing to prove there: left out
+19:25  scout       github.com/YashSoni998265/hono: --only src/jsx/children.ts: kept its 2 issues, left out 12 other files
+19:25  scout       github.com/YashSoni998265/hono: 25 open issues in SonarQube (YashSoni998265_hono), measures for 157 files, 0 open pull requests by people; 1 file kept (max_prs_per_night 15), 9 issues left out
+19:25  scout       budget: charged $0.000264 for one scout-claude-haiku-5-5 call on Claude Code (its own estimate; the Team plan is not charged) (1079 input, 96 output tokens)
+19:25  scout       github.com/YashSoni998265/hono: claude-haiku-5-5 wrote 1 of 1 reason lines
+19:25  scout       plan: 1 file from 1 repo, 9 issues left out (plan.md)
+19:25  scout       #1 src/jsx/children.ts (YashSoni998265/hono): 2 issues, 100% covered, cognitive complexity 2, risk 0 — Two SonarQube reliability and maintainability issues at lines 7 and 9 pass a function directly to map and forEach, which can break if callbacks gain extra arguments; the file has 100% test coverage a…
+19:25  scout       left out AaKTD5FOJ7EgO8WEZdLm in src/middleware/body-limit/index.ts: waiting for review in #3 (the crew's own pull request from an earlier run)
+19:25  scout       left out AaKTD5FOJ7EgO8WEZdLl in src/middleware/body-limit/index.ts: waiting for review in #3 (the crew's own pull request from an earlier run)
+19:25  scout       left out AaKTD5C5J7EgO8WEZdLa in src/jsx/base.ts: waiting for review in #4 (the crew's own pull request from an earlier run)
+19:25  scout       left out AaKTD5C5J7EgO8WEZdLb in src/jsx/base.ts: waiting for review in #4 (the crew's own pull request from an earlier run)
+19:25  scout       left out AaKTD5C-J7EgO8WEZdLe in src/helper/streaming/stream.ts: waiting for you: approve 3 mutants (npm run approve)
+19:25  scout       left out AaKTD5C-J7EgO8WEZdLf in src/helper/streaming/stream.ts: waiting for you: approve 3 mutants (npm run approve)
+19:25  scout       left out AaKTD5CvJ7EgO8WEZdLR in src/jsx/dom/css.ts: waiting for you: approve 1 mutant (npm run approve)
+19:25  scout       left out AaKTD5CvJ7EgO8WEZdLS in src/jsx/dom/css.ts: waiting for you: approve 1 mutant (npm run approve)
+19:25  scout       left out AaKTD5HKJ7EgO8WEZdLy in src/client/client.ts: no mutant reaches line 204 (run 2026-12-22: no mutants even in the enclosing function): there is nothing to prove there
+19:25  night       src/jsx/children.ts: started (2 issues)
+19:25  breaker     mutants-1: src/jsx/children.ts lines 7, 9: 1 mutants, 1 caught, 0 not caught, 0 invalid
+19:26  breaker     mutants-1-widened: src/jsx/children.ts lines 6-7: 1 mutants, 1 caught, 0 not caught, 0 invalid
+19:26  night       task B may start on src/jsx/children.ts: all 2 mutants on line 6-7, 9 caught
+19:26  writer      task B run b-1: Tirion on src/jsx/children.ts (claude-sonnet-5-5, new session)
+19:26  writer      task B run b-1: Tirion failed (exit 1), session sess_08c759a481181318, cost not reported, saved $0.0000, 0 SonarQube calls
+19:26  night       src/jsx/children.ts: after Writer B (b-1): no changed files to format
+19:26  prover      budget: charged $0.012006 for one prover-claude-sonnet-5-5 call on Claude Code (its own estimate; the Team plan is not charged) (4873 input, 189 output tokens)
+19:26  prover      task B: failed — only allowed files changed (task B changed nothing)
+19:26  prover      task B: skipped — the changed files are formatted the project's way (format_command) (not run: the diff guard failed)
+19:26  prover      task B: skipped — full suite passes (not run: the diff guard failed)
+19:26  prover      task B: skipped — every mutant on the changed lines is caught (not run: the diff guard failed)
+19:26  prover      task B: skipped — the SonarQube issues are gone (not run: the diff guard failed)
+19:26  prover      task B on src/jsx/children.ts: FAILED (0 passed, 1 failed, 4 skipped)
+19:26  prover      budget: charged $0.005335 for one prover-claude-sonnet-5-5 call on Claude Code (its own estimate; the Team plan is not charged) (2766 input, 110 output tokens)
+19:26  prover      the Prover agent (claude-sonnet-5-5) wrote 1 hand-back reason(s) for task B on src/jsx/children.ts: diff_guard failed: task B changed nothing in src/jsx/children.ts, so make the change that fixes the SonarQube issue there and hand it back.
+19:26  writer      task B run b-2: Tirion on src/jsx/children.ts (claude-sonnet-5-5, hand-back, resuming sess_08c759a481181318)
+19:26  writer      task B run b-2: Tirion failed (exit 1), session sess_08c759a481181318, cost not reported, saved $0.0000, 0 SonarQube calls
+19:26  night       src/jsx/children.ts: after Writer B (b-2): no changed files to format
+19:26  prover      budget: charged $0.004045 for one prover-claude-sonnet-5-5 call on Claude Code (its own estimate; the Team plan is not charged) (4873 input, 183 output tokens)
+19:26  prover      task B: failed — only allowed files changed (task B changed nothing)
+19:26  prover      task B: skipped — the changed files are formatted the project's way (format_command) (not run: the diff guard failed)
+19:26  prover      task B: skipped — full suite passes (not run: the diff guard failed)
+19:26  prover      task B: skipped — every mutant on the changed lines is caught (not run: the diff guard failed)
+19:26  prover      task B: skipped — the SonarQube issues are gone (not run: the diff guard failed)
+19:26  prover      task B on src/jsx/children.ts: FAILED (0 passed, 1 failed, 4 skipped)
+19:26  prover      budget: charged $0.005395 for one prover-claude-sonnet-5-5 call on Claude Code (its own estimate; the Team plan is not charged) (2776 input, 112 output tokens)
+19:26  prover      the Prover agent (claude-sonnet-5-5) wrote 1 hand-back reason(s) for task B on src/jsx/children.ts: src/jsx/children.ts: the diff guard failed because task B changed nothing; make the Sonar fix in src/jsx/children.ts and hand it back.
+19:26  writer      task B run b-3: Tirion on src/jsx/children.ts (claude-sonnet-5-5, hand-back, resuming sess_08c759a481181318)
+19:26  writer      task B run b-3: Tirion failed (exit 1), session sess_08c759a481181318, cost not reported, saved $0.0000, 0 SonarQube calls
+19:26  night       src/jsx/children.ts: after Writer B (b-3): no changed files to format
+19:26  prover      budget: charged $0.005761 for one prover-claude-sonnet-5-5 call on Claude Code (its own estimate; the Team plan is not charged) (4871 input, 355 output tokens)
+19:26  prover      task B: failed — only allowed files changed (task B changed nothing)
+19:26  prover      task B: skipped — the changed files are formatted the project's way (format_command) (not run: the diff guard failed)
+19:26  prover      task B: skipped — full suite passes (not run: the diff guard failed)
+19:26  prover      task B: skipped — every mutant on the changed lines is caught (not run: the diff guard failed)
+19:26  prover      task B: skipped — the SonarQube issues are gone (not run: the diff guard failed)
+19:26  prover      task B on src/jsx/children.ts: FAILED (0 passed, 1 failed, 4 skipped)
+19:26  prover      the Prover agent (claude-sonnet-5-5) wrote 1 hand-back reason(s) for task B on src/jsx/children.ts: I could not run the checks on src/jsx/children.ts. The host rejected the run_checks call with 'No such tool available', so I have no pass or fail result and no list of surviving mutants. I have not guessed at either. Please make run_checks available and rerun this task.
+19:26  night       src/jsx/children.ts: gave_up: task B not proven: I could not run the checks on src/jsx/children.ts. The host rejected the run_checks call with 'No such tool available', so I have no pass or fail result and no list of surviving mutants. I have not guessed at either. Please make run_checks available and rerun this task.
+19:26  watch       watch check 1: 0 pull requests from tonight, 2 pull requests from earlier runs, 1 base branch upstream and 1 main-branch quality gate in SonarQube (every 15 min, no model calls)
+19:26  watch       #4 (src/jsx/base.ts) at 0acfa52: PASSED (2 of 2 checks passed; SonarQube gate OK; 0 open issues); 0 comments by people; labelled graveyard:ready
+19:27  watch       #3 (src/middleware/body-limit/index.ts) at 054734e: PASSED (2 of 2 checks passed; SonarQube gate OK; 0 open issues); 0 comments by people; labelled graveyard:ready
+19:27  watch       github.com/YashSoni998265/hono main upstream: unchanged at c877f49 since the night began
+19:27  watch       github.com/YashSoni998265/hono main branch in SonarQube: quality gate OK; 25 open issues (the first look tonight)
+19:27  watch       test run (--only): not a night, so it ends now that its files are done: no survey of other files, no watch mode until an end time and no 6-hour wait
+19:27  reporter    1 file: 0 pull requests ready, 0 gate pending, 0 refused, 0 waiting for a person's approval, 1 gave up, 0 stopped; no pull requests
+19:27  reporter    ran 2 min unattended (19:24 to 19:27); active 2 min; longest quiet gap 0 min
+19:27  reporter    budget: charged $0.054056 for one reporter-claude-opus-5-5 call on Claude Code (its own estimate; the Team plan is not charged) (4998 input, 704 output tokens)
+19:27  reporter    morning report written: ~/Toggle/graveyard-shift/runs/2026-12-22-1924/morning-report.md (words by the Reporter agent, every number checked against the facts); not posted: posting is off (--no-post); not emailed: posting is off (--no-post); saved morning-report-short.md (978 characters), morning-report-discord.json, morning-report.m4a (15.9 s, read by Samantha), morning-report-voice.txt and morning-report-email.html beside it
+19:27  reporter    night board saved: ~/Toggle/graveyard-shift/runs/2026-12-22-1924/night-board.html (one page, the voice note inside; opens with no server)
+19:27  night       night finished: run workflow_run_889babff-573a-4195-8715-22d3857de6a7 succeeded
