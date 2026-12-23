@@ -8,11 +8,15 @@
 
 **Tirion** writes every change · **Omega** runs the night · **SonarQube** picks the work and checks every pull request
 
+<a href="https://youtu.be/p39QjMFVAJI"><img src="docs/demo-video.jpg" width="720" alt="Watch the demo video: Graveyard Shift"></a>
+
+**[Watch the demo video](https://youtu.be/p39QjMFVAJI)** (2 min 59 s)
+
 | 68 | 32 of 37 | 76 of 76 | $6.25 |
 | :---: | :---: | :---: | :---: |
 | SonarQube issues closed, [confirmed by SonarQube](#across-repos) after the merge | pull requests merged, every one by a person | planted bugs caught in [Run 3](#four-nights) once the crew had added tests (64 before) | for all of Run 3: 6 h 46 min on its own, 16 confirmed fixes |
 
-**Demo video: link coming** · **[Run 3 on one page](https://yashsoni998265.github.io/graveyard-shift/runs/2026-12-22/night-board.html)** · **[Run 3's log](runs/2026-12-22/night.log)** · **[SonarQube Cloud](https://sonarcloud.io/summary/overall?id=YashSoni998265_graveyard-shift)** · **[Pull the plug yourself, in 2 minutes](#the-pull-the-plug-test-for-judges)**
+**[Run 3 on one page](https://yashsoni998265.github.io/graveyard-shift/runs/2026-12-22/night-board.html)** · **[Run 3's log](runs/2026-12-22/night.log)** · **[SonarQube Cloud](https://sonarcloud.io/summary/overall?id=YashSoni998265_graveyard-shift)** · **[Pull the plug yourself, in 2 minutes](#the-pull-the-plug-test-for-judges)**
 
 The crew works on our own forks of three open-source projects: [Actual](https://github.com/YashSoni998265/actual), [Hono](https://github.com/YashSoni998265/hono) and [cron-parser](https://github.com/YashSoni998265/cron-parser). The numbers on this page come from the run records in [runs/](runs/), or from GitHub and SonarQube as they stood on 23 Dec 2026.
 
@@ -24,7 +28,7 @@ The crew works on our own forks of three open-source projects: [Actual](https://
 | **Omega** (25) | Six roles hand one file along inside one Omega workflow. A restart redoes 0 finished steps. Four nights on its own, from 6 h 1 min to 8 h 19 min, each with a readable log | [Omega runs the night](#omega-runs-the-night) · [Four nights](#four-nights) |
 | **How they work together** (20) | The Omega workflow hands every code change to Tirion, and hands it back with the reason when a check fails: 81 times in three nights. Nothing merges until SonarQube's checks pass | [One real file, start to finish](#working-together-one-real-file-start-to-finish) |
 | **Would a real team leave this running?** (20) | It never merges. Every merged fix changes one source file and adds 12 lines at most; half of them add just one | [Would your team leave it running?](#would-your-team-leave-it-running) |
-| **Demo video** (10) | Link coming | |
+| **Demo video** (10) | Tirion building the project, the agents at work, the pull-the-plug test and the morning report | [Watch it](https://youtu.be/p39QjMFVAJI) |
 | **Best Morning Report** | Discord, email, a voice note and a one-page board. What went wrong comes second, right after what got done | [The morning report](#the-morning-report) |
 
 **To qualify:** [built with Tirion](#built-with-tirion) · [SonarQube gate passed on main](https://sonarcloud.io/summary/overall?id=YashSoni998265_graveyard-shift) · [more than 6 hours on its own, four times](#four-nights) · [the plug pulled 3 times in a real run, 0 finished steps redone](runs/2026-12-20-1852/night.log#L93)
@@ -39,21 +43,7 @@ So we asked: **can a crew of agents work through a real backlog while you sleep,
 
 Six roles hand one file from one to the next. First, Stryker plants small bugs (mutants) on the lines each SonarQube issue points at. The fix may start only when the tests catch them all, and code checks this, not a prompt ([`start-fix.ts`](src/guards/start-fix.ts)).
 
-```mermaid
-flowchart LR
-  S["Scout<br/>reads SonarQube,<br/>picks the file"] --> B["Breaker<br/>Stryker plants bugs<br/>on the issue lines"]
-  B -- "some survive" --> WA["Writer A (Tirion)<br/>writes the missing tests"]
-  WA --> PA["Prover<br/>5 runs in a row,<br/>each survivor now caught"]
-  PA -- "fails (2 tries)" --> WA
-  PA --> GATE{"start-fix gate:<br/>every planted<br/>bug caught?"}
-  B -- "all caught" --> GATE
-  GATE -- "yes" --> WB["Writer B (Tirion)<br/>fixes the issues"]
-  WB --> PB["Prover<br/>full suite, bugs still caught,<br/>issues gone"]
-  PB --> G["Gatekeeper<br/>one PR per file,<br/>CI + SonarQube gate"]
-  G -- "a planted bug<br/>no test catches" --> WA
-  G -- "a failed gate<br/>or a new issue" --> WB
-  G --> R["Reporter<br/>the morning report"]
-```
+<img src="docs/how-it-works.png" width="100%" alt="How one file gets fixed, inside one Omega workflow. 1 Scout, an Omega agent, reads the open SonarQube issues and ranks the files. 2 Breaker plants small bugs with Stryker. 3 Writer, Tirion, writes the missing tests first, then the fix. 4 Prover, an Omega agent, checks it by running it. 5 Gatekeeper opens one pull request per file and waits for CI and SonarQube's gate. 6 Reporter, an Omega agent, writes the morning report. Work that is not proven, or fails the gate, goes back to the Writer with the reason. A person merges.">
 
 | Role | What it is | Its job |
 | --- | --- | --- |
@@ -189,7 +179,7 @@ Read them all: Run 3 [short](runs/2026-12-22/morning-report-short.md) and [full]
 | Planted bugs the tests caught, before and after | 125, then 145 of 145 | 51, then 59 of 59 | **64, then 76 of 76** | 36 of 36, both times |
 | Cost | $1.42 | $10.45 | **$6.25** | $19.13, an estimate |
 
-In Run 3, SonarQube's quality gate passed on all 14 pull requests. In that one night the crew read the gate 376 times, ran Tirion 43 times and made 91 agent calls ([the hour-by-hour table](runs/2026-12-22/morning-report.md)).
+In Run 3, SonarQube's quality gate passed on all 14 pull requests. In that one night the crew read the gate 376 times, ran Tirion 43 times and made 91 agent calls ([Run 3, hour by hour](runs/2026-12-22/README.md), with the log lines worth opening).
 
 ### Across repos
 
@@ -204,7 +194,7 @@ All four nights and our test runs. The full table is in [runs/results.md](runs/r
 
 <sub>Run 4's share of the spend, $19.13, is an estimate.</sub>
 
-**"Closed" is SonarQube's word, not ours.** After each merge, `npm run confirm` asks SonarQube about every issue and saves the answers in the run's `confirmed.json`. The 32 merged pull requests were for 69 different issues: SonarQube has closed 68, and 1 is still open ([hono #10](https://github.com/YashSoni998265/hono/pull/10)). 44 of the 68 come from the four nights and 24 from our test runs. Of the other 5 pull requests, 4 wait for a person (actual [#3](https://github.com/YashSoni998265/actual/pull/3), [#14](https://github.com/YashSoni998265/actual/pull/14), [#15](https://github.com/YashSoni998265/actual/pull/15), [#16](https://github.com/YashSoni998265/actual/pull/16)) and 1 is closed ([hono #12](https://github.com/YashSoni998265/hono/pull/12)).
+**"Closed" is SonarQube's word, not ours.** After each merge, `npm run confirm` asks SonarQube about every issue and saves the answers in the run's `confirmed.json`. The 32 merged pull requests were for 69 different issues: SonarQube has closed 68, and 1 is still open ([hono #10](https://github.com/YashSoni998265/hono/pull/10)). SonarQube rates all 68 as reliability issues, 8 of them high and 60 medium, and they cover 12 of its rules. 44 of the 68 come from the four nights and 24 from our test runs. Of the other 5 pull requests, 4 wait for a person (actual [#3](https://github.com/YashSoni998265/actual/pull/3), [#14](https://github.com/YashSoni998265/actual/pull/14), [#15](https://github.com/YashSoni998265/actual/pull/15), [#16](https://github.com/YashSoni998265/actual/pull/16)) and 1 is closed ([hono #12](https://github.com/YashSoni998265/hono/pull/12)).
 
 **A free extra:** between fixes, the crew surveys how strong your tests are. It has mapped 58 of Actual's files, where the tests catch 50.2 % of planted bugs, and 4 of Hono's, where they catch 80 % ([results.md](runs/results.md)).
 
@@ -294,6 +284,9 @@ Tirion wrote all the code in this repo, in one session per build step. After P1'
 | P18a | "Fixed" only as SonarQube confirmed it after the merge (`npm run confirm`) (two sessions) | [#32](https://github.com/YashSoni998265/graveyard-shift/pull/32) | $0.35 + $45.57 |
 | P18 README | Run 4 and what SonarQube confirms, in this README and the run records | [#33](https://github.com/YashSoni998265/graveyard-shift/pull/33) | $4.74 |
 | P18b | Run 4's causes: Stryker's leftovers, SonarQube's late analysis, the Writer's commands, watch mode | [#34](https://github.com/YashSoni998265/graveyard-shift/pull/34) | $11.92 |
+| P19 | This README, rewritten for judges and teams | [#35](https://github.com/YashSoni998265/graveyard-shift/pull/35) | in P20's session |
+
+The last session, P20 (the demo video, the guide to Run 3, the picture of the flow and one flaky test), is not in the table: P19 ran in the same session, and its cost was still growing when it wrote this.
 
 Up to P16's first session, Tirion reached its model through our Anthropic API key. Since then it has used its own `claude_code` provider, on our Team plan, which is not billed per token.
 
