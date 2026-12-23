@@ -438,6 +438,44 @@ describe('scout', () => {
     expect(readEvents(log.eventsPath).find((event) => event.type === 'scout.waiting_approval')?.data).toEqual({ repo: 'github.com/o/a', file: 'src/big.ts', mutants: 4 });
   });
 
+  it("leaves out the issues in files that changed since SonarQube's newest analysis of main, when it is older than main (Run 4)", async () => {
+    const runDir = fresh();
+    const log = new NightLog({ dir: runDir });
+    const asked: string[] = [];
+    const analysed = 'a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1';
+    const head = 'b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2';
+    const { sources } = fakeSources({
+      analysisLag: (target) => {
+        asked.push(target.config.repo);
+        // Repo a: three merges SonarQube has not analysed yet, one of them in src/big.ts. Repo b: up to date.
+        return Promise.resolve(target.config.repo.endsWith('/a') ? { analysedCommit: analysed, headCommit: head, changedFiles: ['src/big.ts', 'src/other.ts', 'README.md'] } : undefined);
+      },
+    });
+    const { plan } = await scout({ targets: targets(), sources, runDir, log, dryRun: false });
+    expect(asked).toEqual(['github.com/o/a', 'github.com/o/b']);
+    expect(plan.files.map((item) => item.fileId)).toEqual(['b-lib-mid']);
+    // cron-parser's base branch is master.
+    const why = "changed since SonarQube's newest analysis of master (a1a1a1a; master is at b2b2b2b): its issues may be fixed already";
+    expect(plan.skipped.filter((skip) => skip.why === why).map((skip) => skip.key)).toEqual(['A1', 'A2']);
+    expect(plan.repos[0]?.analysisLag).toEqual({ branch: 'master', analysedCommit: analysed, headCommit: head, changedFiles: 3, files: ['src/big.ts'], issues: 2 });
+    expect(plan.repos[1]).not.toHaveProperty('analysisLag');
+    // Said in the log, and in the plan and the morning report.
+    expect(readFileSync(log.logPath, 'utf8')).toContain(
+      "github.com/o/a: SonarQube's newest analysis of master is of a1a1a1a, older than its head b2b2b2b (3 files changed between them): left out 2 issues in 1 file that changed (src/big.ts), until SonarQube analyses master again",
+    );
+    expect(readEvents(log.eventsPath).find((event) => event.type === 'scout.analysis_lag')?.data).toMatchObject({ repo: 'github.com/o/a', files: ['src/big.ts'], issues: 2 });
+    expect(readFileSync(join(runDir, 'plan.md'), 'utf8')).toContain(
+      "  - SonarQube's newest analysis of master is of a1a1a1a, older than its head b2b2b2b (3 files changed between them): 2 issues in 1 file that changed are left out tonight, as they may be fixed already",
+    );
+
+    // A comparison that fails (a commit the clone lacks) is said, and the issues are planned as SonarQube shows them.
+    const again = fresh();
+    const failing = fakeSources({ analysisLag: () => Promise.reject(new Error('git diff failed')) });
+    const { plan: kept } = await scout({ targets: targets(), sources: failing.sources, runDir: again, log: new NightLog({ dir: again }), dryRun: false });
+    expect(kept.files.map((item) => item.fileId)).toContain('a-src-big');
+    expect(readFileSync(join(again, 'night.log'), 'utf8')).toContain("could not compare SonarQube's newest analysis of master with its head (git diff failed)");
+  });
+
   it('writes an empty plan when there is nothing to do, and says when SonarQube has no coverage', async () => {
     const runDir = fresh();
     const log = new NightLog({ dir: runDir });

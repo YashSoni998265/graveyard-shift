@@ -2,6 +2,7 @@
 // (the Prover's "new tests pass 5 runs in a row"). The command comes from graveyard.yml (`test_command`), and
 // runs without a shell and without the crew's secrets (see process.ts).
 import { type EnvSettings, type ProcessResult, commandWords, runProcess } from './process.ts';
+import { clearStrykerTemp } from './stryker.ts';
 
 /** `test_command` as written in graveyard.yml, or already split into words. */
 export type TestCommand = string | readonly string[];
@@ -82,8 +83,13 @@ export function commandWithEnv(command: string, env: EnvSettings = {}): string {
   return [...(unset.length === 0 ? [] : ['env', ...unset]), ...settings, command].join(' ');
 }
 
-/** Runs the whole suite once. */
+/**
+ * Runs the whole suite once. Stryker's temp folder goes first: a sandbox a stopped or crashed run left there is a copy
+ * of the project, and the test command would run its tests too. No Stryker runs in the package folder meanwhile (file
+ * jobs run one at a time, and the survey only between them).
+ */
 export async function runSuite(options: RunSuiteOptions): Promise<TestRun> {
+  clearStrykerTemp(options.cwd);
   return toTestRun(await runProcess(commandWords(options.command), options));
 }
 

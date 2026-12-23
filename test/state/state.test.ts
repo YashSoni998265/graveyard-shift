@@ -9,6 +9,7 @@ import { type ProcessInfo, isTagged, leftovers, parsePs, reapLeftovers } from '.
 import { clearCurrentNight, newThreadId, openNight, readCurrentNight } from '../../src/state/thread.ts';
 import { claimRunDir, isFreeFor, pickRunDir, readRunOwner } from '../../src/state/run-folder.ts';
 import { BASE_BRANCH, assertOutsideTemp, defaultWorkRoot, fileBranch, prepareWorkFolder, tempRoots } from '../../src/state/workdir.ts';
+import { changedFiles, commitAll } from '../../src/tools/git.ts';
 
 let root: string;
 let counter = 0;
@@ -264,6 +265,21 @@ describe('the work folder', () => {
     const empty = join(dir, 'empty');
     mkdirSync(empty);
     await expect(prepareWorkFolder({ sourceDir: empty, workDir: join(dir, 'work', 'empty'), tempRoots: [] })).rejects.toThrow(/has no files to copy/);
+  });
+
+  it("says which files changed between two commits: what SonarQube's older analysis of main has not seen", async () => {
+    const dir = fresh();
+    const source = join(dir, 'source');
+    mkdirSync(join(source, 'src'), { recursive: true });
+    writeFileSync(join(source, 'src', 'a.ts'), 'export const a = 1;\n');
+    writeFileSync(join(source, 'src', 'b.ts'), 'export const b = 1;\n');
+    const workDir = join(dir, 'work', 'changed');
+    const analysed = await prepareWorkFolder({ sourceDir: source, workDir, tempRoots: [] });
+    writeFileSync(join(workDir, 'src', 'b.ts'), 'export const b = 2;\n');
+    writeFileSync(join(workDir, 'src', 'c.ts'), 'export const c = 1;\n');
+    const head = await commitAll(workDir, 'merge two fixes');
+    expect(await changedFiles(workDir, analysed, head ?? '')).toEqual(['src/b.ts', 'src/c.ts']);
+    expect(await changedFiles(workDir, analysed, analysed)).toEqual([]);
   });
 });
 

@@ -274,7 +274,7 @@ describe('a real night on a fake clock', () => {
     expect(last?.type).toBe('survey.cut_off');
     expect(at(last as NightEvent)).toBe(new Date('2026-12-19T09:20:00').getTime());
     expect(readFileSync(join(s2.runDir, 'night.log'), 'utf8')).toMatch(
-      /breaker +survey: src\/gen-\d\d\.ts lines 1-4 stopped after \d+ min: the run's time ran out \(\d+ min left\) \(\d+\/40 mutants tested \(1 survived\)\); only this part is measured again later, the parts before it are kept/,
+      /breaker +survey: src\/gen-\d\d\.ts lines 1-4 stopped after \d+ min: the run's time ran out \(\d+ min left\) \(\d+\/40 mutants tested \(1 survived\)\); it is not started again tonight, the parts before it are kept/,
     );
   }, 60_000);
 

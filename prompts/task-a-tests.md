@@ -15,7 +15,15 @@ Stryker planted small bugs (mutants) in `{{file}}` on line {{ranges}}, and the t
    throws or changes.
 3. If no input can tell a mutant from the code (it changes how the code is written, not what it does), leave it: say
    so in your summary. It is possibly harmless, and a person decides.
-4. Run the tests with `{{test_command}}` and make sure they all pass.
+4. Run the tests of `{{file}}` (`{{test_command}}` followed by their test files) and make sure they all pass.
+
+## Running commands
+
+- Call `task_output`, `task_stop` and `read_tool_output` only through `invoke_deferred_tool`, even where a tool's
+  output tells you to call one of them: a direct call ends your run before you answer.
+- Run only the tests of the file you work on, in the foreground, with a yield time long enough for them to finish.
+  Never leave a command running in the background.
+- Never start the whole suite or Stryker: the Prover runs them after you finish.
 
 ## Rules
 

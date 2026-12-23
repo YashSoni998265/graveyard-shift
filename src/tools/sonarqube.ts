@@ -76,6 +76,10 @@ const treePageSchema = z.object({
 
 const errorBodySchema = z.object({ errors: z.array(z.object({ msg: z.string() })).min(1) });
 
+const branchesSchema = z.object({
+  branches: z.array(z.object({ name: z.string(), isMain: z.boolean().optional(), commit: z.object({ sha: z.string() }).optional() })),
+});
+
 const gateSchema = z.object({
   projectStatus: z.object({
     status: z.string(),
@@ -243,6 +247,17 @@ export class SonarQubeClient {
       ...(condition.actualValue === undefined ? {} : { actualValue: condition.actualValue }),
     }));
     return { status: parsed.data.projectStatus.status, conditions };
+  }
+
+  /**
+   * The commit SonarQube's newest analysis of the project's main branch is of (api/project_branches/list); undefined
+   * when SonarQube does not say. Analyses can finish in another order than their merges, so it can be older than main.
+   */
+  async mainAnalysisCommit(projectKey: string): Promise<string | undefined> {
+    const endpoint = 'api/project_branches/list';
+    const parsed = branchesSchema.safeParse(await this.getJson(endpoint, { project: projectKey }));
+    if (!parsed.success) throw new SonarQubeError(endpoint, `unexpected answer: ${schemaProblems(parsed.error)}`);
+    return parsed.data.branches.find((branch) => branch.isMain === true)?.commit?.sha;
   }
 
   /** Coverage and cognitive complexity of every file in the project, by path. */

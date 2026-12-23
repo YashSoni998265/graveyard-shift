@@ -163,6 +163,35 @@ describe('computeFacts', () => {
     expect(facts.zone).not.toBe('');
   });
 
+  it("says when SonarQube's analysis of main was older than main, and what the Scout left out for it (Run 4)", () => {
+    const dir = join(root, 'run-analysis-lag');
+    let minute = 0;
+    const log = new NightLog({ dir, now: () => new Date(2026, 11, 19, 23, minute) });
+    const say = (type: string, message: string, data?: JsonObject): void => {
+      minute += 1;
+      log.say('scout', message, { type, ...(data === undefined ? {} : { data }) });
+    };
+    say('night.started', 'night started', { night: true });
+    say('scout.analysis_lag', "github.com/o/actual: SonarQube's newest analysis of master is of a1a1a1a, older than its head b2b2b2b", {
+      repo: 'github.com/o/actual',
+      branch: 'master',
+      analysedCommit: 'a1a1a1a',
+      headCommit: 'b2b2b2b',
+      changedFiles: 9,
+      files: ['src/a.ts', 'src/b.ts', 'src/c.ts'],
+      issues: 4,
+    });
+    say('night.finished', 'night finished');
+    expect(computeFacts(dir).problems).toContainEqual(
+      expect.objectContaining({
+        kind: 'analysis_lag',
+        text: "SonarQube's newest analysis of o/actual's master was older than its head, so the Scout left out the files that changed since",
+        cost: '4 issues in 3 files, which may be fixed already, this run',
+        outcome: 'not fixed: the next run plans them from a newer analysis',
+      }),
+    );
+  });
+
   it('tells a stop and its pick-up: when it stopped, the step it picked up from, what started over, and the time down', () => {
     const dir = join(root, 'run-restart');
     let now = new Date(2026, 11, 19, 23, 0);

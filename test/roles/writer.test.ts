@@ -47,6 +47,17 @@ describe('renderPrompt', () => {
       expect(loadPrompt(name)).toMatch(/\{\{[a-z_]+\}\}/);
     }
   });
+
+  it('tells every task to reach the deferred tools through invoke_deferred_tool and to run only its own tests in the foreground (Run 4)', () => {
+    // 21 of Run 4's Tirion runs left a command in the background, and 20 of them stopped early.
+    for (const name of ['task-a-tests', 'task-a-replace', 'task-b-fix'] as const) {
+      const prompt = loadPrompt(name).replaceAll(/\s+/g, ' ');
+      expect(prompt).toContain('Call `task_output`, `task_stop` and `read_tool_output` only through `invoke_deferred_tool`');
+      expect(prompt).toContain('Run only the tests of the file you work on, in the foreground, with a yield time long enough for them to finish.');
+      expect(prompt).toContain('Never start the whole suite or Stryker: the Prover runs them after you finish.');
+      expect(prompt).not.toContain('Run the tests with `{{test_command}}`');
+    }
+  });
 });
 
 describe('taskAPrompt', () => {

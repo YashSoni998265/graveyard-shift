@@ -9,9 +9,11 @@
 //   - `started` before Stryker runs on a part; a `started` with nothing after it is a part a crash cut off;
 //   - `done` with the part's counts and its functions with surviving mutants;
 //   - `interrupted` when the run stopped the part on purpose (`gate`: paused to read a pull request's gate; `end`: the
-//     run's time ran out), so the run that redoes it can say why;
-//   - `no_tests` for a whole file no test reaches with the target's test command (not tried again at that commit; it is
-//     keyed by the commit, not the blob, because a new test elsewhere can reach the file without changing it);
+//     run's time ran out), so the run that redoes it can say why; `hitLimit` when the part ran into its own time limit
+//     (it is not started again in the same run);
+//   - `no_tests` for a whole file no test reaches with the target's test command (not tried again in the same run,
+//     whatever the commit, nor at that commit later; it is keyed by the commit, not the blob, because a new test
+//     elsewhere can reach the file without changing it);
 //   - `failed` for any other Stryker failure, with the last lines of its output (tried again by a later run).
 //
 // Entries written before parts were keyed by content have no `blob` and match nothing until `rekey` adds it.
@@ -67,7 +69,7 @@ export type SurveyEntry =
       readonly durationMs: number;
       readonly functions: readonly FunctionSurvivors[];
     })
-  | (EntryBase & { readonly event: 'interrupted'; readonly why: InterruptReason; readonly tested?: string })
+  | (EntryBase & { readonly event: 'interrupted'; readonly why: InterruptReason; readonly tested?: string; readonly hitLimit?: boolean })
   | (EntryBase & { readonly event: 'no_tests'; readonly detail: string })
   | (EntryBase & { readonly event: 'failed'; readonly reason: string; readonly outputTail: string });
 
@@ -133,10 +135,15 @@ export class SurveyHistory {
     return parts.length === 0 ? [] : mergeRanges(parts.map((part) => ({ startLine: part.startLine, endLine: part.endLine })));
   }
 
-  /** The `no_tests` entry of a file at `commit`, if any run found that no test reaches it. */
-  noTests(repo: string, file: string, commit: string): Extract<SurveyEntry, { event: 'no_tests' }> | undefined {
+  /**
+   * The `no_tests` entry of a file at `commit`, if any run found that no test reaches it; with `run`, also one that run
+   * found at any commit. In a gate wait the work folder stands on another pull request's commit, so a lookup by commit
+   * alone measured the same file again and again in one night (Run 3: 133 times for 21 files; Run 4: 42 times).
+   */
+  noTests(repo: string, file: string, commit: string, run?: string): Extract<SurveyEntry, { event: 'no_tests' }> | undefined {
     return this.entries.findLast(
-      (entry): entry is Extract<SurveyEntry, { event: 'no_tests' }> => entry.event === 'no_tests' && sameFile(entry, repo, file) && entry.commit === commit,
+      (entry): entry is Extract<SurveyEntry, { event: 'no_tests' }> =>
+        entry.event === 'no_tests' && sameFile(entry, repo, file) && (entry.commit === commit || (run !== undefined && entry.run === run)),
     );
   }
 

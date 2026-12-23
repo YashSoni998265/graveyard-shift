@@ -154,7 +154,7 @@ export interface GateContext {
   readonly pollMs?: number;
   readonly sleep?: (ms: number) => Promise<void>;
   /** Survey work while the Gatekeeper waits for CI (see GatekeeperInput.idle). */
-  readonly idle?: (leftMs: number) => Promise<boolean>;
+  readonly idle?: (leftMs: number, gateIn: () => Promise<boolean>) => Promise<boolean>;
 }
 
 export interface FileJobInput {

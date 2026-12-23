@@ -35,6 +35,8 @@ export interface BreakFileOptions {
   readonly env?: EnvSettings;
   /** Gets Stryker's progress lines (the survey logs them). */
   readonly onProgress?: RunStrykerOptions['onProgress'];
+  /** Stops Stryker when aborted (the survey: a gate's result is in). */
+  readonly signal?: AbortSignal;
   /** Runs Stryker; tests pass a fake. */
   readonly stryker?: (options: RunStrykerOptions) => Promise<StrykerRun>;
 }
@@ -67,6 +69,7 @@ export async function breakFile(options: BreakFileOptions): Promise<BreakResult>
     ...(options.timeoutMs === undefined ? {} : { timeoutMs: options.timeoutMs }),
     ...(options.env === undefined ? {} : { env: options.env }),
     ...(options.onProgress === undefined ? {} : { onProgress: options.onProgress }),
+    ...(options.signal === undefined ? {} : { signal: options.signal }),
   });
   const groups = groupMutants(run.mutants);
   mkdirSync(options.outDir, { recursive: true });

@@ -17,10 +17,19 @@ outputs.
 1. Read `{{file}}` and each test above.
 2. For each test, either replace it with a test that checks the same behaviour through inputs and outputs (what the
    code returns, throws or changes), or remove it when no input can show the difference it was watching for.
-3. Run the tests with `{{test_command}}` and make sure they all pass on the code as it is now.
+3. Run the tests you changed (`{{test_command}}` followed by their test files) and make sure they all pass on the code
+   as it is now.
 
 The planted bugs (mutants) only these tests caught are possibly harmless: the crew sends them to a person to decide,
 so you need not catch them some other way.
+
+## Running commands
+
+- Call `task_output`, `task_stop` and `read_tool_output` only through `invoke_deferred_tool`, even where a tool's
+  output tells you to call one of them: a direct call ends your run before you answer.
+- Run only the tests of the file you work on, in the foreground, with a yield time long enough for them to finish.
+  Never leave a command running in the background.
+- Never start the whole suite or Stryker: the Prover runs them after you finish.
 
 ## Rules
 

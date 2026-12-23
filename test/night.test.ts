@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { readEvents } from '../src/log.ts';
+import { type NightEvent, readEvents } from '../src/log.ts';
 import {
   EXIT,
   FINAL_EXIT_CODES,
@@ -15,6 +15,7 @@ import {
   neededSecrets,
   nightRequest,
   practiceSettings,
+  pullRequestsFrom,
   repoSettings,
   runDirFor,
   runNight,
@@ -319,6 +320,31 @@ describe('the night stops on purpose', () => {
 
   it('lists every deliberate exit code for the supervisor', () => {
     expect([...FINAL_EXIT_CODES].sort()).toEqual([0, 2, 3, 4, 5]);
+  });
+});
+
+describe('pullRequestsFrom (watch mode)', () => {
+  it('watches two pull requests with the same number in two repos, keyed by repo and number (Run 4: hono #16 and actual #16)', () => {
+    const plan = {
+      files: [
+        { fileId: 'a-src-x', file: 'src/x.ts', repo: 'github.com/o/actual', issues: [] },
+        { fileId: 'h-src-y', file: 'src/y.ts', repo: 'github.com/o/hono', issues: [] },
+        { fileId: 'h-src-z', file: 'src/z.ts', repo: 'github.com/o/hono', issues: [] },
+      ],
+      waiting: [{ repo: 'github.com/o/cron-parser', prNumber: 16, branch: 'graveyard/c-src-w', fileId: 'c-src-w', file: 'src/w.ts' }],
+    } as unknown as Parameters<typeof pullRequestsFrom>[1];
+    const opened = (at: string, fileId: string, prNumber: number): NightEvent => ({ at, role: 'gatekeeper', type: 'gatekeeper.pr', message: `pull request #${String(prNumber)}`, data: { fileId, prNumber } });
+    const events = [
+      opened('2026-12-22T22:00:00.000Z', 'h-src-z', 9),
+      opened('2026-12-23T00:10:00.000Z', 'a-src-x', 16),
+      opened('2026-12-23T01:20:00.000Z', 'h-src-y', 16),
+    ];
+    const prs = pullRequestsFrom(events, plan, '2026-12-23T00:00:00.000Z');
+    expect(prs.map((pr) => [pr.repo, pr.prNumber, pr.status])).toEqual([
+      ['github.com/o/actual', 16, 'gate_pending'],
+      ['github.com/o/hono', 16, 'gate_pending'],
+      ['github.com/o/cron-parser', 16, 'waiting'],
+    ]);
   });
 });
 

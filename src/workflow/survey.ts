@@ -9,13 +9,15 @@
 // line range and the file's own content (its git blob hash; the commit is kept too), so a pause for a gate, the end of a
 // run or a crash loses at most the part in progress, and a later run carries on where the last one stopped: a part is
 // measured again only when its file changed, never because some other commit landed (a CI pull request, a morning
-// merge). In a gate wait the Gatekeeper reads the checks between parts, so the gate is read within a few minutes of CI
-// finishing.
+// merge). In a gate wait a part gets at most GATE_WAIT_PART_MS and stops as soon as the gate's result is in, so a part
+// never holds up a gate (Run 4's gate waits took 20 minutes, behind parts of up to 19); a part that hits its own time
+// limit is not started again in the same run.
 //
 // The result is a test-strength map (survey.md and survey.json in the run's folder): each file's mutation score, its
 // weakest spots (the functions with the most surviving mutants) and the runs (and commits) that measured it, over every
 // run so far: the tests may have changed since. A file no test reaches with the target's test command is said so plainly
-// (and not tried again at that commit); any other Stryker failure keeps the last lines of Stryker's output.
+// (and not tried again that night, whatever the commit, nor later at that commit); any other Stryker failure keeps the
+// last lines of Stryker's output.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, posix } from 'node:path';
 import type { GraveyardConfig } from '../config.ts';
@@ -39,6 +41,8 @@ export const SURVEY_MARKDOWN_FILE = 'survey.md';
 export const MIN_SURVEY_SLICE_MS = 3 * 60_000;
 /** How long one part should take: short enough that a gate is read soon after CI finishes. */
 export const PART_TARGET_MS = 4 * 60_000;
+/** The longest a part may run while the Gatekeeper waits for CI. */
+export const GATE_WAIT_PART_MS = 5 * 60_000;
 /** Lines per part before any part of the repo has been timed. */
 export const DEFAULT_PART_LINES = 150;
 const MIN_PART_LINES = 20;
@@ -230,6 +234,11 @@ export interface RunNextOptions {
   readonly inGateWait?: boolean;
   /** Called on Stryker's progress and by the timer: the night's watch checks. */
   readonly onBeat?: () => Promise<void>;
+  /**
+   * Asked on Stryker's progress and by the timer (in a gate wait: has the gate's result come in?): when it says true,
+   * the part is stopped, and measured again later.
+   */
+  readonly stopWhen?: () => Promise<boolean>;
   /** Before the part: put the work folder on the base commit (after the fixes, not during a gate wait). */
   readonly onBase?: boolean;
 }
@@ -316,6 +325,13 @@ function redoWords(why: RedoReason, run: string, thisRun: string): string {
   return `a crash cut it off ${where}`;
 }
 
+/** Why a part was stopped: the gate's result came in, or it hit its limit (in a gate wait, or at the run's end). */
+function interruptWords(stop: { stopped: boolean; why: RedoReason; limitMs: number; leftMs: number }): string {
+  if (stop.stopped) return "the gate's result is in (or its wait is over), so the Gatekeeper reads it now";
+  if (stop.why === 'gate') return `it hit its limit of ${durationText(stop.limitMs)} in a gate wait`;
+  return stop.leftMs <= stop.limitMs ? `the run's time ran out (${durationText(stop.limitMs)} left)` : `it hit its limit of ${durationText(stop.limitMs)}`;
+}
+
 function linesWord(range: LineRange): string {
   return range.startLine === range.endLine ? `line ${String(range.startLine)}` : `lines ${formatRange(range)}`;
 }
@@ -330,6 +346,8 @@ export class Survey {
   private readonly commits = new Map<string, string>();
   /** Files that failed tonight: not tried again in this run. */
   private readonly failedTonight = new Set<string>();
+  /** Parts (by repo, file and first line) that hit their time limit tonight: not started again in this run. */
+  private readonly limitHitTonight = new Set<string>();
   /** Each file's line count, by repo, file and the commit its work folder was at. */
   private readonly lineCounts = new Map<string, number>();
   /** Each file's git blob hash, by repo, file and commit (`git hash-object`, loaded by `ready` and `runNext`). */
@@ -346,7 +364,12 @@ export class Survey {
     for (const target of options.targets) if (target.baseSha !== undefined) this.commits.set(target.repo, target.baseSha);
     for (const entry of this.history.all()) {
       if (entry.event === 'failed' && entry.run === this.run) this.failedTonight.add(`${entry.repo}\u0000${entry.file}`);
+      if (entry.event === 'interrupted' && entry.hitLimit === true && entry.run === this.run) this.limitHitTonight.add(Survey.partKey(entry, entry.startLine));
     }
+  }
+
+  private static partKey(item: Pick<SurveyFile, 'repo' | 'file'>, startLine: number): string {
+    return `${item.repo}\u0000${item.file}\u0000${String(startLine)}`;
   }
 
   get size(): number {
@@ -417,22 +440,27 @@ export class Survey {
 
   /**
    * The lines of a file still to measure with the work folder at `commit`: the lines no part measured with the file's
-   * current content (at any commit); none when it is measured, or when no test reached it at this commit. Before its
-   * blob is loaded, the whole file counts as left.
+   * current content (at any commit); none when it is measured, or when no test reached it at this commit or tonight at
+   * any commit. Before its blob is loaded, the whole file counts as left.
    */
   private leftAt(item: SurveyFile, commit: string): LineRange[] {
-    if (this.history.noTests(item.repo, item.file, commit) !== undefined) return [];
+    if (this.history.noTests(item.repo, item.file, commit, this.run) !== undefined) return [];
     const whole = { startLine: 1, endLine: this.fileLines(item, commit) };
     const blob = this.blobs.get(Survey.key(item, commit));
     return blob === undefined ? [whole] : uncoveredRanges(whole, this.history.doneRanges(item.repo, item.file, blob));
   }
 
-  /** The files not measured yet (wholly) at their repo's commit, in rank order; files that failed tonight left out. */
+  /**
+   * The files not measured yet (wholly) at their repo's commit, in rank order; files that failed tonight, and those
+   * whose next part hit its time limit tonight, left out.
+   */
   remaining(): SurveyFile[] {
     return this.plan.files.filter((item) => {
       if (this.failedTonight.has(`${item.repo}\u0000${item.file}`)) return false;
       const commit = this.commits.get(item.repo);
-      return commit === undefined || this.leftAt(item, commit).length > 0;
+      if (commit === undefined) return true;
+      const [next] = this.leftAt(item, commit);
+      return next !== undefined && !this.limitHitTonight.has(Survey.partKey(item, next.startLine));
     });
   }
 
@@ -451,7 +479,8 @@ export class Survey {
   }
 
   /** Surveys the next part of the next file; `none` when no file is left or the time is too short. */
-  async runNext(options: RunNextOptions): Promise<SurveyPartResult | 'none'> {
+  async runNext(asked: RunNextOptions): Promise<SurveyPartResult | 'none'> {
+    const options = asked.inGateWait === true ? { ...asked, limitMs: Math.min(asked.limitMs, GATE_WAIT_PART_MS) } : asked;
     if (options.limitMs < MIN_SURVEY_SLICE_MS) return 'none';
     for (const item of this.remaining()) {
       const target = this.target(item.repo);
@@ -467,7 +496,7 @@ export class Survey {
       await this.loadBlobs(target, commit);
       const left = this.leftAt(item, commit);
       const [next] = left;
-      if (next === undefined) continue;
+      if (next === undefined || this.limitHitTonight.has(Survey.partKey(item, next.startLine))) continue;
       const source = readFileSync(this.sourcePath(item), 'utf8');
       const parts = splitIntoParts(source, item.file, next, this.partLines(item.repo, options.limitMs));
       return this.surveyPart(item, parts[0] as LineRange, commit, options, left);
@@ -504,12 +533,18 @@ export class Survey {
     let lastLogged = started.getTime();
     const label = `part-${String(part.startLine)}-${String(part.endLine)}`;
     const base = { fileId: item.fileId, repo: item.repo, file: item.file, rank: item.rank, part, commit };
+    const { onBeat, stopWhen } = options;
+    const stop = new AbortController();
+    const beat = async (): Promise<void> => {
+      await onBeat?.();
+      if (stopWhen !== undefined && !stop.signal.aborted && (await stopWhen())) stop.abort();
+    };
     const heartbeatOptions = {
       log,
       role: 'breaker' as const,
       now,
       what: () => `survey of ${item.file} ${linesWord(part)} (${lastProgress === undefined ? 'Stryker is setting up and running the tests once' : describeProgress(lastProgress)})`,
-      ...(options.onBeat === undefined ? {} : { onBeat: options.onBeat }),
+      ...(onBeat === undefined && stopWhen === undefined ? {} : { onBeat: beat }),
     };
     try {
       const broken = await withHeartbeat(heartbeatOptions, (heartbeat: Heartbeat) =>
@@ -523,6 +558,7 @@ export class Survey {
           log,
           timeoutMs: limitMs,
           ...(target.env === undefined ? {} : { env: target.env }),
+          ...(stopWhen === undefined ? {} : { signal: stop.signal }),
           onProgress: (progress) => {
             lastProgress = progress;
             const at = now().getTime();
@@ -550,16 +586,21 @@ export class Survey {
       const durationMs = now().getTime() - started.getTime();
       this.count(durationMs);
       const output = error instanceof StrykerRunError ? error.result.output : '';
-      const timedOut = error instanceof StrykerRunError && error.result.timedOut;
+      const stopped = error instanceof StrykerRunError && error.result.stopped === true;
+      const timedOut = error instanceof StrykerRunError && error.result.timedOut && !stopped;
       const empty = { total: lastProgress?.total ?? 0, caught: 0, notCaught: 0, invalid: 0, durationMs };
-      if (timedOut) {
+      if (stopped || timedOut) {
         const why = options.inGateWait === true ? 'gate' : 'end';
         const tested = lastProgress === undefined ? 'no mutant tested yet' : describeProgress(lastProgress);
-        this.history.add({ ...key, event: 'interrupted', at: now().toISOString(), why, tested });
-        const reason = why === 'gate' ? 'paused to read the gate' : `the run's time ran out (${durationText(limitMs)} left)`;
-        log.say('breaker', `survey: ${item.file} ${linesWord(part)} stopped after ${durationText(durationMs)}: ${reason} (${tested}); only this part is measured again later, the parts before it are kept`, {
+        // A part that ran into its own limit would only run into it again: it is not started again tonight.
+        const hitLimit = timedOut;
+        this.history.add({ ...key, event: 'interrupted', at: now().toISOString(), why, tested, ...(hitLimit ? { hitLimit } : {}) });
+        if (hitLimit) this.limitHitTonight.add(Survey.partKey(item, part.startLine));
+        const reason = interruptWords({ stopped, why, limitMs, leftMs: options.limitMs });
+        const next = hitLimit ? 'it is not started again tonight' : 'only this part is measured again later';
+        log.say('breaker', `survey: ${item.file} ${linesWord(part)} stopped after ${durationText(durationMs)}: ${reason} (${tested}); ${next}, the parts before it are kept`, {
           type: why === 'gate' ? 'survey.paused_for_gate' : 'survey.cut_off',
-          data: { fileId: item.fileId, startLine: part.startLine, endLine: part.endLine, why },
+          data: { fileId: item.fileId, startLine: part.startLine, endLine: part.endLine, why, hitLimit },
         });
         return { ...base, status: 'interrupted', ...empty, fileDone: false, reason };
       }
@@ -567,7 +608,7 @@ export class Survey {
         const command = target.testCommand === undefined ? "this target's test command" : `this target's test command (${target.testCommand})`;
         const detail = `no tests reach it with ${command}: Stryker's test run found no test that imports it`;
         this.history.add({ ...key, startLine: 1, endLine: fileLines, event: 'no_tests', at: now().toISOString(), detail });
-        log.say('breaker', `survey: ${item.file}: ${detail}; it is not tried again at ${commit.slice(0, 7)}`, {
+        log.say('breaker', `survey: ${item.file}: ${detail}; it is not tried again tonight, nor later at ${commit.slice(0, 7)}`, {
           type: 'survey.no_tests',
           data: { fileId: item.fileId, file: item.file, commit },
         });
