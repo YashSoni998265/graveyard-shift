@@ -1,0 +1,2 @@
+error: session sess_08c759a481181318 has no messages to reopen (no_durable_content)
+  next: start a new conversation with `tirion`

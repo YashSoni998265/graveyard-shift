@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { CTRL_C_EXIT, JOURNAL_WARNING_CODE, JOURNAL_WARNING_NOTE, plugTest, warningLines } from '../scripts/plug-test.ts';
+import { CTRL_C_EXIT, JOURNAL_WARNING_CODE, JOURNAL_WARNING_NOTE, plugTest, repeatsText, warningLines } from '../scripts/plug-test.ts';
 
 const SCRIPT = fileURLToPath(new URL('../scripts/plug-test.ts', import.meta.url));
 
@@ -85,6 +85,18 @@ describe('npm run plug-test', () => {
     const omega = Object.assign(new Error('tool calls re-run on resume: no durable tool journal'), { name: 'Warning', code: JOURNAL_WARNING_CODE });
     expect(warningLines(omega)).toEqual([`(node) [${JOURNAL_WARNING_CODE}] Warning: tool calls re-run on resume: no durable tool journal`, JOURNAL_WARNING_NOTE]);
     expect(warningLines(Object.assign(new Error('old'), { name: 'DeprecationWarning' }))).toEqual(['(node) DeprecationWarning: old']);
+  });
+
+  it('says a call made twice ran again because its step had not finished, and keeps the plain 0 when nothing ran twice', () => {
+    expect(repeatsText({}, 0)).toBe('0');
+    expect(repeatsText({ 'writer:a-1:src/pricing.ts': 2 }, 0)).toBe(
+      'writer:a-1:src/pricing.ts (its step had not finished when the plug was pulled, so it ran again)',
+    );
+    expect(repeatsText({ 'writer:a-1:src/pricing.ts': 3 }, 0)).toBe(
+      'writer:a-1:src/pricing.ts (its step had not finished when the plug was pulled, so it ran 3 times)',
+    );
+    // A finished step redone is a fault: then the repeats are only counted.
+    expect(repeatsText({ 'writer:a-1:src/pricing.ts': 2 }, 1)).toBe('writer:a-1:src/pricing.ts (2 times)');
   });
 
   it('refuses a countdown it cannot run', async () => {

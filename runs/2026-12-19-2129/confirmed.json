@@ -1,0 +1,149 @@
+{
+  "at": "2026-12-23T05:31:04.233Z",
+  "run": "2026-12-19-2129",
+  "runStartedAt": "2026-12-19T15:59:14.235Z",
+  "issues": [
+    {
+      "key": "AaKAK-RJa4-zqrQvUEDv",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/shared/months.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T17:13:25+0000"
+    },
+    {
+      "key": "AaKAK-RJa4-zqrQvUEDw",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/shared/months.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T17:13:25+0000"
+    },
+    {
+      "key": "AaKAK-RJa4-zqrQvUED0",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/shared/months.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T17:13:25+0000"
+    },
+    {
+      "key": "AaKAK-RJa4-zqrQvUEDy",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/shared/months.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T17:13:25+0000"
+    },
+    {
+      "key": "AaKAK-RJa4-zqrQvUEDp",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/shared/months.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T17:13:25+0000"
+    },
+    {
+      "key": "AaKAK-RJa4-zqrQvUEDq",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/shared/months.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T17:13:25+0000"
+    },
+    {
+      "key": "AaKAK-RJa4-zqrQvUEDr",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/shared/months.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T17:13:25+0000"
+    },
+    {
+      "key": "AaKAK-RJa4-zqrQvUEDs",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/shared/months.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T17:13:25+0000"
+    },
+    {
+      "key": "AaKAK-RJa4-zqrQvUEDt",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/shared/months.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T17:13:25+0000"
+    },
+    {
+      "key": "AaKAK-RJa4-zqrQvUEDu",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/shared/months.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T17:13:25+0000"
+    },
+    {
+      "key": "AaKAK-RJa4-zqrQvUEDx",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/shared/months.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T17:13:25+0000"
+    },
+    {
+      "key": "AaKAK-RJa4-zqrQvUEDz",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/shared/months.ts",
+      "prNumber": 2,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T17:13:25+0000"
+    }
+  ],
+  "pullRequests": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "number": 2,
+      "url": "https://github.com/YashSoni998265/actual/pull/2",
+      "file": "src/shared/months.ts",
+      "state": "MERGED",
+      "mergeCommit": "d7a3d80a3f76fdbe56f9792000856cb4fd33dc24",
+      "mergedAt": "2026-12-19T17:09:26Z",
+      "analysed": true
+    }
+  ],
+  "alreadyFixed": [],
+  "main": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "project": "YashSoni998265_actual",
+      "branch": "master",
+      "commit": "2175ed81e9adab43474b475a2390f759c9d6742f",
+      "analysedAt": "2026-12-23T05:29:20+0000"
+    }
+  ]
+}

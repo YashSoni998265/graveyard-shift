@@ -1,0 +1,2 @@
+tirion: session sess_08c759a481181318
+error: This Claude plan is unavailable. Check the session’s provider and try again.

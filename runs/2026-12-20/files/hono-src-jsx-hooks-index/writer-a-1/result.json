@@ -1,0 +1,33 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 167582,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20/files/hono-src-jsx-hooks-index/writer-a-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_8f52d2b1f54e5d35",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 242674,
+        "sonarCalls": [],
+        "toolCalls": 16,
+        "outcome": "completed",
+        "finalText": "I added six tests to `src/jsx/hooks/dom.test.tsx` (about 147 lines added). Each of the six mutants makes at least one new test fail, and the suite passes without them.\n\nI applied each mutant by hand to `index.ts` and ran `dom.test.tsx`. I put the file back each time, and `git status` shows only the test file changed. The full suite then passed 5 runs in a row (109 test files each time, with the final tally line dropped from the output).\n\n| Mutant | Test that catches it |\n|---|---|\n| L115 `pendingStack.pop()` removed | `startTransition() > does not treat a later setState as part of a finished transition`. A plain setState after a finished transition must show the Suspense fallback. It also trips the L228 test below. |\n| L219 `pendingType === 2 \\|\\| 3` → `true` | `startTransition() > keeps the old content after the transition while the new content is still suspended`. A type-1 transition must never schedule the follow-up update that would show the fallback. |\n| L228 `lastVC !== node.vC` → `false` and `{ return }` → `{}` | `useTransition() follow-up update > does not update again when the node was rerendered after the transition`. It counts renders after a plain setState lands between the transition and its follow-up. |\n| L231 `pendingType === 3` → `true` | `useTransition() follow-up update > renders normally after the transition when the node suspends on that render`. The follow-up update must be a normal render, so the fallback shows. |\n| L231 `false` → `true` | `useDeferredValue() > applies the deferred value when nothing suspends`. The deferred update must actually be applied to the DOM. |\n\nNo mutant was left alone as indistinguishable.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_8f52d2b1f54e5d35\n"
+    }
+  ],
+  "sessionId": "sess_8f52d2b1f54e5d35",
+  "costUsdMicros": 242674,
+  "savingsUsdMicros": 301609,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "finalText": "I added six tests to `src/jsx/hooks/dom.test.tsx` (about 147 lines added). Each of the six mutants makes at least one new test fail, and the suite passes without them.\n\nI applied each mutant by hand to `index.ts` and ran `dom.test.tsx`. I put the file back each time, and `git status` shows only the test file changed. The full suite then passed 5 runs in a row (109 test files each time, with the final tally line dropped from the output).\n\n| Mutant | Test that catches it |\n|---|---|\n| L115 `pendingStack.pop()` removed | `startTransition() > does not treat a later setState as part of a finished transition`. A plain setState after a finished transition must show the Suspense fallback. It also trips the L228 test below. |\n| L219 `pendingType === 2 \\|\\| 3` → `true` | `startTransition() > keeps the old content after the transition while the new content is still suspended`. A type-1 transition must never schedule the follow-up update that would show the fallback. |\n| L228 `lastVC !== node.vC` → `false` and `{ return }` → `{}` | `useTransition() follow-up update > does not update again when the node was rerendered after the transition`. It counts renders after a plain setState lands between the transition and its follow-up. |\n| L231 `pendingType === 3` → `true` | `useTransition() follow-up update > renders normally after the transition when the node suspends on that render`. The follow-up update must be a normal render, so the fallback shows. |\n| L231 `false` → `true` | `useDeferredValue() > applies the deferred value when nothing suspends`. The deferred update must actually be applied to the DOM. |\n\nNo mutant was left alone as indistinguishable.",
+  "task": "A",
+  "label": "a-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20/files/hono-src-jsx-hooks-index/writer-a-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20/files/hono-src-jsx-hooks-index/writer-a-1/result.json"
+}

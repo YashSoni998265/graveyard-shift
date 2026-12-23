@@ -1,0 +1,66 @@
+diff --git a/packages/loot-core/src/shared/months.ts b/packages/loot-core/src/shared/months.ts
+index a9e02b229..9569f7345 100644
+--- a/packages/loot-core/src/shared/months.ts
++++ b/packages/loot-core/src/shared/months.ts
+@@ -68,11 +68,11 @@ export function _parse(value: DateLike): Date {
+ 
+     const [year, month, day] = value.split('-');
+     if (day != null) {
+-      return new Date(parseInt(year), parseInt(month) - 1, parseInt(day), 12);
++      return new Date(Number.parseInt(year), Number.parseInt(month) - 1, Number.parseInt(day), 12);
+     } else if (month != null) {
+-      return new Date(parseInt(year), parseInt(month) - 1, 1, 12);
++      return new Date(Number.parseInt(year), Number.parseInt(month) - 1, 1, 12);
+     } else {
+-      return new Date(parseInt(year), 0, 1, 12);
++      return new Date(Number.parseInt(year), 0, 1, 12);
+     }
+   }
+   if (typeof value === 'number') {
+@@ -114,7 +114,7 @@ export function weekFromDate(
+   date: DateLike,
+   firstDayOfWeekIdx: SyncedPrefs['firstDayOfWeekIdx'],
+ ): string {
+-  const converted = parseInt(firstDayOfWeekIdx || '0') as Day;
++  const converted = Number.parseInt(firstDayOfWeekIdx || '0') as Day;
+   return d.format(
+     _parse(d.startOfWeek(_parse(date), { weekStartsOn: converted })),
+     'yyyy-MM-dd',
+@@ -147,7 +147,7 @@ export function currentWeek(
+   if (global.IS_TESTING || Platform.isPlaywright) {
+     return global.currentWeek || '2017-01-01';
+   } else {
+-    const converted = parseInt(firstDayOfWeekIdx || '0') as Day;
++    const converted = Number.parseInt(firstDayOfWeekIdx || '0') as Day;
+     return d.format(
+       _parse(d.startOfWeek(new Date(), { weekStartsOn: converted })),
+       'yyyy-MM-dd',
+@@ -267,8 +267,8 @@ export function isCurrentDay(day: DateLike): boolean {
+ // probably live elsewhere
+ export function bounds(month: DateLike): { start: number; end: number } {
+   return {
+-    start: parseInt(d.format(d.startOfMonth(_parse(month)), 'yyyyMMdd')),
+-    end: parseInt(d.format(d.endOfMonth(_parse(month)), 'yyyyMMdd')),
++    start: Number.parseInt(d.format(d.startOfMonth(_parse(month)), 'yyyyMMdd')),
++    end: Number.parseInt(d.format(d.endOfMonth(_parse(month)), 'yyyyMMdd')),
+   };
+ }
+ 
+@@ -386,7 +386,7 @@ export function getMonthFromIndex(year: string, monthIndex: number) {
+ }
+ 
+ export function getMonthIndex(month: string): number {
+-  return parseInt(month.slice(5, 7)) - 1;
++  return Number.parseInt(month.slice(5, 7)) - 1;
+ }
+ 
+ export function getYear(month: string): string {
+@@ -434,7 +434,7 @@ export function getWeekEnd(
+   date: DateLike,
+   firstDayOfWeekIdx?: SyncedPrefs['firstDayOfWeekIdx'],
+ ): string {
+-  const converted = parseInt(firstDayOfWeekIdx || '0') as Day;
++  const converted = Number.parseInt(firstDayOfWeekIdx || '0') as Day;
+   return d.format(
+     _parse(d.endOfWeek(_parse(date), { weekStartsOn: converted })),
+     'yyyy-MM-dd',

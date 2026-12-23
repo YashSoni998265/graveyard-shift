@@ -1,0 +1,85 @@
+{
+  "status": "failed",
+  "exitCode": 1,
+  "attempts": [
+    {
+      "status": "failed",
+      "exitCode": 1,
+      "durationMs": 434039,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20/files/hono-src-jsx-hooks-index/writer-b-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_2caf9b9fffa7fece",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 166680,
+        "sonarCalls": [
+          {
+            "callId": "toolu_01DXFkD6iT25rDYSKLZceoz7",
+            "tool": "search_sonar_issues_in_projects",
+            "arguments": {
+              "files": [
+                "YashSoni998265_hono:src/jsx/hooks/index.ts"
+              ],
+              "issueStatuses": [
+                "OPEN"
+              ]
+            },
+            "status": "Success",
+            "isError": false,
+            "resultPreview": "{\"issues\":[{\"key\":\"AaKTD5C0J7EgO8WEZdLU\",\"rule\":\"typescript:S9383\",\"project\":\"YashSoni998265_hono\",\"component\":\"YashSoni998265_hono:src/jsx/hooks/index.ts\",\"severity\":\"MAJOR\",\"status\":\"OPEN\",\"message\":\"Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator. A rejection handler that is not a function will be ignored.\",\"cleanCodeAttribute\":\"LOGICAL\",\"cleanCodeAttributeCategory\":\"INTENTIONAL\",\"author\":\"(author)\",\"creationDate\":\"2024-06-27T01:37:57+0000\",\"textRange\":{\"startLine\":110,\"en"
+          },
+          {
+            "callId": "toolu_01LZdhoG6Jp2jsr6LmvF8m2d",
+            "tool": "show_rule",
+            "arguments": {
+              "key": "typescript:S9383"
+            },
+            "status": "Success",
+            "isError": false,
+            "resultPreview": "{\"key\":\"typescript:S9383\",\"name\":\"Promises should not be left unhandled\",\"severity\":\"MAJOR\",\"type\":\"BUG\",\"lang\":\"ts\",\"langName\":\"TypeScript\",\"htmlDesc\":\"<h2>Why is this an issue?</h2>\\n<p>A Promise represents the eventual result of an asynchronous operation. When a Promise is created but neither awaited, returned, nor given a\\nrejection handler, it is said to be \\\"floating\\\": nothing in the code observes whether it eventually resolves or rejects.</p>\\n<p>This is a frequent source of bugs:</p>\\n<ul>\\n  <li>If the Promise rejects, nothing in the code reacts to the failure. The rejection escapes "
+          }
+        ],
+        "toolCalls": 15,
+        "outcome": "incomplete",
+        "finalText": "That check can't pass, and it is not a failure caused by my edits.\n\n- **`__orig_check.ts`:** this was a temporary copy of the unmodified HEAD version of `index.ts`, made only to see whether Prettier already failed on the original. It did. I have deleted it, and `git status` shows only `src/jsx/hooks/index.ts` modified, so the check's first half now fails only because the file is gone.\n- **`index.ts`:** it fails `prettier --check` as it did before I touched it. The file's existing style doesn't match this repo's Prettier config. Running `prettier --write` rewrote about 495 lines, which is far over the 120-line limit and outside the flagged code, so I left it alone.\n\nThe actual change is the six `void` edits. They fix issues `AaKTD5C0J7EgO8WEZdLU`, `V`, `W`, `X`, `Y` and `Z`, at lines 110, 115, 173, 213, 231 and 238. The diff is 6 lines added and 6 deleted, in `src/jsx/hooks/index.ts` only. The vitest run passed all 109 test files. I did not run Stryker on the result.\n\nYou would need to decide whether to reformat `index.ts` in a separate change.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_2caf9b9fffa7fece\ntirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session\nwarning: stopped early because the model did not produce a usable result after retrying. Completion recovery stopped: the check still fails after one request, with no file changed since. The check `npx prettier --check src/jsx/hooks/__orig_check.ts && npx prettier --check src/jsx/hooks/index.ts` still fails, continue it in the session with `tirion --resume sess_2caf9b9fffa7fece`\n"
+    }
+  ],
+  "sessionId": "sess_2caf9b9fffa7fece",
+  "costUsdMicros": 166680,
+  "savingsUsdMicros": 291473,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [
+    {
+      "callId": "toolu_01DXFkD6iT25rDYSKLZceoz7",
+      "tool": "search_sonar_issues_in_projects",
+      "arguments": {
+        "files": [
+          "YashSoni998265_hono:src/jsx/hooks/index.ts"
+        ],
+        "issueStatuses": [
+          "OPEN"
+        ]
+      },
+      "status": "Success",
+      "isError": false,
+      "resultPreview": "{\"issues\":[{\"key\":\"AaKTD5C0J7EgO8WEZdLU\",\"rule\":\"typescript:S9383\",\"project\":\"YashSoni998265_hono\",\"component\":\"YashSoni998265_hono:src/jsx/hooks/index.ts\",\"severity\":\"MAJOR\",\"status\":\"OPEN\",\"message\":\"Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator. A rejection handler that is not a function will be ignored.\",\"cleanCodeAttribute\":\"LOGICAL\",\"cleanCodeAttributeCategory\":\"INTENTIONAL\",\"author\":\"(author)\",\"creationDate\":\"2024-06-27T01:37:57+0000\",\"textRange\":{\"startLine\":110,\"en"
+    },
+    {
+      "callId": "toolu_01LZdhoG6Jp2jsr6LmvF8m2d",
+      "tool": "show_rule",
+      "arguments": {
+        "key": "typescript:S9383"
+      },
+      "status": "Success",
+      "isError": false,
+      "resultPreview": "{\"key\":\"typescript:S9383\",\"name\":\"Promises should not be left unhandled\",\"severity\":\"MAJOR\",\"type\":\"BUG\",\"lang\":\"ts\",\"langName\":\"TypeScript\",\"htmlDesc\":\"<h2>Why is this an issue?</h2>\\n<p>A Promise represents the eventual result of an asynchronous operation. When a Promise is created but neither awaited, returned, nor given a\\nrejection handler, it is said to be \\\"floating\\\": nothing in the code observes whether it eventually resolves or rejects.</p>\\n<p>This is a frequent source of bugs:</p>\\n<ul>\\n  <li>If the Promise rejects, nothing in the code reacts to the failure. The rejection escapes "
+    }
+  ],
+  "finalText": "That check can't pass, and it is not a failure caused by my edits.\n\n- **`__orig_check.ts`:** this was a temporary copy of the unmodified HEAD version of `index.ts`, made only to see whether Prettier already failed on the original. It did. I have deleted it, and `git status` shows only `src/jsx/hooks/index.ts` modified, so the check's first half now fails only because the file is gone.\n- **`index.ts`:** it fails `prettier --check` as it did before I touched it. The file's existing style doesn't match this repo's Prettier config. Running `prettier --write` rewrote about 495 lines, which is far over the 120-line limit and outside the flagged code, so I left it alone.\n\nThe actual change is the six `void` edits. They fix issues `AaKTD5C0J7EgO8WEZdLU`, `V`, `W`, `X`, `Y` and `Z`, at lines 110, 115, 173, 213, 231 and 238. The diff is 6 lines added and 6 deleted, in `src/jsx/hooks/index.ts` only. The vitest run passed all 109 test files. I did not run Stryker on the result.\n\nYou would need to decide whether to reformat `index.ts` in a separate change.",
+  "task": "B",
+  "label": "b-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20/files/hono-src-jsx-hooks-index/writer-b-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-20/files/hono-src-jsx-hooks-index/writer-b-1/result.json"
+}

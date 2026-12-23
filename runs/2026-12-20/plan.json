@@ -1,0 +1,166 @@
+{
+  "source": "sonarqube",
+  "dryRun": false,
+  "repos": [
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "project": "YashSoni998265_hono",
+      "configPath": "targets/hono.yml",
+      "openIssues": 39,
+      "files": 1,
+      "skipped": 0,
+      "openPrsByPeople": 0,
+      "coverageMeasured": true
+    }
+  ],
+  "files": [
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "fileId": "hono-src-jsx-hooks-index",
+      "file": "src/jsx/hooks/index.ts",
+      "projectPath": "src/jsx/hooks/index.ts",
+      "issues": [
+        {
+          "key": "AaKTD5C0J7EgO8WEZdLU",
+          "rule": "typescript:S9383",
+          "component": "YashSoni998265_hono:src/jsx/hooks/index.ts",
+          "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator. A rejection handler that is not a function will be ignored.",
+          "line": 110,
+          "textRange": {
+            "startLine": 110,
+            "endLine": 110,
+            "startOffset": 6,
+            "endOffset": 32
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKTD5C0J7EgO8WEZdLW",
+          "rule": "typescript:S9383",
+          "component": "YashSoni998265_hono:src/jsx/hooks/index.ts",
+          "message": "An array of Promises may be unintentional. Consider handling the promises' fulfillment or rejection with Promise.all or similar, or explicitly marking the expression as ignored with the `void` operator.",
+          "line": 173,
+          "textRange": {
+            "startLine": 173,
+            "endLine": 173,
+            "startOffset": 2,
+            "endOffset": 20
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKTD5C0J7EgO8WEZdLX",
+          "rule": "typescript:S9383",
+          "component": "YashSoni998265_hono:src/jsx/hooks/index.ts",
+          "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+          "line": 213,
+          "textRange": {
+            "startLine": 213,
+            "endLine": 236,
+            "startOffset": 10,
+            "endOffset": 12
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKTD5C0J7EgO8WEZdLY",
+          "rule": "typescript:S9383",
+          "component": "YashSoni998265_hono:src/jsx/hooks/index.ts",
+          "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+          "line": 231,
+          "textRange": {
+            "startLine": 231,
+            "endLine": 231,
+            "startOffset": 16,
+            "endOffset": 95
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKTD5C0J7EgO8WEZdLZ",
+          "rule": "typescript:S9383",
+          "component": "YashSoni998265_hono:src/jsx/hooks/index.ts",
+          "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+          "line": 238,
+          "textRange": {
+            "startLine": 238,
+            "endLine": 238,
+            "startOffset": 10,
+            "endOffset": 65
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        },
+        {
+          "key": "AaKTD5C0J7EgO8WEZdLV",
+          "rule": "typescript:S9383",
+          "component": "YashSoni998265_hono:src/jsx/hooks/index.ts",
+          "message": "An array of Promises may be unintentional. Consider handling the promises' fulfillment or rejection with Promise.all or similar, or explicitly marking the expression as ignored with the `void` operator.",
+          "line": 115,
+          "textRange": {
+            "startLine": 115,
+            "endLine": 115,
+            "startOffset": 4,
+            "endOffset": 22
+          },
+          "impacts": [
+            {
+              "softwareQuality": "RELIABILITY",
+              "severity": "MEDIUM"
+            }
+          ],
+          "type": "BUG",
+          "severity": "MAJOR",
+          "status": "OPEN"
+        }
+      ],
+      "coverage": 95.7,
+      "cognitiveComplexity": 71,
+      "risk": 3.05,
+      "rank": 1,
+      "reason": "Six unhandled-Promise reliability warnings (S9383) sit in this hooks file, which has high cognitive complexity (71) and 95.7% test coverage, so a rejected promise here could slip through quietly.",
+      "reasonBy": "model"
+    }
+  ],
+  "skipped": [],
+  "waiting": []
+}

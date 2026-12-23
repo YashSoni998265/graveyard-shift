@@ -1,0 +1,55 @@
+{
+  "file": "src/jsx/children.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 7,
+      "endLine": 7
+    },
+    {
+      "startLine": 9,
+      "endLine": 9
+    }
+  ],
+  "counts": {
+    "total": 1,
+    "caught": 1,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "b51e95d749f988f0",
+      "file": "src/jsx/children.ts",
+      "functionName": "forEach",
+      "mutator": "CallExpression",
+      "original": "toArray(children).forEach(fn)",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [] to deeply equal [ 1, 2, 3 ]",
+      "start": {
+        "line": 9,
+        "column": 5
+      },
+      "end": {
+        "line": 9,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "1365",
+          "name": "forEach > should iterate children",
+          "file": "src/jsx/children.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1365",
+          "name": "forEach > should iterate children",
+          "file": "src/jsx/children.test.ts"
+        }
+      ]
+    }
+  ]
+}

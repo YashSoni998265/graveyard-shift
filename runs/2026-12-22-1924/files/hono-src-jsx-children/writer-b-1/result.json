@@ -1,0 +1,29 @@
+{
+  "status": "failed",
+  "exitCode": 1,
+  "attempts": [
+    {
+      "status": "failed",
+      "exitCode": 1,
+      "durationMs": 1387,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-1924/files/hono-src-jsx-children/writer-b-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_08c759a481181318",
+        "model": "claude-sonnet-5-5",
+        "sonarCalls": [],
+        "toolCalls": 0,
+        "outcome": "failed",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_08c759a481181318\nerror: This Claude plan is unavailable. Check the session’s provider and try again.\n"
+    }
+  ],
+  "sessionId": "sess_08c759a481181318",
+  "savingsUsdMicros": 0,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "task": "B",
+  "label": "b-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-1924/files/hono-src-jsx-children/writer-b-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-1924/files/hono-src-jsx-children/writer-b-1/result.json"
+}

@@ -1,0 +1,88 @@
+{
+  "file": "src/jsx/children.ts",
+  "label": "mutants-b-1",
+  "ranges": [
+    {
+      "startLine": 7,
+      "endLine": 7
+    },
+    {
+      "startLine": 9,
+      "endLine": 9
+    }
+  ],
+  "counts": {
+    "total": 2,
+    "caught": 2,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "7c390f58b24f2985",
+      "file": "src/jsx/children.ts",
+      "functionName": "map.<anonymous>",
+      "mutator": "ArrowFunction",
+      "original": "(child, index) => fn(child, index)",
+      "replacement": "() => undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ undefined, undefined, undefined ] to deeply equal [ 2, 4, 6 ]",
+      "start": {
+        "line": 7,
+        "column": 27
+      },
+      "end": {
+        "line": 7,
+        "column": 61
+      },
+      "killedBy": [
+        {
+          "id": "1367",
+          "name": "map > should map children",
+          "file": "src/jsx/children.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1367",
+          "name": "map > should map children",
+          "file": "src/jsx/children.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "f7c405432e78b0d0",
+      "file": "src/jsx/children.ts",
+      "functionName": "forEach.<anonymous>",
+      "mutator": "ArrowFunction",
+      "original": "(child, index) => fn(child, index)",
+      "replacement": "() => undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [] to deeply equal [ 1, 2, 3 ]",
+      "start": {
+        "line": 9,
+        "column": 31
+      },
+      "end": {
+        "line": 9,
+        "column": 65
+      },
+      "killedBy": [
+        {
+          "id": "1368",
+          "name": "forEach > should iterate children",
+          "file": "src/jsx/children.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "1368",
+          "name": "forEach > should iterate children",
+          "file": "src/jsx/children.test.ts"
+        }
+      ]
+    }
+  ]
+}

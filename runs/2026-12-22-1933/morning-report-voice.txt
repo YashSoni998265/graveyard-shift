@@ -1,0 +1,7 @@
+Hello, this is the Graveyard Shift's Reporter.
+Done: 2 SonarQube issues fixed in 1 pull request, ready to merge.
+SonarQube's quality gate passed on the 1 pull request.
+The tests caught 2 of 2 planted bugs before, and 2 of 2 after.
+What went wrong: the network was down for 2 minutes: the crew waited for the network once.
+Needs you, about 10 minutes: review and merge 1 pull request.
+The written report has every detail. Have a good day.
