@@ -151,7 +151,11 @@ export class SurveyHistory {
     const lastStart = attempts[startIndex];
     if (lastStart === undefined) return undefined;
     // What followed that start, in the order it was written (two entries can share a timestamp).
-    const ended = attempts.slice(startIndex + 1).findLast((entry) => sameRange(entry, lastStart));
+    const after = attempts.slice(startIndex + 1);
+    // A part that ended with "no tests reach it" was not interrupted: its no_tests entry covers the whole file, so its
+    // range is not the part's (Run 3's log said "a crash cut it off" 41 times, and nothing crashed).
+    if (after.some((entry) => entry.event === 'no_tests')) return undefined;
+    const ended = after.findLast((entry) => sameRange(entry, lastStart));
     if (ended === undefined) return { why: 'crash', run: lastStart.run };
     if (ended.event === 'interrupted') return { why: ended.why, run: ended.run };
     return undefined;

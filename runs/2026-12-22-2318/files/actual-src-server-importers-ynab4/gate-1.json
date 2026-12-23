@@ -1,0 +1,126 @@
+{
+  "round": 1,
+  "sha": "ba51f5a47fc2f55eea08e4204328d858735568aa",
+  "state": "failed",
+  "checks": {
+    "state": "failed",
+    "waitedFor": [
+      "Tests, mutants and SonarQube Cloud",
+      "SonarCloud Code Analysis"
+    ],
+    "passed": [],
+    "failed": [
+      {
+        "name": "Tests, mutants and SonarQube Cloud",
+        "status": "completed",
+        "conclusion": "failure",
+        "id": 157902610411,
+        "url": "https://github.com/YashSoni998265/actual/actions/runs/51131352891/job/157902610411",
+        "why": "Action failed: The process '/opt/hostedtoolcache/sonar-scanner-cli/8.5.0-build.16571/linux-x64/bin/sonar-scanner' failed with exit code 3"
+      },
+      {
+        "name": "SonarCloud Code Analysis",
+        "status": "completed",
+        "conclusion": "failure",
+        "id": 157906371582,
+        "url": "https://github.com/YashSoni998265/actual/runs/157906371582",
+        "summary": "Quality Gate failed",
+        "why": "See more on https://sonarcloud.io/project/issues?id=YashSoni998265_actual&issues=AaKe8rkPcw2ZqsRf5bPn&open=AaKe8rkPcw2ZqsRf5bPn&pullRequest=16"
+      }
+    ],
+    "pending": []
+  },
+  "issues": [
+    {
+      "key": "AaKe8rkPcw2ZqsRf5bPn",
+      "rule": "external_stryker:surviving-mutant",
+      "component": "YashSoni998265_actual:packages/loot-core/src/server/importers/ynab4.ts",
+      "message": "The tests miss a planted bug: changing `'/'` to `\"\"` (StringLiteral) fails no test. Add a test that catches it.",
+      "line": 473,
+      "textRange": {
+        "startLine": 473,
+        "endLine": 473,
+        "startOffset": 31,
+        "endOffset": 34
+      },
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "type": "BUG",
+      "severity": "MAJOR",
+      "status": "OPEN"
+    },
+    {
+      "key": "AaKe8rkPcw2ZqsRf5bPo",
+      "rule": "external_stryker:surviving-mutant",
+      "component": "YashSoni998265_actual:packages/loot-core/src/server/importers/ynab4.ts",
+      "message": "The tests miss a planted bug: changing `/(?:^|\\/)([^/]*\\.ynab4)/` to `/(?:^|\\/)([/]*\\.ynab4)/` (Regex) fails no test. Add a test that catches it.",
+      "line": 511,
+      "textRange": {
+        "startLine": 511,
+        "endLine": 511,
+        "startOffset": 36,
+        "endOffset": 60
+      },
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "type": "BUG",
+      "severity": "MAJOR",
+      "status": "OPEN"
+    }
+  ],
+  "gate": {
+    "status": "ERROR",
+    "conditions": [
+      {
+        "status": "ERROR",
+        "metricKey": "new_reliability_rating",
+        "comparator": "GT",
+        "errorThreshold": "1",
+        "actualValue": "3"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_security_rating",
+        "comparator": "GT",
+        "errorThreshold": "1",
+        "actualValue": "1"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_maintainability_rating",
+        "comparator": "GT",
+        "errorThreshold": "1",
+        "actualValue": "1"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_coverage",
+        "comparator": "LT",
+        "errorThreshold": "80",
+        "actualValue": "0.0"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_duplicated_lines_density",
+        "comparator": "GT",
+        "errorThreshold": "3",
+        "actualValue": "0.0"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_security_hotspots_reviewed",
+        "comparator": "LT",
+        "errorThreshold": "100",
+        "actualValue": "100.0"
+      }
+    ]
+  }
+}

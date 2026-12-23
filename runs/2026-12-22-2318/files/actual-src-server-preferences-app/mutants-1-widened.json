@@ -1,0 +1,2185 @@
+{
+  "file": "src/server/preferences/app.ts",
+  "label": "mutants-1-widened",
+  "ranges": [
+    {
+      "startLine": 79,
+      "endLine": 149
+    }
+  ],
+  "counts": {
+    "total": 88,
+    "caught": 11,
+    "notCaught": 77,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "bd96727004b4ff0e",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BlockStatement",
+      "original": "{\n  if (!prefs) {\n    return 'ok';\n  }\n\n  if (prefs.maxMonths !== undefined) {\n    await asyncStorage.setItem('max-months', '' + prefs.maxMonths);\n  }\n  if (prefs.categoryExpandedState !== undefined) {\n    await asyncStorage.setItem(\n      'category-expanded-state',\n      '' + prefs.categoryExpandedState,\n    );\n  }\n  if (prefs.documentDir !== undefined && (await fs.exists(prefs.documentDir))) {\n    await asyncStorage.setItem('document-dir', prefs.documentDir);\n  }\n  if (prefs.floatingSidebar !== undefined) {\n    await asyncStorage.setItem('floating-sidebar', '' + prefs.floatingSidebar);\n  }\n  if (prefs.language !== undefined) {\n    await asyncStorage.setItem('language', prefs.language);\n    resetFormulaPreferencesCache();\n  }\n  if (prefs.theme !== undefined) {\n    await asyncStorage.setItem('theme', prefs.theme);\n  }\n  if (prefs.preferredDarkTheme !== undefined) {\n    await asyncStorage.setItem(\n      'preferred-dark-theme',\n      prefs.preferredDarkTheme,\n    );\n  }\n  if (prefs.installedCustomLightTheme !== undefined) {\n    await asyncStorage.setItem(\n      'installed-custom-theme',\n      prefs.installedCustomLightTheme,\n    );\n  }\n  if (prefs.installedCustomDarkTheme !== undefined) {\n    await asyncStorage.setItem(\n      'installed-custom-dark-theme',\n      prefs.installedCustomDarkTheme,\n    );\n  }\n  if (prefs.customCssOverride !== undefined) {\n    await asyncStorage.setItem('custom-css-override', prefs.customCssOverride);\n  }\n  if (prefs.serverSelfSignedCert !== undefined) {\n    await asyncStorage.setItem(\n      'server-self-signed-cert',\n      prefs.serverSelfSignedCert,\n    );\n  }\n  if (prefs.syncServerConfig !== undefined) {\n    await asyncStorage.setItem('syncServerConfig', prefs.syncServerConfig);\n  }\n  if (prefs.notifyWhenUpdateIsAvailable !== undefined) {\n    await asyncStorage.setItem(\n      'notifyWhenUpdateIsAvailable',\n      prefs.notifyWhenUpdateIsAvailable,\n    );\n  }\n  if (prefs.lastSeenNewsDate !== undefined) {\n    await asyncStorage.setItem('lastSeenNewsDate', prefs.lastSeenNewsDate);\n  }\n  if (prefs.showNewsFeed !== undefined) {\n    await asyncStorage.setItem('showNewsFeed', prefs.showNewsFeed);\n  }\n  return 'ok';\n}",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called with arguments: [ 'language', 'de-DE' ]\n\nNumber of calls: 0\n",
+      "start": {
+        "line": 79,
+        "column": 52
+      },
+      "end": {
+        "line": 149,
+        "column": 2
+      },
+      "killedBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a0e9a4885f25b341",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BooleanLiteral",
+      "original": "!prefs",
+      "replacement": "prefs",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called with arguments: [ 'language', 'de-DE' ]\n\nNumber of calls: 0\n",
+      "start": {
+        "line": 80,
+        "column": 7
+      },
+      "end": {
+        "line": 80,
+        "column": 13
+      },
+      "killedBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "ea3beddc6e6b8f99",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "!prefs",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called with arguments: [ 'language', 'de-DE' ]\n\nNumber of calls: 0\n",
+      "start": {
+        "line": 80,
+        "column": 7
+      },
+      "end": {
+        "line": 80,
+        "column": 13
+      },
+      "killedBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e9e7017ecda8ccd1",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "!prefs",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 80,
+        "column": 7
+      },
+      "end": {
+        "line": 80,
+        "column": 13
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "7f4c10a40e67326b",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BlockStatement",
+      "original": "{\n    return 'ok';\n  }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 80,
+        "column": 15
+      },
+      "end": {
+        "line": 82,
+        "column": 4
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "35275dde3499dd03",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'ok'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 81,
+        "column": 12
+      },
+      "end": {
+        "line": 81,
+        "column": 16
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "b36f7da141972d28",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.maxMonths !== undefined",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 84,
+        "column": 7
+      },
+      "end": {
+        "line": 84,
+        "column": 36
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "af6ff11aa4fee8cc",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.maxMonths !== undefined",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 84,
+        "column": 7
+      },
+      "end": {
+        "line": 84,
+        "column": 36
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "761cfbbf6d17d138",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "EqualityOperator",
+      "original": "prefs.maxMonths !== undefined",
+      "replacement": "prefs.maxMonths === undefined",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 84,
+        "column": 7
+      },
+      "end": {
+        "line": 84,
+        "column": 36
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e4b5db9109d93f51",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BlockStatement",
+      "original": "{\n    await asyncStorage.setItem('max-months', '' + prefs.maxMonths);\n  }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 84,
+        "column": 38
+      },
+      "end": {
+        "line": 86,
+        "column": 4
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "74b933bcda00704e",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'max-months'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 85,
+        "column": 32
+      },
+      "end": {
+        "line": 85,
+        "column": 44
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "56ed36939091c71d",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 85,
+        "column": 46
+      },
+      "end": {
+        "line": 85,
+        "column": 48
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "6bc4d5204e9db3e7",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.categoryExpandedState !== undefined",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 87,
+        "column": 7
+      },
+      "end": {
+        "line": 87,
+        "column": 48
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "5e407aa22ab28048",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.categoryExpandedState !== undefined",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 87,
+        "column": 7
+      },
+      "end": {
+        "line": 87,
+        "column": 48
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "79dcc18a6a732c87",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "EqualityOperator",
+      "original": "prefs.categoryExpandedState !== undefined",
+      "replacement": "prefs.categoryExpandedState === undefined",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 87,
+        "column": 7
+      },
+      "end": {
+        "line": 87,
+        "column": 48
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "7075d8e6e8b72fca",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BlockStatement",
+      "original": "{\n    await asyncStorage.setItem(\n      'category-expanded-state',\n      '' + prefs.categoryExpandedState,\n    );\n  }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 87,
+        "column": 50
+      },
+      "end": {
+        "line": 92,
+        "column": 4
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "defe800cf64236e1",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'category-expanded-state'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 89,
+        "column": 7
+      },
+      "end": {
+        "line": 89,
+        "column": 32
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "56ed36939091c71d-2",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 90,
+        "column": 7
+      },
+      "end": {
+        "line": 90,
+        "column": 9
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "3a42c0b1c216c14c",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.documentDir !== undefined",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined",
+      "start": {
+        "line": 93,
+        "column": 7
+      },
+      "end": {
+        "line": 93,
+        "column": 38
+      },
+      "killedBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "38bdeb72184f2d77",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.documentDir !== undefined && (await fs.exists(prefs.documentDir))",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 93,
+        "column": 7
+      },
+      "end": {
+        "line": 93,
+        "column": 78
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "406adcae68713f03",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.documentDir !== undefined && (await fs.exists(prefs.documentDir))",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 93,
+        "column": 7
+      },
+      "end": {
+        "line": 93,
+        "column": 78
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "3a4698feba48cb7d",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "EqualityOperator",
+      "original": "prefs.documentDir !== undefined",
+      "replacement": "prefs.documentDir === undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined",
+      "start": {
+        "line": 93,
+        "column": 7
+      },
+      "end": {
+        "line": 93,
+        "column": 38
+      },
+      "killedBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "162f8e8519d1917d",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "LogicalOperator",
+      "original": "prefs.documentDir !== undefined && (await fs.exists(prefs.documentDir))",
+      "replacement": "prefs.documentDir !== undefined || (await fs.exists(prefs.documentDir))",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined",
+      "start": {
+        "line": 93,
+        "column": 7
+      },
+      "end": {
+        "line": 93,
+        "column": 78
+      },
+      "killedBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "0e31ca44a20dd52e",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BlockStatement",
+      "original": "{\n    await asyncStorage.setItem('document-dir', prefs.documentDir);\n  }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 93,
+        "column": 80
+      },
+      "end": {
+        "line": 95,
+        "column": 4
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "befb190f9ec0cbee",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'document-dir'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 94,
+        "column": 32
+      },
+      "end": {
+        "line": 94,
+        "column": 46
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "23878955879c6fcc",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.floatingSidebar !== undefined",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 96,
+        "column": 7
+      },
+      "end": {
+        "line": 96,
+        "column": 42
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "63f2f0871c5e52d8",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.floatingSidebar !== undefined",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 96,
+        "column": 7
+      },
+      "end": {
+        "line": 96,
+        "column": 42
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9d9228044ec6914f",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "EqualityOperator",
+      "original": "prefs.floatingSidebar !== undefined",
+      "replacement": "prefs.floatingSidebar === undefined",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 96,
+        "column": 7
+      },
+      "end": {
+        "line": 96,
+        "column": 42
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "c8c9a1b0c59f5556",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BlockStatement",
+      "original": "{\n    await asyncStorage.setItem('floating-sidebar', '' + prefs.floatingSidebar);\n  }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 96,
+        "column": 44
+      },
+      "end": {
+        "line": 98,
+        "column": 4
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "dd08bebb3c2ee35c",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'floating-sidebar'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 97,
+        "column": 32
+      },
+      "end": {
+        "line": 97,
+        "column": 50
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "56ed36939091c71d-3",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 97,
+        "column": 52
+      },
+      "end": {
+        "line": 97,
+        "column": 54
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "6113755dfec092e2",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.language !== undefined",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 99,
+        "column": 7
+      },
+      "end": {
+        "line": 99,
+        "column": 35
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d932ad48e434b6f4",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.language !== undefined",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called with arguments: [ 'language', 'de-DE' ]\n\nNumber of calls: 0\n",
+      "start": {
+        "line": 99,
+        "column": 7
+      },
+      "end": {
+        "line": 99,
+        "column": 35
+      },
+      "killedBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a3a0bb9cbbb211a2",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "EqualityOperator",
+      "original": "prefs.language !== undefined",
+      "replacement": "prefs.language === undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called with arguments: [ 'language', 'de-DE' ]\n\nNumber of calls: 0\n",
+      "start": {
+        "line": 99,
+        "column": 7
+      },
+      "end": {
+        "line": 99,
+        "column": 35
+      },
+      "killedBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "09de67c0ca849953",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BlockStatement",
+      "original": "{\n    await asyncStorage.setItem('language', prefs.language);\n    resetFormulaPreferencesCache();\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called with arguments: [ 'language', 'de-DE' ]\n\nNumber of calls: 0\n",
+      "start": {
+        "line": 99,
+        "column": 37
+      },
+      "end": {
+        "line": 102,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "22a6be65df359ce2",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'language'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called with arguments: [ 'language', 'de-DE' ]\n\nReceived:\n\n  1st vi.fn() call:\n\n  [\n-   \"language\",\n+   \"\",\n    \"de-DE\",\n  ]\n\n\nNumber of calls: 1\n",
+      "start": {
+        "line": 100,
+        "column": 32
+      },
+      "end": {
+        "line": 100,
+        "column": 42
+      },
+      "killedBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "acd831b750392fa1",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "CallExpression",
+      "original": "resetFormulaPreferencesCache();",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected '1,234.50' to be '1.234,50' // Object.is equality",
+      "start": {
+        "line": 101,
+        "column": 5
+      },
+      "end": {
+        "line": 101,
+        "column": 36
+      },
+      "killedBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "bf3989bf508e5644",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.theme !== undefined",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 103,
+        "column": 7
+      },
+      "end": {
+        "line": 103,
+        "column": 32
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "2840a12fb4e3546e",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.theme !== undefined",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 103,
+        "column": 7
+      },
+      "end": {
+        "line": 103,
+        "column": 32
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4cfabc4167253d8e",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "EqualityOperator",
+      "original": "prefs.theme !== undefined",
+      "replacement": "prefs.theme === undefined",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 103,
+        "column": 7
+      },
+      "end": {
+        "line": 103,
+        "column": 32
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "033bfa2e4fc12c2a",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BlockStatement",
+      "original": "{\n    await asyncStorage.setItem('theme', prefs.theme);\n  }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 103,
+        "column": 34
+      },
+      "end": {
+        "line": 105,
+        "column": 4
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "ce71ee0d9488b37c",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'theme'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 104,
+        "column": 32
+      },
+      "end": {
+        "line": 104,
+        "column": 39
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "c4e5697fb1f62416",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.preferredDarkTheme !== undefined",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 106,
+        "column": 7
+      },
+      "end": {
+        "line": 106,
+        "column": 45
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "17e80690b17fc318",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.preferredDarkTheme !== undefined",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 106,
+        "column": 7
+      },
+      "end": {
+        "line": 106,
+        "column": 45
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "3c4ef4bdd9fb2176",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "EqualityOperator",
+      "original": "prefs.preferredDarkTheme !== undefined",
+      "replacement": "prefs.preferredDarkTheme === undefined",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 106,
+        "column": 7
+      },
+      "end": {
+        "line": 106,
+        "column": 45
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "6c65f9567ffa6a48",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BlockStatement",
+      "original": "{\n    await asyncStorage.setItem(\n      'preferred-dark-theme',\n      prefs.preferredDarkTheme,\n    );\n  }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 106,
+        "column": 47
+      },
+      "end": {
+        "line": 111,
+        "column": 4
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "ae5f2c095a01a0bc",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'preferred-dark-theme'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 108,
+        "column": 7
+      },
+      "end": {
+        "line": 108,
+        "column": 29
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "41cc27aeedd23bfa",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.installedCustomLightTheme !== undefined",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 112,
+        "column": 7
+      },
+      "end": {
+        "line": 112,
+        "column": 52
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "ea02219e44ec3327",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.installedCustomLightTheme !== undefined",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 112,
+        "column": 7
+      },
+      "end": {
+        "line": 112,
+        "column": 52
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "07152e7959d63d49",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "EqualityOperator",
+      "original": "prefs.installedCustomLightTheme !== undefined",
+      "replacement": "prefs.installedCustomLightTheme === undefined",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 112,
+        "column": 7
+      },
+      "end": {
+        "line": 112,
+        "column": 52
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e726978c7e6bdd89",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BlockStatement",
+      "original": "{\n    await asyncStorage.setItem(\n      'installed-custom-theme',\n      prefs.installedCustomLightTheme,\n    );\n  }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 112,
+        "column": 54
+      },
+      "end": {
+        "line": 117,
+        "column": 4
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "92eb2183e1da00df",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'installed-custom-theme'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 114,
+        "column": 7
+      },
+      "end": {
+        "line": 114,
+        "column": 31
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "eb80a10209384498",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.installedCustomDarkTheme !== undefined",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 118,
+        "column": 7
+      },
+      "end": {
+        "line": 118,
+        "column": 51
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "df08a6d6c696daad",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.installedCustomDarkTheme !== undefined",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 118,
+        "column": 7
+      },
+      "end": {
+        "line": 118,
+        "column": 51
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "801f5c32b3edbd60",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "EqualityOperator",
+      "original": "prefs.installedCustomDarkTheme !== undefined",
+      "replacement": "prefs.installedCustomDarkTheme === undefined",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 118,
+        "column": 7
+      },
+      "end": {
+        "line": 118,
+        "column": 51
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "75d1c41de6c9d845",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BlockStatement",
+      "original": "{\n    await asyncStorage.setItem(\n      'installed-custom-dark-theme',\n      prefs.installedCustomDarkTheme,\n    );\n  }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 118,
+        "column": 53
+      },
+      "end": {
+        "line": 123,
+        "column": 4
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "f6d10a6e01fe3e99",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'installed-custom-dark-theme'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 120,
+        "column": 7
+      },
+      "end": {
+        "line": 120,
+        "column": 36
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "40e14cd8880edeec",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.customCssOverride !== undefined",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 124,
+        "column": 7
+      },
+      "end": {
+        "line": 124,
+        "column": 44
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e3633b082d8541fe",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.customCssOverride !== undefined",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 124,
+        "column": 7
+      },
+      "end": {
+        "line": 124,
+        "column": 44
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "90bd7aa7b8ee9cb1",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "EqualityOperator",
+      "original": "prefs.customCssOverride !== undefined",
+      "replacement": "prefs.customCssOverride === undefined",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 124,
+        "column": 7
+      },
+      "end": {
+        "line": 124,
+        "column": 44
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "c346bdfa4b2502c4",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BlockStatement",
+      "original": "{\n    await asyncStorage.setItem('custom-css-override', prefs.customCssOverride);\n  }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 124,
+        "column": 46
+      },
+      "end": {
+        "line": 126,
+        "column": 4
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "0177f01230bf188b",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'custom-css-override'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 125,
+        "column": 32
+      },
+      "end": {
+        "line": 125,
+        "column": 53
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "62a5007547f5bece",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.serverSelfSignedCert !== undefined",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 127,
+        "column": 7
+      },
+      "end": {
+        "line": 127,
+        "column": 47
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "729f3d1c5a1ccb5a",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.serverSelfSignedCert !== undefined",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 127,
+        "column": 7
+      },
+      "end": {
+        "line": 127,
+        "column": 47
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4d0eaf88c84ae8c8",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "EqualityOperator",
+      "original": "prefs.serverSelfSignedCert !== undefined",
+      "replacement": "prefs.serverSelfSignedCert === undefined",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 127,
+        "column": 7
+      },
+      "end": {
+        "line": 127,
+        "column": 47
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4b129f7732033bba",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BlockStatement",
+      "original": "{\n    await asyncStorage.setItem(\n      'server-self-signed-cert',\n      prefs.serverSelfSignedCert,\n    );\n  }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 127,
+        "column": 49
+      },
+      "end": {
+        "line": 132,
+        "column": 4
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "838b89fbdfc7e062",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'server-self-signed-cert'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 129,
+        "column": 7
+      },
+      "end": {
+        "line": 129,
+        "column": 32
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "27221d5fdd6ca219",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.syncServerConfig !== undefined",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 133,
+        "column": 7
+      },
+      "end": {
+        "line": 133,
+        "column": 43
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "8b89656f56ba94a0",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.syncServerConfig !== undefined",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 133,
+        "column": 7
+      },
+      "end": {
+        "line": 133,
+        "column": 43
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d425eb0dae78f049",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "EqualityOperator",
+      "original": "prefs.syncServerConfig !== undefined",
+      "replacement": "prefs.syncServerConfig === undefined",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 133,
+        "column": 7
+      },
+      "end": {
+        "line": 133,
+        "column": 43
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "51fa74bb9155e390",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BlockStatement",
+      "original": "{\n    await asyncStorage.setItem('syncServerConfig', prefs.syncServerConfig);\n  }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 133,
+        "column": 45
+      },
+      "end": {
+        "line": 135,
+        "column": 4
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "72ece90fb8edd2d1",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'syncServerConfig'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 134,
+        "column": 32
+      },
+      "end": {
+        "line": 134,
+        "column": 50
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "60d45df7500d8649",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.notifyWhenUpdateIsAvailable !== undefined",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 136,
+        "column": 7
+      },
+      "end": {
+        "line": 136,
+        "column": 54
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "14bb2322376971b7",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.notifyWhenUpdateIsAvailable !== undefined",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 136,
+        "column": 7
+      },
+      "end": {
+        "line": 136,
+        "column": 54
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "2595b337d7957a78",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "EqualityOperator",
+      "original": "prefs.notifyWhenUpdateIsAvailable !== undefined",
+      "replacement": "prefs.notifyWhenUpdateIsAvailable === undefined",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 136,
+        "column": 7
+      },
+      "end": {
+        "line": 136,
+        "column": 54
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "b1323c02bccaa1fa",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BlockStatement",
+      "original": "{\n    await asyncStorage.setItem(\n      'notifyWhenUpdateIsAvailable',\n      prefs.notifyWhenUpdateIsAvailable,\n    );\n  }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 136,
+        "column": 56
+      },
+      "end": {
+        "line": 141,
+        "column": 4
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "222d379d43976df6",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'notifyWhenUpdateIsAvailable'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 138,
+        "column": 7
+      },
+      "end": {
+        "line": 138,
+        "column": 36
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "35406d3937007c05",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.lastSeenNewsDate !== undefined",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 142,
+        "column": 7
+      },
+      "end": {
+        "line": 142,
+        "column": 43
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "586f48851992d317",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.lastSeenNewsDate !== undefined",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 142,
+        "column": 7
+      },
+      "end": {
+        "line": 142,
+        "column": 43
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "221628767bf468c0",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "EqualityOperator",
+      "original": "prefs.lastSeenNewsDate !== undefined",
+      "replacement": "prefs.lastSeenNewsDate === undefined",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 142,
+        "column": 7
+      },
+      "end": {
+        "line": 142,
+        "column": 43
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "3b59379eedd881aa",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BlockStatement",
+      "original": "{\n    await asyncStorage.setItem('lastSeenNewsDate', prefs.lastSeenNewsDate);\n  }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 142,
+        "column": 45
+      },
+      "end": {
+        "line": 144,
+        "column": 4
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "1c72fc74387c58f3",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'lastSeenNewsDate'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 143,
+        "column": 32
+      },
+      "end": {
+        "line": 143,
+        "column": 50
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "a2747538c9a2fe9a",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.showNewsFeed !== undefined",
+      "replacement": "false",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 145,
+        "column": 7
+      },
+      "end": {
+        "line": 145,
+        "column": 39
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "5c9431d7152ba0c3",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "ConditionalExpression",
+      "original": "prefs.showNewsFeed !== undefined",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 145,
+        "column": 7
+      },
+      "end": {
+        "line": 145,
+        "column": 39
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9206a380e47559a8",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "EqualityOperator",
+      "original": "prefs.showNewsFeed !== undefined",
+      "replacement": "prefs.showNewsFeed === undefined",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 145,
+        "column": 7
+      },
+      "end": {
+        "line": 145,
+        "column": 39
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9af02b271c55efc4",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "BlockStatement",
+      "original": "{\n    await asyncStorage.setItem('showNewsFeed', prefs.showNewsFeed);\n  }",
+      "replacement": "{}",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 145,
+        "column": 41
+      },
+      "end": {
+        "line": 147,
+        "column": 4
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "da1059d3b9d9d402",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'showNewsFeed'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 146,
+        "column": 32
+      },
+      "end": {
+        "line": 146,
+        "column": 46
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "35275dde3499dd03-2",
+      "file": "src/server/preferences/app.ts",
+      "functionName": "saveGlobalPrefs",
+      "mutator": "StringLiteral",
+      "original": "'ok'",
+      "replacement": "\"\"",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 148,
+        "column": 10
+      },
+      "end": {
+        "line": 148,
+        "column": 14
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "26",
+          "name": "formula preference bootstrap > reloads cached user preferences after language changes",
+          "file": "src/server/formulas/bootstrap.test.ts"
+        }
+      ]
+    }
+  ]
+}

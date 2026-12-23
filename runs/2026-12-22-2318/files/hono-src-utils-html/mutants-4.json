@@ -1,0 +1,5142 @@
+{
+  "file": "src/utils/html.ts",
+  "label": "mutants-4",
+  "ranges": [
+    {
+      "startLine": 176,
+      "endLine": 182
+    }
+  ],
+  "counts": {
+    "total": 7,
+    "caught": 6,
+    "notCaught": 1,
+    "invalid": 0
+  },
+  "mutants": [
+    {
+      "key": "05cfa9e012ad814e",
+      "file": "src/utils/html.ts",
+      "functionName": "resolveCallback.<anonymous>",
+      "mutator": "ArrowFunction",
+      "original": "(c) => c({ phase, buffer, context })",
+      "replacement": "() => undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ 3 ] to deeply equal [ 2, 3 ]",
+      "start": {
+        "line": 176,
+        "column": 44
+      },
+      "end": {
+        "line": 176,
+        "column": 80
+      },
+      "killedBy": [
+        {
+          "id": "443",
+          "name": "Streaming > preserves callbacks in a streamed async component array",
+          "file": "src/jsx/streaming.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "442",
+          "name": "Streaming > Suspense / async component returning an array",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "443",
+          "name": "Streaming > preserves callbacks in a streamed async component array",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "444",
+          "name": "Streaming > Suspense / renderToReadableStream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "445",
+          "name": "Streaming > Suspense with StreamingContext",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "446",
+          "name": "Streaming > `throw promise` inside Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "451",
+          "name": "Streaming > async nullish children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "453",
+          "name": "Streaming > async boolean children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "454",
+          "name": "Streaming > children Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "455",
+          "name": "Streaming > children Suspense: Suspense and string",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "456",
+          "name": "Streaming > resolve(undefined)",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "457",
+          "name": "Streaming > resolve(null)",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "458",
+          "name": "Streaming > async component returning null",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "459",
+          "name": "Streaming > async component returning false",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "460",
+          "name": "Streaming > async component returning 1",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "461",
+          "name": "Streaming > reject()",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "462",
+          "name": "Streaming > closed()",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "463",
+          "name": "Streaming > Multiple \"await\" call",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "464",
+          "name": "Streaming > Complex fallback content",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "465",
+          "name": "Streaming > renders Suspense fallback with outer context values",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "466",
+          "name": "Streaming > nested Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "467",
+          "name": "Streaming > In multiple Suspense, go ahead in the order of resolved",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "468",
+          "name": "Streaming > Suspense with resolveStream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "471",
+          "name": "Streaming > use() > render to string",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "472",
+          "name": "Streaming > use() > render to stream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "473",
+          "name": "Streaming > should not throw ERR_INVALID_STATE when reader is cancelled during nested Suspense streaming",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "474",
+          "name": "Streaming > should not call onError when reader is cancelled during a slow callback resolution",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "476",
+          "name": "Streaming > pops buildDataStack when a deferred re-render rejects",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "478",
+          "name": "Streaming > escaping > escapes string children with an asynchronous sibling",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "480",
+          "name": "Streaming > escaping > escapes a primitive fallback in the initial stream chunk",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "481",
+          "name": "Streaming > escaping > escapes untrusted object fallbacks",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "482",
+          "name": "Streaming > escaping > preserves an explicitly trusted fallback",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "483",
+          "name": "Streaming > escaping > does not interpret replacement patterns in content",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "484",
+          "name": "Streaming > escaping > escapes untrusted object children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "691",
+          "name": "ErrorBoundary > async > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "692",
+          "name": "ErrorBoundary > async > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "693",
+          "name": "ErrorBoundary > async > error: string content",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "694",
+          "name": "ErrorBoundary > async > error: Promise<string> from fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "695",
+          "name": "ErrorBoundary > async > error: string content from fallbackRender",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "696",
+          "name": "ErrorBoundary > async > error: Promise<string> from fallbackRender",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "697",
+          "name": "ErrorBoundary > async : nested > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "698",
+          "name": "ErrorBoundary > async : nested > error in parent",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "699",
+          "name": "ErrorBoundary > async : nested > error in child",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "700",
+          "name": "ErrorBoundary > async : setTimeout > fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "701",
+          "name": "ErrorBoundary > streaming > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "702",
+          "name": "ErrorBoundary > streaming > with StreamingContext",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "703",
+          "name": "ErrorBoundary > streaming > error with StreamingContext",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "704",
+          "name": "ErrorBoundary > streaming > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "705",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "706",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "707",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > renders fallback and reports error once when multiple children reject",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "708",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > preserves callbacks from a thenable fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "709",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > waits for an in-flight async fallback when multiple children reject",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "710",
+          "name": "ErrorBoundary > streaming : nested > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "711",
+          "name": "ErrorBoundary > streaming : nested > error in parent",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "712",
+          "name": "ErrorBoundary > streaming : nested > error in child",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "717",
+          "name": "ErrorBoundary > escaping > escapes strings when an asynchronous sibling is present",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "720",
+          "name": "ErrorBoundary > escaping > does not interpret replacement patterns in content",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "721",
+          "name": "ErrorBoundary > escaping > escapes untrusted object children",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "733",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "734",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "735",
+          "name": "JSX context isolation without AsyncLocalStorage > renders Suspense fallback with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "736",
+          "name": "JSX context isolation without AsyncLocalStorage > restores nested provider values in a resumed Suspense subtree",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "737",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps sibling Suspense resume contexts isolated when they resolve out of order",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "738",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "739",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "740",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "741",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "742",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "743",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes thenable ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "846",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary in success case",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "847",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary in error case",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "848",
+          "name": "SSE Streaming helper > Check streamSSE Response via Suspense with a multi-line fallback",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "849",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary with multi-line content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "850",
+          "name": "SSE Streaming helper > Check streamSSE Response via sibling Suspense boundaries with multi-line fallbacks",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "851",
+          "name": "SSE Streaming helper > Check streamSSE Response via nested Suspense boundaries with multi-line fallback and content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "1173",
+          "name": "Context > with Suspence > Should preserve context in async component",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1189",
+          "name": "ErrorBoundary > renders async rejection fallback with the captured context while streaming",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1850",
+          "name": "CSS Helper > render css > Should render CSS styles with JSX",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1851",
+          "name": "CSS Helper > render css > Should render CSS with keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1852",
+          "name": "CSS Helper > render css > Should not output the same class name multiple times.",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1853",
+          "name": "CSS Helper > render css > Should render CSS with variable",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1854",
+          "name": "CSS Helper > render css > Should escape </style>",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1855",
+          "name": "CSS Helper > render css > Should escape </style> split between the template and a value",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1856",
+          "name": "CSS Helper > render css > Should escape </style> split between a value and the template",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1857",
+          "name": "CSS Helper > render css > Should escape </style> formed after CSS comments are removed",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1858",
+          "name": "CSS Helper > render css > Should escape </style> split between the template and a nested css",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1859",
+          "name": "CSS Helper > render css > Should escape </style> split between two values",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1860",
+          "name": "CSS Helper > render css > Should escape </style> split between array values",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1861",
+          "name": "CSS Helper > render css > Should not escape URL",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1862",
+          "name": "CSS Helper > render css > Should render CSS with escaped variable",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1863",
+          "name": "CSS Helper > render css > Should render CSS with number",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1864",
+          "name": "CSS Helper > render css > Should render CSS with array",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1865",
+          "name": "CSS Helper > render css > Should be used as a class name for syntax `${className} {`",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1866",
+          "name": "CSS Helper > render css > Should be inserted to global if style string starts with :-hono-root",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1867",
+          "name": "CSS Helper > render css > Should be inserted to global if style string starts with :-hono-root and extends class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1868",
+          "name": "CSS Helper > render css > Should be inserted as global css if passed css`` to Style component",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1869",
+          "name": "CSS Helper > render css > Should be ignored :-hono-root inside Style component",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1870",
+          "name": "CSS Helper > render css > viewTransition > Should render CSS with unique view-transition-name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1871",
+          "name": "CSS Helper > render css > viewTransition > Should render CSS with css and keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1872",
+          "name": "CSS Helper > render css > viewTransition > Should works as a template tag function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1873",
+          "name": "CSS Helper > render css > Should render sub CSS with keyframe",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1874",
+          "name": "CSS Helper > render css > Should be generated deferent class name for deferent first line comment even if the content is the same",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1875",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > true",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1876",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > false",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1877",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > undefined",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1878",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > null",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1879",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > falsy value",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1880",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > Should render CSS styles with CSP nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1881",
+          "name": "CSS Helper > with `html` tag function > Should render CSS styles with `html` tag function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1882",
+          "name": "CSS Helper > with `html` tag function > Should render CSS styles with `html` tag function and CSP nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1883",
+          "name": "CSS Helper > Style with content > Should append styles when the content has a newline",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1884",
+          "name": "CSS Helper > cx() > Should render CSS with cx()",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1885",
+          "name": "CSS Helper > cx() > Should render CSS with cx() includes external class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1886",
+          "name": "CSS Helper > cx() > Should render CSS with cx() includes nested external class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1887",
+          "name": "CSS Helper > cx() > Should escape external class name to prevent XSS via attribute injection",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1888",
+          "name": "CSS Helper > cx() > Should keep special characters in external class name working in attribute context",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1889",
+          "name": "CSS Helper > cx() > Should keep special characters in external class name working as a selector",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1890",
+          "name": "CSS Helper > cx() > Should drop external class names that could break out of a style element",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1891",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: basic CSS styles",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1892",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: remove comments",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1893",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve string",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1894",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve nested selectors",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1895",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve unquoted url",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1896",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve descendant combinator before pseudo-class",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1897",
+          "name": "CSS Helper > createCssContext() > Should create a new CSS context",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1898",
+          "name": "CSS Helper > classNameSlug > Should use custom classNameSlug function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1899",
+          "name": "CSS Helper > classNameSlug > Should pass label to classNameSlug",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1900",
+          "name": "CSS Helper > classNameSlug > Should fall back to different hash values for labels with special characters",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1901",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when label is empty",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1902",
+          "name": "CSS Helper > classNameSlug > Should not affect default context when classNameSlug is not set",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1903",
+          "name": "CSS Helper > classNameSlug > Should apply classNameSlug to keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1904",
+          "name": "CSS Helper > classNameSlug > Should apply classNameSlug to viewTransition",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1905",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when classNameSlug returns invalid characters",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1906",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when classNameSlug starts with a number",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1907",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when label is empty and classNameSlug returns label",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1908",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when keyframes name is a reserved keyword",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1909",
+          "name": "CSS Helper > classNameSlug > Should call onInvalidSlug when an invalid slug is returned",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1910",
+          "name": "CSS Helper > with application > /sync",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1911",
+          "name": "CSS Helper > with application > /stream",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1912",
+          "name": "CSS Helper > with application > /stream-with-nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "2483",
+          "name": "JSX renderer > Should return as streaming content with default headers",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2484",
+          "name": "JSX renderer > Should return as streaming content with custom headers",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2488",
+          "name": "JSX renderer > Should accept function-based options",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2939",
+          "name": "jsx-runtime > precompiled JSX attribute values > Should not propagate callbacks from a promised JSX node attribute",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "2940",
+          "name": "jsx-runtime > precompiled JSX attribute values > Should not propagate callbacks from a promised precompiled template attribute",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "3136",
+          "name": "intrinsic element > document metadata > title element > should hoist a title from an async component array",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3137",
+          "name": "intrinsic element > document metadata > title element > should hoist a title with async children",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3138",
+          "name": "intrinsic element > document metadata > title element > should render a title with async children without a head element",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3231",
+          "name": "Tagged Template Literals > HtmlEscapedString > Should preserve callbacks",
+          "file": "src/helper/html/index.test.ts"
+        },
+        {
+          "id": "3237",
+          "name": "HTML utilities > resolveCallback > Should append callback results to the buffer",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3238",
+          "name": "HTML utilities > resolveCallback > Should resolve nested callbacks and ignore falsy results",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3239",
+          "name": "HTML utilities > resolveCallback > Should keep callbacks on the result only when preserveCallbacks is true",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3240",
+          "name": "HTML utilities > resolveCallback > Should not preserve callbacks of nested results",
+          "file": "src/utils/html.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "b5d7d15d66580bbd",
+      "file": "src/utils/html.ts",
+      "functionName": "resolveCallback.<anonymous>",
+      "mutator": "ObjectLiteral",
+      "original": "{ phase, buffer, context }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ undefined, 3 ] to deeply equal [ 2, 3 ]",
+      "start": {
+        "line": 176,
+        "column": 53
+      },
+      "end": {
+        "line": 176,
+        "column": 79
+      },
+      "killedBy": [
+        {
+          "id": "443",
+          "name": "Streaming > preserves callbacks in a streamed async component array",
+          "file": "src/jsx/streaming.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "442",
+          "name": "Streaming > Suspense / async component returning an array",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "443",
+          "name": "Streaming > preserves callbacks in a streamed async component array",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "444",
+          "name": "Streaming > Suspense / renderToReadableStream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "445",
+          "name": "Streaming > Suspense with StreamingContext",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "446",
+          "name": "Streaming > `throw promise` inside Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "451",
+          "name": "Streaming > async nullish children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "453",
+          "name": "Streaming > async boolean children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "454",
+          "name": "Streaming > children Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "455",
+          "name": "Streaming > children Suspense: Suspense and string",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "456",
+          "name": "Streaming > resolve(undefined)",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "457",
+          "name": "Streaming > resolve(null)",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "458",
+          "name": "Streaming > async component returning null",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "459",
+          "name": "Streaming > async component returning false",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "460",
+          "name": "Streaming > async component returning 1",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "461",
+          "name": "Streaming > reject()",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "462",
+          "name": "Streaming > closed()",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "463",
+          "name": "Streaming > Multiple \"await\" call",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "464",
+          "name": "Streaming > Complex fallback content",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "465",
+          "name": "Streaming > renders Suspense fallback with outer context values",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "466",
+          "name": "Streaming > nested Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "467",
+          "name": "Streaming > In multiple Suspense, go ahead in the order of resolved",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "468",
+          "name": "Streaming > Suspense with resolveStream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "471",
+          "name": "Streaming > use() > render to string",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "472",
+          "name": "Streaming > use() > render to stream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "473",
+          "name": "Streaming > should not throw ERR_INVALID_STATE when reader is cancelled during nested Suspense streaming",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "474",
+          "name": "Streaming > should not call onError when reader is cancelled during a slow callback resolution",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "476",
+          "name": "Streaming > pops buildDataStack when a deferred re-render rejects",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "478",
+          "name": "Streaming > escaping > escapes string children with an asynchronous sibling",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "480",
+          "name": "Streaming > escaping > escapes a primitive fallback in the initial stream chunk",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "481",
+          "name": "Streaming > escaping > escapes untrusted object fallbacks",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "482",
+          "name": "Streaming > escaping > preserves an explicitly trusted fallback",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "483",
+          "name": "Streaming > escaping > does not interpret replacement patterns in content",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "484",
+          "name": "Streaming > escaping > escapes untrusted object children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "691",
+          "name": "ErrorBoundary > async > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "692",
+          "name": "ErrorBoundary > async > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "693",
+          "name": "ErrorBoundary > async > error: string content",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "694",
+          "name": "ErrorBoundary > async > error: Promise<string> from fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "695",
+          "name": "ErrorBoundary > async > error: string content from fallbackRender",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "696",
+          "name": "ErrorBoundary > async > error: Promise<string> from fallbackRender",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "697",
+          "name": "ErrorBoundary > async : nested > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "698",
+          "name": "ErrorBoundary > async : nested > error in parent",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "699",
+          "name": "ErrorBoundary > async : nested > error in child",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "700",
+          "name": "ErrorBoundary > async : setTimeout > fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "701",
+          "name": "ErrorBoundary > streaming > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "702",
+          "name": "ErrorBoundary > streaming > with StreamingContext",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "703",
+          "name": "ErrorBoundary > streaming > error with StreamingContext",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "704",
+          "name": "ErrorBoundary > streaming > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "705",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "706",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "707",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > renders fallback and reports error once when multiple children reject",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "708",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > preserves callbacks from a thenable fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "709",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > waits for an in-flight async fallback when multiple children reject",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "710",
+          "name": "ErrorBoundary > streaming : nested > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "711",
+          "name": "ErrorBoundary > streaming : nested > error in parent",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "712",
+          "name": "ErrorBoundary > streaming : nested > error in child",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "717",
+          "name": "ErrorBoundary > escaping > escapes strings when an asynchronous sibling is present",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "720",
+          "name": "ErrorBoundary > escaping > does not interpret replacement patterns in content",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "721",
+          "name": "ErrorBoundary > escaping > escapes untrusted object children",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "733",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "734",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "735",
+          "name": "JSX context isolation without AsyncLocalStorage > renders Suspense fallback with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "736",
+          "name": "JSX context isolation without AsyncLocalStorage > restores nested provider values in a resumed Suspense subtree",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "737",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps sibling Suspense resume contexts isolated when they resolve out of order",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "738",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "739",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "740",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "741",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "742",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "743",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes thenable ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "846",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary in success case",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "847",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary in error case",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "848",
+          "name": "SSE Streaming helper > Check streamSSE Response via Suspense with a multi-line fallback",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "849",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary with multi-line content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "850",
+          "name": "SSE Streaming helper > Check streamSSE Response via sibling Suspense boundaries with multi-line fallbacks",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "851",
+          "name": "SSE Streaming helper > Check streamSSE Response via nested Suspense boundaries with multi-line fallback and content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "1173",
+          "name": "Context > with Suspence > Should preserve context in async component",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1189",
+          "name": "ErrorBoundary > renders async rejection fallback with the captured context while streaming",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1850",
+          "name": "CSS Helper > render css > Should render CSS styles with JSX",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1851",
+          "name": "CSS Helper > render css > Should render CSS with keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1852",
+          "name": "CSS Helper > render css > Should not output the same class name multiple times.",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1853",
+          "name": "CSS Helper > render css > Should render CSS with variable",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1854",
+          "name": "CSS Helper > render css > Should escape </style>",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1855",
+          "name": "CSS Helper > render css > Should escape </style> split between the template and a value",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1856",
+          "name": "CSS Helper > render css > Should escape </style> split between a value and the template",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1857",
+          "name": "CSS Helper > render css > Should escape </style> formed after CSS comments are removed",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1858",
+          "name": "CSS Helper > render css > Should escape </style> split between the template and a nested css",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1859",
+          "name": "CSS Helper > render css > Should escape </style> split between two values",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1860",
+          "name": "CSS Helper > render css > Should escape </style> split between array values",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1861",
+          "name": "CSS Helper > render css > Should not escape URL",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1862",
+          "name": "CSS Helper > render css > Should render CSS with escaped variable",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1863",
+          "name": "CSS Helper > render css > Should render CSS with number",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1864",
+          "name": "CSS Helper > render css > Should render CSS with array",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1865",
+          "name": "CSS Helper > render css > Should be used as a class name for syntax `${className} {`",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1866",
+          "name": "CSS Helper > render css > Should be inserted to global if style string starts with :-hono-root",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1867",
+          "name": "CSS Helper > render css > Should be inserted to global if style string starts with :-hono-root and extends class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1868",
+          "name": "CSS Helper > render css > Should be inserted as global css if passed css`` to Style component",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1869",
+          "name": "CSS Helper > render css > Should be ignored :-hono-root inside Style component",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1870",
+          "name": "CSS Helper > render css > viewTransition > Should render CSS with unique view-transition-name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1871",
+          "name": "CSS Helper > render css > viewTransition > Should render CSS with css and keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1872",
+          "name": "CSS Helper > render css > viewTransition > Should works as a template tag function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1873",
+          "name": "CSS Helper > render css > Should render sub CSS with keyframe",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1874",
+          "name": "CSS Helper > render css > Should be generated deferent class name for deferent first line comment even if the content is the same",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1875",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > true",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1876",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > false",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1877",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > undefined",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1878",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > null",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1879",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > falsy value",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1880",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > Should render CSS styles with CSP nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1881",
+          "name": "CSS Helper > with `html` tag function > Should render CSS styles with `html` tag function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1882",
+          "name": "CSS Helper > with `html` tag function > Should render CSS styles with `html` tag function and CSP nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1883",
+          "name": "CSS Helper > Style with content > Should append styles when the content has a newline",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1884",
+          "name": "CSS Helper > cx() > Should render CSS with cx()",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1885",
+          "name": "CSS Helper > cx() > Should render CSS with cx() includes external class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1886",
+          "name": "CSS Helper > cx() > Should render CSS with cx() includes nested external class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1887",
+          "name": "CSS Helper > cx() > Should escape external class name to prevent XSS via attribute injection",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1888",
+          "name": "CSS Helper > cx() > Should keep special characters in external class name working in attribute context",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1889",
+          "name": "CSS Helper > cx() > Should keep special characters in external class name working as a selector",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1890",
+          "name": "CSS Helper > cx() > Should drop external class names that could break out of a style element",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1891",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: basic CSS styles",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1892",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: remove comments",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1893",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve string",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1894",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve nested selectors",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1895",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve unquoted url",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1896",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve descendant combinator before pseudo-class",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1897",
+          "name": "CSS Helper > createCssContext() > Should create a new CSS context",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1898",
+          "name": "CSS Helper > classNameSlug > Should use custom classNameSlug function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1899",
+          "name": "CSS Helper > classNameSlug > Should pass label to classNameSlug",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1900",
+          "name": "CSS Helper > classNameSlug > Should fall back to different hash values for labels with special characters",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1901",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when label is empty",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1902",
+          "name": "CSS Helper > classNameSlug > Should not affect default context when classNameSlug is not set",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1903",
+          "name": "CSS Helper > classNameSlug > Should apply classNameSlug to keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1904",
+          "name": "CSS Helper > classNameSlug > Should apply classNameSlug to viewTransition",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1905",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when classNameSlug returns invalid characters",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1906",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when classNameSlug starts with a number",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1907",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when label is empty and classNameSlug returns label",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1908",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when keyframes name is a reserved keyword",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1909",
+          "name": "CSS Helper > classNameSlug > Should call onInvalidSlug when an invalid slug is returned",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1910",
+          "name": "CSS Helper > with application > /sync",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1911",
+          "name": "CSS Helper > with application > /stream",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1912",
+          "name": "CSS Helper > with application > /stream-with-nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "2483",
+          "name": "JSX renderer > Should return as streaming content with default headers",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2484",
+          "name": "JSX renderer > Should return as streaming content with custom headers",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2488",
+          "name": "JSX renderer > Should accept function-based options",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2939",
+          "name": "jsx-runtime > precompiled JSX attribute values > Should not propagate callbacks from a promised JSX node attribute",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "2940",
+          "name": "jsx-runtime > precompiled JSX attribute values > Should not propagate callbacks from a promised precompiled template attribute",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "3136",
+          "name": "intrinsic element > document metadata > title element > should hoist a title from an async component array",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3137",
+          "name": "intrinsic element > document metadata > title element > should hoist a title with async children",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3138",
+          "name": "intrinsic element > document metadata > title element > should render a title with async children without a head element",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3231",
+          "name": "Tagged Template Literals > HtmlEscapedString > Should preserve callbacks",
+          "file": "src/helper/html/index.test.ts"
+        },
+        {
+          "id": "3237",
+          "name": "HTML utilities > resolveCallback > Should append callback results to the buffer",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3238",
+          "name": "HTML utilities > resolveCallback > Should resolve nested callbacks and ignore falsy results",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3239",
+          "name": "HTML utilities > resolveCallback > Should keep callbacks on the result only when preserveCallbacks is true",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3240",
+          "name": "HTML utilities > resolveCallback > Should not preserve callbacks of nested results",
+          "file": "src/utils/html.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "3d4d40ab1002090d",
+      "file": "src/utils/html.ts",
+      "functionName": "resolveCallback.<anonymous>",
+      "mutator": "ArrowFunction",
+      "original": "(res) =>\n    Promise.all(\n      res\n        // eslint-disable-next-line @typescript-eslint/no-explicit-any\n        .filter<string>(Boolean as any)\n        .map((str) => resolveCallback(str, phase, false, context, buffer))\n    ).then(() => (buffer as [string])[0])",
+      "replacement": "() => undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'undefined' to be '<template id=\"H:0\"></template><p>Load…' // Object.is equality",
+      "start": {
+        "line": 176,
+        "column": 88
+      },
+      "end": {
+        "line": 182,
+        "column": 42
+      },
+      "killedBy": [
+        {
+          "id": "442",
+          "name": "Streaming > Suspense / async component returning an array",
+          "file": "src/jsx/streaming.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "442",
+          "name": "Streaming > Suspense / async component returning an array",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "443",
+          "name": "Streaming > preserves callbacks in a streamed async component array",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "444",
+          "name": "Streaming > Suspense / renderToReadableStream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "445",
+          "name": "Streaming > Suspense with StreamingContext",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "446",
+          "name": "Streaming > `throw promise` inside Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "451",
+          "name": "Streaming > async nullish children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "453",
+          "name": "Streaming > async boolean children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "454",
+          "name": "Streaming > children Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "455",
+          "name": "Streaming > children Suspense: Suspense and string",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "456",
+          "name": "Streaming > resolve(undefined)",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "457",
+          "name": "Streaming > resolve(null)",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "458",
+          "name": "Streaming > async component returning null",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "459",
+          "name": "Streaming > async component returning false",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "460",
+          "name": "Streaming > async component returning 1",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "461",
+          "name": "Streaming > reject()",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "462",
+          "name": "Streaming > closed()",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "463",
+          "name": "Streaming > Multiple \"await\" call",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "464",
+          "name": "Streaming > Complex fallback content",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "465",
+          "name": "Streaming > renders Suspense fallback with outer context values",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "466",
+          "name": "Streaming > nested Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "467",
+          "name": "Streaming > In multiple Suspense, go ahead in the order of resolved",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "468",
+          "name": "Streaming > Suspense with resolveStream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "471",
+          "name": "Streaming > use() > render to string",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "472",
+          "name": "Streaming > use() > render to stream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "473",
+          "name": "Streaming > should not throw ERR_INVALID_STATE when reader is cancelled during nested Suspense streaming",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "474",
+          "name": "Streaming > should not call onError when reader is cancelled during a slow callback resolution",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "476",
+          "name": "Streaming > pops buildDataStack when a deferred re-render rejects",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "478",
+          "name": "Streaming > escaping > escapes string children with an asynchronous sibling",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "480",
+          "name": "Streaming > escaping > escapes a primitive fallback in the initial stream chunk",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "481",
+          "name": "Streaming > escaping > escapes untrusted object fallbacks",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "482",
+          "name": "Streaming > escaping > preserves an explicitly trusted fallback",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "483",
+          "name": "Streaming > escaping > does not interpret replacement patterns in content",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "484",
+          "name": "Streaming > escaping > escapes untrusted object children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "691",
+          "name": "ErrorBoundary > async > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "692",
+          "name": "ErrorBoundary > async > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "693",
+          "name": "ErrorBoundary > async > error: string content",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "694",
+          "name": "ErrorBoundary > async > error: Promise<string> from fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "695",
+          "name": "ErrorBoundary > async > error: string content from fallbackRender",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "696",
+          "name": "ErrorBoundary > async > error: Promise<string> from fallbackRender",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "697",
+          "name": "ErrorBoundary > async : nested > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "698",
+          "name": "ErrorBoundary > async : nested > error in parent",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "699",
+          "name": "ErrorBoundary > async : nested > error in child",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "700",
+          "name": "ErrorBoundary > async : setTimeout > fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "701",
+          "name": "ErrorBoundary > streaming > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "702",
+          "name": "ErrorBoundary > streaming > with StreamingContext",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "703",
+          "name": "ErrorBoundary > streaming > error with StreamingContext",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "704",
+          "name": "ErrorBoundary > streaming > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "705",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "706",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "707",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > renders fallback and reports error once when multiple children reject",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "708",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > preserves callbacks from a thenable fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "709",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > waits for an in-flight async fallback when multiple children reject",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "710",
+          "name": "ErrorBoundary > streaming : nested > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "711",
+          "name": "ErrorBoundary > streaming : nested > error in parent",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "712",
+          "name": "ErrorBoundary > streaming : nested > error in child",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "717",
+          "name": "ErrorBoundary > escaping > escapes strings when an asynchronous sibling is present",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "720",
+          "name": "ErrorBoundary > escaping > does not interpret replacement patterns in content",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "721",
+          "name": "ErrorBoundary > escaping > escapes untrusted object children",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "733",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "734",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "735",
+          "name": "JSX context isolation without AsyncLocalStorage > renders Suspense fallback with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "736",
+          "name": "JSX context isolation without AsyncLocalStorage > restores nested provider values in a resumed Suspense subtree",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "737",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps sibling Suspense resume contexts isolated when they resolve out of order",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "738",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "739",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "740",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "741",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "742",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "743",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes thenable ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "846",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary in success case",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "847",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary in error case",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "848",
+          "name": "SSE Streaming helper > Check streamSSE Response via Suspense with a multi-line fallback",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "849",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary with multi-line content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "850",
+          "name": "SSE Streaming helper > Check streamSSE Response via sibling Suspense boundaries with multi-line fallbacks",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "851",
+          "name": "SSE Streaming helper > Check streamSSE Response via nested Suspense boundaries with multi-line fallback and content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "1173",
+          "name": "Context > with Suspence > Should preserve context in async component",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1189",
+          "name": "ErrorBoundary > renders async rejection fallback with the captured context while streaming",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1850",
+          "name": "CSS Helper > render css > Should render CSS styles with JSX",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1851",
+          "name": "CSS Helper > render css > Should render CSS with keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1852",
+          "name": "CSS Helper > render css > Should not output the same class name multiple times.",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1853",
+          "name": "CSS Helper > render css > Should render CSS with variable",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1854",
+          "name": "CSS Helper > render css > Should escape </style>",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1855",
+          "name": "CSS Helper > render css > Should escape </style> split between the template and a value",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1856",
+          "name": "CSS Helper > render css > Should escape </style> split between a value and the template",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1857",
+          "name": "CSS Helper > render css > Should escape </style> formed after CSS comments are removed",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1858",
+          "name": "CSS Helper > render css > Should escape </style> split between the template and a nested css",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1859",
+          "name": "CSS Helper > render css > Should escape </style> split between two values",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1860",
+          "name": "CSS Helper > render css > Should escape </style> split between array values",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1861",
+          "name": "CSS Helper > render css > Should not escape URL",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1862",
+          "name": "CSS Helper > render css > Should render CSS with escaped variable",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1863",
+          "name": "CSS Helper > render css > Should render CSS with number",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1864",
+          "name": "CSS Helper > render css > Should render CSS with array",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1865",
+          "name": "CSS Helper > render css > Should be used as a class name for syntax `${className} {`",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1866",
+          "name": "CSS Helper > render css > Should be inserted to global if style string starts with :-hono-root",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1867",
+          "name": "CSS Helper > render css > Should be inserted to global if style string starts with :-hono-root and extends class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1868",
+          "name": "CSS Helper > render css > Should be inserted as global css if passed css`` to Style component",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1869",
+          "name": "CSS Helper > render css > Should be ignored :-hono-root inside Style component",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1870",
+          "name": "CSS Helper > render css > viewTransition > Should render CSS with unique view-transition-name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1871",
+          "name": "CSS Helper > render css > viewTransition > Should render CSS with css and keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1872",
+          "name": "CSS Helper > render css > viewTransition > Should works as a template tag function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1873",
+          "name": "CSS Helper > render css > Should render sub CSS with keyframe",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1874",
+          "name": "CSS Helper > render css > Should be generated deferent class name for deferent first line comment even if the content is the same",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1875",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > true",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1876",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > false",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1877",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > undefined",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1878",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > null",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1879",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > falsy value",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1880",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > Should render CSS styles with CSP nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1881",
+          "name": "CSS Helper > with `html` tag function > Should render CSS styles with `html` tag function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1882",
+          "name": "CSS Helper > with `html` tag function > Should render CSS styles with `html` tag function and CSP nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1883",
+          "name": "CSS Helper > Style with content > Should append styles when the content has a newline",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1884",
+          "name": "CSS Helper > cx() > Should render CSS with cx()",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1885",
+          "name": "CSS Helper > cx() > Should render CSS with cx() includes external class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1886",
+          "name": "CSS Helper > cx() > Should render CSS with cx() includes nested external class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1887",
+          "name": "CSS Helper > cx() > Should escape external class name to prevent XSS via attribute injection",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1888",
+          "name": "CSS Helper > cx() > Should keep special characters in external class name working in attribute context",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1889",
+          "name": "CSS Helper > cx() > Should keep special characters in external class name working as a selector",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1890",
+          "name": "CSS Helper > cx() > Should drop external class names that could break out of a style element",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1891",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: basic CSS styles",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1892",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: remove comments",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1893",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve string",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1894",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve nested selectors",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1895",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve unquoted url",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1896",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve descendant combinator before pseudo-class",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1897",
+          "name": "CSS Helper > createCssContext() > Should create a new CSS context",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1898",
+          "name": "CSS Helper > classNameSlug > Should use custom classNameSlug function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1899",
+          "name": "CSS Helper > classNameSlug > Should pass label to classNameSlug",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1900",
+          "name": "CSS Helper > classNameSlug > Should fall back to different hash values for labels with special characters",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1901",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when label is empty",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1902",
+          "name": "CSS Helper > classNameSlug > Should not affect default context when classNameSlug is not set",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1903",
+          "name": "CSS Helper > classNameSlug > Should apply classNameSlug to keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1904",
+          "name": "CSS Helper > classNameSlug > Should apply classNameSlug to viewTransition",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1905",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when classNameSlug returns invalid characters",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1906",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when classNameSlug starts with a number",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1907",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when label is empty and classNameSlug returns label",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1908",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when keyframes name is a reserved keyword",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1909",
+          "name": "CSS Helper > classNameSlug > Should call onInvalidSlug when an invalid slug is returned",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1910",
+          "name": "CSS Helper > with application > /sync",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1911",
+          "name": "CSS Helper > with application > /stream",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1912",
+          "name": "CSS Helper > with application > /stream-with-nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "2483",
+          "name": "JSX renderer > Should return as streaming content with default headers",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2484",
+          "name": "JSX renderer > Should return as streaming content with custom headers",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2488",
+          "name": "JSX renderer > Should accept function-based options",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2939",
+          "name": "jsx-runtime > precompiled JSX attribute values > Should not propagate callbacks from a promised JSX node attribute",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "2940",
+          "name": "jsx-runtime > precompiled JSX attribute values > Should not propagate callbacks from a promised precompiled template attribute",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "3136",
+          "name": "intrinsic element > document metadata > title element > should hoist a title from an async component array",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3137",
+          "name": "intrinsic element > document metadata > title element > should hoist a title with async children",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3138",
+          "name": "intrinsic element > document metadata > title element > should render a title with async children without a head element",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3231",
+          "name": "Tagged Template Literals > HtmlEscapedString > Should preserve callbacks",
+          "file": "src/helper/html/index.test.ts"
+        },
+        {
+          "id": "3237",
+          "name": "HTML utilities > resolveCallback > Should append callback results to the buffer",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3238",
+          "name": "HTML utilities > resolveCallback > Should resolve nested callbacks and ignore falsy results",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3239",
+          "name": "HTML utilities > resolveCallback > Should keep callbacks on the result only when preserveCallbacks is true",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3240",
+          "name": "HTML utilities > resolveCallback > Should not preserve callbacks of nested results",
+          "file": "src/utils/html.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "fa6e263d835bd0a1",
+      "file": "src/utils/html.ts",
+      "functionName": "resolveCallback.<anonymous>",
+      "mutator": "MethodExpression",
+      "original": "res\n        // eslint-disable-next-line @typescript-eslint/no-explicit-any\n        .filter<string>(Boolean as any)",
+      "replacement": "res\n// eslint-disable-next-line @typescript-eslint/no-explicit-any",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected undefined to be '<template id=\"H:0\"></template><p>Load…' // Object.is equality",
+      "start": {
+        "line": 178,
+        "column": 7
+      },
+      "end": {
+        "line": 180,
+        "column": 40
+      },
+      "killedBy": [
+        {
+          "id": "442",
+          "name": "Streaming > Suspense / async component returning an array",
+          "file": "src/jsx/streaming.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "442",
+          "name": "Streaming > Suspense / async component returning an array",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "443",
+          "name": "Streaming > preserves callbacks in a streamed async component array",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "444",
+          "name": "Streaming > Suspense / renderToReadableStream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "445",
+          "name": "Streaming > Suspense with StreamingContext",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "446",
+          "name": "Streaming > `throw promise` inside Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "451",
+          "name": "Streaming > async nullish children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "453",
+          "name": "Streaming > async boolean children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "454",
+          "name": "Streaming > children Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "455",
+          "name": "Streaming > children Suspense: Suspense and string",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "456",
+          "name": "Streaming > resolve(undefined)",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "457",
+          "name": "Streaming > resolve(null)",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "458",
+          "name": "Streaming > async component returning null",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "459",
+          "name": "Streaming > async component returning false",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "460",
+          "name": "Streaming > async component returning 1",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "461",
+          "name": "Streaming > reject()",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "462",
+          "name": "Streaming > closed()",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "463",
+          "name": "Streaming > Multiple \"await\" call",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "464",
+          "name": "Streaming > Complex fallback content",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "465",
+          "name": "Streaming > renders Suspense fallback with outer context values",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "466",
+          "name": "Streaming > nested Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "467",
+          "name": "Streaming > In multiple Suspense, go ahead in the order of resolved",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "468",
+          "name": "Streaming > Suspense with resolveStream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "471",
+          "name": "Streaming > use() > render to string",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "472",
+          "name": "Streaming > use() > render to stream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "473",
+          "name": "Streaming > should not throw ERR_INVALID_STATE when reader is cancelled during nested Suspense streaming",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "474",
+          "name": "Streaming > should not call onError when reader is cancelled during a slow callback resolution",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "476",
+          "name": "Streaming > pops buildDataStack when a deferred re-render rejects",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "478",
+          "name": "Streaming > escaping > escapes string children with an asynchronous sibling",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "480",
+          "name": "Streaming > escaping > escapes a primitive fallback in the initial stream chunk",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "481",
+          "name": "Streaming > escaping > escapes untrusted object fallbacks",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "482",
+          "name": "Streaming > escaping > preserves an explicitly trusted fallback",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "483",
+          "name": "Streaming > escaping > does not interpret replacement patterns in content",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "484",
+          "name": "Streaming > escaping > escapes untrusted object children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "691",
+          "name": "ErrorBoundary > async > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "692",
+          "name": "ErrorBoundary > async > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "693",
+          "name": "ErrorBoundary > async > error: string content",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "694",
+          "name": "ErrorBoundary > async > error: Promise<string> from fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "695",
+          "name": "ErrorBoundary > async > error: string content from fallbackRender",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "696",
+          "name": "ErrorBoundary > async > error: Promise<string> from fallbackRender",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "697",
+          "name": "ErrorBoundary > async : nested > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "698",
+          "name": "ErrorBoundary > async : nested > error in parent",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "699",
+          "name": "ErrorBoundary > async : nested > error in child",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "700",
+          "name": "ErrorBoundary > async : setTimeout > fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "701",
+          "name": "ErrorBoundary > streaming > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "702",
+          "name": "ErrorBoundary > streaming > with StreamingContext",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "703",
+          "name": "ErrorBoundary > streaming > error with StreamingContext",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "704",
+          "name": "ErrorBoundary > streaming > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "705",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "706",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "707",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > renders fallback and reports error once when multiple children reject",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "708",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > preserves callbacks from a thenable fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "709",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > waits for an in-flight async fallback when multiple children reject",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "710",
+          "name": "ErrorBoundary > streaming : nested > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "711",
+          "name": "ErrorBoundary > streaming : nested > error in parent",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "712",
+          "name": "ErrorBoundary > streaming : nested > error in child",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "717",
+          "name": "ErrorBoundary > escaping > escapes strings when an asynchronous sibling is present",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "720",
+          "name": "ErrorBoundary > escaping > does not interpret replacement patterns in content",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "721",
+          "name": "ErrorBoundary > escaping > escapes untrusted object children",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "733",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "734",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "735",
+          "name": "JSX context isolation without AsyncLocalStorage > renders Suspense fallback with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "736",
+          "name": "JSX context isolation without AsyncLocalStorage > restores nested provider values in a resumed Suspense subtree",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "737",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps sibling Suspense resume contexts isolated when they resolve out of order",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "738",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "739",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "740",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "741",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "742",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "743",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes thenable ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "846",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary in success case",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "847",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary in error case",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "848",
+          "name": "SSE Streaming helper > Check streamSSE Response via Suspense with a multi-line fallback",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "849",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary with multi-line content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "850",
+          "name": "SSE Streaming helper > Check streamSSE Response via sibling Suspense boundaries with multi-line fallbacks",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "851",
+          "name": "SSE Streaming helper > Check streamSSE Response via nested Suspense boundaries with multi-line fallback and content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "1173",
+          "name": "Context > with Suspence > Should preserve context in async component",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1189",
+          "name": "ErrorBoundary > renders async rejection fallback with the captured context while streaming",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1850",
+          "name": "CSS Helper > render css > Should render CSS styles with JSX",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1851",
+          "name": "CSS Helper > render css > Should render CSS with keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1852",
+          "name": "CSS Helper > render css > Should not output the same class name multiple times.",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1853",
+          "name": "CSS Helper > render css > Should render CSS with variable",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1854",
+          "name": "CSS Helper > render css > Should escape </style>",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1855",
+          "name": "CSS Helper > render css > Should escape </style> split between the template and a value",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1856",
+          "name": "CSS Helper > render css > Should escape </style> split between a value and the template",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1857",
+          "name": "CSS Helper > render css > Should escape </style> formed after CSS comments are removed",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1858",
+          "name": "CSS Helper > render css > Should escape </style> split between the template and a nested css",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1859",
+          "name": "CSS Helper > render css > Should escape </style> split between two values",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1860",
+          "name": "CSS Helper > render css > Should escape </style> split between array values",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1861",
+          "name": "CSS Helper > render css > Should not escape URL",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1862",
+          "name": "CSS Helper > render css > Should render CSS with escaped variable",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1863",
+          "name": "CSS Helper > render css > Should render CSS with number",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1864",
+          "name": "CSS Helper > render css > Should render CSS with array",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1865",
+          "name": "CSS Helper > render css > Should be used as a class name for syntax `${className} {`",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1866",
+          "name": "CSS Helper > render css > Should be inserted to global if style string starts with :-hono-root",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1867",
+          "name": "CSS Helper > render css > Should be inserted to global if style string starts with :-hono-root and extends class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1868",
+          "name": "CSS Helper > render css > Should be inserted as global css if passed css`` to Style component",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1869",
+          "name": "CSS Helper > render css > Should be ignored :-hono-root inside Style component",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1870",
+          "name": "CSS Helper > render css > viewTransition > Should render CSS with unique view-transition-name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1871",
+          "name": "CSS Helper > render css > viewTransition > Should render CSS with css and keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1872",
+          "name": "CSS Helper > render css > viewTransition > Should works as a template tag function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1873",
+          "name": "CSS Helper > render css > Should render sub CSS with keyframe",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1874",
+          "name": "CSS Helper > render css > Should be generated deferent class name for deferent first line comment even if the content is the same",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1875",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > true",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1876",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > false",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1877",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > undefined",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1878",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > null",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1879",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > falsy value",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1880",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > Should render CSS styles with CSP nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1881",
+          "name": "CSS Helper > with `html` tag function > Should render CSS styles with `html` tag function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1882",
+          "name": "CSS Helper > with `html` tag function > Should render CSS styles with `html` tag function and CSP nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1883",
+          "name": "CSS Helper > Style with content > Should append styles when the content has a newline",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1884",
+          "name": "CSS Helper > cx() > Should render CSS with cx()",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1885",
+          "name": "CSS Helper > cx() > Should render CSS with cx() includes external class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1886",
+          "name": "CSS Helper > cx() > Should render CSS with cx() includes nested external class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1887",
+          "name": "CSS Helper > cx() > Should escape external class name to prevent XSS via attribute injection",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1888",
+          "name": "CSS Helper > cx() > Should keep special characters in external class name working in attribute context",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1889",
+          "name": "CSS Helper > cx() > Should keep special characters in external class name working as a selector",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1890",
+          "name": "CSS Helper > cx() > Should drop external class names that could break out of a style element",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1891",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: basic CSS styles",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1892",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: remove comments",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1893",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve string",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1894",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve nested selectors",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1895",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve unquoted url",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1896",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve descendant combinator before pseudo-class",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1897",
+          "name": "CSS Helper > createCssContext() > Should create a new CSS context",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1898",
+          "name": "CSS Helper > classNameSlug > Should use custom classNameSlug function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1899",
+          "name": "CSS Helper > classNameSlug > Should pass label to classNameSlug",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1900",
+          "name": "CSS Helper > classNameSlug > Should fall back to different hash values for labels with special characters",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1901",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when label is empty",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1902",
+          "name": "CSS Helper > classNameSlug > Should not affect default context when classNameSlug is not set",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1903",
+          "name": "CSS Helper > classNameSlug > Should apply classNameSlug to keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1904",
+          "name": "CSS Helper > classNameSlug > Should apply classNameSlug to viewTransition",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1905",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when classNameSlug returns invalid characters",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1906",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when classNameSlug starts with a number",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1907",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when label is empty and classNameSlug returns label",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1908",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when keyframes name is a reserved keyword",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1909",
+          "name": "CSS Helper > classNameSlug > Should call onInvalidSlug when an invalid slug is returned",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1910",
+          "name": "CSS Helper > with application > /sync",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1911",
+          "name": "CSS Helper > with application > /stream",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1912",
+          "name": "CSS Helper > with application > /stream-with-nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "2483",
+          "name": "JSX renderer > Should return as streaming content with default headers",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2484",
+          "name": "JSX renderer > Should return as streaming content with custom headers",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2488",
+          "name": "JSX renderer > Should accept function-based options",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2939",
+          "name": "jsx-runtime > precompiled JSX attribute values > Should not propagate callbacks from a promised JSX node attribute",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "2940",
+          "name": "jsx-runtime > precompiled JSX attribute values > Should not propagate callbacks from a promised precompiled template attribute",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "3136",
+          "name": "intrinsic element > document metadata > title element > should hoist a title from an async component array",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3137",
+          "name": "intrinsic element > document metadata > title element > should hoist a title with async children",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3138",
+          "name": "intrinsic element > document metadata > title element > should render a title with async children without a head element",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3231",
+          "name": "Tagged Template Literals > HtmlEscapedString > Should preserve callbacks",
+          "file": "src/helper/html/index.test.ts"
+        },
+        {
+          "id": "3237",
+          "name": "HTML utilities > resolveCallback > Should append callback results to the buffer",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3238",
+          "name": "HTML utilities > resolveCallback > Should resolve nested callbacks and ignore falsy results",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3239",
+          "name": "HTML utilities > resolveCallback > Should keep callbacks on the result only when preserveCallbacks is true",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3240",
+          "name": "HTML utilities > resolveCallback > Should not preserve callbacks of nested results",
+          "file": "src/utils/html.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "819b9bfa514cae3b",
+      "file": "src/utils/html.ts",
+      "functionName": "resolveCallback.<anonymous>.<anonymous>",
+      "mutator": "ArrowFunction",
+      "original": "(str) => resolveCallback(str, phase, false, context, buffer)",
+      "replacement": "() => undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected [ …(2) ] to deeply equal [ …(2) ]",
+      "start": {
+        "line": 181,
+        "column": 14
+      },
+      "end": {
+        "line": 181,
+        "column": 74
+      },
+      "killedBy": [
+        {
+          "id": "472",
+          "name": "Streaming > use() > render to stream",
+          "file": "src/jsx/streaming.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "442",
+          "name": "Streaming > Suspense / async component returning an array",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "443",
+          "name": "Streaming > preserves callbacks in a streamed async component array",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "444",
+          "name": "Streaming > Suspense / renderToReadableStream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "445",
+          "name": "Streaming > Suspense with StreamingContext",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "446",
+          "name": "Streaming > `throw promise` inside Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "451",
+          "name": "Streaming > async nullish children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "453",
+          "name": "Streaming > async boolean children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "454",
+          "name": "Streaming > children Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "455",
+          "name": "Streaming > children Suspense: Suspense and string",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "456",
+          "name": "Streaming > resolve(undefined)",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "457",
+          "name": "Streaming > resolve(null)",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "458",
+          "name": "Streaming > async component returning null",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "459",
+          "name": "Streaming > async component returning false",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "460",
+          "name": "Streaming > async component returning 1",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "461",
+          "name": "Streaming > reject()",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "462",
+          "name": "Streaming > closed()",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "463",
+          "name": "Streaming > Multiple \"await\" call",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "464",
+          "name": "Streaming > Complex fallback content",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "465",
+          "name": "Streaming > renders Suspense fallback with outer context values",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "466",
+          "name": "Streaming > nested Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "467",
+          "name": "Streaming > In multiple Suspense, go ahead in the order of resolved",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "468",
+          "name": "Streaming > Suspense with resolveStream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "471",
+          "name": "Streaming > use() > render to string",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "472",
+          "name": "Streaming > use() > render to stream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "473",
+          "name": "Streaming > should not throw ERR_INVALID_STATE when reader is cancelled during nested Suspense streaming",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "474",
+          "name": "Streaming > should not call onError when reader is cancelled during a slow callback resolution",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "476",
+          "name": "Streaming > pops buildDataStack when a deferred re-render rejects",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "478",
+          "name": "Streaming > escaping > escapes string children with an asynchronous sibling",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "480",
+          "name": "Streaming > escaping > escapes a primitive fallback in the initial stream chunk",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "481",
+          "name": "Streaming > escaping > escapes untrusted object fallbacks",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "482",
+          "name": "Streaming > escaping > preserves an explicitly trusted fallback",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "483",
+          "name": "Streaming > escaping > does not interpret replacement patterns in content",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "484",
+          "name": "Streaming > escaping > escapes untrusted object children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "691",
+          "name": "ErrorBoundary > async > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "692",
+          "name": "ErrorBoundary > async > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "693",
+          "name": "ErrorBoundary > async > error: string content",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "694",
+          "name": "ErrorBoundary > async > error: Promise<string> from fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "695",
+          "name": "ErrorBoundary > async > error: string content from fallbackRender",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "696",
+          "name": "ErrorBoundary > async > error: Promise<string> from fallbackRender",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "697",
+          "name": "ErrorBoundary > async : nested > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "698",
+          "name": "ErrorBoundary > async : nested > error in parent",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "699",
+          "name": "ErrorBoundary > async : nested > error in child",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "700",
+          "name": "ErrorBoundary > async : setTimeout > fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "701",
+          "name": "ErrorBoundary > streaming > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "702",
+          "name": "ErrorBoundary > streaming > with StreamingContext",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "703",
+          "name": "ErrorBoundary > streaming > error with StreamingContext",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "704",
+          "name": "ErrorBoundary > streaming > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "705",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "706",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "707",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > renders fallback and reports error once when multiple children reject",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "708",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > preserves callbacks from a thenable fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "709",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > waits for an in-flight async fallback when multiple children reject",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "710",
+          "name": "ErrorBoundary > streaming : nested > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "711",
+          "name": "ErrorBoundary > streaming : nested > error in parent",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "712",
+          "name": "ErrorBoundary > streaming : nested > error in child",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "717",
+          "name": "ErrorBoundary > escaping > escapes strings when an asynchronous sibling is present",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "720",
+          "name": "ErrorBoundary > escaping > does not interpret replacement patterns in content",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "721",
+          "name": "ErrorBoundary > escaping > escapes untrusted object children",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "733",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "734",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "735",
+          "name": "JSX context isolation without AsyncLocalStorage > renders Suspense fallback with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "736",
+          "name": "JSX context isolation without AsyncLocalStorage > restores nested provider values in a resumed Suspense subtree",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "737",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps sibling Suspense resume contexts isolated when they resolve out of order",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "738",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "739",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "740",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "741",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "742",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "743",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes thenable ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "846",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary in success case",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "847",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary in error case",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "848",
+          "name": "SSE Streaming helper > Check streamSSE Response via Suspense with a multi-line fallback",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "849",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary with multi-line content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "850",
+          "name": "SSE Streaming helper > Check streamSSE Response via sibling Suspense boundaries with multi-line fallbacks",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "851",
+          "name": "SSE Streaming helper > Check streamSSE Response via nested Suspense boundaries with multi-line fallback and content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "1173",
+          "name": "Context > with Suspence > Should preserve context in async component",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1189",
+          "name": "ErrorBoundary > renders async rejection fallback with the captured context while streaming",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1850",
+          "name": "CSS Helper > render css > Should render CSS styles with JSX",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1851",
+          "name": "CSS Helper > render css > Should render CSS with keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1852",
+          "name": "CSS Helper > render css > Should not output the same class name multiple times.",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1853",
+          "name": "CSS Helper > render css > Should render CSS with variable",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1854",
+          "name": "CSS Helper > render css > Should escape </style>",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1855",
+          "name": "CSS Helper > render css > Should escape </style> split between the template and a value",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1856",
+          "name": "CSS Helper > render css > Should escape </style> split between a value and the template",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1857",
+          "name": "CSS Helper > render css > Should escape </style> formed after CSS comments are removed",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1858",
+          "name": "CSS Helper > render css > Should escape </style> split between the template and a nested css",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1859",
+          "name": "CSS Helper > render css > Should escape </style> split between two values",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1860",
+          "name": "CSS Helper > render css > Should escape </style> split between array values",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1861",
+          "name": "CSS Helper > render css > Should not escape URL",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1862",
+          "name": "CSS Helper > render css > Should render CSS with escaped variable",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1863",
+          "name": "CSS Helper > render css > Should render CSS with number",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1864",
+          "name": "CSS Helper > render css > Should render CSS with array",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1865",
+          "name": "CSS Helper > render css > Should be used as a class name for syntax `${className} {`",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1866",
+          "name": "CSS Helper > render css > Should be inserted to global if style string starts with :-hono-root",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1867",
+          "name": "CSS Helper > render css > Should be inserted to global if style string starts with :-hono-root and extends class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1868",
+          "name": "CSS Helper > render css > Should be inserted as global css if passed css`` to Style component",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1869",
+          "name": "CSS Helper > render css > Should be ignored :-hono-root inside Style component",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1870",
+          "name": "CSS Helper > render css > viewTransition > Should render CSS with unique view-transition-name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1871",
+          "name": "CSS Helper > render css > viewTransition > Should render CSS with css and keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1872",
+          "name": "CSS Helper > render css > viewTransition > Should works as a template tag function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1873",
+          "name": "CSS Helper > render css > Should render sub CSS with keyframe",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1874",
+          "name": "CSS Helper > render css > Should be generated deferent class name for deferent first line comment even if the content is the same",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1875",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > true",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1876",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > false",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1877",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > undefined",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1878",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > null",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1879",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > falsy value",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1880",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > Should render CSS styles with CSP nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1881",
+          "name": "CSS Helper > with `html` tag function > Should render CSS styles with `html` tag function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1882",
+          "name": "CSS Helper > with `html` tag function > Should render CSS styles with `html` tag function and CSP nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1883",
+          "name": "CSS Helper > Style with content > Should append styles when the content has a newline",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1884",
+          "name": "CSS Helper > cx() > Should render CSS with cx()",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1885",
+          "name": "CSS Helper > cx() > Should render CSS with cx() includes external class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1886",
+          "name": "CSS Helper > cx() > Should render CSS with cx() includes nested external class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1887",
+          "name": "CSS Helper > cx() > Should escape external class name to prevent XSS via attribute injection",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1888",
+          "name": "CSS Helper > cx() > Should keep special characters in external class name working in attribute context",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1889",
+          "name": "CSS Helper > cx() > Should keep special characters in external class name working as a selector",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1890",
+          "name": "CSS Helper > cx() > Should drop external class names that could break out of a style element",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1891",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: basic CSS styles",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1892",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: remove comments",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1893",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve string",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1894",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve nested selectors",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1895",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve unquoted url",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1896",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve descendant combinator before pseudo-class",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1897",
+          "name": "CSS Helper > createCssContext() > Should create a new CSS context",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1898",
+          "name": "CSS Helper > classNameSlug > Should use custom classNameSlug function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1899",
+          "name": "CSS Helper > classNameSlug > Should pass label to classNameSlug",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1900",
+          "name": "CSS Helper > classNameSlug > Should fall back to different hash values for labels with special characters",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1901",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when label is empty",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1902",
+          "name": "CSS Helper > classNameSlug > Should not affect default context when classNameSlug is not set",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1903",
+          "name": "CSS Helper > classNameSlug > Should apply classNameSlug to keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1904",
+          "name": "CSS Helper > classNameSlug > Should apply classNameSlug to viewTransition",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1905",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when classNameSlug returns invalid characters",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1906",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when classNameSlug starts with a number",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1907",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when label is empty and classNameSlug returns label",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1908",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when keyframes name is a reserved keyword",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1909",
+          "name": "CSS Helper > classNameSlug > Should call onInvalidSlug when an invalid slug is returned",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1910",
+          "name": "CSS Helper > with application > /sync",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1911",
+          "name": "CSS Helper > with application > /stream",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1912",
+          "name": "CSS Helper > with application > /stream-with-nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "2483",
+          "name": "JSX renderer > Should return as streaming content with default headers",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2484",
+          "name": "JSX renderer > Should return as streaming content with custom headers",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2488",
+          "name": "JSX renderer > Should accept function-based options",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2939",
+          "name": "jsx-runtime > precompiled JSX attribute values > Should not propagate callbacks from a promised JSX node attribute",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "2940",
+          "name": "jsx-runtime > precompiled JSX attribute values > Should not propagate callbacks from a promised precompiled template attribute",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "3136",
+          "name": "intrinsic element > document metadata > title element > should hoist a title from an async component array",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3137",
+          "name": "intrinsic element > document metadata > title element > should hoist a title with async children",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3138",
+          "name": "intrinsic element > document metadata > title element > should render a title with async children without a head element",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3231",
+          "name": "Tagged Template Literals > HtmlEscapedString > Should preserve callbacks",
+          "file": "src/helper/html/index.test.ts"
+        },
+        {
+          "id": "3237",
+          "name": "HTML utilities > resolveCallback > Should append callback results to the buffer",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3238",
+          "name": "HTML utilities > resolveCallback > Should resolve nested callbacks and ignore falsy results",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3239",
+          "name": "HTML utilities > resolveCallback > Should keep callbacks on the result only when preserveCallbacks is true",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3240",
+          "name": "HTML utilities > resolveCallback > Should not preserve callbacks of nested results",
+          "file": "src/utils/html.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9a6b13b1e204c043",
+      "file": "src/utils/html.ts",
+      "functionName": "resolveCallback.<anonymous>.<anonymous>",
+      "mutator": "BooleanLiteral",
+      "original": "false",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 181,
+        "column": 51
+      },
+      "end": {
+        "line": 181,
+        "column": 56
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "697",
+          "name": "ErrorBoundary > async : nested > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "699",
+          "name": "ErrorBoundary > async : nested > error in child",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "849",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary with multi-line content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "851",
+          "name": "SSE Streaming helper > Check streamSSE Response via nested Suspense boundaries with multi-line fallback and content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "1850",
+          "name": "CSS Helper > render css > Should render CSS styles with JSX",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1851",
+          "name": "CSS Helper > render css > Should render CSS with keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1852",
+          "name": "CSS Helper > render css > Should not output the same class name multiple times.",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1853",
+          "name": "CSS Helper > render css > Should render CSS with variable",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1854",
+          "name": "CSS Helper > render css > Should escape </style>",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1855",
+          "name": "CSS Helper > render css > Should escape </style> split between the template and a value",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1856",
+          "name": "CSS Helper > render css > Should escape </style> split between a value and the template",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1857",
+          "name": "CSS Helper > render css > Should escape </style> formed after CSS comments are removed",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1858",
+          "name": "CSS Helper > render css > Should escape </style> split between the template and a nested css",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1859",
+          "name": "CSS Helper > render css > Should escape </style> split between two values",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1860",
+          "name": "CSS Helper > render css > Should escape </style> split between array values",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1861",
+          "name": "CSS Helper > render css > Should not escape URL",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1862",
+          "name": "CSS Helper > render css > Should render CSS with escaped variable",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1863",
+          "name": "CSS Helper > render css > Should render CSS with number",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1864",
+          "name": "CSS Helper > render css > Should render CSS with array",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1865",
+          "name": "CSS Helper > render css > Should be used as a class name for syntax `${className} {`",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1866",
+          "name": "CSS Helper > render css > Should be inserted to global if style string starts with :-hono-root",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1867",
+          "name": "CSS Helper > render css > Should be inserted to global if style string starts with :-hono-root and extends class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1868",
+          "name": "CSS Helper > render css > Should be inserted as global css if passed css`` to Style component",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1869",
+          "name": "CSS Helper > render css > Should be ignored :-hono-root inside Style component",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1870",
+          "name": "CSS Helper > render css > viewTransition > Should render CSS with unique view-transition-name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1871",
+          "name": "CSS Helper > render css > viewTransition > Should render CSS with css and keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1872",
+          "name": "CSS Helper > render css > viewTransition > Should works as a template tag function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1873",
+          "name": "CSS Helper > render css > Should render sub CSS with keyframe",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1874",
+          "name": "CSS Helper > render css > Should be generated deferent class name for deferent first line comment even if the content is the same",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1875",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > true",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1876",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > false",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1877",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > undefined",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1878",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > null",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1879",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > falsy value",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1880",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > Should render CSS styles with CSP nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1881",
+          "name": "CSS Helper > with `html` tag function > Should render CSS styles with `html` tag function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1882",
+          "name": "CSS Helper > with `html` tag function > Should render CSS styles with `html` tag function and CSP nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1883",
+          "name": "CSS Helper > Style with content > Should append styles when the content has a newline",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1884",
+          "name": "CSS Helper > cx() > Should render CSS with cx()",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1885",
+          "name": "CSS Helper > cx() > Should render CSS with cx() includes external class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1886",
+          "name": "CSS Helper > cx() > Should render CSS with cx() includes nested external class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1887",
+          "name": "CSS Helper > cx() > Should escape external class name to prevent XSS via attribute injection",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1888",
+          "name": "CSS Helper > cx() > Should keep special characters in external class name working in attribute context",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1889",
+          "name": "CSS Helper > cx() > Should keep special characters in external class name working as a selector",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1890",
+          "name": "CSS Helper > cx() > Should drop external class names that could break out of a style element",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1891",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: basic CSS styles",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1892",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: remove comments",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1893",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve string",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1894",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve nested selectors",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1895",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve unquoted url",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1896",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve descendant combinator before pseudo-class",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1897",
+          "name": "CSS Helper > createCssContext() > Should create a new CSS context",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1898",
+          "name": "CSS Helper > classNameSlug > Should use custom classNameSlug function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1899",
+          "name": "CSS Helper > classNameSlug > Should pass label to classNameSlug",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1900",
+          "name": "CSS Helper > classNameSlug > Should fall back to different hash values for labels with special characters",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1901",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when label is empty",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1902",
+          "name": "CSS Helper > classNameSlug > Should not affect default context when classNameSlug is not set",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1903",
+          "name": "CSS Helper > classNameSlug > Should apply classNameSlug to keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1904",
+          "name": "CSS Helper > classNameSlug > Should apply classNameSlug to viewTransition",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1905",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when classNameSlug returns invalid characters",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1906",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when classNameSlug starts with a number",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1907",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when label is empty and classNameSlug returns label",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1908",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when keyframes name is a reserved keyword",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1909",
+          "name": "CSS Helper > classNameSlug > Should call onInvalidSlug when an invalid slug is returned",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1910",
+          "name": "CSS Helper > with application > /sync",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1911",
+          "name": "CSS Helper > with application > /stream",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1912",
+          "name": "CSS Helper > with application > /stream-with-nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "3238",
+          "name": "HTML utilities > resolveCallback > Should resolve nested callbacks and ignore falsy results",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3240",
+          "name": "HTML utilities > resolveCallback > Should not preserve callbacks of nested results",
+          "file": "src/utils/html.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "20f57827f8093e47",
+      "file": "src/utils/html.ts",
+      "functionName": "resolveCallback.<anonymous>.<anonymous>",
+      "mutator": "ArrowFunction",
+      "original": "() => (buffer as [string])[0]",
+      "replacement": "() => undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'undefined' to be '<template id=\"H:0\"></template><p>Load…' // Object.is equality",
+      "start": {
+        "line": 182,
+        "column": 12
+      },
+      "end": {
+        "line": 182,
+        "column": 41
+      },
+      "killedBy": [
+        {
+          "id": "442",
+          "name": "Streaming > Suspense / async component returning an array",
+          "file": "src/jsx/streaming.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "442",
+          "name": "Streaming > Suspense / async component returning an array",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "443",
+          "name": "Streaming > preserves callbacks in a streamed async component array",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "444",
+          "name": "Streaming > Suspense / renderToReadableStream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "445",
+          "name": "Streaming > Suspense with StreamingContext",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "446",
+          "name": "Streaming > `throw promise` inside Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "451",
+          "name": "Streaming > async nullish children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "453",
+          "name": "Streaming > async boolean children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "454",
+          "name": "Streaming > children Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "455",
+          "name": "Streaming > children Suspense: Suspense and string",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "456",
+          "name": "Streaming > resolve(undefined)",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "457",
+          "name": "Streaming > resolve(null)",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "458",
+          "name": "Streaming > async component returning null",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "459",
+          "name": "Streaming > async component returning false",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "460",
+          "name": "Streaming > async component returning 1",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "461",
+          "name": "Streaming > reject()",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "462",
+          "name": "Streaming > closed()",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "463",
+          "name": "Streaming > Multiple \"await\" call",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "464",
+          "name": "Streaming > Complex fallback content",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "465",
+          "name": "Streaming > renders Suspense fallback with outer context values",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "466",
+          "name": "Streaming > nested Suspense",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "467",
+          "name": "Streaming > In multiple Suspense, go ahead in the order of resolved",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "468",
+          "name": "Streaming > Suspense with resolveStream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "471",
+          "name": "Streaming > use() > render to string",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "472",
+          "name": "Streaming > use() > render to stream",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "473",
+          "name": "Streaming > should not throw ERR_INVALID_STATE when reader is cancelled during nested Suspense streaming",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "474",
+          "name": "Streaming > should not call onError when reader is cancelled during a slow callback resolution",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "476",
+          "name": "Streaming > pops buildDataStack when a deferred re-render rejects",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "478",
+          "name": "Streaming > escaping > escapes string children with an asynchronous sibling",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "480",
+          "name": "Streaming > escaping > escapes a primitive fallback in the initial stream chunk",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "481",
+          "name": "Streaming > escaping > escapes untrusted object fallbacks",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "482",
+          "name": "Streaming > escaping > preserves an explicitly trusted fallback",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "483",
+          "name": "Streaming > escaping > does not interpret replacement patterns in content",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "484",
+          "name": "Streaming > escaping > escapes untrusted object children",
+          "file": "src/jsx/streaming.test.tsx"
+        },
+        {
+          "id": "691",
+          "name": "ErrorBoundary > async > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "692",
+          "name": "ErrorBoundary > async > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "693",
+          "name": "ErrorBoundary > async > error: string content",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "694",
+          "name": "ErrorBoundary > async > error: Promise<string> from fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "695",
+          "name": "ErrorBoundary > async > error: string content from fallbackRender",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "696",
+          "name": "ErrorBoundary > async > error: Promise<string> from fallbackRender",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "697",
+          "name": "ErrorBoundary > async : nested > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "698",
+          "name": "ErrorBoundary > async : nested > error in parent",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "699",
+          "name": "ErrorBoundary > async : nested > error in child",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "700",
+          "name": "ErrorBoundary > async : setTimeout > fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "701",
+          "name": "ErrorBoundary > streaming > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "702",
+          "name": "ErrorBoundary > streaming > with StreamingContext",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "703",
+          "name": "ErrorBoundary > streaming > error with StreamingContext",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "704",
+          "name": "ErrorBoundary > streaming > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "705",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "706",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "707",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > renders fallback and reports error once when multiple children reject",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "708",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > preserves callbacks from a thenable fallback",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "709",
+          "name": "ErrorBoundary > streaming : contains multiple suspense > waits for an in-flight async fallback when multiple children reject",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "710",
+          "name": "ErrorBoundary > streaming : nested > no error",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "711",
+          "name": "ErrorBoundary > streaming : nested > error in parent",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "712",
+          "name": "ErrorBoundary > streaming : nested > error in child",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "717",
+          "name": "ErrorBoundary > escaping > escapes strings when an asynchronous sibling is present",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "720",
+          "name": "ErrorBoundary > escaping > does not interpret replacement patterns in content",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "721",
+          "name": "ErrorBoundary > escaping > escapes untrusted object children",
+          "file": "src/jsx/components.test.tsx"
+        },
+        {
+          "id": "733",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "734",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes a Suspense-deferred subtree with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "735",
+          "name": "JSX context isolation without AsyncLocalStorage > renders Suspense fallback with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "736",
+          "name": "JSX context isolation without AsyncLocalStorage > restores nested provider values in a resumed Suspense subtree",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "737",
+          "name": "JSX context isolation without AsyncLocalStorage > keeps sibling Suspense resume contexts isolated when they resolve out of order",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "738",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children in the captured request store",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "739",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary-deferred children with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "740",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "741",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallbackRender components with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "742",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "743",
+          "name": "JSX context isolation without AsyncLocalStorage > resumes thenable ErrorBoundary fallback prop rendering with outer provider values",
+          "file": "src/jsx/context-isolation.test.ts"
+        },
+        {
+          "id": "846",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary in success case",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "847",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary in error case",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "848",
+          "name": "SSE Streaming helper > Check streamSSE Response via Suspense with a multi-line fallback",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "849",
+          "name": "SSE Streaming helper > Check streamSSE Response via ErrorBoundary with multi-line content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "850",
+          "name": "SSE Streaming helper > Check streamSSE Response via sibling Suspense boundaries with multi-line fallbacks",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "851",
+          "name": "SSE Streaming helper > Check streamSSE Response via nested Suspense boundaries with multi-line fallback and content",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "1173",
+          "name": "Context > with Suspence > Should preserve context in async component",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1189",
+          "name": "ErrorBoundary > renders async rejection fallback with the captured context while streaming",
+          "file": "src/jsx/index.test.tsx"
+        },
+        {
+          "id": "1850",
+          "name": "CSS Helper > render css > Should render CSS styles with JSX",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1851",
+          "name": "CSS Helper > render css > Should render CSS with keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1852",
+          "name": "CSS Helper > render css > Should not output the same class name multiple times.",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1853",
+          "name": "CSS Helper > render css > Should render CSS with variable",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1854",
+          "name": "CSS Helper > render css > Should escape </style>",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1855",
+          "name": "CSS Helper > render css > Should escape </style> split between the template and a value",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1856",
+          "name": "CSS Helper > render css > Should escape </style> split between a value and the template",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1857",
+          "name": "CSS Helper > render css > Should escape </style> formed after CSS comments are removed",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1858",
+          "name": "CSS Helper > render css > Should escape </style> split between the template and a nested css",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1859",
+          "name": "CSS Helper > render css > Should escape </style> split between two values",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1860",
+          "name": "CSS Helper > render css > Should escape </style> split between array values",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1861",
+          "name": "CSS Helper > render css > Should not escape URL",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1862",
+          "name": "CSS Helper > render css > Should render CSS with escaped variable",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1863",
+          "name": "CSS Helper > render css > Should render CSS with number",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1864",
+          "name": "CSS Helper > render css > Should render CSS with array",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1865",
+          "name": "CSS Helper > render css > Should be used as a class name for syntax `${className} {`",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1866",
+          "name": "CSS Helper > render css > Should be inserted to global if style string starts with :-hono-root",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1867",
+          "name": "CSS Helper > render css > Should be inserted to global if style string starts with :-hono-root and extends class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1868",
+          "name": "CSS Helper > render css > Should be inserted as global css if passed css`` to Style component",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1869",
+          "name": "CSS Helper > render css > Should be ignored :-hono-root inside Style component",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1870",
+          "name": "CSS Helper > render css > viewTransition > Should render CSS with unique view-transition-name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1871",
+          "name": "CSS Helper > render css > viewTransition > Should render CSS with css and keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1872",
+          "name": "CSS Helper > render css > viewTransition > Should works as a template tag function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1873",
+          "name": "CSS Helper > render css > Should render sub CSS with keyframe",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1874",
+          "name": "CSS Helper > render css > Should be generated deferent class name for deferent first line comment even if the content is the same",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1875",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > true",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1876",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > false",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1877",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > undefined",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1878",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > null",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1879",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > falsy value",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1880",
+          "name": "CSS Helper > render css > Booleans, Null, and Undefined Are Ignored > Should render CSS styles with CSP nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1881",
+          "name": "CSS Helper > with `html` tag function > Should render CSS styles with `html` tag function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1882",
+          "name": "CSS Helper > with `html` tag function > Should render CSS styles with `html` tag function and CSP nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1883",
+          "name": "CSS Helper > Style with content > Should append styles when the content has a newline",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1884",
+          "name": "CSS Helper > cx() > Should render CSS with cx()",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1885",
+          "name": "CSS Helper > cx() > Should render CSS with cx() includes external class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1886",
+          "name": "CSS Helper > cx() > Should render CSS with cx() includes nested external class name",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1887",
+          "name": "CSS Helper > cx() > Should escape external class name to prevent XSS via attribute injection",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1888",
+          "name": "CSS Helper > cx() > Should keep special characters in external class name working in attribute context",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1889",
+          "name": "CSS Helper > cx() > Should keep special characters in external class name working as a selector",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1890",
+          "name": "CSS Helper > cx() > Should drop external class names that could break out of a style element",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1891",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: basic CSS styles",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1892",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: remove comments",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1893",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve string",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1894",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve nested selectors",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1895",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve unquoted url",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1896",
+          "name": "CSS Helper > minify > Should be minified while preserving content accurately: preserve descendant combinator before pseudo-class",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1897",
+          "name": "CSS Helper > createCssContext() > Should create a new CSS context",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1898",
+          "name": "CSS Helper > classNameSlug > Should use custom classNameSlug function",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1899",
+          "name": "CSS Helper > classNameSlug > Should pass label to classNameSlug",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1900",
+          "name": "CSS Helper > classNameSlug > Should fall back to different hash values for labels with special characters",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1901",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when label is empty",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1902",
+          "name": "CSS Helper > classNameSlug > Should not affect default context when classNameSlug is not set",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1903",
+          "name": "CSS Helper > classNameSlug > Should apply classNameSlug to keyframes",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1904",
+          "name": "CSS Helper > classNameSlug > Should apply classNameSlug to viewTransition",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1905",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when classNameSlug returns invalid characters",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1906",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when classNameSlug starts with a number",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1907",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when label is empty and classNameSlug returns label",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1908",
+          "name": "CSS Helper > classNameSlug > Should fall back to hash when keyframes name is a reserved keyword",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1909",
+          "name": "CSS Helper > classNameSlug > Should call onInvalidSlug when an invalid slug is returned",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1910",
+          "name": "CSS Helper > with application > /sync",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1911",
+          "name": "CSS Helper > with application > /stream",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "1912",
+          "name": "CSS Helper > with application > /stream-with-nonce",
+          "file": "src/helper/css/index.test.tsx"
+        },
+        {
+          "id": "2483",
+          "name": "JSX renderer > Should return as streaming content with default headers",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2484",
+          "name": "JSX renderer > Should return as streaming content with custom headers",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2488",
+          "name": "JSX renderer > Should accept function-based options",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "2939",
+          "name": "jsx-runtime > precompiled JSX attribute values > Should not propagate callbacks from a promised JSX node attribute",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "2940",
+          "name": "jsx-runtime > precompiled JSX attribute values > Should not propagate callbacks from a promised precompiled template attribute",
+          "file": "src/jsx/jsx-runtime.test.tsx"
+        },
+        {
+          "id": "3136",
+          "name": "intrinsic element > document metadata > title element > should hoist a title from an async component array",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3137",
+          "name": "intrinsic element > document metadata > title element > should hoist a title with async children",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3138",
+          "name": "intrinsic element > document metadata > title element > should render a title with async children without a head element",
+          "file": "src/jsx/intrinsic-element/components.test.tsx"
+        },
+        {
+          "id": "3231",
+          "name": "Tagged Template Literals > HtmlEscapedString > Should preserve callbacks",
+          "file": "src/helper/html/index.test.ts"
+        },
+        {
+          "id": "3237",
+          "name": "HTML utilities > resolveCallback > Should append callback results to the buffer",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3238",
+          "name": "HTML utilities > resolveCallback > Should resolve nested callbacks and ignore falsy results",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3239",
+          "name": "HTML utilities > resolveCallback > Should keep callbacks on the result only when preserveCallbacks is true",
+          "file": "src/utils/html.test.ts"
+        },
+        {
+          "id": "3240",
+          "name": "HTML utilities > resolveCallback > Should not preserve callbacks of nested results",
+          "file": "src/utils/html.test.ts"
+        }
+      ]
+    }
+  ]
+}

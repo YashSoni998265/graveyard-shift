@@ -47,7 +47,7 @@ describe("Run 3's four wrong lines", () => {
     expect(all).toMatchObject({ openedPullRequests: 2, gatesPassed: 2, gatesFailed: [], needsLook: [14, 15] });
     const text = discordText(shortReport(all));
     expect(text).toContain("- SonarQube's quality gate passed on both pull requests\n");
-    expect(text).toContain(`- [#15](<https://github.com/YashSoni998265/actual/pull/15>): the check \u201c${CHECK}\u201d failed: \u201c${WHY.replace(/\.$/, '')}\u201d\n`);
+    expect(text).toContain(`- [actual #15](<https://github.com/YashSoni998265/actual/pull/15>): the check \u201c${CHECK}\u201d failed: \u201c${WHY.replace(/\.$/, '')}\u201d\n`);
     expect(fileCause(pr(all, 15))).toBe('check_failed');
   });
 
@@ -68,7 +68,7 @@ describe("Run 3's four wrong lines", () => {
     expect(all.bestFix).toBeUndefined();
     const short = shortReport(all);
     expect(short.wentWrong[0]?.md).toBe(
-      '[#14](https://github.com/YashSoni998265/actual/pull/14) fixed 1 issue, but SonarQube found 2 new ones in the fix (S2310, \u201cRemove this assignment of "i"\u201d, lines 55 and 56)',
+      '[actual #14](https://github.com/YashSoni998265/actual/pull/14): a fix for 1 issue, but SonarQube found 2 new ones in it (S2310, \u201cRemove this assignment of "i"\u201d, lines 55 and 56)',
     );
     expect(short.needs.map((item) => item.md)).toEqual(['Fix or close actual #14 \u00b7 re-run or close actual #15']);
     expect(short.ready).toEqual([]);
@@ -128,15 +128,15 @@ describe("Run 3's other numbers", () => {
     // cut short in the log).
     expect(network?.blips.map((blip) => ({ at: ist(blip.at), error: blip.error, others: blip.others, gaveUp: blip.gaveUp }))).toEqual([
       { at: '01:17', error: 'read tcp', others: ['watch mode could not read a pull request once'], gaveUp: [] },
-      { at: '06:35', error: 'read tcp', others: [], gaveUp: ['#15 (src/server/spreadsheet/globals.ts)'] },
+      { at: '06:35', error: 'read tcp', others: [], gaveUp: ['actual #15 (src/server/spreadsheet/globals.ts)'] },
     ]);
     const cause = all.causes.find((item) => item.kind === 'network');
     expect(ist(cause?.first)).toBe('04:19');
     expect(cause?.text).toBe(
-      'the network dropped (and briefly at 01:17, \u201cread tcp\u201d, when watch mode could not read a pull request once; at 06:35, \u201cread tcp\u201d, when the crew gave up on #15 instead of waiting for it): watch mode could not read a pull request 15 times',
+      'the network dropped (and briefly at 01:17, \u201cread tcp\u201d, when watch mode could not read a pull request once; at 06:35, \u201cread tcp\u201d, when the crew gave up on actual #15 instead of waiting for it): watch mode could not read a pull request 15 times',
     );
     expect(cause?.text).not.toContain('16 times');
-    expect(cause?.cost).toBe("#15's wait for its checks");
+    expect(cause?.cost).toBe("actual #15's wait for its checks");
     // The line beside 04:19 says 04:19's own number, in the full report and in the short version.
     expect(renderReport(all)).toContain('- **04:19** The network dropped (and briefly at 01:17');
     const panel = shortReport(all).panels[1];

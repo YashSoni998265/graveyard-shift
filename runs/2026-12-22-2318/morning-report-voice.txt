@@ -1,0 +1,7 @@
+Good morning, this is the Graveyard Shift's Reporter.
+Done: 5 SonarQube issues fixed, confirmed by SonarQube after the merge.
+The tests caught 36 of 36 planted bugs before, and 36 of 36 after; then CI found 2 more on actual number 16's changed lines that no test catches.
+What went wrong: found the next morning: our own survey broke Actual's test run, so 6 files were given up.
+Actual number 16 fails its SonarQube gate.
+Hono number 12 was closed without merging: its new regex was as slow as the old one.
+Needs you, about 45 minutes: add the test or close actual number 16; decide on 17 planted bugs in 4 files.

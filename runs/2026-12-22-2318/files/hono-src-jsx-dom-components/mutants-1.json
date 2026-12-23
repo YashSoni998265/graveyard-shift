@@ -1,0 +1,17 @@
+{
+  "file": "src/jsx/dom/components.ts",
+  "label": "mutants-1",
+  "ranges": [
+    {
+      "startLine": 34,
+      "endLine": 34
+    }
+  ],
+  "counts": {
+    "total": 0,
+    "caught": 0,
+    "notCaught": 0,
+    "invalid": 0
+  },
+  "mutants": []
+}

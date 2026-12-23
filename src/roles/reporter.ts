@@ -41,13 +41,20 @@ export const REPORTER_INSTRUCTIONS = [
   'Also draw the comic strip, "The night in 4 panels": one line each for the start, the hardest moment, the best fix and',
   'the handover, each told from the facts (the report\'s facts-only panels show which ones). Be light and friendly, the',
   'funniest true line wins; but no jokes about people, and what went wrong is still said plainly in its panel. Start no',
-  'panel with an emoji, its name or its time: the report adds them. The best fix is always the facts\' bestFix, a pull',
-  'request that is ready to merge; name no other pull request in it (none at all when bestFix is absent). Say the time',
+  'panel with an emoji, its name or its time: the report adds them. The best fix is always the facts\' bestFix: with',
+  'confirmed, a fix SonarQube confirmed after the merge (never call it ready); without, a pull request that is ready to',
+  'merge; name no other pull request in it (none at all when bestFix is absent). Start the best fix with its file\'s name',
+  '("node.ts lost a loop …") and do not name its pull request: the report shows it before the panel. Keep each panel',
+  'under 200 characters: a longer one is not used. Say the time',
   'a person needs as the facts\' needsYouTime says it ("about 2 h 30 min"), never as a count of minutes. Part-way means',
   'started: when time ran out, say it as the facts\' clock cause does ("1 file part-way and 9 not started"), never count',
   'a file that never started as part-way. When time ran out, the headline says so in those words.',
+  'Name every pull request with its repo before its number ("actual #16", never "#16" alone): numbers repeat across repos.',
+  '"Fixed" is SonarQube\'s word, not ours: an issue is fixed only when the facts\' confirmed says SonarQube closed it as',
+  'FIXED after the merge (confirmed.fixed). Without confirmed, never write "fixed": a pull request is ready to merge, for',
+  'its SonarQube issues, and SonarQube confirms a fix after the merge.',
   'Answer with JSON only, no code fence:',
-  '{"headline": "one sentence that leads with what was fixed (SonarQube issues, pull requests) and what needs a person (how many things, about how many minutes); never lead with the number of planted bugs",',
+  '{"headline": "one sentence that leads with the SonarQube issues SonarQube confirmed fixed (or, without confirmed, the pull requests ready to merge and the issues they are for) and what needs a person (how many things, about how many minutes); never lead with the number of planted bugs",',
   '"wentWrong": "one sentence before the list of what went wrong",',
   '"suggestions": ["at most 3 repair suggestions, from the facts"],',
   '"signoff": "one short closing line",',
@@ -111,6 +118,31 @@ export function wrongPartWay(words: ReporterWords, facts: Pick<RunFacts, 'files'
     }
   }
   return [...wrong];
+}
+
+/**
+ * The Reporter's sentences that call something fixed when SonarQube has not confirmed it after the merge (the facts have
+ * no `confirmed`); empty when the words may be sent. "Fixed" is SonarQube's word.
+ */
+export function unconfirmedFixed(words: ReporterWords, facts: Pick<RunFacts, 'confirmed'>): string[] {
+  if (facts.confirmed !== undefined) return [];
+  return wordTexts(words).filter((text) => /\bfixed\b/i.test(text));
+}
+
+/**
+ * The pull request numbers the Reporter's words say without their repo, in a run on several repos (`#16`, when hono #16
+ * and actual #16 are two); empty when the words may be sent.
+ */
+export function barePullRequests(words: ReporterWords, facts: Pick<RunFacts, 'repos'>): string[] {
+  if (facts.repos.length < 2) return [];
+  const names = facts.repos.map((repo) => (repo.split('/').at(-1) ?? repo).toLowerCase());
+  const bare = new Set<string>();
+  for (const text of wordTexts(words)) {
+    for (const match of text.matchAll(/(?:([\w.-]{1,100}) )?#(\d{1,6})\b/g)) {
+      if (!names.includes((match[1] ?? '').toLowerCase())) bare.add(`#${match[2] ?? ''}`);
+    }
+  }
+  return [...bare];
 }
 
 /** The numbers and SHAs in the Reporter's words that are not in the facts; empty when the words may be sent. */
@@ -275,6 +307,10 @@ export async function reporterWords(facts: RunFacts, factsText: string, options:
     if (unknown.length > 0) return { words: plain, by: 'facts', why: `the Reporter's words hold numbers that are not in the facts: ${unknown.join(', ')}`, tries };
     const partWay = wrongPartWay(words, facts);
     if (partWay.length > 0) return { words: plain, by: 'facts', why: `the Reporter's words count files part-way that never started: ${partWay.join(', ')}`, tries };
+    const bare = barePullRequests(words, facts);
+    if (bare.length > 0) return { words: plain, by: 'facts', why: `the Reporter's words name a pull request without its repo: ${bare.join(', ')}`, tries };
+    const fixed = unconfirmedFixed(words, facts);
+    if (fixed.length > 0) return { words: plain, by: 'facts', why: `the Reporter's words call something fixed that SonarQube has not confirmed after the merge: \u201c${fixed[0] ?? ''}\u201d`, tries };
     return { words: { ...words, suggestions: words.suggestions ?? plain.suggestions ?? [] }, by: 'agent', tries };
   }
   const stop = last?.stopReason;

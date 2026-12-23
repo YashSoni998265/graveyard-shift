@@ -38,6 +38,10 @@ export interface Board {
   readonly ready: readonly PullRequestLink[];
   readonly look: readonly PullRequestLink[];
   readonly pending: readonly PullRequestLink[];
+  /** Merged since the night, with what SonarQube confirmed (confirmed.json). */
+  readonly merged: readonly PullRequestLink[];
+  /** Closed without merging since the night. */
+  readonly closed: readonly PullRequestLink[];
   readonly hours?: BoardHours;
   /** The run's counters at the moment shown, from its facts (src/report/counters.ts); empty when they could not be worked out. */
   readonly counters: readonly RunCounter[];
@@ -149,6 +153,8 @@ export class BoardReader {
       ready: short?.ready ?? [],
       look: short?.look ?? [],
       pending: short?.pending ?? [],
+      merged: short?.merged ?? [],
+      closed: short?.closed ?? [],
       ...(short === undefined || short.hours.length === 0 ? {} : { hours: { labels: short.hourLabels, rows: short.hours, span: short.hoursSpan } }),
       counters: facts === undefined ? [] : runCounters(facts),
       ...(then.why === undefined ? {} : { factsWhy: then.why }),

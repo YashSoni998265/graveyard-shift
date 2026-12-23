@@ -1,0 +1,178 @@
+{
+  "ranges": [
+    {
+      "startLine": 224,
+      "endLine": 224
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "e12ece8870df9ae7",
+      "file": "src/utils/cookie.ts",
+      "functionName": "_serialize",
+      "mutator": "StringLiteral",
+      "original": "`; Max-Age=${opt.maxAge | 0}`",
+      "replacement": "``",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'great_cookie=banana; Domain=example.c…' to be 'great_cookie=banana; Max-Age=1000; Do…' // Object.is equality",
+      "start": {
+        "line": 224,
+        "column": 15
+      },
+      "end": {
+        "line": 224,
+        "column": 44
+      },
+      "killedBy": [
+        {
+          "id": "733",
+          "name": "Cookie Middleware > Set cookie > Complex pattern",
+          "file": "src/helper/cookie/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "678",
+          "name": "languageDetector > Query Parameter Detection > should detect language from query parameter",
+          "file": "src/middleware/language/index.test.ts"
+        },
+        {
+          "id": "680",
+          "name": "languageDetector > Cookie Detection > should detect language from cookie",
+          "file": "src/middleware/language/index.test.ts"
+        },
+        {
+          "id": "681",
+          "name": "languageDetector > Cookie Detection > should cache detected language in cookie when enabled",
+          "file": "src/middleware/language/index.test.ts"
+        },
+        {
+          "id": "682",
+          "name": "languageDetector > Header Detection > should detect language from Accept-Language header",
+          "file": "src/middleware/language/index.test.ts"
+        },
+        {
+          "id": "683",
+          "name": "languageDetector > Header Detection > should fallback to language code when locale code is not in supportedLanguages",
+          "file": "src/middleware/language/index.test.ts"
+        },
+        {
+          "id": "686",
+          "name": "languageDetector > Header Detection > should continue to the next detector after a zero-quality language",
+          "file": "src/middleware/language/index.test.ts"
+        },
+        {
+          "id": "687",
+          "name": "languageDetector > Header Detection > should match after multiple truncations",
+          "file": "src/middleware/language/index.test.ts"
+        },
+        {
+          "id": "688",
+          "name": "languageDetector > Header Detection > should select the longest truncated match regardless of supported language order",
+          "file": "src/middleware/language/index.test.ts"
+        },
+        {
+          "id": "690",
+          "name": "languageDetector > Header Detection > should prefer exact match over truncated match",
+          "file": "src/middleware/language/index.test.ts"
+        },
+        {
+          "id": "691",
+          "name": "languageDetector > Header Detection > should handle case-insensitive truncation matching",
+          "file": "src/middleware/language/index.test.ts"
+        },
+        {
+          "id": "696",
+          "name": "languageDetector > Path Detection > should detect language from path",
+          "file": "src/middleware/language/index.test.ts"
+        },
+        {
+          "id": "698",
+          "name": "languageDetector > Path Detection > should detect language from original URL when getPath modifies the path",
+          "file": "src/middleware/language/index.test.ts"
+        },
+        {
+          "id": "699",
+          "name": "languageDetector > Detection Order > should respect detection order",
+          "file": "src/middleware/language/index.test.ts"
+        },
+        {
+          "id": "700",
+          "name": "languageDetector > Detection Order > should fall back to next detector if first fails",
+          "file": "src/middleware/language/index.test.ts"
+        },
+        {
+          "id": "701",
+          "name": "languageDetector > Language Conversion > should apply language conversion function",
+          "file": "src/middleware/language/index.test.ts"
+        },
+        {
+          "id": "712",
+          "name": "languageDetector > Debug Mode > should log debug information when enabled",
+          "file": "src/middleware/language/index.test.ts"
+        },
+        {
+          "id": "733",
+          "name": "Cookie Middleware > Set cookie > Complex pattern",
+          "file": "src/helper/cookie/index.test.ts"
+        },
+        {
+          "id": "734",
+          "name": "Cookie Middleware > Set cookie > Complex pattern (signed)",
+          "file": "src/helper/cookie/index.test.ts"
+        },
+        {
+          "id": "736",
+          "name": "Cookie Middleware > Delete cookie > Delete cookie",
+          "file": "src/helper/cookie/index.test.ts"
+        },
+        {
+          "id": "737",
+          "name": "Cookie Middleware > Delete cookie > Delete multiple cookies",
+          "file": "src/helper/cookie/index.test.ts"
+        },
+        {
+          "id": "738",
+          "name": "Cookie Middleware > Delete cookie > Delete cookie with options",
+          "file": "src/helper/cookie/index.test.ts"
+        },
+        {
+          "id": "739",
+          "name": "Cookie Middleware > Delete cookie > Get deleted value",
+          "file": "src/helper/cookie/index.test.ts"
+        },
+        {
+          "id": "740",
+          "name": "Cookie Middleware > Delete cookie > Get deleted value with prefix",
+          "file": "src/helper/cookie/index.test.ts"
+        },
+        {
+          "id": "958",
+          "name": "Set cookie > Should serialize cookie with all options",
+          "file": "src/utils/cookie.test.ts"
+        },
+        {
+          "id": "959",
+          "name": "Set cookie > Should serialize __Host- cookie with all valid options",
+          "file": "src/utils/cookie.test.ts"
+        },
+        {
+          "id": "961",
+          "name": "Set cookie > Should serialize signed cookie with all options",
+          "file": "src/utils/cookie.test.ts"
+        },
+        {
+          "id": "962",
+          "name": "Set cookie > Should serialize cookie with maxAge is 0",
+          "file": "src/utils/cookie.test.ts"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": true,
+  "approved": [],
+  "message": "task B may start on src/utils/cookie.ts: all 1 mutants on line 224 caught"
+}

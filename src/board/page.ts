@@ -323,7 +323,7 @@ code{background:#2d333b;color:#e6edf3;border:1px solid #444c56;border-radius:4px
 audio{width:100%;margin:6px 0}
 .prs{margin:8px 0}.prs h3{margin:6px 0}.repo{margin:4px 0}
 .pr{display:inline-block;border-radius:999px;padding:1px 10px;margin:2px;border:1px solid var(--line);font-weight:600}
-.pr.ready{border-color:var(--green)}.pr.look{border-color:var(--amber)}.pr.pending{border-color:var(--dim)}
+.pr.ready{border-color:var(--green)}.pr.look{border-color:var(--amber)}.pr.pending{border-color:var(--dim)}.pr.merged{border-color:#a371f7}.pr.closed{border-color:var(--dim)}
 .pr .why{color:var(--dim);font-weight:400;font-size:13px}
 .status{font-weight:700;border-radius:10px;padding:10px 14px;margin:0 0 12px}
 .status.offline{background:var(--red);color:#fff;font-size:20px}

@@ -1,0 +1,1367 @@
+{
+  "ranges": [
+    {
+      "startLine": 1,
+      "endLine": 11
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "ea14ee6ffcf705f9",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "BlockStatement",
+      "original": "{\n  // @ts-expect-error @types/bun is not installed\n  const version: string = typeof Bun !== 'undefined' ? Bun.version : undefined\n  if (version === undefined) {\n    return false\n  }\n  const result = version.startsWith('1.1') || version.startsWith('1.0') || version.startsWith('0.')\n  // Avoid running this check on every call\n  isOldBunVersion = () => result\n  return result\n}",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be truthy",
+      "start": {
+        "line": 1,
+        "column": 45
+      },
+      "end": {
+        "line": 11,
+        "column": 2
+      },
+      "killedBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "16",
+          "name": "Compress Middleware > Streaming Responses > should not compress server-sent events",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "SSE Streaming helper > Check streamSSE Response",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "48",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by client",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "73",
+          "name": "Basic Streaming Helper > Check stream Response",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by client",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Text Streaming Helper > Check streamText Response",
+          "file": "src/helper/streaming/text.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "9796c67d41dd1c84",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "ConditionalExpression",
+      "original": "typeof Bun !== 'undefined'",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 21 to be 60000 // Object.is equality",
+      "start": {
+        "line": 3,
+        "column": 27
+      },
+      "end": {
+        "line": 3,
+        "column": 53
+      },
+      "killedBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "16",
+          "name": "Compress Middleware > Streaming Responses > should not compress server-sent events",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "SSE Streaming helper > Check streamSSE Response",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "48",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by client",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "73",
+          "name": "Basic Streaming Helper > Check stream Response",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by client",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Text Streaming Helper > Check streamText Response",
+          "file": "src/helper/streaming/text.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "ab2bbcf8fbeeaf1e",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "ConditionalExpression",
+      "original": "typeof Bun !== 'undefined'",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be truthy",
+      "start": {
+        "line": 3,
+        "column": 27
+      },
+      "end": {
+        "line": 3,
+        "column": 53
+      },
+      "killedBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "16",
+          "name": "Compress Middleware > Streaming Responses > should not compress server-sent events",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "SSE Streaming helper > Check streamSSE Response",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "48",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by client",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "73",
+          "name": "Basic Streaming Helper > Check stream Response",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by client",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Text Streaming Helper > Check streamText Response",
+          "file": "src/helper/streaming/text.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "468df663a60dd655",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "EqualityOperator",
+      "original": "typeof Bun !== 'undefined'",
+      "replacement": "typeof Bun === 'undefined'",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 21 to be 60000 // Object.is equality",
+      "start": {
+        "line": 3,
+        "column": 27
+      },
+      "end": {
+        "line": 3,
+        "column": 53
+      },
+      "killedBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "16",
+          "name": "Compress Middleware > Streaming Responses > should not compress server-sent events",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "SSE Streaming helper > Check streamSSE Response",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "48",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by client",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "73",
+          "name": "Basic Streaming Helper > Check stream Response",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by client",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Text Streaming Helper > Check streamText Response",
+          "file": "src/helper/streaming/text.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4341c00cf0754ddf",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "StringLiteral",
+      "original": "'undefined'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 21 to be 60000 // Object.is equality",
+      "start": {
+        "line": 3,
+        "column": 42
+      },
+      "end": {
+        "line": 3,
+        "column": 53
+      },
+      "killedBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "16",
+          "name": "Compress Middleware > Streaming Responses > should not compress server-sent events",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "SSE Streaming helper > Check streamSSE Response",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "48",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by client",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "73",
+          "name": "Basic Streaming Helper > Check stream Response",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by client",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Text Streaming Helper > Check streamText Response",
+          "file": "src/helper/streaming/text.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e12ea3cd7a780b82",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "ConditionalExpression",
+      "original": "version === undefined",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 21 to be 60000 // Object.is equality",
+      "start": {
+        "line": 4,
+        "column": 7
+      },
+      "end": {
+        "line": 4,
+        "column": 28
+      },
+      "killedBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "16",
+          "name": "Compress Middleware > Streaming Responses > should not compress server-sent events",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "SSE Streaming helper > Check streamSSE Response",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "48",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by client",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "73",
+          "name": "Basic Streaming Helper > Check stream Response",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by client",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Text Streaming Helper > Check streamText Response",
+          "file": "src/helper/streaming/text.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "6bfd99971f6444bf",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "ConditionalExpression",
+      "original": "version === undefined",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be truthy",
+      "start": {
+        "line": 4,
+        "column": 7
+      },
+      "end": {
+        "line": 4,
+        "column": 28
+      },
+      "killedBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "16",
+          "name": "Compress Middleware > Streaming Responses > should not compress server-sent events",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "SSE Streaming helper > Check streamSSE Response",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "48",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by client",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "73",
+          "name": "Basic Streaming Helper > Check stream Response",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by client",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Text Streaming Helper > Check streamText Response",
+          "file": "src/helper/streaming/text.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "c7f7cdd4f7ea8a37",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "EqualityOperator",
+      "original": "version === undefined",
+      "replacement": "version !== undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 21 to be 60000 // Object.is equality",
+      "start": {
+        "line": 4,
+        "column": 7
+      },
+      "end": {
+        "line": 4,
+        "column": 28
+      },
+      "killedBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "16",
+          "name": "Compress Middleware > Streaming Responses > should not compress server-sent events",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "SSE Streaming helper > Check streamSSE Response",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "48",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by client",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "73",
+          "name": "Basic Streaming Helper > Check stream Response",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by client",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Text Streaming Helper > Check streamText Response",
+          "file": "src/helper/streaming/text.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "c7844fe704903cf3",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "BlockStatement",
+      "original": "{\n    return false\n  }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 21 to be 60000 // Object.is equality",
+      "start": {
+        "line": 4,
+        "column": 30
+      },
+      "end": {
+        "line": 6,
+        "column": 4
+      },
+      "killedBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "16",
+          "name": "Compress Middleware > Streaming Responses > should not compress server-sent events",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "SSE Streaming helper > Check streamSSE Response",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "48",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by client",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "73",
+          "name": "Basic Streaming Helper > Check stream Response",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by client",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Text Streaming Helper > Check streamText Response",
+          "file": "src/helper/streaming/text.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "6dd1c15728fbc9f6",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "BooleanLiteral",
+      "original": "false",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 5,
+        "column": 12
+      },
+      "end": {
+        "line": 5,
+        "column": 17
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "16",
+          "name": "Compress Middleware > Streaming Responses > should not compress server-sent events",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "SSE Streaming helper > Check streamSSE Response",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "48",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by client",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "73",
+          "name": "Basic Streaming Helper > Check stream Response",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by client",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Text Streaming Helper > Check streamText Response",
+          "file": "src/helper/streaming/text.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "3c26bb03e8e653a8",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "ConditionalExpression",
+      "original": "version.startsWith('1.1') || version.startsWith('1.0') || version.startsWith('0.')",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be truthy",
+      "start": {
+        "line": 7,
+        "column": 18
+      },
+      "end": {
+        "line": 7,
+        "column": 100
+      },
+      "killedBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "7714ed5a2882e576",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "ConditionalExpression",
+      "original": "version.startsWith('1.1') || version.startsWith('1.0')",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be truthy",
+      "start": {
+        "line": 7,
+        "column": 18
+      },
+      "end": {
+        "line": 7,
+        "column": 72
+      },
+      "killedBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "189ae80c91239f76",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "ConditionalExpression",
+      "original": "version.startsWith('1.1') || version.startsWith('1.0') || version.startsWith('0.')",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 7,
+        "column": 18
+      },
+      "end": {
+        "line": 7,
+        "column": 100
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "3050197b13ff0e24",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "LogicalOperator",
+      "original": "version.startsWith('1.1') || version.startsWith('1.0') || version.startsWith('0.')",
+      "replacement": "(version.startsWith('1.1') || version.startsWith('1.0')) && version.startsWith('0.')",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be truthy",
+      "start": {
+        "line": 7,
+        "column": 18
+      },
+      "end": {
+        "line": 7,
+        "column": 100
+      },
+      "killedBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "e18a48a0ce91e055",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "LogicalOperator",
+      "original": "version.startsWith('1.1') || version.startsWith('1.0')",
+      "replacement": "version.startsWith('1.1') && version.startsWith('1.0')",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be truthy",
+      "start": {
+        "line": 7,
+        "column": 18
+      },
+      "end": {
+        "line": 7,
+        "column": 72
+      },
+      "killedBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "2fd0ffe48e52e2ab",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "MethodExpression",
+      "original": "version.startsWith('1.1')",
+      "replacement": "version.endsWith('1.1')",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected false to be truthy",
+      "start": {
+        "line": 7,
+        "column": 18
+      },
+      "end": {
+        "line": 7,
+        "column": 43
+      },
+      "killedBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "387f5067ddd913c8",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "StringLiteral",
+      "original": "'1.1'",
+      "replacement": "\"\"",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 7,
+        "column": 37
+      },
+      "end": {
+        "line": 7,
+        "column": 42
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "cb5d5876910ea349",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "MethodExpression",
+      "original": "version.startsWith('1.0')",
+      "replacement": "version.endsWith('1.0')",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 7,
+        "column": 47
+      },
+      "end": {
+        "line": 7,
+        "column": 72
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "f75be8dd01c9807b",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "StringLiteral",
+      "original": "'1.0'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 7,
+        "column": 66
+      },
+      "end": {
+        "line": 7,
+        "column": 71
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "571fde299a1092ea",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "MethodExpression",
+      "original": "version.startsWith('0.')",
+      "replacement": "version.endsWith('0.')",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 7,
+        "column": 76
+      },
+      "end": {
+        "line": 7,
+        "column": 100
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "ee0564d4176255bf",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "StringLiteral",
+      "original": "'0.'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 7,
+        "column": 95
+      },
+      "end": {
+        "line": 7,
+        "column": 99
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "f32c470ba0305382",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion.isOldBunVersion",
+      "mutator": "ArrowFunction",
+      "original": "() => result",
+      "replacement": "() => undefined",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 9,
+        "column": 21
+      },
+      "end": {
+        "line": 9,
+        "column": 33
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": false,
+  "reason": "not_caught",
+  "notCaught": [
+    {
+      "key": "6dd1c15728fbc9f6",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "BooleanLiteral",
+      "original": "false",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 5,
+        "column": 12
+      },
+      "end": {
+        "line": 5,
+        "column": 17
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "14",
+          "name": "Compress Middleware > Streaming Responses > should compress streaming responses written in multiple chunks",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "15",
+          "name": "Compress Middleware > Streaming Responses > should not compress already compressed streaming responses",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "16",
+          "name": "Compress Middleware > Streaming Responses > should not compress server-sent events",
+          "file": "src/middleware/compress/index.test.ts"
+        },
+        {
+          "id": "47",
+          "name": "SSE Streaming helper > Check streamSSE Response",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "48",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by client",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "73",
+          "name": "Basic Streaming Helper > Check stream Response",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "74",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by client",
+          "file": "src/helper/streaming/stream.test.ts"
+        },
+        {
+          "id": "79",
+          "name": "Text Streaming Helper > Check streamText Response",
+          "file": "src/helper/streaming/text.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "189ae80c91239f76",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "ConditionalExpression",
+      "original": "version.startsWith('1.1') || version.startsWith('1.0') || version.startsWith('0.')",
+      "replacement": "true",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 7,
+        "column": 18
+      },
+      "end": {
+        "line": 7,
+        "column": 100
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "387f5067ddd913c8",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "StringLiteral",
+      "original": "'1.1'",
+      "replacement": "\"\"",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 7,
+        "column": 37
+      },
+      "end": {
+        "line": 7,
+        "column": 42
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "cb5d5876910ea349",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "MethodExpression",
+      "original": "version.startsWith('1.0')",
+      "replacement": "version.endsWith('1.0')",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 7,
+        "column": 47
+      },
+      "end": {
+        "line": 7,
+        "column": 72
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "f75be8dd01c9807b",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "StringLiteral",
+      "original": "'1.0'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 7,
+        "column": 66
+      },
+      "end": {
+        "line": 7,
+        "column": 71
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "571fde299a1092ea",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "MethodExpression",
+      "original": "version.startsWith('0.')",
+      "replacement": "version.endsWith('0.')",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 7,
+        "column": 76
+      },
+      "end": {
+        "line": 7,
+        "column": 100
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "ee0564d4176255bf",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion",
+      "mutator": "StringLiteral",
+      "original": "'0.'",
+      "replacement": "\"\"",
+      "status": "NoCoverage",
+      "verdict": "not_caught",
+      "start": {
+        "line": 7,
+        "column": 95
+      },
+      "end": {
+        "line": 7,
+        "column": 99
+      },
+      "killedBy": [],
+      "coveredBy": []
+    },
+    {
+      "key": "f32c470ba0305382",
+      "file": "src/helper/streaming/utils.ts",
+      "functionName": "isOldBunVersion.isOldBunVersion",
+      "mutator": "ArrowFunction",
+      "original": "() => result",
+      "replacement": "() => undefined",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 9,
+        "column": 21
+      },
+      "end": {
+        "line": 9,
+        "column": 33
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "49",
+          "name": "SSE Streaming helper > Check streamSSE Response if aborted by abort signal",
+          "file": "src/helper/streaming/sse.test.tsx"
+        },
+        {
+          "id": "75",
+          "name": "Basic Streaming Helper > Check stream Response if aborted by abort signal",
+          "file": "src/helper/streaming/stream.test.ts"
+        }
+      ]
+    }
+  ],
+  "message": "the tests miss 8 of 22 planted bugs (mutants) on line 1-11 of src/helper/streaming/utils.ts, so Writer A writes tests that catch them first: src/helper/streaming/utils.ts:5:12 isOldBunVersion BooleanLiteral: false → true; src/helper/streaming/utils.ts:7:18 isOldBunVersion ConditionalExpression: version.startsWith('1.1') || version.startsWith('1.0') || version.startsWith('0.') → true; src/helper/streaming/utils.ts:7:37 isOldBunVersion StringLiteral: '1.1' → \"\"; src/helper/streaming/utils.ts:7:47 isOldBunVersion MethodExpression: version.startsWith('1.0') → version.endsWith('1.0'); src/helper/streaming/utils.ts:7:66 isOldBunVersion StringLiteral: '1.0' → \"\"; src/helper/streaming/utils.ts:7:76 isOldBunVersion MethodExpression: version.startsWith('0.') → version.endsWith('0.'); src/helper/streaming/utils.ts:7:95 isOldBunVersion StringLiteral: '0.' → \"\"; src/helper/streaming/utils.ts:9:21 isOldBunVersion.isOldBunVersion ArrowFunction: () => result → () => undefined"
+}

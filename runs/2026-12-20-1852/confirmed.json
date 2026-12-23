@@ -1,0 +1,49 @@
+{
+  "at": "2026-12-23T05:31:15.436Z",
+  "run": "2026-12-20-1852",
+  "runStartedAt": "2026-12-20T13:22:15.155Z",
+  "issues": [
+    {
+      "key": "AaKTD5FOJ7EgO8WEZdLm",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/middleware/body-limit/index.ts",
+      "prNumber": 3,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-23T05:05:22+0000"
+    },
+    {
+      "key": "AaKTD5FOJ7EgO8WEZdLl",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/middleware/body-limit/index.ts",
+      "prNumber": 3,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-23T05:05:22+0000"
+    }
+  ],
+  "pullRequests": [
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "number": 3,
+      "url": "https://github.com/YashSoni998265/hono/pull/3",
+      "file": "src/middleware/body-limit/index.ts",
+      "state": "MERGED",
+      "mergeCommit": "b374d5b53b67bc71daf3665e8aab0bbb9cc73994",
+      "mergedAt": "2026-12-23T05:04:25Z",
+      "analysed": true
+    }
+  ],
+  "alreadyFixed": [],
+  "main": [
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "project": "YashSoni998265_hono",
+      "branch": "main",
+      "commit": "69372a8489c89c7e349dbb536dbab4515378eb73",
+      "analysedAt": "2026-12-23T05:07:12+0000"
+    }
+  ]
+}

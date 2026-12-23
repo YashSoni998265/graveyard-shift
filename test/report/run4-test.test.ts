@@ -30,10 +30,12 @@ describe("Run 4's test run: the lines its report got wrong", () => {
       ],
     });
     expect(handback?.backs.map((back) => hhmmIn(new Date(back.at), 'Asia/Kolkata'))).toEqual(['19:44', '19:45']);
-    // The facts-only line says each reason with its own time, never one reason for both.
+    // Each hand-back on a line of its own, with its own time and reason, never one reason for both.
     const report = renderReport(all);
     expect(report).toContain(
-      `- 19:44\u201319:45 The Prover sent task A on ${FILE} back to the Writer 2 times: at 19:44 its check \u201conly allowed files changed\u201d failed: task A changed nothing; at 19:45 its check \u201conly allowed files changed\u201d failed: task A may change test files only, not ${FILE}; not fixed in this run.`,
+      `- 19:44\u201319:45 The Prover sent task A on ${FILE} back to the Writer 2 times; not fixed in this run.\n` +
+        `    - 19:44 \u201conly allowed files changed\u201d: task A changed nothing\n` +
+        `    - 19:45 \u201conly allowed files changed\u201d: task A may change test files only, not ${FILE}\n`,
     );
     expect(report).not.toMatch(/2 times for changing nothing/);
   });

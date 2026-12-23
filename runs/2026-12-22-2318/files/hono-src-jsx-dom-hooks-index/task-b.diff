@@ -1,0 +1,13 @@
+diff --git a/src/jsx/dom/hooks/index.ts b/src/jsx/dom/hooks/index.ts
+index d65ce845..622e3efc 100644
+--- a/src/jsx/dom/hooks/index.ts
++++ b/src/jsx/dom/hooks/index.ts
+@@ -60,7 +60,7 @@ export const useOptimistic = <T, N>(
+   const [optimisticState, setOptimisticState] = useState(state)
+   if (actions.size > 0) {
+     // wait for every action to settle, even if one of them rejects
+-    Promise.allSettled(actions).then(() => {
++    void Promise.allSettled(actions).then(() => {
+       setOptimisticState(state)
+     })
+   } else {

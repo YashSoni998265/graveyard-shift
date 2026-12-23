@@ -1,0 +1,5 @@
+tirion: session sess_f679e74abd3c3581
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+warning: session finalization is waiting for 1 background task (#7 shell running — shell yielded its task handle after 30000 ms and is still running); no later turn can use its result, so it has 60s to finish before this run stops it and exits
+error: provider stream failed: Claude Code stopped before it answered · try again; gave up after 5 reconnect attempts over 21s; try again
+  next: retry it in the session with `tirion --resume sess_f679e74abd3c3581`

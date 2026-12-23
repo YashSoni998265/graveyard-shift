@@ -35,8 +35,11 @@ export interface RepoRow {
   readonly pullRequests: readonly PullRequestLink[];
   /** Of those, the ones whose gate was green when the run last looked. */
   readonly green: readonly PullRequestLink[];
+  /** Issues SonarQube closed as FIXED after the merge (confirmed.json): "fixed" is SonarQube's word, never ours. */
   readonly issuesFixed: number;
-  /** Files refused, waiting for a person, given up or stopped. */
+  /** Runs of this repo with pull requests that `npm run confirm` has not asked SonarQube about: their fixes are not counted. */
+  readonly unconfirmedRuns: number;
+  /** Files refused, waiting for a person, given up or stopped (not one SonarQube had already fixed). */
   readonly notFixed: number;
   readonly planted: number;
   readonly survey?: SurveyResult;
@@ -51,6 +54,8 @@ export interface RunRow {
   readonly ranMs: number;
   readonly files: number;
   readonly green: number;
+  /** Issues SonarQube closed as FIXED after the merge; undefined when the run opened pull requests and has no confirmed.json. */
+  readonly fixed?: number;
   readonly planted: number;
   readonly costUsd: number;
 }
@@ -99,6 +104,7 @@ interface RepoBuild {
   pullRequests: Map<number, PullRequestLink>;
   green: Map<number, PullRequestLink>;
   issuesFixed: number;
+  unconfirmedRuns: number;
   notFixed: number;
   planted: number;
   costUsd: number;
@@ -165,14 +171,12 @@ function addRun(build: RepoBuild, facts: RunFacts, repo: string, runDir: string,
   build.costUsd += shares.cost.get(repo) ?? 0;
   const files = facts.files.filter((file) => file.repo === repo);
   build.files += files.length;
+  if (facts.confirmed === undefined && files.some((file) => file.prNumber !== undefined)) build.unconfirmedRuns += 1;
   for (const file of files) {
     addLinks(build.pullRequests, link(file));
-    if (GREEN_STATUSES.has(file.status)) {
-      addLinks(build.green, link(file));
-      build.issuesFixed += Math.max(file.issueKeys.length - file.notFixed, 0);
-    } else if (file.status !== 'gate_pending') {
-      build.notFixed += 1;
-    }
+    build.issuesFixed += file.afterMerge?.fixed ?? 0;
+    if (GREEN_STATUSES.has(file.status)) addLinks(build.green, link(file));
+    else if (file.status !== 'gate_pending' && file.alreadyFixedBy === undefined) build.notFixed += 1;
   }
   const survey = surveyOfRepo(runDir, repo, facts.run);
   if (survey !== undefined && (build.survey === undefined || build.survey.startedAt < facts.startedAt)) build.survey = { ...survey, startedAt: facts.startedAt };
@@ -207,12 +211,13 @@ export function collectResults(runsRoot: string): Results {
       ranMs: facts.ranMs,
       files: facts.files.length,
       green: facts.files.filter((file) => GREEN_STATUSES.has(file.status) && file.prNumber !== undefined).length,
+      ...(facts.confirmed === undefined && facts.openedPullRequests > 0 ? {} : { fixed: facts.confirmed?.fixed ?? 0 }),
       planted: facts.planted,
       costUsd: facts.cost.totalUsd,
     });
     const shares = { planted: plantedByRepo(facts, runDir), cost: costByRepo(facts) };
     for (const repo of facts.repos) {
-      const build = builds.get(repo) ?? { runs: {}, ranMs: 0, files: 0, pullRequests: new Map(), green: new Map(), issuesFixed: 0, notFixed: 0, planted: 0, costUsd: 0 };
+      const build = builds.get(repo) ?? { runs: {}, ranMs: 0, files: 0, pullRequests: new Map(), green: new Map(), issuesFixed: 0, unconfirmedRuns: 0, notFixed: 0, planted: 0, costUsd: 0 };
       builds.set(repo, build);
       addRun(build, facts, repo, runDir, shares);
     }
@@ -230,6 +235,7 @@ export function collectResults(runsRoot: string): Results {
         pullRequests: [...build.pullRequests.values()].sort(byNumber),
         green: [...build.green.values()].sort(byNumber),
         issuesFixed: build.issuesFixed,
+        unconfirmedRuns: build.unconfirmedRuns,
         notFixed: build.notFixed,
         planted: build.planted,
         ...(survey === undefined ? {} : { survey }),
@@ -260,6 +266,10 @@ function prList(links: readonly PullRequestLink[]): string {
   return `${String(links.length)} (${links.map((item) => (item.url === undefined ? `#${String(item.number)}` : `[#${String(item.number)}](${item.url})`)).join(', ')})`;
 }
 
+function plural(count: number, word: string): string {
+  return `${String(count)} ${count === 1 ? word : `${word}s`}`;
+}
+
 function dollars(value: number): string {
   return `$${value.toFixed(2)}`;
 }
@@ -271,8 +281,9 @@ export function renderResults(results: Results): string {
     '',
     'One row per target repo, built by `npm run results` from every run folder in runs/ (its events.jsonl and survey.json); practice runs are left out.',
     'A run on several repos counts its time in each of their rows; its planted bugs go to the repo whose files they were planted in, and the spend no file owns (the Scout, the Reporter) is shared evenly.',
+    '"Fixed" is SonarQube\'s word: an issue counts only when SonarQube closed it as FIXED after the merge, as `npm run confirm` read it into the run\'s confirmed.json; a run with pull requests and no confirmed.json counts none.',
     '',
-    '| Repo | Runs | Time run | Files worked on | Pull requests | Green | SonarQube issues fixed | Files not fixed | Bugs planted (mutants) | Survey: files, mutation score | Spend |',
+    '| Repo | Runs | Time run | Files worked on | Pull requests | Green | SonarQube issues fixed (confirmed by SonarQube after the merge) | Files not fixed | Bugs planted (mutants) | Survey: files, mutation score | Spend |',
     '| --- | --- | --- | ---: | --- | --- | ---: | ---: | ---: | --- | ---: |',
     ...results.repos.map((row) =>
       [
@@ -282,7 +293,7 @@ export function renderResults(results: Results): string {
         String(row.files),
         prList(row.pullRequests),
         prList(row.green),
-        String(row.issuesFixed),
+        `${String(row.issuesFixed)}${row.unconfirmedRuns === 0 ? '' : ` (${plural(row.unconfirmedRuns, 'run')} not confirmed yet)`}`,
         String(row.notFixed),
         String(row.planted),
         row.survey === undefined ? '—' : `${String(row.survey.files)} files, ${row.survey.score === null ? 'no score' : `${String(row.survey.score)} %`} (${String(row.survey.caught)} of ${String(row.survey.mutants)} caught; ${row.survey.run})`,
@@ -295,11 +306,11 @@ export function renderResults(results: Results): string {
     '',
     '## The runs',
     '',
-    '| Run folder | Kind | Started (UTC) | Repos | Time run | Files | Green PRs | Bugs planted | Spend |',
-    '| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: |',
+    '| Run folder | Kind | Started (UTC) | Repos | Time run | Files | Green PRs | Issues fixed (SonarQube) | Bugs planted | Spend |',
+    '| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |',
     ...results.runs.map(
       (run) =>
-        `| [${run.run}](${run.run}/) | ${KIND_WORDS[run.kind][0]} | ${run.startedAt.slice(0, 16).replace('T', ' ')} | ${run.repos.map((repo) => repo.replace(/^github\.com\//, '')).join(', ')} | ${durationText(run.ranMs)} | ${String(run.files)} | ${String(run.green)} | ${String(run.planted)} | ${dollars(run.costUsd)} |`,
+        `| [${run.run}](${run.run}/) | ${KIND_WORDS[run.kind][0]} | ${run.startedAt.slice(0, 16).replace('T', ' ')} | ${run.repos.map((repo) => repo.replace(/^github\.com\//, '')).join(', ')} | ${durationText(run.ranMs)} | ${String(run.files)} | ${String(run.green)} | ${run.fixed === undefined ? 'not confirmed yet' : String(run.fixed)} | ${String(run.planted)} | ${dollars(run.costUsd)} |`,
     ),
     ...(results.unreadable.length === 0 ? [] : ['', '## Not read', '', ...results.unreadable.map((item) => `- ${item.run}: ${item.why}`)]),
     '',

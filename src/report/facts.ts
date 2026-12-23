@@ -16,8 +16,9 @@ import { type Mutant, describeMutant } from '../tools/stryker.ts';
 import { durationText } from '../workflow/clock.ts';
 import { idPrefixFor } from '../workflow/practice-scout.ts';
 import { surveyFileId } from '../workflow/survey.ts';
+import { type Confirmed, type FixedBy, type FixedElsewhere, type IssueAnswer, readConfirmed } from './confirm.ts';
 import { nightTimes } from './night-time.ts';
-import { hhmmIn, hourIn, hourStartIn, isZone, machineZone, zoneForOffset, zoneName } from './when.ts';
+import { dateIn, hhmmIn, hourIn, hourStartIn, isZone, machineZone, zoneForOffset, zoneName } from './when.ts';
 
 export type RunKind = 'night' | 'test_run' | 'practice' | 'dry_run';
 
@@ -112,6 +113,41 @@ export interface RuleCount {
   readonly count: number;
 }
 
+/** What became of a pull request after the night, from confirmed.json (`npm run confirm`): SonarQube's word on its issues. */
+export interface AfterMerge {
+  /** GitHub's state when it was asked: OPEN, MERGED, or CLOSED (closed without merging). */
+  readonly state: 'OPEN' | 'MERGED' | 'CLOSED';
+  /** Issues SonarQube closed as FIXED after the merge. */
+  readonly fixed: number;
+  /** Issues still open on main, whose newest analysis has the merge. */
+  readonly stillOpen: number;
+  /** Issues whose merge main's newest analysis does not have yet. */
+  readonly waiting: number;
+  /** Issues SonarQube closed as FIXED, but after another pull request's merge: that one fixed them. */
+  readonly fixedElsewhere?: number;
+  /** When GitHub says it was merged, or closed without merging (ISO-8601). */
+  readonly at?: string;
+}
+
+/** A Tirion run that stopped early (`writer.finished` with status failed). */
+export interface WriterStop {
+  readonly task: string;
+  readonly at: string;
+  /** It had left a command running in the background (its stderr or its transcript names one still running). */
+  readonly background: boolean;
+  readonly costUsd: number;
+}
+
+/** A cause found after the night (found-later.json): its files are taken out of the cause they were under. */
+export interface FoundLater {
+  readonly title: string;
+  /** What happened, in plain words. */
+  readonly whatHappened: string;
+  /** The repo its files are in (`actual`, or `github.com/o/actual`); any repo when absent. */
+  readonly repo?: string;
+  readonly files: readonly string[];
+}
+
 export interface FileFact {
   readonly fileId: string;
   readonly file: string;
@@ -119,10 +155,35 @@ export interface FileFact {
   readonly issueKeys: readonly string[];
   /** Issues the fix changed nothing for (`file.issue_not_fixed`). */
   readonly notFixed: number;
-  /** The fixed issues by rule (the run's plan.json says each issue's rule). */
+  /** The issues its fix is for, by rule (the run's plan.json says each issue's rule). */
   readonly rules: readonly RuleCount[];
-  /** The fixed issues one by one, as SonarQube words them (no keys: the report shows none). */
-  readonly issues: readonly { readonly line?: number; readonly message: string }[];
+  /**
+   * The issues its fix is for, one by one, as SonarQube words them (no keys: the report shows none); with confirmed.json
+   * every issue of the plan, each with SonarQube's answer after the merge.
+   */
+  readonly issues: readonly {
+    readonly rule?: string;
+    readonly line?: number;
+    readonly message: string;
+    readonly answer?: IssueAnswer;
+    /** The answer in words, when it names another pull request: `still open after this merge, fixed later by cron-parser #8`. */
+    readonly said?: string;
+  }[];
+  /** Its pull request after the night, when confirmed.json says. */
+  readonly afterMerge?: AfterMerge;
+  /**
+   * The run gave it up with no pull request, and it was already fixed before the run started: these pull requests (an
+   * earlier run's) fixed its issues and were merged before, but SonarQube's analysis of main was older than the merge.
+   */
+  readonly alreadyFixedBy?: readonly FixedBy[];
+  /** The cause found after the night it belongs to, with its index in found-later.json. */
+  readonly foundLater?: FoundLater & { readonly index: number };
+  /** Why its pull request was closed without merging, as found-later.json says (`its new regex was as slow as the old one`). */
+  readonly closedWhy?: string;
+  /** Its Tirion runs that stopped early. */
+  readonly writerStops: readonly WriterStop[];
+  /** Its Tirion runs that finished, stopped early or not. */
+  readonly writerFinished: number;
   /** The pull request's page on SonarQube Cloud. */
   readonly sonarUrl?: string;
   /** pr_ready, gate_pending, fixed, refused, awaiting_approval, gave_up, stopped, or unfinished. */
@@ -208,6 +269,10 @@ export interface Problem {
   readonly last: string;
   /** The raw messages behind it, for the report's details. */
   readonly details: readonly string[];
+  /** Short lines of its own under it in the details, one each: every hand-back with its time, check and why. */
+  readonly lines?: readonly string[];
+  /** When it happened, said in place of its time span (`22 Dec 17:37`, a merge after the night). */
+  readonly when?: string;
   /** The cause it belongs to (`CauseFact.kind`): the report groups the lines by it. */
   readonly cause: string;
   /** The crew working as designed (a hand-back that ended in a pass, a restart that redid nothing), not a problem. */
@@ -361,6 +426,23 @@ export function missedByCi(files: readonly Pick<FileFact, 'prNumber' | 'repo' | 
   });
 }
 
+/** What SonarQube and GitHub said after the night, counted. */
+export interface ConfirmedFact {
+  /** When they were asked (ISO-8601). */
+  readonly at: string;
+  /** Issues SonarQube closed as FIXED after the merge. */
+  readonly fixed: number;
+  readonly stillOpen: number;
+  readonly waiting: number;
+  readonly notMerged: number;
+  /** The pull requests merged by then. */
+  readonly merged: number;
+  /** The pull requests closed without merging. */
+  readonly closed: number;
+  /** The files the run gave up on that SonarQube had already closed as FIXED. */
+  readonly alreadyFixed: number;
+}
+
 export interface RunFacts {
   /** The run folder's name, like `2026-12-19-2129`. */
   readonly run: string;
@@ -392,10 +474,20 @@ export interface RunFacts {
   readonly surveyParts: number;
   /** Watch mode's checks (`watch.check`). */
   readonly watchChecks: number;
-  /** SonarQube issues fixed in the crew's pull requests (green, or with the gate still pending). */
-  readonly fixedIssues: number;
-  /** The pull requests of the files the crew fixed (green, or with the gate still pending). */
+  /**
+   * The SonarQube issues the crew's pull requests are for (green, or with the gate still pending). They are not fixed
+   * yet: SonarQube confirms a fix only after the merge (`confirmed`).
+   */
+  readonly issuesInPullRequests: number;
+  /** The pull requests still open for a person to merge (green, or with the gate still pending). */
   readonly pullRequests: number;
+  /**
+   * What SonarQube and GitHub said after the night (confirmed.json, `npm run confirm`); absent on a fresh morning. Only
+   * `fixed` may be called fixed.
+   */
+  readonly confirmed?: ConfirmedFact;
+  /** The causes found after the night (found-later.json); absent when there are none. */
+  readonly foundLater?: readonly FoundLater[];
   /** Every pull request the crew opened, a failed gate's too. */
   readonly openedPullRequests: number;
   /** Of those, the ones ready to merge: the checks passed, the gate passed and no issue is open (newest reading). */
@@ -406,7 +498,7 @@ export interface RunFacts {
   readonly gatesFailed: readonly number[];
   /** The pull requests that need a look: a failed gate, a failed check, or new issues SonarQube found in the fix. */
   readonly needsLook: readonly number[];
-  /** The best fix for the comic strip: always a pull request that is ready to merge. */
+  /** The best fix for the comic strip: a fix SonarQube confirmed after the merge, else a pull request ready to merge. */
   readonly bestFix?: { readonly prNumber: number; readonly repo: string; readonly file: string };
   /** The planted bugs that wait for a person's decision, and in how many files. */
   readonly waitingMutants: number;
@@ -697,8 +789,10 @@ export function gatePassed(gate: GateFact): boolean {
 }
 
 /** Why a pull request is not ready, from its newest reading; undefined when it is ready, or its reading is not finished. */
-export function pullRequestProblem(file: Pick<FileFact, 'prNumber' | 'gate'>): 'gate_failed' | 'check_failed' | 'new_issues' | undefined {
+export function pullRequestProblem(file: Pick<FileFact, 'prNumber' | 'gate'> & { readonly afterMerge?: AfterMerge }): 'gate_failed' | 'check_failed' | 'new_issues' | undefined {
   const gate = file.gate;
+  // A pull request merged or closed since needs no look: what became of it is its own line.
+  if (file.afterMerge !== undefined && file.afterMerge.state !== 'OPEN') return undefined;
   if (file.prNumber === undefined || gate === undefined || gate.state === 'pending' || gate.state === 'unknown') return undefined;
   if (gate.gate === 'ERROR') return 'gate_failed';
   if (gate.checks === 'failed') return 'check_failed';
@@ -1005,6 +1099,39 @@ function tirionProvider(runDir: string, fileId: string, label: string): string {
   return '';
 }
 
+/** Words a Tirion run's stderr uses for a command it left running (`1 background task (#23 shell running …)`). */
+const BACKGROUND_STDERR = /background task/;
+/** A transcript line for a task still running when the run ended (Tirion's `lingering_reason`). */
+const LINGERING = '"lingering_reason"';
+
+/** The Tirion run had left a command running in the background: its stderr or its transcript says one still ran. */
+function leftRunning(runDir: string, fileId: string, label: string): boolean {
+  if (BACKGROUND_STDERR.test(writerStderr(runDir, fileId, label))) return true;
+  const dir = join(runDir, 'files', fileId, `writer-${label}`);
+  if (!existsSync(dir)) return false;
+  return readdirSync(dir)
+    .filter((name) => /^tirion-\d+\.jsonl$/.test(name))
+    .some((name) => {
+      try {
+        return readFileSync(join(dir, name), 'utf8').includes(LINGERING);
+      } catch {
+        return false;
+      }
+    });
+}
+
+/** The file's Tirion runs that stopped early (`writer.finished` with status failed), each with what it left running. */
+function writerStopsOf(build: FileBuild, runDir: string): WriterStop[] {
+  return build.writerEnds
+    .filter((run) => run.failed)
+    .map((run) => ({
+      task: run.task,
+      at: new Date(run.at).toISOString(),
+      background: leftRunning(runDir, build.fileId, run.label),
+      costUsd: usd(build.writerCosts.get(`${run.task}:${run.label}`) ?? 0),
+    }));
+}
+
 function mostCommon(items: readonly string[]): string {
   const counts = new Map<string, number>();
   for (const item of items) counts.set(item, (counts.get(item) ?? 0) + 1);
@@ -1293,6 +1420,8 @@ function fileFact(build: FileBuild, runDir: string, options: FactsOptions, sonar
     ...(gate === undefined ? {} : { gate }),
     handbacks: handbacksOf(build),
     writerRuns: build.writerLabels.length,
+    writerStops: writerStopsOf(build, runDir),
+    writerFinished: build.writerEnds.length,
     writerProviders: build.writerEnds.map((run) => tirionProvider(runDir, build.fileId, run.label)),
     costUsd: usd(build.costMicros),
     waiting: [...new Set(build.queued)].map((key) => noteFor(key, build, mutants, decisions)),
@@ -1303,6 +1432,147 @@ function fileFact(build: FileBuild, runDir: string, options: FactsOptions, sonar
     ...(progress === undefined ? {} : { progress }),
     ready: isReady({ ...(build.prNumber === undefined ? {} : { prNumber: build.prNumber }), ...(gate === undefined ? {} : { gate }) }),
   };
+}
+
+// ---- after the night -------------------------------------------------------------------------------------------
+
+export const FOUND_LATER_FILE = 'found-later.json';
+
+/** The causes found after the night (runs/<run>/found-later.json); empty when the run has none. */
+export function readFoundLater(runDir: string): FoundLater[] {
+  const path = join(runDir, FOUND_LATER_FILE);
+  if (!existsSync(path)) return [];
+  const parsed = JSON.parse(readFileSync(path, 'utf8')) as { causes?: unknown };
+  if (!Array.isArray(parsed.causes)) throw new Error(`${FOUND_LATER_FILE} has no causes list`);
+  return parsed.causes.map((item: unknown, index): FoundLater => {
+    const cause = (typeof item === 'object' && item !== null ? item : {}) as Record<string, unknown>;
+    const files = Array.isArray(cause.files) ? cause.files.filter((file): file is string => typeof file === 'string') : [];
+    if (typeof cause.title !== 'string' || typeof cause.whatHappened !== 'string' || files.length === 0) {
+      throw new Error(`${FOUND_LATER_FILE}: cause ${String(index + 1)} needs a title, whatHappened and its files`);
+    }
+    return { title: cause.title, whatHappened: cause.whatHappened, ...(typeof cause.repo === 'string' ? { repo: cause.repo } : {}), files };
+  });
+}
+
+/** Why a pull request was closed without merging, found after the night (found-later.json's `closed`). */
+export interface ClosedWhy {
+  /** The repo (`hono`, or `github.com/o/hono`). */
+  readonly repo: string;
+  readonly number: number;
+  /** In plain words, as a clause: `its new regex was as slow as the old one`. */
+  readonly why: string;
+}
+
+/** The reasons found-later.json gives for pull requests closed without merging; empty when it gives none. */
+export function readClosedWhys(runDir: string): ClosedWhy[] {
+  const path = join(runDir, FOUND_LATER_FILE);
+  if (!existsSync(path)) return [];
+  const parsed = JSON.parse(readFileSync(path, 'utf8')) as { closed?: unknown };
+  if (parsed.closed === undefined) return [];
+  if (!Array.isArray(parsed.closed)) throw new Error(`${FOUND_LATER_FILE}: closed must be a list`);
+  return parsed.closed.map((item: unknown, index): ClosedWhy => {
+    const entry = (typeof item === 'object' && item !== null ? item : {}) as Record<string, unknown>;
+    if (typeof entry.repo !== 'string' || typeof entry.number !== 'number' || typeof entry.why !== 'string') {
+      throw new Error(`${FOUND_LATER_FILE}: closed ${String(index + 1)} needs a repo, a number and why`);
+    }
+    return { repo: entry.repo, number: entry.number, why: entry.why };
+  });
+}
+
+/** The repo `name` names: its last part (`actual`) or all of it (`github.com/o/actual`). */
+function sameRepo(repo: string, name: string | undefined): boolean {
+  return name === undefined || repo === name || repo.endsWith(`/${name}`) || repo === `github.com/${name}`;
+}
+
+/**
+ * A file with what was learnt after the night: its pull request's state and SonarQube's answer for each issue
+ * (confirmed.json), whether it was already fixed, and the cause found later it belongs to (found-later.json).
+ */
+function afterNight(file: FileFact, confirmed: Confirmed | undefined, foundLater: readonly FoundLater[], sonar: SonarContext, closedWhys: readonly ClosedWhy[] = []): FileFact {
+  const later = foundLater.findIndex((cause) => sameRepo(file.repo, cause.repo) && cause.files.includes(file.file));
+  const closedWhy = closedWhys.find((item) => item.number === file.prNumber && sameRepo(file.repo, item.repo))?.why;
+  const pr = file.prNumber === undefined ? undefined : confirmed?.pullRequests.find((item) => item.number === file.prNumber && item.repo === file.repo);
+  const answers = pr === undefined ? [] : (confirmed?.issues ?? []).filter((issue) => issue.prNumber === pr.number && issue.repo === file.repo);
+  const count = (answer: IssueAnswer): number => answers.filter((issue) => issue.answer === answer).length;
+  const already = file.prNumber === undefined ? confirmed?.alreadyFixed.find((item) => item.repo === file.repo && item.file === file.file) : undefined;
+  const issues = answers.map((issue) => {
+    const plan = sonar.issues.get(issue.key);
+    const said = issue.fixedBy === undefined ? undefined : fixedElsewhereWords(pr?.mergedAt, issue.fixedBy);
+    return {
+      ...(plan === undefined ? {} : { rule: plan.rule, ...(plan.line === undefined ? {} : { line: plan.line }) }),
+      message: plan?.message ?? issue.key,
+      answer: issue.answer,
+      ...(said === undefined ? {} : { said }),
+    };
+  });
+  const elsewhere = count('fixed elsewhere');
+  return {
+    ...file,
+    ...(pr === undefined
+      ? {}
+      : {
+          afterMerge: {
+            state: pr.state,
+            fixed: count('fixed'),
+            stillOpen: count('still open'),
+            waiting: count('waiting'),
+            ...(elsewhere === 0 ? {} : { fixedElsewhere: elsewhere }),
+            ...afterMergeAt(pr),
+          },
+          issues: issues.sort((a, b) => (a.line ?? 0) - (b.line ?? 0)),
+        }),
+    ...(already === undefined ? {} : { alreadyFixedBy: already.fixedBy }),
+    ...(closedWhy === undefined || pr?.state !== 'CLOSED' ? {} : { closedWhy }),
+    ...(later < 0 || foundLater[later] === undefined ? {} : { foundLater: { ...foundLater[later], index: later } }),
+    // Merged or closed by then: no longer ready to merge.
+    ready: file.ready && (pr === undefined || pr.state === 'OPEN'),
+  };
+}
+
+/**
+ * An issue SonarQube's FIXED belongs to another pull request: `still open after this merge, fixed later by cron-parser
+ * #8` (Run 1's #5 planned it; SonarQube closed it right after Run 3's #8), or `fixed before this merge, by …`.
+ */
+export function fixedElsewhereWords(mergedAt: string | undefined, by: FixedElsewhere): string {
+  const name = `${by.repo.split('/').at(-1) ?? by.repo} #${String(by.number)}`;
+  if (mergedAt !== undefined && Date.parse(mergedAt) > Date.parse(by.mergedAt)) return `fixed before this merge, by ${name}`;
+  return `still open after this merge, fixed later by ${name}`;
+}
+
+/** When a pull request was merged, or closed without merging, as GitHub says. */
+function afterMergeAt(pr: Confirmed['pullRequests'][number]): { at?: string } {
+  const at = pr.state === 'MERGED' ? pr.mergedAt : pr.state === 'CLOSED' ? pr.closedAt : undefined;
+  return at === undefined ? {} : { at };
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** `22 Dec 17:37` in the run's own zone: a time after the night says its day. */
+export function dayAndTime(iso: string, zone: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const [, month, day] = dateIn(date, zone).split('-');
+  return `${String(Number(day))} ${MONTHS[Number(month) - 1] ?? ''} ${hhmmIn(date, zone)}`;
+}
+
+/** What SonarQube and GitHub said after the night, counted. */
+function confirmedFactOf(confirmed: Confirmed): ConfirmedFact {
+  const count = (answer: IssueAnswer): number => confirmed.issues.filter((issue) => issue.answer === answer).length;
+  return {
+    at: confirmed.at,
+    fixed: count('fixed'),
+    stillOpen: count('still open'),
+    waiting: count('waiting'),
+    notMerged: count('not merged'),
+    merged: confirmed.pullRequests.filter((pr) => pr.state === 'MERGED').length,
+    closed: confirmed.pullRequests.filter((pr) => pr.state === 'CLOSED').length,
+    alreadyFixed: confirmed.alreadyFixed.length,
+  };
+}
+
+/** Its pull request is still open for a person: no later word says it was merged or closed. */
+export function stillOpenPr(file: Pick<FileFact, 'prNumber' | 'afterMerge'>): boolean {
+  return file.prNumber !== undefined && (file.afterMerge === undefined || file.afterMerge.state === 'OPEN');
 }
 
 // ---- the night hour by hour --------------------------------------------------------------------------------------
@@ -1439,6 +1709,10 @@ interface ProblemWords {
   readonly detail?: string;
   /** Raw messages that carry their own time already. */
   readonly detailLines?: readonly string[];
+  /** Short lines of its own, one each, shown under it in the details (each hand-back: its time, check and why). */
+  readonly lines?: readonly string[];
+  /** When it happened, said in place of its time span: `22 Dec 17:37` for what happened after the night. */
+  readonly when?: string;
 }
 
 interface ProblemEntry {
@@ -1482,6 +1756,8 @@ class Problems {
         first,
         last,
         details,
+        ...(words.lines === undefined || words.lines.length === 0 ? {} : { lines: words.lines }),
+        ...(words.when === undefined ? {} : { when: words.when }),
         cause: words.cause ?? words.kind,
         routine: words.routine === true,
       }))
@@ -1547,7 +1823,15 @@ function watchedFile(event: NightEvent): string {
   return file === undefined ? '' : ` on ${file}`;
 }
 
-type WordsOf = (event: NightEvent, after: () => readonly NightEvent[]) => ProblemWords | undefined;
+type WordsOf = (event: NightEvent, after: () => readonly NightEvent[], zone: string) => ProblemWords | undefined;
+
+/** The Prover agent's next answer after an event: the reasons it wrote for a hand-back or for its mutants. */
+function proverAnsweredLater(after: () => readonly NightEvent[]): NightEvent | undefined {
+  return after().find((later) => later.type === 'prover.agent_reasons' || later.type === 'prover.mutant_reasons');
+}
+
+/** A Prover agent call that came back empty (Run 4's 00:48: "claude -p gave neither tool calls nor content"). */
+const NO_ANSWER = /neither tool calls nor content|no content|empty answer/i;
 
 const NOT_FIXED = 'not fixed in this run';
 
@@ -1560,7 +1844,7 @@ const PROBLEM_WORDS: Readonly<Record<string, WordsOf>> = {
     outcome: 'fixed: they are gone',
     ...detail(event),
   }),
-  'prover.agent_unavailable': (event) => {
+  'prover.agent_unavailable': (event, after, zone) => {
     const message = event.message ?? '';
     const file = str(event.data, 'file');
     const item = file === undefined ? {} : { item: file };
@@ -1574,12 +1858,19 @@ const PROBLEM_WORDS: Readonly<Record<string, WordsOf>> = {
         ...detail(event),
       };
     }
+    // Run 4's 00:48: it gave no answer once, and at 00:56 it wrote its reasons again.
+    const answered = proverAnsweredLater(after);
+    const when = localTime(event.at, zone);
+    const empty = NO_ANSWER.test(message);
     return {
       kind: 'prover_agent',
       ...item,
-      text: (count) => `the Prover agent could not run ${times(count)}, because ${plainCause(message)}`,
-      cost: () => "the agent's reasons on those hand-backs",
-      outcome: NOT_FIXED,
+      text: (count) => {
+        const once = count === 1 ? `once, at ${when}` : times(count);
+        return empty ? `the Prover agent gave no answer ${once}` : `the Prover agent could not run ${once}, because ${plainCause(message)}`;
+      },
+      cost: (count) => (count === 1 ? 'its reason on one hand-back' : "the agent's reasons on those hand-backs"),
+      outcome: answered === undefined ? NOT_FIXED : `fixed: it answered again at ${localTime(answered.at, zone)}`,
       ...detail(event),
     };
   },
@@ -1754,22 +2045,32 @@ function networkTask(file: FileFact, task: string): boolean {
   return file.network?.runs.some((run) => run.task === task) === true;
 }
 
-/** `its check “x” failed: detail`: one hand-back's own reason, as the facts give it. */
-function backReason(back: HandbackItem): string {
-  if (back.check === NO_REASON) return NO_REASON;
-  return `its check \u201c${back.check}\u201d failed${back.detail === '' ? '' : `: ${back.detail}`}`;
+/** A hand-back's line in the details: at most this many characters, on one line. */
+export const MAX_BACK_LINE_CHARS = 160;
+
+/**
+ * What a check said, as one short sentence: `110 test files and 1396 tests failed` from Vitest's summary, `the whole
+ * suite timed out`, else its first line. The full output stays in night.log.
+ */
+export function backSentence(detail: string): string {
+  const plain = detail.replaceAll(/\s+/g, ' ').trim();
+  const files = /Test Files\s+([\d,]+) failed/.exec(plain)?.[1];
+  const tests = /\bTests\s+([\d,]+) failed/.exec(plain)?.[1];
+  if (files !== undefined && tests !== undefined) return `${files} test ${files === '1' ? 'file' : 'files'} and ${tests} ${tests === '1' ? 'test' : 'tests'} failed`;
+  if (/timed out/.test(plain)) return 'the whole suite timed out';
+  const first = detail.trim().split('\n')[0] ?? '';
+  return first.replaceAll(/\s+/g, ' ').trim();
 }
 
 /**
- * Why each hand-back happened, each with its own reason: `once, because its check “x” failed: y`, or `2 times: at 19:44
- * its check “x” failed: y; at 19:45 its check “x” failed: z`. Two hand-backs never share a reason the facts do not give
- * each of them.
+ * `00:39 “full suite passes”: 110 test files and 1396 tests failed`: one hand-back, one line of at most 160 characters,
+ * with its own reason: two hand-backs never share a reason the facts do not give each of them.
  */
-function backsText(handback: HandbackFact, zone: string): string {
-  const [only] = handback.backs;
-  if (handback.backs.length === 1 && only !== undefined) return `once, because ${backReason(only)}`;
-  const each = handback.backs.map((back) => `at ${localTime(back.at, zone)} ${backReason(back)}`);
-  return `${times(handback.count)}: ${each.join('; ')}`;
+export function backLine(back: HandbackItem, zone: string): string {
+  const when = localTime(back.at, zone);
+  if (back.check === NO_REASON) return `${when} ${NO_REASON}`;
+  const why = backSentence(back.detail);
+  return short(`${when} \u201c${back.check}\u201d${why === '' ? '' : `: ${why}`}`, MAX_BACK_LINE_CHARS);
 }
 
 function handbackWords(file: FileFact, handback: HandbackFact, zone: string): ProblemWords {
@@ -1785,7 +2086,9 @@ function handbackWords(file: FileFact, handback: HandbackFact, zone: string): Pr
     text: () =>
       network
         ? `task ${handback.task} on ${file.file}: Tirion could not start ${times(runs)} (\u201c${file.network?.error ?? ''}\u201d), so the Prover's check \u201c${firstCheck}\u201d failed`
-        : `the Prover sent task ${handback.task} on ${file.file} back to the Writer ${backsText(handback, zone)}`,
+        : `the Prover sent task ${handback.task} on ${file.file} back to the Writer ${times(handback.count)}`,
+    // One line for each hand-back, its own reason in one short sentence: the full output stays in night.log.
+    lines: handback.backs.map((back) => backLine(back, zone)),
     cost: () => `${plural(handback.count, 'more Writer run')}${handback.costUsd > 0 ? ` ($${handback.costUsd.toFixed(2)})` : ''}`,
     // The reason is the file's own line, or its planted bugs': it is not said twice.
     outcome: handback.fixed ? 'fixed: the last try passed' : NOT_FIXED,
@@ -1794,15 +2097,53 @@ function handbackWords(file: FileFact, handback: HandbackFact, zone: string): Pr
 
 /** What the crew does with a file it did not finish, next run. */
 const PLANNED_AGAIN = 'not fixed: the Scout can plan it again next run';
+/** The kind of a cause found after the night, before its index in found-later.json. */
+export const FOUND_LATER = 'found_later:';
+/** Why the files SonarQube had already fixed were planned: `SonarQube's analysis of main was older than the merges`. */
+export function alreadyFixedWhy(files: number): string {
+  return `SonarQube's analysis of main was older than the ${files === 1 ? 'merge' : 'merges'}`;
+}
+/** What a cause found after the night is marked with. */
+export const FOUND_NEXT_MORNING = 'found the next morning';
+
+/**
+ * `qif2json.ts was already fixed by actual #11, but SonarQube's analysis of main was older than that merge`: the pull
+ * request merged before the run started. SonarQube still showed the issues open that night; it closed them later.
+ */
+export function alreadyFixedText(file: Pick<FileFact, 'file' | 'alreadyFixedBy'>): string {
+  const prs = file.alreadyFixedBy ?? [];
+  const name = file.file.split('/').at(-1) ?? file.file;
+  const by = listOf(prs.map((pr) => repoPr({ repo: pr.repo, prNumber: pr.number })));
+  return `${name} was already fixed by ${by}, but SonarQube's analysis of main was older than ${prs.length === 1 ? 'that merge' : 'those merges'}`;
+}
+
+/** A pull request with its file, as `prOrFile` says it: `actual #15 (src/x.ts)`. */
+const PR_ITEM = /^(?:[\w.-]{1,100} )?#\d{1,6} \(/;
+
+/** `hono #10`: the pull request with its repo. */
+function repoPr(file: Pick<FileFact, 'repo' | 'prNumber'>): string {
+  return `${file.repo.split('/').at(-1) ?? file.repo} #${String(file.prNumber ?? '?')}`;
+}
+
+/** `S1234, “message”, line 12`: one issue as SonarQube words it. */
+function issueWords(issue: FileFact['issues'][number]): string {
+  const rule = issue.rule === undefined ? '' : `${issue.rule.replace(/^\w+:/, '')}, `;
+  return `${rule}\u201c${issue.message.replace(/\.$/, '')}\u201d${issue.line === undefined ? '' : `, line ${String(issue.line)}`}`;
+}
 
 /**
  * Why a file ended without a pull request to merge, as the kind of its cause; undefined when it has one. A pull
  * request whose gate fails counts here too: a person must close it or add the test.
  */
 export function fileCause(file: FileFact): string | undefined {
+  const after = file.afterMerge;
+  if (after?.state === 'CLOSED') return 'pr_closed';
+  if (after?.state === 'MERGED') return after.stillOpen > 0 ? 'still_open' : undefined;
   const pr = pullRequestProblem(file);
   if (pr !== undefined) return pr;
   if (FIXED_STATUSES.has(file.status)) return undefined;
+  if (file.alreadyFixedBy !== undefined) return 'already_fixed';
+  if (file.foundLater !== undefined) return `${FOUND_LATER}${String(file.foundLater.index)}`;
   if (file.status === 'awaiting_approval') return 'waiting';
   if (file.network?.lost === true || networkGaveUp(file)) return 'network';
   const reason = file.reason ?? '';
@@ -1827,7 +2168,7 @@ export function networkGaveUp(file: Pick<FileFact, 'status' | 'reason'>): boolea
 
 /** `#15 (src/x.ts)`, or the file alone when it has no pull request. */
 function prOrFile(file: FileFact): string {
-  return file.prNumber === undefined ? file.file : `#${String(file.prNumber)} (${file.file})`;
+  return file.prNumber === undefined ? file.file : `${repoPr(file)} (${file.file})`;
 }
 
 /** `“Remove this assignment of "i".” (S2310), lines 55 and 56`: the open issues, said once per message. */
@@ -1860,7 +2201,8 @@ function lookWords(file: FileFact): string {
   if (gate?.gate === 'ERROR') parts.push(`its SonarQube gate fails${file.gateFinding === undefined ? '' : ` on ${file.gateFinding}`}`);
   if (gate !== undefined && gate.issues > 0) {
     const which = gate.issueList.length === 0 ? '' : ` (${issuesText(gate.issueList)})`;
-    parts.push(`fixed ${plural(fixed, 'issue')}, but SonarQube found ${String(gate.issues)} new ${gate.issues === 1 ? 'one' : 'ones'} in the fix${which}`);
+    // Not "fixed": that is SonarQube's word, after the merge.
+    parts.push(`a fix for ${plural(fixed, 'issue')}, but SonarQube found ${String(gate.issues)} new ${gate.issues === 1 ? 'one' : 'ones'} in it${which}`);
   }
   return parts.join('; ');
 }
@@ -1887,14 +2229,27 @@ function gaveUpWords(file: FileFact, reason: string): string {
 function fileWords(file: FileFact, cause: string): Pick<ProblemWords, 'text' | 'outcome'> & { detail?: string } {
   const reason = file.reason ?? 'no reason recorded';
   const open = file.waiting.filter((note) => note.decision?.status !== 'approved').length;
+  const later = file.foundLater;
+  if (later !== undefined) {
+    return { text: () => `${FOUND_NEXT_MORNING}: ${file.file}: ${reasonClause(later.title)}`, outcome: PLANNED_AGAIN, detail: reason };
+  }
   switch (cause) {
+    case 'pr_closed':
+      return { text: () => `${repoPr(file)} on ${file.file} was closed without merging${file.closedWhy === undefined ? '' : `: ${file.closedWhy}`}`, outcome: 'not fixed' };
+    case 'still_open':
+      return {
+        text: () => `${repoPr(file)} on ${file.file} was merged, but SonarQube still shows ${plural(file.afterMerge?.stillOpen ?? 0, 'issue')} open on main`,
+        outcome: 'not fixed: it needs another fix',
+      };
+    case 'already_fixed':
+      return { text: () => alreadyFixedText(file), outcome: 'nothing to fix', detail: reason };
     case 'new_issues':
-      return { text: () => `pull request #${String(file.prNumber ?? '?')} on ${file.file}: ${lookWords(file)}`, outcome: 'not fixed: fix it or close it (Needs you)' };
+      return { text: () => `pull request ${repoPr(file)} on ${file.file}: ${lookWords(file)}`, outcome: 'not fixed: fix it or close it (Needs you)' };
     case 'check_failed':
-      return { text: () => `pull request #${String(file.prNumber ?? '?')} on ${file.file}: ${lookWords(file)}`, outcome: 'not fixed: run the check again, or close it (Needs you)' };
+      return { text: () => `pull request ${repoPr(file)} on ${file.file}: ${lookWords(file)}`, outcome: 'not fixed: run the check again, or close it (Needs you)' };
     case 'gate_failed':
       return {
-        text: () => `pull request #${String(file.prNumber ?? '?')} on ${file.file} fails its SonarQube gate${file.gateFinding === undefined ? '' : ` on ${file.gateFinding}`}`,
+        text: () => `pull request ${repoPr(file)} on ${file.file} fails its SonarQube gate${file.gateFinding === undefined ? '' : ` on ${file.gateFinding}`}`,
         outcome: 'not fixed: close it, or add the test (Needs you)',
       };
     case 'waiting':
@@ -1945,10 +2300,40 @@ const NETWORK_PRONE: Readonly<Record<string, string>> = {
   'network.still_down': 'the network was still down after the wait',
 };
 
-function problemsOf(events: readonly NightEvent[], files: readonly FileFact[], restarts: readonly RestartFact[], zone: string): Problem[] {
+/**
+ * A survey part measured again whose earlier try ended with "no tests reach it": it was not interrupted (Run 3's log says
+ * "a crash cut it off" 41 times, and nothing crashed). The earlier run's records say so: a `survey.no_tests` of the same
+ * file, in this run before the line or in the run the line names.
+ */
+export function redoneAfterNoTests(runDir: string): (event: NightEvent, before: readonly NightEvent[]) => boolean {
+  const noTests = new Map<string, Set<string>>();
+  const idsIn = (list: readonly NightEvent[]): Set<string> =>
+    new Set(list.filter((item) => item.type === 'survey.no_tests').flatMap((item) => (str(item.data, 'fileId') === undefined ? [] : [str(item.data, 'fileId') ?? ''])));
+  return (event, before) => {
+    const fileId = str(event.data, 'fileId');
+    const why = str(event.data, 'why');
+    if (fileId === undefined || (why !== undefined && why !== 'crash')) return false;
+    const run = str(event.data, 'run');
+    if (run === undefined || run === basename(runDir)) return idsIn(before).has(fileId);
+    let ids = noTests.get(run);
+    if (ids === undefined) {
+      try {
+        ids = idsIn(readEvents(join(dirname(runDir), basename(run), EVENTS_FILE)));
+      } catch {
+        ids = new Set();
+      }
+      noTests.set(run, ids);
+    }
+    return ids.has(fileId);
+  };
+}
+
+function problemsOf(events: readonly NightEvent[], files: readonly FileFact[], restarts: readonly RestartFact[], zone: string, runDir: string): Problem[] {
   const problems = new Problems(zone);
+  const notInterrupted = redoneAfterNoTests(runDir);
   events.forEach((event, index) => {
-    const words = PROBLEM_WORDS[event.type]?.(event, () => events.slice(index + 1));
+    if (event.type === 'survey.redone' && notInterrupted(event, events.slice(0, index))) return;
+    const words = PROBLEM_WORDS[event.type]?.(event, () => events.slice(index + 1), zone);
     if (words === undefined) return;
     const network = networkError(event.message ?? '');
     if (network === undefined) problems.add(words, event.at);
@@ -1960,7 +2345,9 @@ function problemsOf(events: readonly NightEvent[], files: readonly FileFact[], r
   const at = (file: FileFact): string => file.finishedAt ?? events.findLast((event) => str(event.data, 'fileId') === file.fileId)?.at ?? '';
   for (const file of files) {
     for (const handback of file.handbacks) problems.add(handbackWords(file, handback, zone), handback.from, handback.to);
-    for (const words of fileProblems(file)) problems.add(words, at(file));
+    // A pull request merged or closed after the night is said at that moment, with its day (GitHub's time).
+    const after = fileCause(file) === 'still_open' || fileCause(file) === 'pr_closed' ? file.afterMerge?.at : undefined;
+    for (const words of fileProblems(file)) problems.add(after === undefined ? words : { ...words, when: dayAndTime(after, zone) }, after ?? at(file));
     // A pull request the crew stopped waiting for when the network dropped: the network's line says so too.
     if (networkGaveUp(file) && fileCause(file) !== 'network') {
       const later = file.gate?.by === 'watch' ? `fixed since: watch mode read it at ${localTime(file.gate.at, zone)}` : NOT_FIXED;
@@ -1978,7 +2365,30 @@ function problemsOf(events: readonly NightEvent[], files: readonly FileFact[], r
       );
     }
   }
+  const stops = files.flatMap((file) => file.writerStops).sort((a, b) => a.at.localeCompare(b.at));
+  const [firstStop] = stops;
+  if (firstStop !== undefined) problems.add(tirionStopWords(stops, files), firstStop.at, stops.at(-1)?.at ?? firstStop.at);
   return problems.list();
+}
+
+/** `22 of 55 Tirion runs stopped early; 20 of them had left a command running in the background`. */
+export function tirionStopText(stopped: number, finished: number, background: number): string {
+  const left = background === 0 ? '' : `; ${String(background)} of them had left a command running in the background`;
+  return `${String(stopped)} of ${plural(finished, 'Tirion run')} stopped early${left}`;
+}
+
+function tirionStopWords(stops: readonly WriterStop[], files: readonly FileFact[]): ProblemWords {
+  const finished = files.reduce((sum, file) => sum + file.writerFinished, 0);
+  const background = stops.filter((stop) => stop.background).length;
+  const usdTotal = Math.round(stops.reduce((sum, stop) => sum + stop.costUsd, 0) * 100) / 100;
+  return {
+    kind: 'tirion_stopped',
+    text: () => tirionStopText(stops.length, finished, background),
+    // What a stopped run left is not lost: the Prover checked it (Run 3's 5 files and Run 4's #16 and #12 still got their
+    // pull request).
+    cost: () => (usdTotal > 0 ? `$${usdTotal.toFixed(2)} was spent on them` : 'nothing was spent on them'),
+    outcome: 'the Prover checked what each one left',
+  };
 }
 
 // ---- the network ---------------------------------------------------------------------------------------------------
@@ -1993,16 +2403,33 @@ interface Drop {
   readonly what?: string;
   /** The file the crew gave up on (`#15 (src/x.ts)`). */
   readonly gaveUp?: string;
+  /** For a pull request watch mode could not read: its watch check, and how many pull requests that check read. */
+  readonly check?: { readonly number: number; readonly prs: number };
+}
+
+/** What a failed read of watch mode is said as: `NETWORK_PRONE['watch.pr']`. */
+const WATCH_UNREADABLE = NETWORK_PRONE['watch.pr'] ?? 'watch mode could not read a pull request';
+
+/**
+ * Watch mode's failed reads in one drop: `watch mode could not read any of its 15 pull requests` when they are all the
+ * reads of one watch check (Run 3's 04:19: the network dropped once, and that check read none of its 15); else how often.
+ */
+function watchWords(reads: readonly Drop[]): string {
+  const checks = new Set(reads.map((read) => read.check?.number));
+  const [check] = reads.map((read) => read.check);
+  if (checks.size === 1 && check !== undefined && check.prs > 1 && reads.length === check.prs) return `watch mode could not read any of its ${String(check.prs)} pull requests`;
+  return `${WATCH_UNREADABLE} ${times(reads.length)}`;
 }
 
 /** What one drop stopped, counted for that drop alone. */
 function dropCounts(drop: readonly Drop[]): NetworkDropCounts {
   const others = new Map<string, number>();
   for (const error of drop) if (error.source === 'other' && error.what !== undefined) others.set(error.what, (others.get(error.what) ?? 0) + 1);
+  const reads = drop.filter((error) => error.what === WATCH_UNREADABLE);
   return {
     writerRuns: drop.filter((error) => error.source === 'writer').length,
     agentErrors: drop.filter((error) => error.source === 'agent').length,
-    others: [...others].map(([what, count]) => `${what} ${times(count)}`),
+    others: [...others].map(([what, count]) => (what === WATCH_UNREADABLE ? watchWords(reads) : `${what} ${times(count)}`)),
     gaveUp: drop.flatMap((error) => (error.gaveUp === undefined ? [] : [error.gaveUp])),
   };
 }
@@ -2031,12 +2458,17 @@ function networkFactOf(events: readonly NightEvent[], files: readonly FileFact[]
   const errors: Drop[] = files.flatMap((file) => (file.network?.runs ?? []).map((run): Drop => ({ at: Date.parse(run.at), source: 'writer', error: run.error })));
   const gaveUp = files.filter((file) => networkGaveUp(file) && file.finishedAt !== undefined);
   for (const file of gaveUp) errors.push({ at: Date.parse(file.finishedAt ?? ''), source: 'other', error: networkError(file.reason ?? '') ?? '', gaveUp: prOrFile(file) });
+  let check: { number: number; prs: number } | undefined;
   for (const event of events) {
+    if (event.type === 'watch.check') {
+      const prs = num(event.data, 'prs');
+      check = prs === undefined ? undefined : { number: num(event.data, 'number') ?? 0, prs };
+    }
     const error = networkError(event.message ?? '');
     if (error === undefined) continue;
     if (event.type === 'prover.agent_unavailable') errors.push({ at: Date.parse(event.at), source: 'agent', error });
     const what = NETWORK_PRONE[event.type];
-    if (what !== undefined) errors.push({ at: Date.parse(event.at), source: 'other', error, what });
+    if (what !== undefined) errors.push({ at: Date.parse(event.at), source: 'other', error, what, ...(event.type === 'watch.pr' && check !== undefined ? { check } : {}) });
     // The end of a wait: it closes the drop, and is no problem of its own.
     else if (event.type === 'network.back') errors.push({ at: Date.parse(event.at), source: 'other', error });
   }
@@ -2082,7 +2514,10 @@ const FILE_CAUSES = new Set([...PULL_REQUEST_CAUSES, 'waiting', 'network', 'cloc
 
 /** How costly each kind of cause is, before its numbers: opened pull requests that cannot merge, lost ones, the agents, the survey. */
 function tierOf(kind: string): number {
-  if (PULL_REQUEST_CAUSES.has(kind)) return -1;
+  // A cause found the next morning is the biggest loss of its night: it comes first.
+  if (kind.startsWith(FOUND_LATER)) return -2;
+  if (PULL_REQUEST_CAUSES.has(kind) || kind === 'still_open' || kind === 'pr_closed') return -1;
+  if (kind === 'already_fixed') return 0;
   if (kind.startsWith('survey_')) return 2;
   return FILE_CAUSES.has(kind) || kind === 'scout_repo' ? 0 : 1;
 }
@@ -2097,7 +2532,7 @@ function filesCost(files: readonly FileFact[]): string {
 }
 
 function prList(files: readonly FileFact[]): string {
-  return files.map((file) => `#${String(file.prNumber ?? '?')}`).join(', ');
+  return files.map(repoPr).join(', ');
 }
 
 /** What the tasks a file group could not prove were: the tests (task A), the fix (task B), or both. */
@@ -2119,10 +2554,18 @@ function fileCauseWords(
   const files = plural(n, 'file');
   // What happens to them next run is said once, under Needs you.
   const again = 'not fixed';
+  const later = group[0]?.foundLater;
+  if (kind.startsWith(FOUND_LATER) && later !== undefined) {
+    return { text: `${FOUND_NEXT_MORNING}: ${reasonClause(later.title)}`, cost: filesCost(group), outcome: `what happened: ${reasonClause(later.whatHappened)}`, timed: false };
+  }
   switch (kind) {
+    case 'already_fixed': {
+      const spent = sumUsd(group) > 0 ? `$${sumUsd(group).toFixed(2)} spent on them` : 'nothing';
+      return { text: `${files} ${n === 1 ? 'was' : 'were'} already fixed: ${alreadyFixedWhy(n)}`, cost: spent, outcome: 'nothing to fix', timed: false };
+    }
     case 'new_issues':
     case 'check_failed': {
-      const text = group.map((file) => `#${String(file.prNumber ?? '?')}${kind === 'new_issues' ? '' : ':'} ${lookWords(file)}`).join('; ');
+      const text = group.map((file) => `${repoPr(file)}: ${lookWords(file)}`).join('; ');
       const spent = sumUsd(group) > 0 ? ` ($${sumUsd(group).toFixed(2)} spent)` : '';
       return { text, cost: `${n === 1 ? 'its merge' : 'their merge'}${spent}`, outcome: `${n === 1 ? 'it waits' : 'they wait'} for you`, timed: false };
     }
@@ -2130,7 +2573,7 @@ function fileCauseWords(
       const [only] = group;
       const text =
         n === 1 && only !== undefined
-          ? `#${String(only.prNumber ?? '?')} fails its SonarQube gate${only.gateFinding?.startsWith('a planted bug the fix left uncaught') === true ? ' on a planted bug the fix left uncaught' : ''}`
+          ? `${repoPr(only)} fails its SonarQube gate${only.gateFinding?.startsWith('a planted bug the fix left uncaught') === true ? ' on a planted bug the fix left uncaught' : ''}`
           : `${plural(n, 'pull request')} fail their SonarQube gate (${prList(group)})`;
       const spent = sumUsd(group) > 0 ? ` ($${sumUsd(group).toFixed(2)} spent)` : '';
       return { text, cost: `${n === 1 ? 'its merge' : 'their merge'}${spent}`, outcome: `${n === 1 ? 'it waits' : 'they wait'} for you`, timed: false };
@@ -2195,7 +2638,7 @@ export function partWay(group: readonly Pick<FileFact, 'started'>[]): string {
 function dropWhat(drop: NetworkDropCounts, errors?: { readonly writer?: string; readonly agent?: string }): string[] {
   const quote = (words: string | undefined): string => (errors === undefined ? '' : ` (\u201c${words ?? ''}\u201d)`);
   // In an aside the pull request is enough (`#15`): its file is in the details.
-  const gaveUp = (item: string): string => (errors === undefined && item.startsWith('#') ? (item.split(' (')[0] ?? item) : item);
+  const gaveUp = (item: string): string => (errors === undefined && PR_ITEM.test(item) ? (item.split(' (')[0] ?? item) : item);
   return [
     ...(drop.writerRuns === 0 ? [] : [`Tirion could not start ${times(drop.writerRuns)}${quote(errors?.writer)}`]),
     ...(drop.agentErrors === 0 ? [] : [`the Prover agent's calls failed ${times(drop.agentErrors)}${quote(errors?.agent)}`]),
@@ -2221,7 +2664,7 @@ function networkWords(network: NetworkFact | undefined, lost: readonly FileFact[
   const down = span < MINUTE_MS ? 'the network dropped' : `the network was down for ${durationText(span)}`;
   const files = lost.filter((file) => file.network?.lost === true).map((file) => file.file);
   const allGaveUp = [...network.blips, network].sort((a, b) => Date.parse('at' in a ? a.at : a.from) - Date.parse('at' in b ? b.at : b.from)).flatMap((drop) => drop.gaveUp);
-  const waits = listOf(allGaveUp.map((item) => (item.startsWith('#') ? `${item.split(' (')[0] ?? item}'s wait for its checks` : item)));
+  const waits = listOf(allGaveUp.map((item) => (PR_ITEM.test(item) ? `${item.split(' (')[0] ?? item}'s wait for its checks` : item)));
   let cost = files.length === 0 ? 'no file' : `${plural(files.length, 'file')}: ${files.join(', ')}`;
   if (waits !== '') cost = files.length === 0 ? waits : `${cost}, and ${waits}`;
   return {
@@ -2277,6 +2720,11 @@ function causesOf(
   }
   if (network !== undefined && !byCause.has('network')) byCause.set('network', []);
   for (const [kind, group] of byCause) {
+    // What became of a pull request after the night: a line for each issue still open, and for each one closed.
+    if (kind === 'still_open' || kind === 'pr_closed') {
+      causes.push(...afterMergeCauses(kind, group));
+      continue;
+    }
     const finished = group.map((file) => file.finishedAt ?? '').filter((at) => at !== '').sort((a, b) => a.localeCompare(b));
     const first = kind === 'network' && network !== undefined ? network.from : (finished[0] ?? '');
     const last = kind === 'network' && network !== undefined ? network.to : (finished.at(-1) ?? first);
@@ -2310,6 +2758,26 @@ function causesOf(
   }
   // A tie in files goes to the cause that struck more often (the network's every failed call counts).
   return causes.sort((a, b) => tierOf(a.kind) - tierOf(b.kind) || b.files.length - a.files.length || b.count - a.count || b.costUsd - a.costUsd || a.first.localeCompare(b.first));
+}
+
+/** One line for each issue still open after its merge, or for each pull request closed without merging. */
+function afterMergeCauses(kind: 'still_open' | 'pr_closed', group: readonly FileFact[]): CauseFact[] {
+  return group.flatMap((file) => {
+    const at = file.afterMerge?.at ?? file.finishedAt ?? '';
+    const base = { kind, files: [file.file], costUsd: file.costUsd, count: 1, first: at, last: at, timed: false };
+    if (kind === 'pr_closed') {
+      const issues = Math.max(file.issueKeys.length - file.notFixed, 0);
+      return [{ ...base, text: `${repoPr(file)} was closed without merging${file.closedWhy === undefined ? '' : `: ${file.closedWhy}`}`, cost: `the fix for its ${plural(issues, 'SonarQube issue')}`, outcome: 'not fixed' }];
+    }
+    return file.issues
+      .filter((issue) => issue.answer === 'still open')
+      .map((issue) => ({
+        ...base,
+        text: `${repoPr(file)} was merged, but SonarQube still shows its issue open on main (${issueWords(issue)})`,
+        cost: 'the fix it was for',
+        outcome: 'not fixed: it needs another fix',
+      }));
+  });
 }
 
 /** Plain words for each kind of routine work, from how often and on how many things. */
@@ -2485,11 +2953,15 @@ function costOf(events: readonly NightEvent[], files: readonly FileFact[]): Cost
 
 // ---- the best fix --------------------------------------------------------------------------------------------------
 
-/** The ready pull request whose tests gained the most, then the one that fixed the most issues: never one that is not ready. */
-export function bestFixOf(files: readonly FileFact[]): FileFact | undefined {
-  const ready = files.filter((file) => file.ready && fileCause(file) === undefined);
+/**
+ * The best fix: once SonarQube and GitHub were asked after the night (`confirmed`), only a pull request with an issue
+ * SonarQube closed as FIXED after its merge; before, only a pull request ready to merge. Of those, the one whose tests
+ * gained the most, then the one with the most issues.
+ */
+export function bestFixOf(files: readonly FileFact[], confirmed = false): FileFact | undefined {
+  const ready = confirmed ? files.filter((file) => (file.afterMerge?.fixed ?? 0) > 0) : files.filter((file) => file.ready && fileCause(file) === undefined);
   const gain = (file: FileFact): number => (file.afterTests?.caught ?? file.before?.caught ?? 0) - (file.before?.caught ?? 0);
-  const issues = (file: FileFact): number => Math.max(file.issueKeys.length - file.notFixed, 0);
+  const issues = (file: FileFact): number => (confirmed ? (file.afterMerge?.fixed ?? 0) : Math.max(file.issueKeys.length - file.notFixed, 0));
   return [...ready].sort((a, b) => gain(b) - gain(a) || issues(b) - issues(a) || (a.prNumber ?? 0) - (b.prNumber ?? 0))[0];
 }
 
@@ -2541,6 +3013,8 @@ export function runZoneOf(events: readonly NightEvent[], runDir: string): string
 export function computeFacts(runDir: string, options: FactsOptions = {}): RunFacts {
   const recorded = readEvents(join(runDir, EVENTS_FILE));
   const until = options.until === undefined ? Number.POSITIVE_INFINITY : Date.parse(options.until);
+  // A replay that reached the run's last record is the run as it ended.
+  const asEnded = options.until === undefined || until >= Math.max(...recorded.map((event) => Date.parse(event.at)));
   const events = recorded.filter((event) => Date.parse(event.at) <= until);
   if (events.length === 0) throw new Error(`${join(runDir, EVENTS_FILE)} has no events: is this a run folder?`);
   const started = events.find((event) => event.type === 'night.started');
@@ -2558,6 +3032,9 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
       return fallback;
     }
   };
+  // What was learnt after the night counts only for the run as it ended, not for a replay of the night so far.
+  const confirmed = asEnded ? part<Confirmed | undefined>('files', undefined, () => readConfirmed(runDir)) : undefined;
+  const foundLater = asEnded ? part<FoundLater[]>('problems', [], () => readFoundLater(runDir)) : [];
   const files = part<FileFact[]>('files', [], () => {
     const projects = new Map<string, string>();
     for (const event of events.filter((item) => item.type === 'scout.repo')) {
@@ -2566,7 +3043,8 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
       if (repo !== undefined && project !== undefined) projects.set(repo, project);
     }
     const sonar: SonarContext = { issues: planIssues(runDir), ruleNames: ruleNamesOf(events), projects };
-    return buildFiles(events).map((build) => fileFact(build, runDir, options, sonar));
+    const closedWhys = asEnded ? readClosedWhys(runDir) : [];
+    return buildFiles(events).map((build) => afterNight(fileFact(build, runDir, options, sonar), confirmed, foundLater, sonar, closedWhys));
   });
   // A pull request whose gate is still pending holds its fix too: the report counts it, and says the gate is pending.
   // One that needs a look at its newest reading (a failed gate, a failed check, new issues in the fix) holds no fix a
@@ -2579,15 +3057,16 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
     (repo) => repo !== '',
   );
   const waitingMutants = files.reduce((sum, file) => sum + file.waiting.filter((note) => note.decision?.status !== 'approved').length, 0);
-  const notFixedFiles = files.filter((file) => !FIXED_STATUSES.has(file.status));
-  const prs = fixed.filter((file) => file.prNumber !== undefined);
+  const notFixedFiles = files.filter((file) => !FIXED_STATUSES.has(file.status) && file.alreadyFixedBy === undefined);
+  // Only the pull requests still open for a person: one merged or closed since is no longer to review.
+  const prs = fixed.filter(stillOpenPr);
   const waitingFiles = files.filter((file) => file.waiting.some((note) => note.decision?.status !== 'approved')).length;
   const survey = part('survey', undefined, () => surveyOf(runDir, repos));
   const crewCommit = str(started?.data, 'commit');
   const kind = runKind(started, basename(runDir), events);
   const restarts = part<RestartFact[]>('restarts', [], () => restartsOf(events));
   const hours = part<HourFact[]>('hours', [], () => hoursOf(events, startAt, endAt, zone));
-  const problems = part<Problem[]>('problems', [], () => problemsOf(events, files, restarts, zone));
+  const problems = part<Problem[]>('problems', [], () => problemsOf(events, files, restarts, zone, runDir));
   const network = part<NetworkFact | undefined>('problems', undefined, () => networkFactOf(events, files));
   const causes = part<CauseFact[]>('problems', [], () => causesOf(problems, files, network, surveyUnreached(events), zone));
   const routine = part<RoutineFact[]>('problems', [], () => routineOf(problems, files, restarts, events, zone));
@@ -2597,7 +3076,7 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
   // The tests count over every pull request the crew opened: its tests were proven, whatever its reading says now.
   const proven = opened.filter((file) => file.before !== undefined && afterOf(file) !== undefined);
   const needsYouMinutes = roundEstimate(prs.length * REVIEW_MINUTES.pullRequest + waitingMutants * REVIEW_MINUTES.mutant + needsLook.length * REVIEW_MINUTES.failedGate);
-  const bestFix = bestFixOf(files);
+  const bestFix = bestFixOf(files, confirmed !== undefined);
   const missed = missedByCi(opened);
   const firstReport = events.find((event) => event.type === 'report.written');
   const rewrite =
@@ -2626,8 +3105,10 @@ export function computeFacts(runDir: string, options: FactsOptions = {}): RunFac
     breakerRuns: events.filter((event) => event.type === 'breaker.result').length,
     surveyParts: events.filter((event) => event.type === 'survey.started').length,
     watchChecks: events.filter((event) => event.type === 'watch.check').length,
-    fixedIssues: fixed.reduce((total, file) => total + Math.max(file.issueKeys.length - file.notFixed, 0), 0),
+    issuesInPullRequests: fixed.reduce((total, file) => total + Math.max(file.issueKeys.length - file.notFixed, 0), 0),
     pullRequests: prs.length,
+    ...(confirmed === undefined ? {} : { confirmed: confirmedFactOf(confirmed) }),
+    ...(foundLater.length === 0 ? {} : { foundLater }),
     openedPullRequests: opened.length,
     readyPullRequests: opened.filter((file) => file.ready).length,
     gatesPassed: opened.filter((file) => file.gate !== undefined && gatePassed(file.gate)).length,

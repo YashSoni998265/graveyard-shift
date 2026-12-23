@@ -1,0 +1,36 @@
+diff --git a/packages/loot-core/src/server/importers/ynab4.ts b/packages/loot-core/src/server/importers/ynab4.ts
+index 40f07bd75..15235e7f7 100644
+--- a/packages/loot-core/src/server/importers/ynab4.ts
++++ b/packages/loot-core/src/server/importers/ynab4.ts
+@@ -386,7 +386,7 @@ function estimateRecentness(str: string) {
+   // increasing integers.
+   return str.split(',').reduce((total, version) => {
+     const [_, number] = version.split('-');
+-    return total + parseInt(number);
++    return total + Number.parseInt(number);
+   }, 0);
+ }
+ 
+@@ -470,11 +470,11 @@ export function getBudgetName(filepath) {
+   // Most budgets are named like "Budget~51938D82.ynab4" but sometimes
+   // they are only "Budget.ynab4". We only want to grab the name
+   // before the ~ if it exists.
+-  const m = unixFilepath.match(/([^/~]+)[^/]*$/);
++  const m = unixFilepath.split('/').pop().match(/[^~]+/);
+   if (!m) {
+     return null;
+   }
+-  return m[1];
++  return m[0];
+ }
+ 
+ function getFile(entries: string[], path: string) {
+@@ -508,7 +508,7 @@ export function parseFile(buffer: Buffer): YNAB4.YFull {
+   const entries = Object.keys(zipped);
+ 
+   let root = '';
+-  const dirMatch = entries[0].match(/([^/]*\.ynab4)/);
++  const dirMatch = entries[0].match(/(?:^|\/)([^/]*\.ynab4)/);
+   if (dirMatch) {
+     root = dirMatch[1] + '/';
+   }

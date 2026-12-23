@@ -16,7 +16,7 @@ import { NightLog, readEvents } from '../../src/log.ts';
 import { type RunCounter, runCounters } from '../../src/report/counters.ts';
 import { type RunFacts, computeFacts } from '../../src/report/facts.ts';
 import { writeMorningReport } from '../../src/report/morning-report.ts';
-import { markdownTop, shortReport } from '../../src/report/short.ts';
+import { markdownTop, mergedNote, shortReport, shortRepo } from '../../src/report/short.ts';
 import { hhmmIn } from '../../src/report/when.ts';
 import { Secrets } from '../../src/env.ts';
 import { at, writeRun } from '../helpers/run-fixture.ts';
@@ -258,9 +258,20 @@ function checkAgainstFacts(runDir: string): { html: string; facts: RunFacts } {
   const worked = facts.files.filter((file) => file.started).length;
   const notStarted = facts.files.length - worked;
   expect(counter('files')).toEqual({ key: 'files', value: `${String(worked)} of ${String(facts.files.length)}`, label: 'files worked on', ...(notStarted === 0 ? {} : { note: `${String(notStarted)} not started` }) });
-  expect(counter('pullRequests')).toMatchObject({ value: String(facts.readyPullRequests), label: 'pull requests ready to merge' });
-  expect(counter('pullRequests')?.note).toContain(`of ${String(facts.openedPullRequests)} pull request`);
-  if (facts.needsLook.length > 0) expect(counter('pullRequests')?.note).toContain(`${String(facts.needsLook.length)} need`);
+  const confirmed = facts.confirmed;
+  if (confirmed === undefined) {
+    expect(counter('pullRequests')).toMatchObject({ value: String(facts.readyPullRequests), label: 'pull requests ready to merge' });
+    expect(counter('pullRequests')?.note).toContain(`of ${String(facts.openedPullRequests)} pull request`);
+    if (facts.needsLook.length > 0) expect(counter('pullRequests')?.note).toContain(`${String(facts.needsLook.length)} need`);
+  } else {
+    // "Fixed" only as SonarQube confirmed it after the merge (confirmed.json).
+    expect(counter('pullRequests')).toEqual({
+      key: 'pullRequests',
+      value: String(confirmed.fixed),
+      label: 'SonarQube issues fixed',
+      note: `confirmed by SonarQube after the merge; ${String(confirmed.merged)} of ${String(facts.openedPullRequests)} pull requests opened merged`,
+    });
+  }
   expect(counter('tirion')).toMatchObject({ value: String(facts.hours.reduce((sum, hour) => sum + hour.tirionRuns, 0)), label: 'Tirion runs' });
   expect(counter('breaker')).toMatchObject({ value: String(facts.breakerRuns), label: 'Breaker runs' });
   expect(counter('survey')).toMatchObject({ value: String(facts.surveyParts), label: 'survey parts' });
@@ -268,12 +279,19 @@ function checkAgainstFacts(runDir: string): { html: string; facts: RunFacts } {
   expect(counter('cost')).toMatchObject({ value: `$${facts.cost.totalUsd.toFixed(2)}`, label: 'cost' });
   const html = renderBoard(board, { mode: 'save', saved: { at: Date.parse('2026-12-22T11:10:00.000Z'), by: 'command' } });
   for (const item of board.counters) expect(html).toContain(`<div class="value">${item.value}</div><div class="label">${item.label}</div>`);
-  // The board's own claims: "Ready to merge" over the ready pull requests, and the counter of them. Nothing else.
+  // The board's own claims: "Ready to merge" over the ready pull requests, the counter of them, and beside each merged
+  // pull request what SonarQube confirmed after the merge. Nothing else.
   const own = ownWords(html);
   const ready = board.ready.length > 0 ? ['Ready'] : [];
-  expect(own.match(CLAIMS) ?? []).toEqual([...ready, 'ready']);
+  for (const file of facts.files.filter((item) => item.afterMerge?.state === 'MERGED')) {
+    const note = board.merged.find((link) => link.number === file.prNumber && link.repo === shortRepo(file.repo))?.note;
+    expect(note).toBe(mergedNote(file));
+    if ((file.afterMerge?.fixed ?? 0) > 0) expect(note).toContain(`${String(file.afterMerge?.fixed ?? 0)} issue`);
+  }
+  const mergedFixed = board.merged.filter((link) => /\bfixed\b/.test(link.note ?? '')).map(() => 'fixed');
+  expect([...(own.match(CLAIMS) ?? [])].sort()).toEqual([...ready, ...mergedFixed, confirmed === undefined ? 'ready' : 'fixed'].sort());
   if (ready.length > 0) expect(own).toContain(`\u2705 Ready to merge \u00b7 ${String(facts.readyPullRequests)}`);
-  expect(own).toContain(` ${String(facts.readyPullRequests)} pull requests ready to merge `);
+  expect(own).toContain(confirmed === undefined ? ` ${String(facts.readyPullRequests)} pull requests ready to merge ` : ` ${String(confirmed.fixed)} SonarQube issues fixed `);
   return { html, facts };
 }
 
@@ -284,21 +302,24 @@ describe("Run 3's board: no line says more than the run did", () => {
     expect(html).toContain('<div class="value">0</div><div class="label">pull requests ready to merge</div><div class="note">of 2 pull requests opened; 2 need a look</div>');
   });
 
-  it.skipIf(!existsSync(join(RUN3_FULL, 'events.jsonl')))('on the whole of Run 3: 22 of 31 files worked on, 9 not started, 12 ready to merge, 2 need a look', () => {
+  it.skipIf(!existsSync(join(RUN3_FULL, 'events.jsonl')))('on the whole of Run 3: 22 of 31 files worked on, 9 not started, 16 issues SonarQube confirmed fixed after the merge of 12', () => {
     const { html } = checkAgainstFacts(RUN3_FULL);
     const cells = [...html.matchAll(/<div class="value">([^<]*)<\/div><div class="label">([^<]*)<\/div>(?:<div class="note">([^<]*)<\/div>)?/g)].map((match) => match.slice(1).join(' | '));
     expect(cells).toEqual([
       '22 of 31 | files worked on | 9 not started',
-      '12 | pull requests ready to merge | of 14 pull requests opened; 2 need a look',
+      // npm run confirm read SonarQube and GitHub the morning after (runs/2026-12-22/confirmed.json).
+      '16 | SonarQube issues fixed | confirmed by SonarQube after the merge; 12 of 14 pull requests opened merged',
       '43 | Tirion runs | cost $5.29',
       '96 | Breaker runs | 4844 planted bugs',
       '158 | survey parts | ',
       '27 | watch checks | every 15 min, no model calls',
       '$6.25 | cost | Tirion and the Omega agents',
     ]);
-    // The 6 more causes are in a fold under the note, in the report's own words.
-    const fold = /<details class="causes"><summary>6 more causes in the details below\.<\/summary><ul>([\s\S]*?)<\/ul><\/details>/.exec(html);
-    expect(fold?.[1]?.match(/<li>/g)).toHaveLength(6);
+    // The 8 more causes are in a fold under the note, in the report's own words (hono #10 still open on main, and the
+    // Tirion runs that stopped early, among them).
+    const fold = /<details class="causes"><summary>8 more causes in the details below\.<\/summary><ul>([\s\S]*?)<\/ul><\/details>/.exec(html);
+    expect(fold?.[1]?.match(/<li>/g)).toHaveLength(8);
+    expect(fold?.[1]).toContain('5 of 43 Tirion runs stopped early; 4 of them had left a command running in the background.');
     expect(fold?.[1]).toContain('The tests could not catch 6 planted bugs in 3 files. Cost: 3 pull requests ($0.71 spent); they wait for you.');
   });
 

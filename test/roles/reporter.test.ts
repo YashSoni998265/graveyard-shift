@@ -9,7 +9,7 @@ import { Secrets } from '../../src/env.ts';
 import { NightLog } from '../../src/log.ts';
 import { type RunFacts, computeFacts } from '../../src/report/facts.ts';
 import { factsOnlyWords, renderReport } from '../../src/report/render.ts';
-import { REPORTER_MAX_OUTPUT_TOKENS, allowedFacts, cutOffReason, numbersIn, parseWords, reporterWords, unknownNumbers } from '../../src/roles/reporter.ts';
+import { REPORTER_MAX_OUTPUT_TOKENS, allowedFacts, cutOffReason, numbersIn, parseWords, reporterWords, unconfirmedFixed, unknownNumbers } from '../../src/roles/reporter.ts';
 import { NightBudget } from '../../src/state/budget.ts';
 import { writeRun } from '../helpers/run-fixture.ts';
 
@@ -77,10 +77,21 @@ describe('the number checker', () => {
 
 describe('reporterWords', () => {
   it("uses the Reporter's words when every number is in the facts", async () => {
-    const answer = JSON.stringify({ headline: 'Morning! I planted 12 bugs, fixed 2 SonarQube issues and refused 1 file, in 3 h 2 min.', needsYou: 'One pull request and one mutant.', suggestions: ['Give the Prover a price.'] });
+    const headline = 'Morning! I planted 12 bugs, opened 1 pull request for 2 SonarQube issues and refused 1 file, in 3 h 2 min.';
+    const answer = JSON.stringify({ headline, needsYou: 'One pull request and one mutant.', suggestions: ['Give the Prover a price.'] });
     const result = await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, provider: answering(answer) });
     // "Needs you" says its count and time once, in the report's own line: a sentence of the agent's there is dropped.
-    expect(result).toEqual({ by: 'agent', tries: 1, words: { headline: 'Morning! I planted 12 bugs, fixed 2 SonarQube issues and refused 1 file, in 3 h 2 min.', suggestions: ['Give the Prover a price.'] } });
+    expect(result).toEqual({ by: 'agent', tries: 1, words: { headline, suggestions: ['Give the Prover a price.'] } });
+  });
+
+  it('turns down words that call something fixed before SonarQube confirmed it after the merge, and allows them once it did', async () => {
+    const answer = JSON.stringify({ headline: 'Morning! I fixed 2 SonarQube issues in 1 pull request.' });
+    const fresh = await reporterWords(facts, factsText, { model: 'claude-opus-5-5', secrets: SECRETS, provider: answering(answer) });
+    expect(fresh).toMatchObject({ by: 'facts', why: expect.stringContaining('SonarQube has not confirmed after the merge') as string });
+    expect(unconfirmedFixed({ headline: 'I fixed 2 SonarQube issues.' }, {})).toEqual(['I fixed 2 SonarQube issues.']);
+    expect(unconfirmedFixed({ headline: 'I opened 1 pull request.' }, {})).toEqual([]);
+    const confirmed = { at: '2026-12-20T10:00:00.000Z', fixed: 2, stillOpen: 0, waiting: 0, notMerged: 0, merged: 1, closed: 0, alreadyFixed: 0 };
+    expect(unconfirmedFixed({ headline: 'I fixed 2 SonarQube issues.' }, { confirmed })).toEqual([]);
   });
 
   it("uses the Reporter's comic strip when it passes the check, and drops all its words when a panel invents a number", async () => {

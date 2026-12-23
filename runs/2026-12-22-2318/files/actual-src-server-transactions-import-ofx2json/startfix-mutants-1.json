@@ -1,0 +1,711 @@
+{
+  "ranges": [
+    {
+      "startLine": 25,
+      "endLine": 25
+    },
+    {
+      "startLine": 27,
+      "endLine": 27
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "08387aa4b158114f",
+      "file": "src/server/transactions/import/ofx2json.ts",
+      "functionName": "sgml2Xml",
+      "mutator": "Regex",
+      "original": "/\\s+</g",
+      "replacement": "/\\S+</g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Snapshot `File import > ofx import works 1` mismatched",
+      "start": {
+        "line": 25,
+        "column": 14
+      },
+      "end": {
+        "line": 25,
+        "column": 21
+      },
+      "killedBy": [
+        {
+          "id": "21",
+          "name": "File import > ofx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "21",
+          "name": "File import > ofx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "22",
+          "name": "File import > ofx import works (credit card)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "23",
+          "name": "File import > qfx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "24",
+          "name": "File import > import notes are respected when importing",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "25",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "26",
+          "name": "File import > handles non-ASCII characters",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "File import > handles windows-1252 charset",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "File import > handles UTF-8 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "File import > handles html escaped plaintext",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "File import > ofx import reads comma decimal amounts",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "ofx2json investment statements > reads a statement with a single cash transaction",
+          "file": "src/server/transactions/import/ofx2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "ofx2json investment statements > reads a statement with several cash transactions",
+          "file": "src/server/transactions/import/ofx2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "ded2ae5cf10a31df",
+      "file": "src/server/transactions/import/ofx2json.ts",
+      "functionName": "sgml2Xml",
+      "mutator": "Regex",
+      "original": "/\\s+</g",
+      "replacement": "/\\s</g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 25,
+        "column": 14
+      },
+      "end": {
+        "line": 25,
+        "column": 21
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "21",
+          "name": "File import > ofx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "22",
+          "name": "File import > ofx import works (credit card)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "23",
+          "name": "File import > qfx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "24",
+          "name": "File import > import notes are respected when importing",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "25",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "26",
+          "name": "File import > handles non-ASCII characters",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "File import > handles windows-1252 charset",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "File import > handles UTF-8 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "File import > handles html escaped plaintext",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "File import > ofx import reads comma decimal amounts",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "ofx2json investment statements > reads a statement with a single cash transaction",
+          "file": "src/server/transactions/import/ofx2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "ofx2json investment statements > reads a statement with several cash transactions",
+          "file": "src/server/transactions/import/ofx2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "2ba13e23e6fa765f",
+      "file": "src/server/transactions/import/ofx2json.ts",
+      "functionName": "sgml2Xml",
+      "mutator": "StringLiteral",
+      "original": "'<'",
+      "replacement": "\"\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1 to be +0 // Object.is equality",
+      "start": {
+        "line": 25,
+        "column": 23
+      },
+      "end": {
+        "line": 25,
+        "column": 26
+      },
+      "killedBy": [
+        {
+          "id": "21",
+          "name": "File import > ofx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "21",
+          "name": "File import > ofx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "22",
+          "name": "File import > ofx import works (credit card)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "23",
+          "name": "File import > qfx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "24",
+          "name": "File import > import notes are respected when importing",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "25",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "26",
+          "name": "File import > handles non-ASCII characters",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "File import > handles windows-1252 charset",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "File import > handles UTF-8 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "File import > handles html escaped plaintext",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "File import > ofx import reads comma decimal amounts",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "ofx2json investment statements > reads a statement with a single cash transaction",
+          "file": "src/server/transactions/import/ofx2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "ofx2json investment statements > reads a statement with several cash transactions",
+          "file": "src/server/transactions/import/ofx2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4b6ff1067b6a5164",
+      "file": "src/server/transactions/import/ofx2json.ts",
+      "functionName": "sgml2Xml",
+      "mutator": "Regex",
+      "original": "/\\.(?=[^<>]*>)/g",
+      "replacement": "/\\.(?=[<>]*>)/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1 to be +0 // Object.is equality",
+      "start": {
+        "line": 27,
+        "column": 14
+      },
+      "end": {
+        "line": 27,
+        "column": 30
+      },
+      "killedBy": [
+        {
+          "id": "21",
+          "name": "File import > ofx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "21",
+          "name": "File import > ofx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "22",
+          "name": "File import > ofx import works (credit card)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "23",
+          "name": "File import > qfx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "24",
+          "name": "File import > import notes are respected when importing",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "25",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "26",
+          "name": "File import > handles non-ASCII characters",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "File import > handles windows-1252 charset",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "File import > handles UTF-8 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "File import > handles html escaped plaintext",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "File import > ofx import reads comma decimal amounts",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "ofx2json investment statements > reads a statement with a single cash transaction",
+          "file": "src/server/transactions/import/ofx2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "ofx2json investment statements > reads a statement with several cash transactions",
+          "file": "src/server/transactions/import/ofx2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "15d2604d79fcd1f3",
+      "file": "src/server/transactions/import/ofx2json.ts",
+      "functionName": "sgml2Xml",
+      "mutator": "Regex",
+      "original": "/\\.(?=[^<>]*>)/g",
+      "replacement": "/\\.(?![^<>]*>)/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1 to be +0 // Object.is equality",
+      "start": {
+        "line": 27,
+        "column": 14
+      },
+      "end": {
+        "line": 27,
+        "column": 30
+      },
+      "killedBy": [
+        {
+          "id": "21",
+          "name": "File import > ofx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "21",
+          "name": "File import > ofx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "22",
+          "name": "File import > ofx import works (credit card)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "23",
+          "name": "File import > qfx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "24",
+          "name": "File import > import notes are respected when importing",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "25",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "26",
+          "name": "File import > handles non-ASCII characters",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "File import > handles windows-1252 charset",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "File import > handles UTF-8 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "File import > handles html escaped plaintext",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "File import > ofx import reads comma decimal amounts",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "ofx2json investment statements > reads a statement with a single cash transaction",
+          "file": "src/server/transactions/import/ofx2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "ofx2json investment statements > reads a statement with several cash transactions",
+          "file": "src/server/transactions/import/ofx2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "3d07749d79da9121",
+      "file": "src/server/transactions/import/ofx2json.ts",
+      "functionName": "sgml2Xml",
+      "mutator": "Regex",
+      "original": "/\\.(?=[^<>]*>)/g",
+      "replacement": "/\\.(?=[^<>]>)/g",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1 to be +0 // Object.is equality",
+      "start": {
+        "line": 27,
+        "column": 14
+      },
+      "end": {
+        "line": 27,
+        "column": 30
+      },
+      "killedBy": [
+        {
+          "id": "21",
+          "name": "File import > ofx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "21",
+          "name": "File import > ofx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "22",
+          "name": "File import > ofx import works (credit card)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "23",
+          "name": "File import > qfx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "24",
+          "name": "File import > import notes are respected when importing",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "25",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "26",
+          "name": "File import > handles non-ASCII characters",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "File import > handles windows-1252 charset",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "File import > handles UTF-8 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "File import > handles html escaped plaintext",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "File import > ofx import reads comma decimal amounts",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "ofx2json investment statements > reads a statement with a single cash transaction",
+          "file": "src/server/transactions/import/ofx2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "ofx2json investment statements > reads a statement with several cash transactions",
+          "file": "src/server/transactions/import/ofx2json.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "a9c074d8871141d1",
+      "file": "src/server/transactions/import/ofx2json.ts",
+      "functionName": "sgml2Xml",
+      "mutator": "StringLiteral",
+      "original": "''",
+      "replacement": "\"Stryker was here!\"",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 1 to be +0 // Object.is equality",
+      "start": {
+        "line": 27,
+        "column": 32
+      },
+      "end": {
+        "line": 27,
+        "column": 34
+      },
+      "killedBy": [
+        {
+          "id": "21",
+          "name": "File import > ofx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "21",
+          "name": "File import > ofx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "22",
+          "name": "File import > ofx import works (credit card)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "23",
+          "name": "File import > qfx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "24",
+          "name": "File import > import notes are respected when importing",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "25",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "26",
+          "name": "File import > handles non-ASCII characters",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "File import > handles windows-1252 charset",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "File import > handles UTF-8 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "File import > handles html escaped plaintext",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "File import > ofx import reads comma decimal amounts",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "ofx2json investment statements > reads a statement with a single cash transaction",
+          "file": "src/server/transactions/import/ofx2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "ofx2json investment statements > reads a statement with several cash transactions",
+          "file": "src/server/transactions/import/ofx2json.test.ts"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": false,
+  "reason": "not_caught",
+  "notCaught": [
+    {
+      "key": "ded2ae5cf10a31df",
+      "file": "src/server/transactions/import/ofx2json.ts",
+      "functionName": "sgml2Xml",
+      "mutator": "Regex",
+      "original": "/\\s+</g",
+      "replacement": "/\\s</g",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 25,
+        "column": 14
+      },
+      "end": {
+        "line": 25,
+        "column": 21
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "21",
+          "name": "File import > ofx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "22",
+          "name": "File import > ofx import works (credit card)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "23",
+          "name": "File import > qfx import works",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "24",
+          "name": "File import > import notes are respected when importing",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "25",
+          "name": "File import > matches extensions correctly (case-insensitive, etc)",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "26",
+          "name": "File import > handles non-ASCII characters",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "27",
+          "name": "File import > handles windows-1252 charset",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "28",
+          "name": "File import > handles UTF-8 encoding",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "29",
+          "name": "File import > handles html escaped plaintext",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "31",
+          "name": "File import > ofx import reads comma decimal amounts",
+          "file": "src/server/transactions/import/parse-file.test.ts"
+        },
+        {
+          "id": "109",
+          "name": "ofx2json investment statements > reads a statement with a single cash transaction",
+          "file": "src/server/transactions/import/ofx2json.test.ts"
+        },
+        {
+          "id": "110",
+          "name": "ofx2json investment statements > reads a statement with several cash transactions",
+          "file": "src/server/transactions/import/ofx2json.test.ts"
+        }
+      ]
+    }
+  ],
+  "message": "the tests miss 1 of 7 planted bugs (mutants) on line 25, 27 of src/server/transactions/import/ofx2json.ts, so Writer A writes tests that catch them first: src/server/transactions/import/ofx2json.ts:25:14 sgml2Xml Regex: /\\s+</g → /\\s</g"
+}

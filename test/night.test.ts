@@ -132,8 +132,8 @@ describe('a practice night', () => {
     const report = readFileSync(join(runDir, 'morning-report.md'), 'utf8');
     // The refused file had nothing to prove: no to-do for a person, and practice opens no pull request to review.
     expect(report).toMatch(/^# \u2600\ufe0f Morning report \u00b7 /);
-    expect(report).toContain('- **3 SonarQube issues fixed**, with no pull requests (practice mode opens none)');
-    expect(report).toContain('> I fixed 3 SonarQube issues, and nothing needs you.');
+    expect(report).toContain('- **Fixes for 3 SonarQube issues**, with no pull requests (practice mode opens none)');
+    expect(report).toContain('> I made fixes for 3 SonarQube issues, with no pull requests, and nothing needs you.');
     expect(log).toMatch(/reporter +morning report written: \S+morning-report\.md \(facts-only wording \(the Reporter agent was not asked \(--no-model\)\)\); not posted: posting is off/);
     // A fallback to the facts-only wording is said in its own line, with why.
     expect(log).toMatch(/reporter +the report uses its facts-only wording: the Reporter agent was not asked \(--no-model\)\n/);

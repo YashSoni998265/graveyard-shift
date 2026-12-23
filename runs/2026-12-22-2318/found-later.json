@@ -1,0 +1,24 @@
+{
+  "causes": [
+    {
+      "title": "Our own survey broke Actual's test run, so 6 files were given up",
+      "whatHappened": "Every survey run we stopped left a copy of the project in .stryker-tmp, and the project's test command ran the tests in each copy too. Each copy added 55 failing test files; none of the failures were in the project's own tests. At 06:38 the Prover told Tirion, Tirion moved the copies out of the way, and at 06:43 the full suite passed.",
+      "repo": "actual",
+      "files": [
+        "src/server/preferences/app.ts",
+        "src/server/rules/condition.ts",
+        "src/server/migrate/schema-diff.ts",
+        "src/server/transactions/import/ofx2json.ts",
+        "src/server/tests/mockSyncServer.ts",
+        "src/server/rules/handlebars-helpers.ts"
+      ]
+    }
+  ],
+  "closed": [
+    {
+      "repo": "hono",
+      "number": 12,
+      "why": "its new regex was as slow as the old one"
+    }
+  ]
+}

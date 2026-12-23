@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-23T05:31:01.009Z",
+  "run": "2026-12-19-1823",
+  "runStartedAt": "2026-12-19T12:53:05.423Z",
+  "issues": [
+    {
+      "key": "AaKAKGGvi1fEi6AzsH93",
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "file": "src/fields/CronField.ts",
+      "prNumber": 7,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-19T13:42:26+0000"
+    }
+  ],
+  "pullRequests": [
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "number": 7,
+      "url": "https://github.com/YashSoni998265/cron-parser/pull/7",
+      "file": "src/fields/CronField.ts",
+      "state": "MERGED",
+      "mergeCommit": "d1dd7abc819409074d2f5b4356d060c0f78843f5",
+      "mergedAt": "2026-12-19T13:41:16Z",
+      "analysed": true
+    }
+  ],
+  "alreadyFixed": [],
+  "main": [
+    {
+      "repo": "github.com/YashSoni998265/cron-parser",
+      "project": "YashSoni998265_cron-parser",
+      "branch": "master",
+      "commit": "d5c8833922068e87b9acde2ecb0ffc5c93ce2c20",
+      "analysedAt": "2026-12-22T12:08:55+0000"
+    }
+  ]
+}

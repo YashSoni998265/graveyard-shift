@@ -10,7 +10,7 @@
 // request that is not ready never stands.
 import { DISCORD_MAX_CHARS, DISCORD_MAX_EMBED_TOTAL, DISCORD_MAX_FIELDS, DISCORD_MAX_FIELD_VALUE, type DiscordEmbed } from '../tools/discord.ts';
 import { durationText } from '../workflow/clock.ts';
-import { type CauseFact, type CostFact, FACT_PART_WORDS, type FileFact, type MissedByCi, PULL_REQUEST_CAUSES, type RunFacts, fileCause, whyOf } from './facts.ts';
+import { type CauseFact, type CostFact, FACT_PART_WORDS, type FileFact, type MissedByCi, PULL_REQUEST_CAUSES, type RunFacts, fileCause, stillOpenPr, whyOf } from './facts.ts';
 import { hhmmIn, spanText } from './when.ts';
 
 // ---- the Reporter's words and the comic strip ----------------------------------------------------------------------
@@ -117,6 +117,8 @@ export function shortRepo(repo: string): string {
 }
 
 export function capital(text: string): string {
+  // A file name keeps its own case (`qif2json.ts was already fixed …`), and so does a repo's pull request (`hono #10`).
+  if (/^[\w-]+(?:[./][\w-]+)+(?=[\s,:;]|$)/.test(text) || /^[a-z][\w.-]* #\d/.test(text)) return text;
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
@@ -133,9 +135,19 @@ export function factsOnlyWords(facts: RunFacts): ReporterWords {
     // No counts from files that could not be read: they would say "nothing fixed" when that is not known.
     return { headline: `${opening}I could not work out what this ${facts.runWord} fixed or what needs you: the report says why below.`, suggestions: safeSuggestions(facts) };
   }
-  const rough = facts.fixedIssues === 0 && facts.refusedFiles > 0 ? `Not my best ${facts.runWord}: ` : '';
-  const prs = facts.pullRequests === 0 ? '' : ` in ${plural(facts.pullRequests, 'pull request')}`;
-  const fixed = facts.fixedIssues === 0 ? `I fixed no SonarQube issues this ${facts.runWord}` : `I fixed ${plural(facts.fixedIssues, 'SonarQube issue')}${prs}`;
+  const confirmed = facts.confirmed;
+  const rough = (confirmed === undefined ? facts.issuesInPullRequests : confirmed.fixed) === 0 && facts.refusedFiles > 0 ? `Not my best ${facts.runWord}: ` : '';
+  let fixed: string;
+  // "Fixed" is SonarQube's word: only what it closed as FIXED after the merge.
+  if (confirmed !== undefined) {
+    fixed = confirmed.fixed === 0 ? 'SonarQube confirmed no fix after the merge' : `SonarQube confirmed ${plural(confirmed.fixed, 'SonarQube issue')} fixed after the merge`;
+  } else if (facts.pullRequests === 0 && facts.issuesInPullRequests > 0) {
+    fixed = `I made fixes for ${plural(facts.issuesInPullRequests, 'SonarQube issue')}, with no pull requests`;
+  } else if (facts.pullRequests === 0) {
+    fixed = `I have no pull request ready for you this ${facts.runWord}`;
+  } else {
+    fixed = `I opened ${plural(facts.pullRequests, 'pull request')} for ${plural(facts.issuesInPullRequests, 'SonarQube issue')}; SonarQube confirms a fix after the merge`;
+  }
   const needs = facts.needsYouItems === 0 ? 'nothing needs you' : `${plural(facts.needsYouItems, 'thing')} ${facts.needsYouItems === 1 ? 'needs' : 'need'} you, about ${facts.needsYouTime}`;
   // The clock's line as the facts say it: part-way means started (`1 file part-way and 9 not started`).
   const clock = facts.causes.find((cause) => cause.kind === 'clock');
@@ -162,13 +174,29 @@ export function safeSuggestions(facts: RunFacts): string[] {
   }
 }
 
+/** The Prover agent could not run and did not answer again later in the run. */
+function proverStayedDown(facts: Pick<RunFacts, 'causes'>): boolean {
+  const down = facts.causes.find((item) => item.kind === 'prover_agent');
+  return down !== undefined && !down.outcome.startsWith('fixed');
+}
+
+/**
+ * The Reporter's suggestions, without one to get the Prover agent running again when it answered again later in the
+ * run: that suggestion would not be true.
+ */
+export function checkedSuggestions(facts: Pick<RunFacts, 'causes'>, suggestions: readonly string[]): string[] {
+  if (proverStayedDown(facts)) return [...suggestions];
+  return suggestions.filter((text) => !(/\bProver agent\b/i.test(text) && /\b(?:running|run again|could not run|back up)\b/i.test(text)));
+}
+
 /** Repair suggestions, in their own section, from the facts alone. */
 export function suggestionsOf(facts: RunFacts): string[] {
   const found: string[] = [];
   const cause = (kind: string): CauseFact | undefined => facts.causes.find((item) => item.kind === kind);
   const cutOff = cause('prover_cut_off');
   if (cutOff !== undefined) found.push(`Give the Prover agent a larger max_tokens: its answer was cut off ${cutOff.count === 1 ? 'once' : `${String(cutOff.count)} times`}.`);
-  if (cause('prover_agent') !== undefined) {
+  // Only when the agent stayed down: one that answered again later in the run needs nothing (Run 4's 00:48 and 00:56).
+  if (proverStayedDown(facts)) {
     found.push("Get the Prover agent running again: without it the hand-backs carry only the code's own check results (its error is under What went wrong).");
   }
   const stryker = cause('stryker_failed');
@@ -221,8 +249,10 @@ function hardestPanel(facts: RunFacts): string {
   if (cause.kind === 'network' && network !== undefined) {
     const span = Date.parse(network.to) - Date.parse(network.from);
     const lost = network.lostFiles.length === 0 ? '' : ` and took ${plural(network.lostFiles.length, 'file')} with it`;
-    const what = span < 60_000 ? 'The network dropped for a moment' : `The network went dark for ${durationText(span)}${lost}`;
-    return `${what}${network.cameBack ? '; I stared at the wall until it came back' : ', and it was still down at the end'}.`;
+    const what = span < 60_000 ? 'The network dropped' : `The network went dark for ${durationText(span)}${lost}`;
+    // What the drop itself stopped, when it stopped all of one thing (Run 3's 04:19: all 15 reads of one watch check).
+    const all = network.others.find((other) => / any of its \d+ /.test(other));
+    return `${what}${all === undefined ? '' : `, and ${all}`}${network.cameBack ? '; I stared at the wall until it came back' : ', and it was still down at the end'}.`;
   }
   return `${capital(withoutAsides(cause.text))}.`;
 }
@@ -249,8 +279,9 @@ function bestFixTag(facts: RunFacts): string {
 function bestFixPanel(facts: RunFacts): string {
   if (facts.unknown?.files !== undefined) return 'Could not work out the best fix: the report says why below.';
   const file = bestFixFile(facts);
-  if (file === undefined) return `No pull request is ready to merge this ${facts.runWord}, so no best fix.`;
-  const issues = Math.max(file.issueKeys.length - file.notFixed, 0);
+  const confirmed = facts.confirmed !== undefined;
+  if (file === undefined) return confirmed ? 'SonarQube confirmed no fix after the merge, so no best fix.' : `No pull request is ready to merge this ${facts.runWord}, so no best fix.`;
+  const issues = confirmed ? (file.afterMerge?.fixed ?? 0) : Math.max(file.issueKeys.length - file.notFixed, 0);
   const name = file.file.split('/').at(-1) ?? file.file;
   const { before, afterTests } = file;
   let tests = '';
@@ -259,7 +290,8 @@ function bestFixPanel(facts: RunFacts): string {
   } else if (before !== undefined && before.total > 0 && before.caught === before.total) {
     tests = `; the tests already caught all ${plural(before.total, 'planted bug')}`;
   }
-  return `${capital(plural(issues, 'SonarQube issue'))} fixed in \`${name}\`${tests}, and it is ready to merge.`;
+  if (confirmed) return `${capital(plural(issues, 'SonarQube issue'))} fixed in \`${name}\`, confirmed by SonarQube after the merge${tests}.`;
+  return `A fix for ${plural(issues, 'SonarQube issue')} in \`${name}\`${tests}, and it is ready to merge.`;
 }
 
 function handoverPanel(facts: RunFacts): string {
@@ -310,7 +342,10 @@ export function bestFixStands(facts: RunFacts, text: string): boolean {
   const best = facts.bestFix;
   if (best === undefined) return named.length === 0 && !/\bready\b/.test(text);
   if (named.some((number) => number !== best.prNumber)) return false;
-  const notReady = facts.files.filter((file) => file.prNumber !== undefined && !file.ready).map((file) => file.file.split('/').at(-1) ?? file.file);
+  // After the merge the best fix is no longer "ready"; before it, it is not "fixed" (SonarQube's word, after the merge).
+  if (facts.confirmed === undefined ? /\bfixed\b/i.test(text) : /\bready\b/i.test(text)) return false;
+  const counts = (file: FileFact): boolean => (facts.confirmed === undefined ? file.ready : (file.afterMerge?.fixed ?? 0) > 0);
+  const notReady = facts.files.filter((file) => file.prNumber !== undefined && !counts(file)).map((file) => file.file.split('/').at(-1) ?? file.file);
   return !notReady.some((name) => name !== '' && text.includes(name));
 }
 
@@ -319,7 +354,16 @@ export function checkedComic(facts: RunFacts, words: ReporterWords): ComicPanels
   const plain = factsOnlyComic(facts);
   const comic = words.comic;
   if (comic === undefined) return plain;
-  return { ...comic, bestFix: bestFixStands(facts, comic.bestFix) ? comic.bestFix : plain.bestFix };
+  // A network drop is told as the facts count it (Run 3's 04:19 dropped once; a panel said it "kept dropping").
+  const network = hardestCause(facts)?.kind === 'network' && facts.network !== undefined;
+  // A panel cut short at its length limit ends mid-sentence: the facts-only panel says it whole.
+  const whole = (key: keyof ComicPanels): string => (comic[key].endsWith('\u2026') ? plain[key] : comic[key]);
+  return {
+    start: whole('start'),
+    hardest: network ? plain.hardest : whole('hardest'),
+    bestFix: bestFixStands(facts, comic.bestFix) && !comic.bestFix.endsWith('\u2026') ? comic.bestFix : plain.bestFix,
+    handover: whole('handover'),
+  };
 }
 
 /** The 4 panels: emoji, name, the time or pull request each is about, and its words. */
@@ -343,9 +387,30 @@ export function comicOf(facts: RunFacts, words: ReporterWords): Panel[] {
 
 /** The words without the tag they repeat (`Actual #6 fixed …` under the tag `actual #6`). */
 function withoutTag(text: string, tag: string): string {
-  if (tag === '' || !text.toLowerCase().startsWith(tag.toLowerCase())) return text;
-  const rest = text.slice(tag.length).replace(/^[\s:\u00b7,-]+/, '');
+  if (tag === '') return text;
+  // `In hono #13, node.ts lost a loop` under the tag `hono #13`: the words start after it (Run 4's best fix).
+  const lower = text.toLowerCase();
+  const key = tag.toLowerCase();
+  const lead = /^(?:in|on|with|for|at) /i.exec(text)?.[0] ?? '';
+  const start = lower.startsWith(key) ? 0 : lead !== '' && lower.startsWith(key, lead.length) ? lead.length : -1;
+  // Only a pull request's tag is taken out of the middle: a time there (`time ran out at 06:55`) is part of the sentence.
+  if (start < 0) return tag.includes('#') ? withoutInnerTag(text, tag) : text;
+  const rest = text.slice(start + tag.length).replace(/^[\s:\u00b7,-]+/, '');
   return rest === '' ? text : capital(rest);
+}
+
+/**
+ * The words without a later mention of the tag they repeat: `In node.ts on hono #13, a loop …` under the tag `hono #13`
+ * is `In node.ts, a loop …`. Read with indexOf, no regex.
+ */
+function withoutInnerTag(text: string, tag: string): string {
+  const at = text.toLowerCase().indexOf(tag.toLowerCase());
+  if (at < 0) return text;
+  const before = text.slice(0, at);
+  const lead = [' on ', ' in ', ' of ', ' for '].find((word) => before.toLowerCase().endsWith(word));
+  const cut = lead === undefined ? before.trimEnd() : before.slice(0, before.length - lead.length);
+  const after = text.slice(at + tag.length);
+  return `${cut}${after.startsWith(',') || after.startsWith(';') || after.startsWith('.') ? '' : ' '}${after.trimStart()}`.replace(/ {2,}/g, ' ');
 }
 
 // ---- the short version ---------------------------------------------------------------------------------------------
@@ -399,20 +464,23 @@ export interface ShortReport {
   readonly comicTitle: string;
   readonly panels: readonly Panel[];
   readonly footer: { readonly where: string; readonly restarts: string; readonly cost: string; readonly span: string; readonly rewrite?: string };
-  /** The email's three big numbers. */
-  readonly tiles: { readonly fixed: number; readonly ready: number; readonly gates: string };
+  /**
+   * The email's three big numbers, each with its label: the issues SonarQube confirmed fixed after the merge, the pull
+   * requests merged and the gates passed; on a fresh morning the pull requests ready to merge, the issues they are for and
+   * the gates passed.
+   */
+  readonly tiles: readonly { readonly value: string; readonly label: string }[];
   readonly testsLine?: string;
   readonly ready: readonly PullRequestLink[];
   readonly look: readonly PullRequestLink[];
-  /** Pull requests whose checks had not finished at the newest reading. */
+  /** Pull requests still open whose checks had not finished at the newest reading. */
   readonly pending: readonly PullRequestLink[];
+  /** Pull requests merged by the time SonarQube and GitHub were asked (confirmed.json), each with what SonarQube confirmed. */
+  readonly merged: readonly PullRequestLink[];
+  /** Pull requests closed without merging by then. */
+  readonly closed: readonly PullRequestLink[];
   /** The issues fixed in the pull requests that are ready to merge. */
   readonly readyIssues: number;
-}
-
-function prMd(file: Pick<FileFact, 'prNumber' | 'prUrl'>): string {
-  const number = `#${String(file.prNumber ?? '?')}`;
-  return file.prUrl === undefined ? number : `[${number}](${file.prUrl})`;
 }
 
 /**
@@ -445,16 +513,19 @@ function doneItems(facts: RunFacts, readyIssues: number): ShortItem[] {
   if (facts.unknown?.files !== undefined) return [item(`Could not work out ${FACT_PART_WORDS.files}: the details say why.`)];
   const items: ShortItem[] = [];
   const ready = facts.readyPullRequests;
-  if (facts.pullRequests > 0) {
-    const issues = ready === facts.pullRequests ? readyIssues : facts.fixedIssues;
-    const how = ready === facts.pullRequests ? ', ready to merge' : `; ${String(ready)} ready to merge, the rest with checks still running`;
-    const text = `${plural(issues, 'SonarQube issue')} fixed** in ${plural(facts.pullRequests, 'pull request')}${how}`;
-    items.push(item(`**${text}`, `${text}.`));
-  } else if (facts.fixedIssues > 0) {
+  const confirmed = facts.confirmed;
+  if (confirmed !== undefined) items.push(confirmedItem(confirmed));
+  else if (facts.pullRequests > 0) {
+    // "Fixed" is SonarQube's word, after the merge: a pull request is ready to merge, for its issues.
+    const issues = ready === facts.pullRequests ? readyIssues : facts.issuesInPullRequests;
+    const prs = ready === facts.pullRequests ? `${plural(ready, 'pull request')} ready to merge` : `${plural(facts.pullRequests, 'pull request')}, ${String(ready)} ready to merge and the rest with checks still running`;
+    const text = `${prs}**, for ${plural(issues, 'SonarQube issue')}`;
+    items.push(item(`**${text}; ${CONFIRMS_AFTER_MERGE}`, `${text}; ${CONFIRMS_AFTER_MERGE}.`));
+  } else if (facts.issuesInPullRequests > 0) {
     const why = facts.kind === 'practice' ? 'practice mode opens none' : 'none was opened';
-    items.push(item(`**${plural(facts.fixedIssues, 'SonarQube issue')} fixed**, with no pull requests (${why})`));
+    items.push(item(`**Fixes for ${plural(facts.issuesInPullRequests, 'SonarQube issue')}**, with no pull requests (${why})`));
   } else {
-    items.push(item(facts.openedPullRequests > 0 ? `Nothing fixed this ${facts.runWord} is ready to merge` : `Nothing fixed this ${facts.runWord}, so no pull requests`));
+    items.push(item(facts.openedPullRequests > 0 ? `No pull request this ${facts.runWord} is ready to merge` : `No pull requests this ${facts.runWord}`));
   }
   if (facts.openedPullRequests > 0) {
     const all = facts.gatesPassed === facts.openedPullRequests;
@@ -475,6 +546,19 @@ function doneItems(facts: RunFacts, readyIssues: number): ShortItem[] {
   return items.slice(0, SHORT_MAX_BULLETS);
 }
 
+/** What a fresh morning says beside its pull requests: a fix is SonarQube's word, after the merge. */
+export const CONFIRMS_AFTER_MERGE = 'SonarQube confirms a fix after the merge';
+/** What the report says beside what SonarQube confirmed. */
+export const CONFIRMED_AFTER_MERGE = 'confirmed by SonarQube after the merge';
+
+/** The Done line once SonarQube and GitHub were asked: only what SonarQube closed as FIXED is fixed. */
+function confirmedItem(confirmed: NonNullable<RunFacts['confirmed']>): ShortItem {
+  const waiting = confirmed.waiting === 0 ? '' : `; ${String(confirmed.waiting)} more ${confirmed.waiting === 1 ? 'waits' : 'wait'} for SonarQube's next analysis of main`;
+  if (confirmed.fixed === 0) return item(`**No SonarQube issue fixed**: SonarQube confirmed none after the merge${waiting}`);
+  const text = `${plural(confirmed.fixed, 'SonarQube issue')} fixed**, ${CONFIRMED_AFTER_MERGE}${waiting}`;
+  return item(`**${text}`, `${text}.`);
+}
+
 /**
  * The rest of the tests line when a pull request's newest reading has surviving-mutant issues: planted bugs CI found on
  * its changed lines that no test catches (`; then CI found 1 more on #3's changed lines that no test catches`), its pull
@@ -484,7 +568,7 @@ export function missedWords(facts: Pick<RunFacts, 'testsMissedByCi'>, link: bool
   const missed = facts.testsMissedByCi;
   if (missed === undefined || missed.prs.length === 0) return '';
   const pr = (entry: MissedByCi): string => {
-    const number = `#${String(entry.prNumber)}`;
+    const number = `${entry.repo === '' ? '' : `${shortRepo(entry.repo)} `}#${String(entry.prNumber)}`;
     return link && entry.prUrl !== undefined ? `[${number}](${entry.prUrl})` : number;
   };
   const [only] = missed.prs;
@@ -496,12 +580,16 @@ export function missedWords(facts: Pick<RunFacts, 'testsMissedByCi'>, link: bool
 function wentWrongItem(facts: RunFacts, cause: CauseFact): ShortItem {
   if (PULL_REQUEST_CAUSES.has(cause.kind)) {
     const files = facts.files.filter((file) => fileCause(file) === cause.kind);
-    const text = cause.text.replaceAll(/#(\d+)/g, (match, number: string) => {
-      const file = files.find((candidate) => candidate.prNumber === Number(number));
-      return file === undefined ? match : prMd(file);
+    // Each pull request with its repo, linked whole: `[actual #16](…)` (hono #16 and actual #16 are two).
+    // A repo name starts where a word starts and is at most 100 characters, so no word is scanned twice (S8786).
+    const text = capital(cause.text).replaceAll(/(?:(?<![\w.-])([\w.-]{1,100}) )?#(\d{1,6})/g, (match, repo: string | undefined, number: string) => {
+      const file = files.find((candidate) => candidate.prNumber === Number(number) && (repo === undefined || shortRepo(candidate.repo) === repo));
+      if (file === undefined) return match;
+      const name = `${shortRepo(file.repo)} #${number}`;
+      return file.prUrl === undefined ? name : `[${name}](${file.prUrl})`;
     });
     const say = cause.kind === 'check_failed' ? withoutWhy(withoutAsides(cause.text)) : withoutAsides(cause.text);
-    return item(capital(text), `${capital(say)}.`);
+    return item(text, `${capital(say)}.`);
   }
   if (cause.kind === 'network' && facts.network !== undefined) {
     const at = hardestTag({ ...facts, causes: [cause] });
@@ -521,7 +609,8 @@ function withoutWhy(text: string): string {
 function lookItem(facts: RunFacts): ShortItem | undefined {
   const files = facts.files.filter((file) => PULL_REQUEST_CAUSES.has(fileCause(file) ?? ''));
   if (files.length === 0) return undefined;
-  const repo = (file: FileFact): string => (facts.repos.length > 1 && file.repo !== '' ? `${shortRepo(file.repo)} ` : '');
+  // The repo before every number: actual #16 and hono #16 are two pull requests.
+  const repo = (file: FileFact): string => (file.repo === '' ? '' : `${shortRepo(file.repo)} `);
   const action = (file: FileFact): string => {
     const cause = fileCause(file);
     if (cause === 'new_issues') return 'fix or close';
@@ -586,12 +675,42 @@ function linkOf(file: FileFact, note?: string): PullRequestLink {
   return { repo: shortRepo(file.repo), number: file.prNumber ?? 0, ...(file.prUrl === undefined ? {} : { url: file.prUrl }), ...(note === undefined ? {} : { note }) };
 }
 
+/** What SonarQube confirmed for a merged pull request, in a few words: `2 issues fixed`, `its issue is still open`. */
+export function mergedNote(file: Pick<FileFact, 'afterMerge'>): string {
+  const after = file.afterMerge;
+  if (after === undefined) return 'merged';
+  const parts: string[] = [];
+  if (after.fixed > 0) parts.push(`${plural(after.fixed, 'issue')} fixed`);
+  if (after.stillOpen > 0) parts.push(after.fixed === 0 && after.stillOpen === 1 && after.waiting === 0 ? 'its issue is still open' : `${String(after.stillOpen)} still open`);
+  if (after.waiting > 0) parts.push(`${String(after.waiting)} waiting for SonarQube's analysis of main`);
+  if ((after.fixedElsewhere ?? 0) > 0) parts.push(`${String(after.fixedElsewhere ?? 0)} fixed by another pull request`);
+  return parts.length === 0 ? 'merged' : parts.join(', ');
+}
+
 /** Why a pull request needs a look, in a few words, for the link lists. */
 function lookNote(file: FileFact): string {
   const cause = fileCause(file);
   if (cause === 'new_issues') return plural(file.gate?.issues ?? 0, 'new SonarQube issue');
   if (cause === 'check_failed') return 'a CI check failed';
   return 'its quality gate failed';
+}
+
+/** The email's three big numbers: "fixed" only as SonarQube confirmed it after the merge. */
+function tilesOf(facts: RunFacts, readyIssues: number): ShortReport['tiles'] {
+  const gates = { value: `${String(facts.gatesPassed)} / ${String(facts.openedPullRequests)}`, label: 'quality gates passed' };
+  const confirmed = facts.confirmed;
+  if (confirmed !== undefined) {
+    return [
+      { value: String(confirmed.fixed), label: `SonarQube issues fixed, ${CONFIRMED_AFTER_MERGE}` },
+      { value: String(confirmed.merged), label: 'pull requests merged' },
+      gates,
+    ];
+  }
+  return [
+    { value: String(facts.readyPullRequests), label: 'pull requests ready to merge' },
+    { value: String(readyIssues), label: `SonarQube issues they are for; ${CONFIRMS_AFTER_MERGE}` },
+    gates,
+  ];
 }
 
 /** The short version, from the facts and the Reporter's checked words. */
@@ -639,13 +758,16 @@ export function shortReport(facts: RunFacts, words: ReporterWords = factsOnlyWor
       span: `${time(facts.startedAt, zone)}\u2013${time(facts.endedAt, zone)} ${facts.zone}`,
       ...(rewrite === undefined ? {} : { rewrite }),
     },
-    tiles: { fixed: readyIssues, ready: facts.readyPullRequests, gates: `${String(facts.gatesPassed)} / ${String(facts.openedPullRequests)}` },
+    tiles: tilesOf(facts, readyIssues),
     ...(before === undefined || after === undefined
       ? {}
       : { testsLine: `Tests: ${String(before.caught)} of ${String(before.total)} planted bugs caught before, **${String(after.caught)} of ${String(after.total)}** after${missedWords(facts, true)}.` }),
     ready: readyFiles.map((file) => linkOf(file)),
     look: opened.filter((file) => PULL_REQUEST_CAUSES.has(fileCause(file) ?? '')).map((file) => linkOf(file, lookNote(file))),
-    pending: opened.filter((file) => !file.ready && fileCause(file) === undefined).map((file) => linkOf(file, 'checks not finished')),
+    // Every opened pull request stands in exactly one group: one merged or closed since is in its own.
+    pending: opened.filter((file) => stillOpenPr(file) && !file.ready && fileCause(file) === undefined).map((file) => linkOf(file, 'checks not finished')),
+    merged: opened.filter((file) => file.afterMerge?.state === 'MERGED').map((file) => linkOf(file, mergedNote(file))),
+    closed: opened.filter((file) => file.afterMerge?.state === 'CLOSED').map((file) => linkOf(file, file.closedWhy ?? 'closed without merging')),
     readyIssues,
   };
 }
@@ -771,10 +893,14 @@ function linkMd(link: PullRequestLink): string {
 }
 
 /** The pull requests by state, under the names Discord's card and the Night Board give them. */
-export function pullRequestSections(short: Pick<ShortReport, 'ready' | 'look' | 'pending'>): { state: 'ready' | 'look' | 'pending'; name: string; links: readonly PullRequestLink[] }[] {
+export function pullRequestSections(
+  short: Pick<ShortReport, 'ready' | 'look' | 'pending'> & Partial<Pick<ShortReport, 'merged' | 'closed'>>,
+): { state: 'ready' | 'look' | 'pending' | 'merged' | 'closed'; name: string; links: readonly PullRequestLink[] }[] {
   return [
     { state: 'ready', name: '\u2705 Ready to merge', links: short.ready },
     { state: 'look', name: '\u26a0\ufe0f Needs a look', links: short.look },
+    { state: 'merged', name: '\ud83d\udfe3 Merged', links: short.merged ?? [] },
+    { state: 'closed', name: '\u2716\ufe0f Closed', links: short.closed ?? [] },
     { state: 'pending', name: '\u23f3 Checks still running', links: short.pending },
   ];
 }

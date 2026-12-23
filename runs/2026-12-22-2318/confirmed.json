@@ -1,0 +1,223 @@
+{
+  "at": "2026-12-23T05:56:24.122Z",
+  "run": "2026-12-22-2318",
+  "runStartedAt": "2026-12-22T17:48:37.779Z",
+  "issues": [
+    {
+      "key": "AaKAK-QQa4-zqrQvUEDI",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/server/importers/ynab4.ts",
+      "prNumber": 16,
+      "answer": "not merged",
+      "status": "OPEN"
+    },
+    {
+      "key": "AaKAK-QQa4-zqrQvUEDH",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/server/importers/ynab4.ts",
+      "prNumber": 16,
+      "answer": "not merged",
+      "status": "OPEN"
+    },
+    {
+      "key": "AaKAK-QQa4-zqrQvUEDG",
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/server/importers/ynab4.ts",
+      "prNumber": 16,
+      "answer": "not merged",
+      "status": "OPEN"
+    },
+    {
+      "key": "AaKTD5G7J7EgO8WEZdLv",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/router/reg-exp-router/trie.ts",
+      "prNumber": 12,
+      "answer": "not merged",
+      "status": "OPEN"
+    },
+    {
+      "key": "AaKTD5G-J7EgO8WEZdLw",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/router/trie-router/node.ts",
+      "prNumber": 13,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-23T02:51:22+0000"
+    },
+    {
+      "key": "AaKTD5E9J7EgO8WEZdLj",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/helper/css/index.ts",
+      "prNumber": 14,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-23T02:51:38+0000"
+    },
+    {
+      "key": "AaKTD5GHJ7EgO8WEZdLq",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/utils/cookie.ts",
+      "prNumber": 15,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-23T02:51:55+0000"
+    },
+    {
+      "key": "AaKTD5HEJ7EgO8WEZdLx",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/hono-base.ts",
+      "prNumber": 16,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-23T02:51:55+0000"
+    },
+    {
+      "key": "AaKTD5CfJ7EgO8WEZdLQ",
+      "repo": "github.com/YashSoni998265/hono",
+      "file": "src/jsx/dom/hooks/index.ts",
+      "prNumber": 17,
+      "answer": "fixed",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closedAt": "2026-12-23T02:52:10+0000"
+    }
+  ],
+  "pullRequests": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "number": 16,
+      "url": "https://github.com/YashSoni998265/actual/pull/16",
+      "file": "src/server/importers/ynab4.ts",
+      "state": "OPEN"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "number": 12,
+      "url": "https://github.com/YashSoni998265/hono/pull/12",
+      "file": "src/router/reg-exp-router/trie.ts",
+      "state": "CLOSED",
+      "closedAt": "2026-12-23T02:51:58Z"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "number": 13,
+      "url": "https://github.com/YashSoni998265/hono/pull/13",
+      "file": "src/router/trie-router/node.ts",
+      "state": "MERGED",
+      "mergeCommit": "db7496ddf4390b0301580d14484f523f2c15ab45",
+      "mergedAt": "2026-12-23T02:50:22Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "number": 14,
+      "url": "https://github.com/YashSoni998265/hono/pull/14",
+      "file": "src/helper/css/index.ts",
+      "state": "MERGED",
+      "mergeCommit": "053409f2f67610263d4be7f1ed515011061642d2",
+      "mergedAt": "2026-12-23T02:50:37Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "number": 15,
+      "url": "https://github.com/YashSoni998265/hono/pull/15",
+      "file": "src/utils/cookie.ts",
+      "state": "MERGED",
+      "mergeCommit": "cfb8628f48b922a5723f167314888a32b7fe8af0",
+      "mergedAt": "2026-12-23T02:50:52Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "number": 16,
+      "url": "https://github.com/YashSoni998265/hono/pull/16",
+      "file": "src/hono-base.ts",
+      "state": "MERGED",
+      "mergeCommit": "b51be8f2a05b253128530f5377a79e08835ee702",
+      "mergedAt": "2026-12-23T02:51:08Z",
+      "analysed": true
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "number": 17,
+      "url": "https://github.com/YashSoni998265/hono/pull/17",
+      "file": "src/jsx/dom/hooks/index.ts",
+      "state": "MERGED",
+      "mergeCommit": "24e41b560f0d666349e377ad3dceb1a9fe44da76",
+      "mergedAt": "2026-12-23T02:51:23Z",
+      "analysed": true
+    }
+  ],
+  "alreadyFixed": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/server/transactions/import/qif2json.ts",
+      "issues": [
+        "AaKAK-Oba4-zqrQvUECy"
+      ],
+      "fixedBy": [
+        {
+          "repo": "github.com/YashSoni998265/actual",
+          "number": 11,
+          "url": "https://github.com/YashSoni998265/actual/pull/11",
+          "run": "2026-12-22",
+          "mergedAt": "2026-12-22T12:04:57Z"
+        }
+      ]
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/server/budget/base.ts",
+      "issues": [
+        "AaKAK-Nla4-zqrQvUECq",
+        "AaKAK-Nla4-zqrQvUECr"
+      ],
+      "fixedBy": [
+        {
+          "repo": "github.com/YashSoni998265/actual",
+          "number": 12,
+          "url": "https://github.com/YashSoni998265/actual/pull/12",
+          "run": "2026-12-22",
+          "mergedAt": "2026-12-22T12:05:13Z"
+        }
+      ]
+    },
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "file": "src/server/migrate/migrations.ts",
+      "issues": [
+        "AaKAK-Pwa4-zqrQvUEC8"
+      ],
+      "fixedBy": [
+        {
+          "repo": "github.com/YashSoni998265/actual",
+          "number": 13,
+          "url": "https://github.com/YashSoni998265/actual/pull/13",
+          "run": "2026-12-22",
+          "mergedAt": "2026-12-22T12:05:42Z"
+        }
+      ]
+    }
+  ],
+  "main": [
+    {
+      "repo": "github.com/YashSoni998265/actual",
+      "project": "YashSoni998265_actual",
+      "branch": "master",
+      "commit": "2175ed81e9adab43474b475a2390f759c9d6742f",
+      "analysedAt": "2026-12-23T05:29:20+0000"
+    },
+    {
+      "repo": "github.com/YashSoni998265/hono",
+      "project": "YashSoni998265_hono",
+      "branch": "main",
+      "commit": "69372a8489c89c7e349dbb536dbab4515378eb73",
+      "analysedAt": "2026-12-23T05:07:12+0000"
+    }
+  ]
+}

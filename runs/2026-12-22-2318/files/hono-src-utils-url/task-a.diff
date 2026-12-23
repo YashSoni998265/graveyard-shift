@@ -1,0 +1,15 @@
+diff --git a/src/utils/url.test.ts b/src/utils/url.test.ts
+index ee47578e..1d436820 100644
+--- a/src/utils/url.test.ts
++++ b/src/utils/url.test.ts
+@@ -349,6 +349,10 @@ describe('url', () => {
+       })
+       expect(getQueryParam('http://example.com/?pretty', 'pretty')).toBe('')
+       expect(getQueryParam('http://example.com/?pretty', 'prtt')).toBe(undefined)
++      // a valueless key followed by '&' resolves to an empty string
++      expect(getQueryParam('http://example.com/?pretty&a=1', 'pretty')).toBe('')
++      expect(getQueryParam('http://example.com/?a=1&pretty&b=2', 'pretty')).toBe('')
++      expect(getQueryParam('http://example.com/?a=1&pretty&b=2', 'pret')).toBe(undefined)
+       expect(getQueryParam('http://example.com/?name=sam&name=tom', 'name')).toBe('sam')
+       expect(getQueryParam('http://example.com/&name=sam?name=tom', 'name')).toBe('tom')
+       expect(getQueryParam('http://example.com/&name=sam', 'name')).toBe(undefined)

@@ -6,21 +6,20 @@
 
 ## ✅ Done
 
-- **16 SonarQube issues fixed** in 12 pull requests, ready to merge
+- **16 SonarQube issues fixed**, confirmed by SonarQube after the merge
 - SonarQube's quality gate passed on all 14 pull requests
 - Tests: 64 of 76 planted bugs caught before, **76 of 76** after
 
 ## ⚠️ What went wrong
 
-- [#14](https://github.com/YashSoni998265/actual/pull/14) fixed 1 issue, but SonarQube found 2 new ones in the fix (S2310, “Remove this assignment of "i"”, lines 55 and 56)
-- [#15](https://github.com/YashSoni998265/actual/pull/15): the check “Tests, mutants and SonarQube Cloud” failed: “Stryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step”
-- Time ran out at 06:55 with 1 file part-way and 9 not started
+- [actual #14](https://github.com/YashSoni998265/actual/pull/14): a fix for 1 issue, but SonarQube found 2 new ones in it (S2310, “Remove this assignment of "i"”, lines 55 and 56)
+- hono #10 was merged, but SonarQube still shows its issue open on main
+- [actual #15](https://github.com/YashSoni998265/actual/pull/15): the check “Tests, mutants and SonarQube Cloud” failed: “Stryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step”
 
-<sub>6 more causes in the details below.</sub>
+<sub>8 more causes in the details below.</sub>
 
-## 🙋 Needs you · about 2 h 30 min
+## 🙋 Needs you · about 30 min
 
-- Review and merge 12 pull requests: actual [#9](https://github.com/YashSoni998265/actual/pull/9) [#10](https://github.com/YashSoni998265/actual/pull/10) [#11](https://github.com/YashSoni998265/actual/pull/11) [#12](https://github.com/YashSoni998265/actual/pull/12) [#13](https://github.com/YashSoni998265/actual/pull/13) · hono [#5](https://github.com/YashSoni998265/hono/pull/5) [#6](https://github.com/YashSoni998265/hono/pull/6) [#7](https://github.com/YashSoni998265/hono/pull/7) [#8](https://github.com/YashSoni998265/hono/pull/8) [#9](https://github.com/YashSoni998265/hono/pull/9) [#10](https://github.com/YashSoni998265/hono/pull/10) · cron-parser [#8](https://github.com/YashSoni998265/cron-parser/pull/8)
 - Fix or close actual [#14](https://github.com/YashSoni998265/actual/pull/14) · re-run or close actual [#15](https://github.com/YashSoni998265/actual/pull/15)
 - Decide on 6 planted bugs in 3 files: `npm run approve`
 
@@ -35,11 +34,11 @@
 
 | 🌙 The start | ⛈️ The hardest moment | 🛠️ The best fix | ☕ The handover |
 | --- | --- | --- | --- |
-| **00:12** I clocked in on cron-parser, actual and hono with 31 files on the list. | **04:19** The network dropped for a moment; I stared at the wall until it came back. | **hono #6** 1 SonarQube issue fixed in `index.ts`; the tests went from catching 14 of 16 planted bugs to 16, and it is ready to merge. | **06:59** 12 pull requests are ready. I never merge, so the button is yours; 17 things need you, about 2 h 30 min. |
+| **00:12** I clocked in on cron-parser, actual and hono with 31 files on the list and a long night of planting bugs ahead. | **04:19** The network dropped, and watch mode could not read any of its 15 pull requests; I stared at the wall until it came back. | **hono #7** utils.ts had 2 SonarQube issues fixed, confirmed by SonarQube after the merge, after the Prover sent it back 2 times; its tests now catch 5 of 5 planted bugs, up from 3. | **06:59** 5 things need you, about 30 min; time ran out with 1 file part-way and 9 not started. The rest is yours, with my compliments. |
 
 <sub>🎧 The voice note: [morning-report.m4a](morning-report.m4a) · 📄 Every detail is below, and the run's own lines in [night.log](night.log) · no restarts · cost $6.25</sub>
 
-<sub>Written again at 15:53 from the night's records; first sent at 06:59.</sub>
+<sub>Written again at 11:30 from the night's records; first sent at 06:59.</sub>
 
 ---
 
@@ -49,24 +48,30 @@ _Planted bugs are small deliberate bugs Stryker plants in a copy of the code, to
 
 <details><summary>⚠️ What went wrong, file by file</summary>
 
-> Good morning. I fixed 16 SonarQube issues in 12 pull requests, and 17 things need you, about 2 h 30 min; time ran out at 06:55 with 1 file part-way and 9 not started.
+> Good morning: SonarQube confirmed 16 issues fixed after the merge, and 5 things need you, about 30 min; time ran out at 06:55 with 1 file part-way and 9 not started.
 
-- #14 fixed 1 issue, but SonarQube found 2 new ones in the fix (S2310, “Remove this assignment of "i"”, lines 55 and 56). Cost: its merge ($0.98 spent); it waits for you.
-- #15: the check “Tests, mutants and SonarQube Cloud” failed: “Stryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step”. Cost: its merge ($0.12 spent); it waits for you.
+Not everything landed cleanly: actual #14 brought 2 new issues with its fix, hono #10 was merged but its issue is still open on main, a check failed on actual #15, and time ran out at 06:55 with 1 file part-way and 9 not started.
+
+- actual #14: a fix for 1 issue, but SonarQube found 2 new ones in it (S2310, “Remove this assignment of "i"”, lines 55 and 56). Cost: its merge ($0.98 spent); it waits for you.
+- hono #10 was merged, but SonarQube still shows its issue open on main (S8786, “Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking”, line 29). Cost: the fix it was for; not fixed: it needs another fix.
+- actual #15: the check “Tests, mutants and SonarQube Cloud” failed: “Stryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step”. Cost: its merge ($0.12 spent); it waits for you.
 - Time ran out at 06:55 with 1 file part-way and 9 not started. Cost: no pull request for them this run ($0.22 spent); not fixed.
 - The tests could not catch 6 planted bugs in 3 files. Cost: 3 pull requests ($0.71 spent); they wait for you.
 - The Prover could not prove the fix on 2 files. Cost: 2 pull requests ($0.85 spent); not fixed.
 - The crew gave up on 1 file. Cost: 1 pull request ($0.17 spent); not fixed.
 - 1 file had nothing to prove: no planted bug lands on its issue lines. Cost: 1 pull request; refused again unless the code changes.
-- **04:19** The network dropped (and briefly at 01:17, “read tcp”, when watch mode could not read a pull request once; at 06:35, “read tcp”, when the crew gave up on #15 instead of waiting for it): watch mode could not read a pull request 15 times. Cost: #15's wait for its checks; fixed: it came back.
+- **04:19** The network dropped (and briefly at 01:17, “read tcp”, when watch mode could not read a pull request once; at 06:35, “read tcp”, when the crew gave up on actual #15 instead of waiting for it): watch mode could not read any of its 15 pull requests. Cost: actual #15's wait for its checks; fixed: it came back.
+- 5 of 43 Tirion runs stopped early; 4 of them had left a command running in the background. Cost: $0.64 was spent on them; the Prover checked what each one left.
 - No test reaches 21 survey files. Cost: their places on the test-strength map; not fixed: they need tests first.
 
 **File by file**
 
-- **#14 fixed 1 issue, but SonarQube found 2 new ones in the fix (S2310, “Remove this assignment of "i"”, lines 55 and 56)**
-  - 06:17 Pull request #14 on src/server/transactions/import/xlsx2csv.ts: fixed 1 issue, but SonarQube found 2 new ones in the fix (S2310, “Remove this assignment of "i"”, lines 55 and 56); not fixed: fix it or close it (Needs you).
-- **#15: the check “Tests, mutants and SonarQube Cloud” failed: “Stryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step”**
-  - 06:35 Pull request #15 on src/server/spreadsheet/globals.ts: the check “Tests, mutants and SonarQube Cloud” failed: “Stryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step”; not fixed: run the check again, or close it (Needs you).
+- **actual #14: a fix for 1 issue, but SonarQube found 2 new ones in it (S2310, “Remove this assignment of "i"”, lines 55 and 56)**
+  - 06:17 Pull request actual #14 on src/server/transactions/import/xlsx2csv.ts: a fix for 1 issue, but SonarQube found 2 new ones in it (S2310, “Remove this assignment of "i"”, lines 55 and 56); not fixed: fix it or close it (Needs you).
+- **hono #10 was merged, but SonarQube still shows its issue open on main (S8786, “Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking”, line 29)**
+  - 22 Dec 17:37 hono #10 on src/router/reg-exp-router/trie.ts was merged, but SonarQube still shows 1 issue open on main; not fixed: it needs another fix.
+- **actual #15: the check “Tests, mutants and SonarQube Cloud” failed: “Stryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step”**
+  - 06:35 Pull request actual #15 on src/server/spreadsheet/globals.ts: the check “Tests, mutants and SonarQube Cloud” failed: “Stryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step”; not fixed: run the check again, or close it (Needs you).
 - **Time ran out at 06:55 with 1 file part-way and 9 not started**
   - 06:59 Stopped part-way: src/server/migrate/schema-diff.ts (its tests were proven; time is up: the night ended at 06:55); not fixed: the Scout can plan it again next run.
   - 06:59 Not started: src/server/transactions/import/ofx2json.ts (time is up: the night ended at 06:55); not fixed: the Scout can plan it again next run.
@@ -79,21 +84,27 @@ _Planted bugs are small deliberate bugs Stryker plants in a copy of the code, to
   - 06:59 Not started: src/platform/server/asyncStorage/index.ts (time is up: the night ended at 06:55); not fixed: the Scout can plan it again next run.
   - 06:59 Not started: src/types/handlers.ts (time is up: the night ended at 06:55); not fixed: the Scout can plan it again next run.
 - **The tests could not catch 6 planted bugs in 3 files**
-  - 03:45–03:52 The Prover sent task A on src/shared/schedules.ts back to the Writer 2 times, because its check “every surviving mutant is killed by a new test” failed; not fixed in this run.
+  - 03:45–03:52 The Prover sent task A on src/shared/schedules.ts back to the Writer 2 times; not fixed in this run.
+    - 03:45 “every surviving mutant is killed by a new test”: still not caught (Survived): src/shared/schedules.ts:127:11 getScheduleOccurrenceMatchStartDate.&lt;anonym…
+    - 03:52 “every surviving mutant is killed by a new test”: still not caught (Survived): src/shared/schedules.ts:127:11 getScheduleOccurrenceMatchStartDate.&lt;anonym…
   - 03:58 The tests cannot catch 2 planted bugs in src/shared/schedules.ts; not fixed: they wait for you (Needs you).
-  - 03:59–04:00 The Prover sent task A on src/helper/streaming/stream.ts back to the Writer 2 times, because its check “the new tests check behaviour, not how the code is written” failed; not fixed in this run.
+  - 03:59–04:00 The Prover sent task A on src/helper/streaming/stream.ts back to the Writer 2 times; not fixed in this run.
+    - 03:59 “the new tests check behaviour, not how the code is written”: src/helper/streaming/stream.test.ts: \`errorSpy = vi.spyOn(console, 'error').mockImplementat…
+    - 04:00 “every surviving mutant is killed by a new test”: still not caught (Survived): src/helper/streaming/stream.ts:30:11 stream.&lt;anonymous&gt; ConditionalExpress…
   - 04:01 The tests cannot catch 3 planted bugs in src/helper/streaming/stream.ts; not fixed: they wait for you (Needs you).
-  - 06:40–06:43 The Prover sent task A on src/server/forecast/forecast-projection.ts back to the Writer 2 times, because its check “every surviving mutant is killed by a new test” failed; not fixed in this run.
+  - 06:40–06:43 The Prover sent task A on src/server/forecast/forecast-projection.ts back to the Writer 2 times; not fixed in this run.
+    - 06:40 “every surviving mutant is killed by a new test”: still not caught (Survived): src/server/forecast/forecast-projection.ts:47:5 maxDate.&lt;anonymous&gt; Equali…
+    - 06:43 “every surviving mutant is killed by a new test”: still not caught (Survived): src/server/forecast/forecast-projection.ts:47:5 maxDate.&lt;anonymous&gt; Equali…
   - 06:45 The tests cannot catch 1 planted bug in src/server/forecast/forecast-projection.ts; not fixed: they wait for you (Needs you).
 - **The Prover could not prove the fix on 2 files**
-  - 01:46 The Prover could not prove the fix changed none of the issues' lines (AaKAK-Qba4-zqrQvUEDM: the fix did not change line 79) (src/server/preferences/app.ts); not fixed: the Scout can plan it again next run.
-  - 03:09 The Prover could not prove the fix changed none of the issues' lines (AaKAK-Mza4-zqrQvUECm: the fix did not change line 93) (src/server/rules/condition.ts); not fixed: the Scout can plan it again next run.
+  - 01:46 The Prover gave up on task B (the fix) for src/server/preferences/app.ts after 1 Writer run: the fix changed none of the issues' lines (AaKAK-Qba4-zqrQvUEDM: the fix did not change line 79); not fixed: the Scout can plan it again next run.
+  - 03:09 The Prover gave up on task B (the fix) for src/server/rules/condition.ts after 1 Writer run: the fix changed none of the issues' lines (AaKAK-Mza4-zqrQvUECm: the fix did not change line 93); not fixed: the Scout can plan it again next run.
 - **The crew gave up on 1 file**
   - 01:06 The crew gave up on src/server/importers/ynab4.ts; not fixed: the Scout can plan it again next run.
     - 01:06 the tests still miss 6 of 8 planted bugs (mutants) on line 389, 473, 511 of src/server/importers/ynab4.ts after task A: task B may not start: src/server/importers/ynab4.ts:389:12 estimateRecentness.&lt;anonymous&gt; ArithmeticOperator: tot…
 - **1 file had nothing to prove: no planted bug lands on its issue lines**
   - 02:41 The crew refused src/client/client.ts: nothing to prove on line 155-249 (no mutants even in the enclosing function); refused again next run unless its code changes.
-- **The network dropped (and briefly at 01:17, “read tcp”, when watch mode could not read a pull request once; at 06:35, “read tcp”, when the crew gave up on #15 instead of waiting for it): watch mode could not read a pull request 15 times**
+- **The network dropped (and briefly at 01:17, “read tcp”, when watch mode could not read a pull request once; at 06:35, “read tcp”, when the crew gave up on actual #15 instead of waiting for it): watch mode could not read any of its 15 pull requests**
   - 01:17–04:19 Watch mode could not read pull request #8 on src/server/models.ts 2 times; fixed: it was read again later.
     - 01:17 #8 (src/server/models.ts): could not be read (gh api check-runs of 1475a8d failed (exit 1: Get "https://api.github.com/repos/YashSoni998265/actual/commits/1475a8dd8856f29693192f5b2e852a34eea98db9/check-runs?per\_page=100": read tcp \[2…
     - … and 1 more like it in [night.log](night.log)
@@ -125,8 +136,10 @@ _Planted bugs are small deliberate bugs Stryker plants in a copy of the code, to
     - 04:19 #4 (src/jsx/base.ts): could not be read (gh pr view 4 failed (exit 1: check your internet connection or https://githubstatus.com)); next check in 15 min
   - 04:19 Watch mode could not read pull request #3 on src/middleware/body-limit/index.ts once; fixed: it was read again later.
     - 04:19 #3 (src/middleware/body-limit/index.ts): could not be read (gh pr view 3 failed (exit 1: check your internet connection or https://githubstatus.com)); next check in 15 min
-  - 06:35 The crew gave up on #15 (src/server/spreadsheet/globals.ts) instead of waiting for the network; fixed since: watch mode read it at 06:51.
+  - 06:35 The crew gave up on actual #15 (src/server/spreadsheet/globals.ts) instead of waiting for the network; fixed since: watch mode read it at 06:51.
     - 06:35 unexpected error: gh api check-runs of 32156d1 failed (exit 1: Get "https://api.github.com/repos/YashSoni998265/actual/commits/32156d1453a67a4a4b611dde18d6d4a453577df7/check-runs?per\_page=100": read tcp \[2409:40f2:2058:9d83:d416:806e…
+- **5 of 43 Tirion runs stopped early; 4 of them had left a command running in the background**
+  - 00:43–03:19 5 of 43 Tirion runs stopped early; 4 of them had left a command running in the background; the Prover checked what each one left.
 - **No test reaches 21 survey files**
   - 00:23–06:11 No test reaches 21 survey files; not fixed: they need tests first.
     - 00:23 src/platform/server/fs/fs.legacy.ts: survey: src/platform/server/fs/fs.legacy.ts: no tests reach it with this target's test command (corepack yarn vitest --run): Stryker's test run found no test that imports it; it is not tried again…
@@ -135,44 +148,41 @@ _Planted bugs are small deliberate bugs Stryker plants in a copy of the code, to
 **🔁 Working as designed**
 
 - 4 hand-backs from the Prover ended in a pass (5 more Writer runs, $0.52).
-- The survey measured 41 interrupted parts of 6 files again.
 - Stryker planted 3 bugs that would not compile; they count neither way.
 
 </details>
 
 <details><summary>✅ Each pull request: its proof, its newest reading, its issues and its commits</summary>
 
-- ✅ [#9](https://github.com/YashSoni998265/actual/pull/9) `src/server/main.ts` (actual): 1 issue fixed.
-- ✅ [#5](https://github.com/YashSoni998265/hono/pull/5) `src/jsx/dom/render.ts` (hono): 2 issues fixed.
-- ✅ [#8](https://github.com/YashSoni998265/cron-parser/pull/8) `src/CronExpressionParser.ts` (cron-parser): 2 issues fixed; 2 planted bugs approved by a person.
-- ✅ [#6](https://github.com/YashSoni998265/hono/pull/6) `src/middleware/ip-restriction/index.ts` (hono): 1 issue fixed.
-- ✅ [#7](https://github.com/YashSoni998265/hono/pull/7) `src/jsx/utils.ts` (hono): 1 issue fixed.
-- ✅ [#10](https://github.com/YashSoni998265/actual/pull/10) `src/shared/rules.ts` (actual): 1 issue fixed.
-- ✅ [#8](https://github.com/YashSoni998265/hono/pull/8) `src/utils/jwt/jws.ts` (hono): 1 issue fixed.
-- ✅ [#11](https://github.com/YashSoni998265/actual/pull/11) `src/server/transactions/import/qif2json.ts` (actual): 1 issue fixed.
-- ✅ [#9](https://github.com/YashSoni998265/hono/pull/9) `src/helper/streaming/sse.ts` (hono): 2 issues fixed.
-- ✅ [#12](https://github.com/YashSoni998265/actual/pull/12) `src/server/budget/base.ts` (actual): 2 issues fixed.
-- ✅ [#10](https://github.com/YashSoni998265/hono/pull/10) `src/router/reg-exp-router/trie.ts` (hono): 1 issue fixed.
-- ✅ [#13](https://github.com/YashSoni998265/actual/pull/13) `src/server/migrate/migrations.ts` (actual): 1 issue fixed.
-- ⚠️ [#14](https://github.com/YashSoni998265/actual/pull/14) `src/server/transactions/import/xlsx2csv.ts` (actual): 1 issue fixed; SonarQube found 2 new issues in the fix (Needs you).
-- ⚠️ [#15](https://github.com/YashSoni998265/actual/pull/15) `src/server/spreadsheet/globals.ts` (actual): 2 issues fixed; a CI check failed (Needs you).
-
-The rules the pull requests that are ready to merge fix: “Number static methods and properties should be preferred over global equivalents” ×8, “Promises should not be left unhandled” ×4, “Regular expressions should not cause non-linear backtracking” ×3, “Alternatives in regular expressions should be grouped when used with anchors” ×1.
+- ✅ [#9](https://github.com/YashSoni998265/actual/pull/9) `src/server/main.ts` (actual): merged; 1 issue fixed, confirmed by SonarQube after the merge.
+- ✅ [#5](https://github.com/YashSoni998265/hono/pull/5) `src/jsx/dom/render.ts` (hono): merged; 2 issues fixed, confirmed by SonarQube after the merge.
+- ✅ [#8](https://github.com/YashSoni998265/cron-parser/pull/8) `src/CronExpressionParser.ts` (cron-parser): merged; 2 issues fixed, confirmed by SonarQube after the merge; 2 planted bugs approved by a person.
+- ✅ [#6](https://github.com/YashSoni998265/hono/pull/6) `src/middleware/ip-restriction/index.ts` (hono): merged; 1 issue fixed, confirmed by SonarQube after the merge.
+- ✅ [#7](https://github.com/YashSoni998265/hono/pull/7) `src/jsx/utils.ts` (hono): merged; 2 issues fixed, confirmed by SonarQube after the merge.
+- ✅ [#10](https://github.com/YashSoni998265/actual/pull/10) `src/shared/rules.ts` (actual): merged; 1 issue fixed, confirmed by SonarQube after the merge.
+- ✅ [#8](https://github.com/YashSoni998265/hono/pull/8) `src/utils/jwt/jws.ts` (hono): merged; 1 issue fixed, confirmed by SonarQube after the merge.
+- ✅ [#11](https://github.com/YashSoni998265/actual/pull/11) `src/server/transactions/import/qif2json.ts` (actual): merged; 1 issue fixed, confirmed by SonarQube after the merge.
+- ✅ [#9](https://github.com/YashSoni998265/hono/pull/9) `src/helper/streaming/sse.ts` (hono): merged; 2 issues fixed, confirmed by SonarQube after the merge.
+- ✅ [#12](https://github.com/YashSoni998265/actual/pull/12) `src/server/budget/base.ts` (actual): merged; 2 issues fixed, confirmed by SonarQube after the merge.
+- ⚠️ [#10](https://github.com/YashSoni998265/hono/pull/10) `src/router/reg-exp-router/trie.ts` (hono): merged; its issue is still open on main.
+- ✅ [#13](https://github.com/YashSoni998265/actual/pull/13) `src/server/migrate/migrations.ts` (actual): merged; 1 issue fixed, confirmed by SonarQube after the merge.
+- ⚠️ [#14](https://github.com/YashSoni998265/actual/pull/14) `src/server/transactions/import/xlsx2csv.ts` (actual): a fix for 1 issue; SonarQube found 2 new issues in the fix (Needs you).
+- ⚠️ [#15](https://github.com/YashSoni998265/actual/pull/15) `src/server/spreadsheet/globals.ts` (actual): a fix for 2 issues; a CI check failed (Needs you).
 
 - **#9** `src/server/main.ts`: “Regular expressions should not cause non-linear backtracking” ×1
   - Proof: the tests caught 3 of 3 planted bugs before; 4 of 4 on the changed lines after the fix; the Prover's checks all passed.
-  - Newest reading (watch mode at 04:03, at `9d73942`): CI checks passed; SonarQube quality gate: Passed; 0 open issues; ready to merge ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_actual&pullRequest=9), [checks](https://github.com/YashSoni998265/actual/pull/9/checks)).
+  - Newest reading (watch mode at 04:03, at `9d73942`): CI checks passed; SonarQube quality gate: Passed; 0 open issues ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_actual&pullRequest=9), [checks](https://github.com/YashSoni998265/actual/pull/9/checks)).
   - fixed, line 104: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
   - Commits: fix `9d73942`.
 - **#5** `src/jsx/dom/render.ts`: “Promises should not be left unhandled” ×2
   - Proof: the tests caught 5 of 5 planted bugs before; 0 of 0 on the changed lines after the fix; the Prover's checks all passed.
-  - Newest reading (watch mode at 06:51, at `2a42f25`): CI checks passed; SonarQube quality gate: Passed; 0 open issues; ready to merge ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_hono&pullRequest=5), [checks](https://github.com/YashSoni998265/hono/pull/5/checks)).
+  - Newest reading (watch mode at 06:51, at `2a42f25`): CI checks passed; SonarQube quality gate: Passed; 0 open issues ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_hono&pullRequest=5), [checks](https://github.com/YashSoni998265/hono/pull/5/checks)).
   - fixed, line 634: An array of Promises may be unintentional. Consider handling the promises' fulfillment or rejection with Promise.all or similar, or explicitly marking the expression as ignored with the \`void\` operator.
   - fixed, line 920: Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the \`void\` operator.
   - Commits: fix `2a42f25`.
 - **#8** `src/CronExpressionParser.ts`: “Number static methods and properties should be preferred over global equivalents” ×2
   - Proof: the tests caught 15 of 15 planted bugs before; 9 of 9 on the changed lines after the fix; the Prover's checks all passed.
-  - Newest reading (watch mode at 03:17, at `fa1eae9`): CI checks passed; SonarQube quality gate: Passed; 0 open issues; ready to merge ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_cron-parser&pullRequest=8), [checks](https://github.com/YashSoni998265/cron-parser/pull/8/checks)).
+  - Newest reading (watch mode at 03:17, at `fa1eae9`): CI checks passed; SonarQube quality gate: Passed; 0 open issues ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_cron-parser&pullRequest=8), [checks](https://github.com/YashSoni998265/cron-parser/pull/8/checks)).
     - 2 planted bugs the tests cannot reach count as caught, because a person approved them: approved by a person (Yash Soni, 2026-12-19 19:11): “equivalent: min >= constraints.min and max <= constraints.max are already false for NaN”. The Prover: `&&` is replaced by `||` in `!Number.isNaN(min) && !Number.isNaN(max)`. No test has exactly one NaN bound, so the suite can't tell the two apart. In the real app, the range check would run when only one bound is numeric, so a half-valid range such as `1-x` or `x-5` could be handled differently. This is reachable through ordinary cron input, so it isn't equivalent. A test with one NaN bound would …
     - `src/CronExpressionParser.ts:519:21 CronExpressionParser.#validateRange ConditionalExpression: !isNaN(min) && !isNaN(max) → true`
     - `src/CronExpressionParser.ts:519:21 CronExpressionParser.#validateRange LogicalOperator: !isNaN(min) && !isNaN(max) → !isNaN(min) || !isNaN(max)`
@@ -181,62 +191,63 @@ The rules the pull requests that are ready to merge fix: “Number static method
   - Commits: tests `db614de`, fix `fa1eae9`.
 - **#6** `src/middleware/ip-restriction/index.ts`: “Number static methods and properties should be preferred over global equivalents” ×1
   - Proof: the tests caught 14 of 16 planted bugs before; 16 of 16 after the Writer's tests; 0 of 0 on the changed lines after the fix; the Prover's checks all passed.
-  - Newest reading (watch mode at 06:51, at `022259c`): CI checks passed; SonarQube quality gate: Passed; 0 open issues; ready to merge ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_hono&pullRequest=6), [checks](https://github.com/YashSoni998265/hono/pull/6/checks)).
+  - Newest reading (watch mode at 06:51, at `022259c`): CI checks passed; SonarQube quality gate: Passed; 0 open issues ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_hono&pullRequest=6), [checks](https://github.com/YashSoni998265/hono/pull/6/checks)).
   - fixed, line 45: Prefer \`Number.parseInt\` over \`parseInt\`.
   - Commits: tests `798123c`, fix `022259c`.
 - **#7** `src/jsx/utils.ts`: “Alternatives in regular expressions should be grouped when used with anchors” ×1
   - Proof: the tests caught 3 of 5 planted bugs before; 5 of 5 after the Writer's tests; 7 of 7 on the changed lines after the fix; the Prover's checks all passed.
-  - Newest reading (watch mode at 06:51, at `b6e7f7f`): CI checks passed; SonarQube quality gate: Passed; 0 open issues; ready to merge ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_hono&pullRequest=7), [checks](https://github.com/YashSoni998265/hono/pull/7/checks)).
+  - Newest reading (watch mode at 06:51, at `b6e7f7f`): CI checks passed; SonarQube quality gate: Passed; 0 open issues ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_hono&pullRequest=7), [checks](https://github.com/YashSoni998265/hono/pull/7/checks)).
   - fixed, line 21: Group parts of the regex together to make the intended operator precedence explicit.
+  - fixed, line 148: Remove this assignment of "i".
   - Commits: tests `82cc8c5`, fix `b6e7f7f`.
 - **#10** `src/shared/rules.ts`: “Number static methods and properties should be preferred over global equivalents” ×1
   - Proof: the tests caught 2 of 3 planted bugs before; 3 of 3 after the Writer's tests; 3 of 3 on the changed lines after the fix; the Prover's checks all passed.
-  - Newest reading (watch mode at 04:51, at `bc33583`): CI checks passed; SonarQube quality gate: Passed; 0 open issues; ready to merge ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_actual&pullRequest=10), [checks](https://github.com/YashSoni998265/actual/pull/10/checks)).
+  - Newest reading (watch mode at 04:51, at `bc33583`): CI checks passed; SonarQube quality gate: Passed; 0 open issues ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_actual&pullRequest=10), [checks](https://github.com/YashSoni998265/actual/pull/10/checks)).
   - fixed, line 200: Prefer \`Number.parseFloat\` over \`parseFloat\`.
   - Commits: tests `c14dddf`, fix `bc33583`.
 - **#8** `src/utils/jwt/jws.ts`: “Regular expressions should not cause non-linear backtracking” ×1
   - Proof: the tests caught 6 of 6 planted bugs before; 8 of 8 on the changed lines after the fix; the Prover's checks all passed.
-  - Newest reading (watch mode at 06:51, at `2295849`): CI checks passed; SonarQube quality gate: Passed; 0 open issues; ready to merge ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_hono&pullRequest=8), [checks](https://github.com/YashSoni998265/hono/pull/8/checks)).
+  - Newest reading (watch mode at 06:51, at `2295849`): CI checks passed; SonarQube quality gate: Passed; 0 open issues ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_hono&pullRequest=8), [checks](https://github.com/YashSoni998265/hono/pull/8/checks)).
   - fixed, line 51: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
   - Commits: fix `2295849`.
 - **#11** `src/server/transactions/import/qif2json.ts`: “Number static methods and properties should be preferred over global equivalents” ×1
   - Proof: the tests caught 0 of 1 planted bugs before; 1 of 1 after the Writer's tests; 1 of 1 on the changed lines after the fix; the Prover's checks all passed.
-  - Newest reading (watch mode at 06:51, at `6c2c465`): CI checks passed; SonarQube quality gate: Passed; 0 open issues; ready to merge ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_actual&pullRequest=11), [checks](https://github.com/YashSoni998265/actual/pull/11/checks)).
+  - Newest reading (watch mode at 06:51, at `6c2c465`): CI checks passed; SonarQube quality gate: Passed; 0 open issues ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_actual&pullRequest=11), [checks](https://github.com/YashSoni998265/actual/pull/11/checks)).
   - fixed, line 100: Prefer \`Number.parseFloat\` over \`parseFloat\`.
   - Commits: tests `82633b5`, fix `6c2c465`.
 - **#9** `src/helper/streaming/sse.ts`: “Promises should not be left unhandled” ×2
   - Proof: the tests caught 2 of 2 planted bugs before; 0 of 0 on the changed lines after the fix; the Prover's checks all passed.
-  - Newest reading (watch mode at 06:51, at `80fb959`): CI checks passed; SonarQube quality gate: Passed; 0 open issues; ready to merge ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_hono&pullRequest=9), [checks](https://github.com/YashSoni998265/hono/pull/9/checks)).
+  - Newest reading (watch mode at 06:51, at `80fb959`): CI checks passed; SonarQube quality gate: Passed; 0 open issues ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_hono&pullRequest=9), [checks](https://github.com/YashSoni998265/hono/pull/9/checks)).
   - fixed, line 67: Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the \`void\` operator.
   - fixed, line 98: Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the \`void\` operator.
   - Commits: fix `80fb959`.
 - **#12** `src/server/budget/base.ts`: “Number static methods and properties should be preferred over global equivalents” ×2
   - Proof: the tests caught 4 of 4 planted bugs before; 4 of 4 on the changed lines after the fix; the Prover's checks all passed.
-  - Newest reading (watch mode at 06:51, at `2e3c94d`): CI checks passed; SonarQube quality gate: Passed; 0 open issues; ready to merge ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_actual&pullRequest=12), [checks](https://github.com/YashSoni998265/actual/pull/12/checks)).
+  - Newest reading (watch mode at 06:51, at `2e3c94d`): CI checks passed; SonarQube quality gate: Passed; 0 open issues ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_actual&pullRequest=12), [checks](https://github.com/YashSoni998265/actual/pull/12/checks)).
   - fixed, line 155: Prefer \`Number.parseInt\` over \`parseInt\`.
   - fixed, line 413: Prefer \`Number.parseInt\` over \`parseInt\`.
   - Commits: fix `2e3c94d`.
 - **#10** `src/router/reg-exp-router/trie.ts`: “Regular expressions should not cause non-linear backtracking” ×1
   - Proof: the tests caught 4 of 5 planted bugs before; 5 of 5 after the Writer's tests; 5 of 5 on the changed lines after the fix; the Prover's checks all passed.
-  - Newest reading (watch mode at 06:51, at `f82ebca`): CI checks passed; SonarQube quality gate: Passed; 0 open issues; ready to merge ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_hono&pullRequest=10), [checks](https://github.com/YashSoni998265/hono/pull/10/checks)).
-  - fixed, line 29: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - Newest reading (watch mode at 06:51, at `f82ebca`): CI checks passed; SonarQube quality gate: Passed; 0 open issues ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_hono&pullRequest=10), [checks](https://github.com/YashSoni998265/hono/pull/10/checks)).
+  - still open, line 29: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
   - Commits: tests `2fa1a97`, fix `f82ebca`.
 - **#13** `src/server/migrate/migrations.ts`: “Number static methods and properties should be preferred over global equivalents” ×1
   - Proof: the tests caught 2 of 3 planted bugs before; 3 of 3 after the Writer's tests; 3 of 3 on the changed lines after the fix; the Prover's checks all passed.
-  - Newest reading (watch mode at 06:51, at `1c024a9`): CI checks passed; SonarQube quality gate: Passed; 0 open issues; ready to merge ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_actual&pullRequest=13), [checks](https://github.com/YashSoni998265/actual/pull/13/checks)).
+  - Newest reading (watch mode at 06:51, at `1c024a9`): CI checks passed; SonarQube quality gate: Passed; 0 open issues ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_actual&pullRequest=13), [checks](https://github.com/YashSoni998265/actual/pull/13/checks)).
   - fixed, line 43: Prefer \`Number.parseInt\` over \`parseInt\`.
   - Commits: tests `3c8b1f0`, fix `1c024a9`.
 - **#14** `src/server/transactions/import/xlsx2csv.ts`: “Regular expressions should not cause non-linear backtracking” ×1
   - Proof: the tests caught 2 of 6 planted bugs before; 6 of 6 after the Writer's tests; 36 of 36 on the changed lines after the fix; the Prover's checks all passed.
   - Newest reading (watch mode at 06:51, at `5c14718`): CI checks passed; SonarQube quality gate: Passed; 2 open issues ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_actual&pullRequest=14), [checks](https://github.com/YashSoni998265/actual/pull/14/checks)).
   - Open now: S2310, “Remove this assignment of "i"”, lines 55 and 56.
-  - fixed, line 40: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - not merged, line 40: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
   - Commits: tests `bc4f671`, fix `5c14718`.
 - **#15** `src/server/spreadsheet/globals.ts`: “Number static methods and properties should be preferred over global equivalents” ×2
   - Proof: the tests caught 2 of 2 planted bugs before; 2 of 2 on the changed lines after the fix; the Prover's checks all passed.
   - Newest reading (watch mode at 06:51, at `32156d1`): CI checks failed: the check “Tests, mutants and SonarQube Cloud” failed: “Stryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step”; SonarQube quality gate: Passed; 0 open issues ([SonarQube](https://sonarcloud.io/summary/new_code?id=YashSoni998265_actual&pullRequest=15), [checks](https://github.com/YashSoni998265/actual/pull/15/checks)).
-  - fixed, line 5: Prefer \`Number.parseFloat\` over \`parseFloat\`.
-  - fixed, line 6: Prefer \`Number.isNaN\` over \`isNaN\`.
+  - not merged, line 5: Prefer \`Number.parseFloat\` over \`parseFloat\`.
+  - not merged, line 6: Prefer \`Number.isNaN\` over \`isNaN\`.
   - Commits: fix `32156d1`.
 
 </details>
@@ -281,9 +292,8 @@ The bug of the night, as Stryker wrote it: `src/server/schedules/find-schedules.
 
 <details><summary>🙋 Needs you, in full: the 6 planted bugs waiting for you, with the Prover's reasons</summary>
 
-17 things, about 2 h 30 min in all:
+5 things, about 30 min in all:
 
-- Review and merge [#9](https://github.com/YashSoni998265/actual/pull/9), [#5](https://github.com/YashSoni998265/hono/pull/5), [#8](https://github.com/YashSoni998265/cron-parser/pull/8), [#6](https://github.com/YashSoni998265/hono/pull/6), [#7](https://github.com/YashSoni998265/hono/pull/7), [#10](https://github.com/YashSoni998265/actual/pull/10), [#8](https://github.com/YashSoni998265/hono/pull/8), [#11](https://github.com/YashSoni998265/actual/pull/11), [#9](https://github.com/YashSoni998265/hono/pull/9), [#12](https://github.com/YashSoni998265/actual/pull/12), [#10](https://github.com/YashSoni998265/hono/pull/10) and [#13](https://github.com/YashSoni998265/actual/pull/13); the crew never merges.
 - Fix or close [#14](https://github.com/YashSoni998265/actual/pull/14) (`src/server/transactions/import/xlsx2csv.ts`): SonarQube found S2310, “Remove this assignment of "i"”, lines 55 and 56 in the fix.
 - Re-run or close [#15](https://github.com/YashSoni998265/actual/pull/15) (`src/server/spreadsheet/globals.ts`): the check “Tests, mutants and SonarQube Cloud” failed: “Stryker did not finish on the changed lines (time limit 10 minutes, or an error); see its step”.
 - Decide on 6 planted bugs in 3 files that the tests cannot catch (`npm run approve`), with the Prover's reasons below.
@@ -304,14 +314,18 @@ Not for you: of the 14 files left unfinished, the Scout can retry the 10 the clo
 
 <details><summary>💡 Suggestions</summary>
 
+- Give hono #10's regular expression on line 29 of src/router/reg-exp-router/trie.ts another fix: SonarQube still shows its issue open on main.
 - Write tests for <anonymous> in src/server/api.ts: 392 planted bugs there went unnoticed.
+- Add tests that reach the 21 survey files no test reaches yet, so they get a place on the test-strength map.
+
+_Off shift now; the inbox is short and the coffee is yours._
 
 </details>
 
 <details><summary>💸 Cost and time: $6.25 · no restarts</summary>
 
 - Cost: $6.25 in all: Tirion $5.29 (43 Writer runs), the Scout agent $0.00 (3 calls), the Prover agent $0.69 (87 calls), the Reporter agent $0.27 (1 call). Tirion's own savings: $8.78.
-- Active 6 h 46 min of the 6 h 46 min it ran unattended; longest quiet gap 5 min (from 01:54).
+- Active 6 h 46 min of the 6 h 46 min it ran unattended; longest quiet gap 6 min (from 01:54).
 - No restarts.
 - Next run: none is scheduled; it starts when a person runs `npm run shift`.
 - A night on cron-parser, actual and hono · Tue 22 Dec 2026, 00:12–06:59 IST · [night.log](night.log) · graveyard-shift fac7364

@@ -1,0 +1,13 @@
+diff --git a/src/hono-base.ts b/src/hono-base.ts
+index 6c79b739..a07bc134 100644
+--- a/src/hono-base.ts
++++ b/src/hono-base.ts
+@@ -225,7 +225,7 @@ class Hono<
+     app: Hono<SubEnv, SubSchema, SubBasePath, SubCurrentPath>
+   ): Hono<E, MergeSchemaPath<SubSchema, MergePath<BasePath, SubPath>> | S, BasePath, CurrentPath> {
+     const subApp = this.basePath(path)
+-    app.routes.map((r) => {
++    app.routes.forEach((r) => {
+       let handler
+       if (app.errorHandler === errorHandler) {
+         handler = r.handler

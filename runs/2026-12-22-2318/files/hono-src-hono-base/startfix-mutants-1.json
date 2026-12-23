@@ -1,0 +1,1834 @@
+{
+  "ranges": [
+    {
+      "startLine": 228,
+      "endLine": 248
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "31c5c7c9e7ecd482",
+      "file": "src/hono-base.ts",
+      "functionName": "Hono.route",
+      "mutator": "CallExpression",
+      "original": "app.routes.map((r) => {\n      let handler\n      if (app.errorHandler === errorHandler) {\n        handler = r.handler\n      } else {\n        handler = async (c: Context, next: Next) => {\n          // `c.errorHandler` is read-only for users\n          const writable = c as { errorHandler: ErrorHandler | undefined }\n          const outer = c.errorHandler\n          writable.errorHandler = app.errorHandler as ErrorHandler\n          try {\n            return (await compose([], app.errorHandler)(c, () => r.handler(c, next))).res\n          } finally {\n            writable.errorHandler = outer\n          }\n        }\n        ;(handler as any)[COMPOSED_HANDLER] = r.handler\n      }\n\n      subApp.#addRoute(r.method, r.path, handler, r.basePath)\n    })",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'SmartRouter + RegExpRouter' to be 'SmartRouter + TrieRouter' // Object.is equality",
+      "start": {
+        "line": 228,
+        "column": 5
+      },
+      "end": {
+        "line": 248,
+        "column": 7
+      },
+      "killedBy": [
+        {
+          "id": "292",
+          "name": "Routing > Should match a suffix wildcard after falling back to TrieRouter",
+          "file": "src/hono.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "292",
+          "name": "Routing > Should match a suffix wildcard after falling back to TrieRouter",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "293",
+          "name": "Routing > Nested route - subApp with basePath",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "294",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should set basePath to the mount path",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "295",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should accumulate basePath through nested route() calls",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "296",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should merge the basePath of a subApp created with basePath()",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "297",
+          "name": "Routing > Multiple route",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "298",
+          "name": "Routing > Nested route with middleware > Should mount routes with no type errors",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "299",
+          "name": "Routing > Grouped route > only works with correct order",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "300",
+          "name": "Routing > Grouped route > fails with incorrect order 1",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "301",
+          "name": "Routing > Grouped route > fails with incorrect order 2",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "302",
+          "name": "Routing > Grouped route > fails with incorrect order 3",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "303",
+          "name": "Routing > Grouped route > fails with incorrect order 4",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "304",
+          "name": "Routing > Grouped route > fails with incorrect order 5",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "305",
+          "name": "Routing > routing with hostname",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "306",
+          "name": "Routing > routing with request header",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "942",
+          "name": "defineHandler > middleware > errors > Should use onError of a sub app",
+          "file": "src/helper/handler/define-handler.test.ts"
+        },
+        {
+          "id": "986",
+          "name": "Merge path with `app.route()` > Should have correct types",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "988",
+          "name": "Merge path with `app.route()` > Should have correct types - basePath(), route(), get()",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "998",
+          "name": "Use custom fetch method > Should call the custom fetch method when provided",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "999",
+          "name": "Use custom fetch method > Should return Response from custom fetch method",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1082",
+          "name": "ApplyGlobalResponse Type Helper > Should keep route() paths when global responses are applied",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1085",
+          "name": "PickResponseByStatusCode Type Helper > Should work with route() paths",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1534",
+          "name": "JSX renderer > basic",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "1538",
+          "name": "JSX renderer > nested layout with Layout",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "1727",
+          "name": "mount() > With dynamic prefixes > Should use the current route captures with a merged basePath",
+          "file": "src/middleware/mount/index.test.ts"
+        },
+        {
+          "id": "1755",
+          "name": "mount() > With duplicate parameter names > Should detect duplicate names introduced by merging route prefixes",
+          "file": "src/middleware/mount/index.test.ts"
+        },
+        {
+          "id": "1889",
+          "name": "Routes before .use() with explicit paths (#4388) > should preserve routes through .route() wrapping",
+          "file": "src/types.test.ts"
+        },
+        {
+          "id": "1947",
+          "name": "basePath > should return the fully expanded basePath for nested route() apps",
+          "file": "src/helper/route/index.test.ts"
+        },
+        {
+          "id": "1949",
+          "name": "basePath > should return basePath with custom regex pattern mounted with app.route()",
+          "file": "src/helper/route/index.test.ts"
+        },
+        {
+          "id": "1997",
+          "name": "Method Not Allowed Middleware > works with routes mounted using app.route()",
+          "file": "src/middleware/method-not-allowed/index.test.ts"
+        },
+        {
+          "id": "1998",
+          "name": "Method Not Allowed Middleware > works when installed in an app mounted using app.route()",
+          "file": "src/middleware/method-not-allowed/index.test.ts"
+        },
+        {
+          "id": "2054",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2055",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the nested sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2056",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app whose middleware is around it",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2057",
+          "name": "composeHandlers > Error handling when it is called without an app > Should not use the error handler of the sub app that it has left",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2217",
+          "name": "inspectRoutes() > should return [handler] also for sub app",
+          "file": "src/helper/dev/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "f16563468e6b3c28",
+      "file": "src/hono-base.ts",
+      "functionName": "Hono.route.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n      let handler\n      if (app.errorHandler === errorHandler) {\n        handler = r.handler\n      } else {\n        handler = async (c: Context, next: Next) => {\n          // `c.errorHandler` is read-only for users\n          const writable = c as { errorHandler: ErrorHandler | undefined }\n          const outer = c.errorHandler\n          writable.errorHandler = app.errorHandler as ErrorHandler\n          try {\n            return (await compose([], app.errorHandler)(c, () => r.handler(c, next))).res\n          } finally {\n            writable.errorHandler = outer\n          }\n        }\n        ;(handler as any)[COMPOSED_HANDLER] = r.handler\n      }\n\n      subApp.#addRoute(r.method, r.path, handler, r.basePath)\n    }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'SmartRouter + RegExpRouter' to be 'SmartRouter + TrieRouter' // Object.is equality",
+      "start": {
+        "line": 228,
+        "column": 27
+      },
+      "end": {
+        "line": 248,
+        "column": 6
+      },
+      "killedBy": [
+        {
+          "id": "292",
+          "name": "Routing > Should match a suffix wildcard after falling back to TrieRouter",
+          "file": "src/hono.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "292",
+          "name": "Routing > Should match a suffix wildcard after falling back to TrieRouter",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "293",
+          "name": "Routing > Nested route - subApp with basePath",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "294",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should set basePath to the mount path",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "295",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should accumulate basePath through nested route() calls",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "296",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should merge the basePath of a subApp created with basePath()",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "297",
+          "name": "Routing > Multiple route",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "298",
+          "name": "Routing > Nested route with middleware > Should mount routes with no type errors",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "299",
+          "name": "Routing > Grouped route > only works with correct order",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "300",
+          "name": "Routing > Grouped route > fails with incorrect order 1",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "303",
+          "name": "Routing > Grouped route > fails with incorrect order 4",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "305",
+          "name": "Routing > routing with hostname",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "306",
+          "name": "Routing > routing with request header",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "942",
+          "name": "defineHandler > middleware > errors > Should use onError of a sub app",
+          "file": "src/helper/handler/define-handler.test.ts"
+        },
+        {
+          "id": "986",
+          "name": "Merge path with `app.route()` > Should have correct types",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "988",
+          "name": "Merge path with `app.route()` > Should have correct types - basePath(), route(), get()",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "998",
+          "name": "Use custom fetch method > Should call the custom fetch method when provided",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "999",
+          "name": "Use custom fetch method > Should return Response from custom fetch method",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1082",
+          "name": "ApplyGlobalResponse Type Helper > Should keep route() paths when global responses are applied",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1085",
+          "name": "PickResponseByStatusCode Type Helper > Should work with route() paths",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1534",
+          "name": "JSX renderer > basic",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "1538",
+          "name": "JSX renderer > nested layout with Layout",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "1727",
+          "name": "mount() > With dynamic prefixes > Should use the current route captures with a merged basePath",
+          "file": "src/middleware/mount/index.test.ts"
+        },
+        {
+          "id": "1755",
+          "name": "mount() > With duplicate parameter names > Should detect duplicate names introduced by merging route prefixes",
+          "file": "src/middleware/mount/index.test.ts"
+        },
+        {
+          "id": "1889",
+          "name": "Routes before .use() with explicit paths (#4388) > should preserve routes through .route() wrapping",
+          "file": "src/types.test.ts"
+        },
+        {
+          "id": "1947",
+          "name": "basePath > should return the fully expanded basePath for nested route() apps",
+          "file": "src/helper/route/index.test.ts"
+        },
+        {
+          "id": "1949",
+          "name": "basePath > should return basePath with custom regex pattern mounted with app.route()",
+          "file": "src/helper/route/index.test.ts"
+        },
+        {
+          "id": "1997",
+          "name": "Method Not Allowed Middleware > works with routes mounted using app.route()",
+          "file": "src/middleware/method-not-allowed/index.test.ts"
+        },
+        {
+          "id": "1998",
+          "name": "Method Not Allowed Middleware > works when installed in an app mounted using app.route()",
+          "file": "src/middleware/method-not-allowed/index.test.ts"
+        },
+        {
+          "id": "2054",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2055",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the nested sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2056",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app whose middleware is around it",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2057",
+          "name": "composeHandlers > Error handling when it is called without an app > Should not use the error handler of the sub app that it has left",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2217",
+          "name": "inspectRoutes() > should return [handler] also for sub app",
+          "file": "src/helper/dev/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "59545ee2fe22b3cd",
+      "file": "src/hono-base.ts",
+      "functionName": "Hono.route.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "app.errorHandler === errorHandler",
+      "replacement": "false",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 200 to be 404 // Object.is equality",
+      "start": {
+        "line": 230,
+        "column": 11
+      },
+      "end": {
+        "line": 230,
+        "column": 44
+      },
+      "killedBy": [
+        {
+          "id": "402",
+          "name": "Hono with `app.route` > notFound > /sub/explicit-404 should be handled on app",
+          "file": "src/hono.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "292",
+          "name": "Routing > Should match a suffix wildcard after falling back to TrieRouter",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "293",
+          "name": "Routing > Nested route - subApp with basePath",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "294",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should set basePath to the mount path",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "295",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should accumulate basePath through nested route() calls",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "296",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should merge the basePath of a subApp created with basePath()",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "297",
+          "name": "Routing > Multiple route",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "298",
+          "name": "Routing > Nested route with middleware > Should mount routes with no type errors",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "299",
+          "name": "Routing > Grouped route > only works with correct order",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "300",
+          "name": "Routing > Grouped route > fails with incorrect order 1",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "303",
+          "name": "Routing > Grouped route > fails with incorrect order 4",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "305",
+          "name": "Routing > routing with hostname",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "306",
+          "name": "Routing > routing with request header",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "942",
+          "name": "defineHandler > middleware > errors > Should use onError of a sub app",
+          "file": "src/helper/handler/define-handler.test.ts"
+        },
+        {
+          "id": "986",
+          "name": "Merge path with `app.route()` > Should have correct types",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "988",
+          "name": "Merge path with `app.route()` > Should have correct types - basePath(), route(), get()",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "998",
+          "name": "Use custom fetch method > Should call the custom fetch method when provided",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "999",
+          "name": "Use custom fetch method > Should return Response from custom fetch method",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1082",
+          "name": "ApplyGlobalResponse Type Helper > Should keep route() paths when global responses are applied",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1085",
+          "name": "PickResponseByStatusCode Type Helper > Should work with route() paths",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1534",
+          "name": "JSX renderer > basic",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "1538",
+          "name": "JSX renderer > nested layout with Layout",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "1727",
+          "name": "mount() > With dynamic prefixes > Should use the current route captures with a merged basePath",
+          "file": "src/middleware/mount/index.test.ts"
+        },
+        {
+          "id": "1755",
+          "name": "mount() > With duplicate parameter names > Should detect duplicate names introduced by merging route prefixes",
+          "file": "src/middleware/mount/index.test.ts"
+        },
+        {
+          "id": "1889",
+          "name": "Routes before .use() with explicit paths (#4388) > should preserve routes through .route() wrapping",
+          "file": "src/types.test.ts"
+        },
+        {
+          "id": "1947",
+          "name": "basePath > should return the fully expanded basePath for nested route() apps",
+          "file": "src/helper/route/index.test.ts"
+        },
+        {
+          "id": "1949",
+          "name": "basePath > should return basePath with custom regex pattern mounted with app.route()",
+          "file": "src/helper/route/index.test.ts"
+        },
+        {
+          "id": "1997",
+          "name": "Method Not Allowed Middleware > works with routes mounted using app.route()",
+          "file": "src/middleware/method-not-allowed/index.test.ts"
+        },
+        {
+          "id": "1998",
+          "name": "Method Not Allowed Middleware > works when installed in an app mounted using app.route()",
+          "file": "src/middleware/method-not-allowed/index.test.ts"
+        },
+        {
+          "id": "2054",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2055",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the nested sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2056",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app whose middleware is around it",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2057",
+          "name": "composeHandlers > Error handling when it is called without an app > Should not use the error handler of the sub app that it has left",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2217",
+          "name": "inspectRoutes() > should return [handler] also for sub app",
+          "file": "src/helper/dev/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "db4246c41466bd6f",
+      "file": "src/hono-base.ts",
+      "functionName": "Hono.route.<anonymous>",
+      "mutator": "ConditionalExpression",
+      "original": "app.errorHandler === errorHandler",
+      "replacement": "true",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to not be called at all, but actually been called 1 times\u001b[90m\n\nReceived:\n\n\u001b[1m  1st vi.fn() call:\n\n\u001b[22m    Array [\n      [Error],\n      Context {\n        \"env\": undefined,\n        \"error\": [Error],\n        \"errorHandler\": [Function Mock],\n        \"finalized\": true,\n      },\n    ]\n\u001b[39m\u001b[90m\n\nNumber of calls: \u001b[1m1\u001b[22m\n\u001b[39m",
+      "start": {
+        "line": 230,
+        "column": 11
+      },
+      "end": {
+        "line": 230,
+        "column": 44
+      },
+      "killedBy": [
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "292",
+          "name": "Routing > Should match a suffix wildcard after falling back to TrieRouter",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "293",
+          "name": "Routing > Nested route - subApp with basePath",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "294",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should set basePath to the mount path",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "295",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should accumulate basePath through nested route() calls",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "296",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should merge the basePath of a subApp created with basePath()",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "297",
+          "name": "Routing > Multiple route",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "298",
+          "name": "Routing > Nested route with middleware > Should mount routes with no type errors",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "299",
+          "name": "Routing > Grouped route > only works with correct order",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "300",
+          "name": "Routing > Grouped route > fails with incorrect order 1",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "303",
+          "name": "Routing > Grouped route > fails with incorrect order 4",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "305",
+          "name": "Routing > routing with hostname",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "306",
+          "name": "Routing > routing with request header",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "942",
+          "name": "defineHandler > middleware > errors > Should use onError of a sub app",
+          "file": "src/helper/handler/define-handler.test.ts"
+        },
+        {
+          "id": "986",
+          "name": "Merge path with `app.route()` > Should have correct types",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "988",
+          "name": "Merge path with `app.route()` > Should have correct types - basePath(), route(), get()",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "998",
+          "name": "Use custom fetch method > Should call the custom fetch method when provided",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "999",
+          "name": "Use custom fetch method > Should return Response from custom fetch method",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1082",
+          "name": "ApplyGlobalResponse Type Helper > Should keep route() paths when global responses are applied",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1085",
+          "name": "PickResponseByStatusCode Type Helper > Should work with route() paths",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1534",
+          "name": "JSX renderer > basic",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "1538",
+          "name": "JSX renderer > nested layout with Layout",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "1727",
+          "name": "mount() > With dynamic prefixes > Should use the current route captures with a merged basePath",
+          "file": "src/middleware/mount/index.test.ts"
+        },
+        {
+          "id": "1755",
+          "name": "mount() > With duplicate parameter names > Should detect duplicate names introduced by merging route prefixes",
+          "file": "src/middleware/mount/index.test.ts"
+        },
+        {
+          "id": "1889",
+          "name": "Routes before .use() with explicit paths (#4388) > should preserve routes through .route() wrapping",
+          "file": "src/types.test.ts"
+        },
+        {
+          "id": "1947",
+          "name": "basePath > should return the fully expanded basePath for nested route() apps",
+          "file": "src/helper/route/index.test.ts"
+        },
+        {
+          "id": "1949",
+          "name": "basePath > should return basePath with custom regex pattern mounted with app.route()",
+          "file": "src/helper/route/index.test.ts"
+        },
+        {
+          "id": "1997",
+          "name": "Method Not Allowed Middleware > works with routes mounted using app.route()",
+          "file": "src/middleware/method-not-allowed/index.test.ts"
+        },
+        {
+          "id": "1998",
+          "name": "Method Not Allowed Middleware > works when installed in an app mounted using app.route()",
+          "file": "src/middleware/method-not-allowed/index.test.ts"
+        },
+        {
+          "id": "2054",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2055",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the nested sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2056",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app whose middleware is around it",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2057",
+          "name": "composeHandlers > Error handling when it is called without an app > Should not use the error handler of the sub app that it has left",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2217",
+          "name": "inspectRoutes() > should return [handler] also for sub app",
+          "file": "src/helper/dev/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d607dec1eade02e8",
+      "file": "src/hono-base.ts",
+      "functionName": "Hono.route.<anonymous>",
+      "mutator": "EqualityOperator",
+      "original": "app.errorHandler === errorHandler",
+      "replacement": "app.errorHandler !== errorHandler",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to not be called at all, but actually been called 1 times\u001b[90m\n\nReceived:\n\n\u001b[1m  1st vi.fn() call:\n\n\u001b[22m    Array [\n      [Error],\n      Context {\n        \"env\": undefined,\n        \"error\": [Error],\n        \"errorHandler\": [Function Mock],\n        \"finalized\": true,\n      },\n    ]\n\u001b[39m\u001b[90m\n\nNumber of calls: \u001b[1m1\u001b[22m\n\u001b[39m",
+      "start": {
+        "line": 230,
+        "column": 11
+      },
+      "end": {
+        "line": 230,
+        "column": 44
+      },
+      "killedBy": [
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "292",
+          "name": "Routing > Should match a suffix wildcard after falling back to TrieRouter",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "293",
+          "name": "Routing > Nested route - subApp with basePath",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "294",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should set basePath to the mount path",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "295",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should accumulate basePath through nested route() calls",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "296",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should merge the basePath of a subApp created with basePath()",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "297",
+          "name": "Routing > Multiple route",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "298",
+          "name": "Routing > Nested route with middleware > Should mount routes with no type errors",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "299",
+          "name": "Routing > Grouped route > only works with correct order",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "300",
+          "name": "Routing > Grouped route > fails with incorrect order 1",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "303",
+          "name": "Routing > Grouped route > fails with incorrect order 4",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "305",
+          "name": "Routing > routing with hostname",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "306",
+          "name": "Routing > routing with request header",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "942",
+          "name": "defineHandler > middleware > errors > Should use onError of a sub app",
+          "file": "src/helper/handler/define-handler.test.ts"
+        },
+        {
+          "id": "986",
+          "name": "Merge path with `app.route()` > Should have correct types",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "988",
+          "name": "Merge path with `app.route()` > Should have correct types - basePath(), route(), get()",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "998",
+          "name": "Use custom fetch method > Should call the custom fetch method when provided",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "999",
+          "name": "Use custom fetch method > Should return Response from custom fetch method",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1082",
+          "name": "ApplyGlobalResponse Type Helper > Should keep route() paths when global responses are applied",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1085",
+          "name": "PickResponseByStatusCode Type Helper > Should work with route() paths",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1534",
+          "name": "JSX renderer > basic",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "1538",
+          "name": "JSX renderer > nested layout with Layout",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "1727",
+          "name": "mount() > With dynamic prefixes > Should use the current route captures with a merged basePath",
+          "file": "src/middleware/mount/index.test.ts"
+        },
+        {
+          "id": "1755",
+          "name": "mount() > With duplicate parameter names > Should detect duplicate names introduced by merging route prefixes",
+          "file": "src/middleware/mount/index.test.ts"
+        },
+        {
+          "id": "1889",
+          "name": "Routes before .use() with explicit paths (#4388) > should preserve routes through .route() wrapping",
+          "file": "src/types.test.ts"
+        },
+        {
+          "id": "1947",
+          "name": "basePath > should return the fully expanded basePath for nested route() apps",
+          "file": "src/helper/route/index.test.ts"
+        },
+        {
+          "id": "1949",
+          "name": "basePath > should return basePath with custom regex pattern mounted with app.route()",
+          "file": "src/helper/route/index.test.ts"
+        },
+        {
+          "id": "1997",
+          "name": "Method Not Allowed Middleware > works with routes mounted using app.route()",
+          "file": "src/middleware/method-not-allowed/index.test.ts"
+        },
+        {
+          "id": "1998",
+          "name": "Method Not Allowed Middleware > works when installed in an app mounted using app.route()",
+          "file": "src/middleware/method-not-allowed/index.test.ts"
+        },
+        {
+          "id": "2054",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2055",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the nested sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2056",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app whose middleware is around it",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2057",
+          "name": "composeHandlers > Error handling when it is called without an app > Should not use the error handler of the sub app that it has left",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2217",
+          "name": "inspectRoutes() > should return [handler] also for sub app",
+          "file": "src/helper/dev/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "d440950635ac37e0",
+      "file": "src/hono-base.ts",
+      "functionName": "Hono.route.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n        handler = r.handler\n      }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of undefined (reading 'Symbol(hono.handlerParts)')",
+      "start": {
+        "line": 230,
+        "column": 46
+      },
+      "end": {
+        "line": 232,
+        "column": 8
+      },
+      "killedBy": [
+        {
+          "id": "1534",
+          "name": "JSX renderer > basic",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "292",
+          "name": "Routing > Should match a suffix wildcard after falling back to TrieRouter",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "293",
+          "name": "Routing > Nested route - subApp with basePath",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "294",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should set basePath to the mount path",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "295",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should accumulate basePath through nested route() calls",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "296",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should merge the basePath of a subApp created with basePath()",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "297",
+          "name": "Routing > Multiple route",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "298",
+          "name": "Routing > Nested route with middleware > Should mount routes with no type errors",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "299",
+          "name": "Routing > Grouped route > only works with correct order",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "300",
+          "name": "Routing > Grouped route > fails with incorrect order 1",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "303",
+          "name": "Routing > Grouped route > fails with incorrect order 4",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "305",
+          "name": "Routing > routing with hostname",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "306",
+          "name": "Routing > routing with request header",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "986",
+          "name": "Merge path with `app.route()` > Should have correct types",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "988",
+          "name": "Merge path with `app.route()` > Should have correct types - basePath(), route(), get()",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "998",
+          "name": "Use custom fetch method > Should call the custom fetch method when provided",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "999",
+          "name": "Use custom fetch method > Should return Response from custom fetch method",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1082",
+          "name": "ApplyGlobalResponse Type Helper > Should keep route() paths when global responses are applied",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1085",
+          "name": "PickResponseByStatusCode Type Helper > Should work with route() paths",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1534",
+          "name": "JSX renderer > basic",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "1538",
+          "name": "JSX renderer > nested layout with Layout",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "1727",
+          "name": "mount() > With dynamic prefixes > Should use the current route captures with a merged basePath",
+          "file": "src/middleware/mount/index.test.ts"
+        },
+        {
+          "id": "1755",
+          "name": "mount() > With duplicate parameter names > Should detect duplicate names introduced by merging route prefixes",
+          "file": "src/middleware/mount/index.test.ts"
+        },
+        {
+          "id": "1889",
+          "name": "Routes before .use() with explicit paths (#4388) > should preserve routes through .route() wrapping",
+          "file": "src/types.test.ts"
+        },
+        {
+          "id": "1947",
+          "name": "basePath > should return the fully expanded basePath for nested route() apps",
+          "file": "src/helper/route/index.test.ts"
+        },
+        {
+          "id": "1949",
+          "name": "basePath > should return basePath with custom regex pattern mounted with app.route()",
+          "file": "src/helper/route/index.test.ts"
+        },
+        {
+          "id": "1997",
+          "name": "Method Not Allowed Middleware > works with routes mounted using app.route()",
+          "file": "src/middleware/method-not-allowed/index.test.ts"
+        },
+        {
+          "id": "1998",
+          "name": "Method Not Allowed Middleware > works when installed in an app mounted using app.route()",
+          "file": "src/middleware/method-not-allowed/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "02dd30d8762f2e23",
+      "file": "src/hono-base.ts",
+      "functionName": "Hono.route.<anonymous>",
+      "mutator": "BlockStatement",
+      "original": "{\n        handler = async (c: Context, next: Next) => {\n          // `c.errorHandler` is read-only for users\n          const writable = c as { errorHandler: ErrorHandler | undefined }\n          const outer = c.errorHandler\n          writable.errorHandler = app.errorHandler as ErrorHandler\n          try {\n            return (await compose([], app.errorHandler)(c, () => r.handler(c, next))).res\n          } finally {\n            writable.errorHandler = outer\n          }\n        }\n        ;(handler as any)[COMPOSED_HANDLER] = r.handler\n      }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "Cannot read properties of undefined (reading 'Symbol(hono.handlerParts)')",
+      "start": {
+        "line": 232,
+        "column": 14
+      },
+      "end": {
+        "line": 245,
+        "column": 8
+      },
+      "killedBy": [
+        {
+          "id": "942",
+          "name": "defineHandler > middleware > errors > Should use onError of a sub app",
+          "file": "src/helper/handler/define-handler.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "942",
+          "name": "defineHandler > middleware > errors > Should use onError of a sub app",
+          "file": "src/helper/handler/define-handler.test.ts"
+        },
+        {
+          "id": "2054",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2055",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the nested sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2056",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app whose middleware is around it",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2057",
+          "name": "composeHandlers > Error handling when it is called without an app > Should not use the error handler of the sub app that it has left",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2217",
+          "name": "inspectRoutes() > should return [handler] also for sub app",
+          "file": "src/helper/dev/index.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "712488b5dfb128fe",
+      "file": "src/hono-base.ts",
+      "functionName": "Hono.route.<anonymous>.handler",
+      "mutator": "BlockStatement",
+      "original": "{\n          // `c.errorHandler` is read-only for users\n          const writable = c as { errorHandler: ErrorHandler | undefined }\n          const outer = c.errorHandler\n          writable.errorHandler = app.errorHandler as ErrorHandler\n          try {\n            return (await compose([], app.errorHandler)(c, () => r.handler(c, next))).res\n          } finally {\n            writable.errorHandler = outer\n          }\n        }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to not be called at all, but actually been called 1 times\u001b[90m\n\nReceived:\n\n\u001b[1m  1st vi.fn() call:\n\n\u001b[22m    Array [\n      [Error: Context is not finalized. Did you forget to return a Response object or `await next()`?],\n      Context {\n        \"env\": undefined,\n        \"error\": [Error: Context is not finalized. Did you forget to return a Response object or `await next()`?],\n        \"errorHandler\": [Function Mock],\n        \"finalized\": false,\n      },\n    ]\n\u001b[39m\u001b[90m\n\nNumber of calls: \u001b[1m1\u001b[22m\n\u001b[39m",
+      "start": {
+        "line": 233,
+        "column": 53
+      },
+      "end": {
+        "line": 243,
+        "column": 10
+      },
+      "killedBy": [
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "396",
+          "name": "Hono with `app.route` > onError > GET /posts/123 for sub",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "398",
+          "name": "Hono with `app.route` > onError > should be handled by sub",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "399",
+          "name": "Hono with `app.route` > onError for a single handler > ok",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "400",
+          "name": "Hono with `app.route` > onError for a single handler > error",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "942",
+          "name": "defineHandler > middleware > errors > Should use onError of a sub app",
+          "file": "src/helper/handler/define-handler.test.ts"
+        },
+        {
+          "id": "2054",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2055",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the nested sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2056",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app whose middleware is around it",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2057",
+          "name": "composeHandlers > Error handling when it is called without an app > Should not use the error handler of the sub app that it has left",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "025aed85d825e488",
+      "file": "src/hono-base.ts",
+      "functionName": "Hono.route.<anonymous>.handler",
+      "mutator": "BlockStatement",
+      "original": "{\n            return (await compose([], app.errorHandler)(c, () => r.handler(c, next))).res\n          }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to not be called at all, but actually been called 1 times\u001b[90m\n\nReceived:\n\n\u001b[1m  1st vi.fn() call:\n\n\u001b[22m    Array [\n      [Error: Context is not finalized. Did you forget to return a Response object or `await next()`?],\n      Context {\n        \"env\": undefined,\n        \"error\": [Error: Context is not finalized. Did you forget to return a Response object or `await next()`?],\n        \"errorHandler\": [Function Mock],\n        \"finalized\": false,\n      },\n    ]\n\u001b[39m\u001b[90m\n\nNumber of calls: \u001b[1m1\u001b[22m\n\u001b[39m",
+      "start": {
+        "line": 238,
+        "column": 15
+      },
+      "end": {
+        "line": 240,
+        "column": 12
+      },
+      "killedBy": [
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "396",
+          "name": "Hono with `app.route` > onError > GET /posts/123 for sub",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "398",
+          "name": "Hono with `app.route` > onError > should be handled by sub",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "399",
+          "name": "Hono with `app.route` > onError for a single handler > ok",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "400",
+          "name": "Hono with `app.route` > onError for a single handler > error",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "942",
+          "name": "defineHandler > middleware > errors > Should use onError of a sub app",
+          "file": "src/helper/handler/define-handler.test.ts"
+        },
+        {
+          "id": "2054",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2055",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the nested sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2056",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app whose middleware is around it",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2057",
+          "name": "composeHandlers > Error handling when it is called without an app > Should not use the error handler of the sub app that it has left",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "4244f2bdeecf5a8c",
+      "file": "src/hono-base.ts",
+      "functionName": "Hono.route.<anonymous>.handler",
+      "mutator": "ArrayDeclaration",
+      "original": "[]",
+      "replacement": "[\"Stryker was here\"]",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected undefined to be { message: 'Sub-app error' } // Object.is equality",
+      "start": {
+        "line": 239,
+        "column": 35
+      },
+      "end": {
+        "line": 239,
+        "column": 37
+      },
+      "killedBy": [
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "396",
+          "name": "Hono with `app.route` > onError > GET /posts/123 for sub",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "398",
+          "name": "Hono with `app.route` > onError > should be handled by sub",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "399",
+          "name": "Hono with `app.route` > onError for a single handler > ok",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "400",
+          "name": "Hono with `app.route` > onError for a single handler > error",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "942",
+          "name": "defineHandler > middleware > errors > Should use onError of a sub app",
+          "file": "src/helper/handler/define-handler.test.ts"
+        },
+        {
+          "id": "2054",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2055",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the nested sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2056",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app whose middleware is around it",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2057",
+          "name": "composeHandlers > Error handling when it is called without an app > Should not use the error handler of the sub app that it has left",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "020961e33a70abbc",
+      "file": "src/hono-base.ts",
+      "functionName": "Hono.route.<anonymous>.handler.<anonymous>",
+      "mutator": "ArrowFunction",
+      "original": "() => r.handler(c, next)",
+      "replacement": "() => undefined",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected \"vi.fn()\" to be called once, but got 0 times",
+      "start": {
+        "line": 239,
+        "column": 60
+      },
+      "end": {
+        "line": 239,
+        "column": 84
+      },
+      "killedBy": [
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "396",
+          "name": "Hono with `app.route` > onError > GET /posts/123 for sub",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "398",
+          "name": "Hono with `app.route` > onError > should be handled by sub",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "399",
+          "name": "Hono with `app.route` > onError for a single handler > ok",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "400",
+          "name": "Hono with `app.route` > onError for a single handler > error",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "942",
+          "name": "defineHandler > middleware > errors > Should use onError of a sub app",
+          "file": "src/helper/handler/define-handler.test.ts"
+        },
+        {
+          "id": "2054",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2055",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the nested sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2056",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app whose middleware is around it",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2057",
+          "name": "composeHandlers > Error handling when it is called without an app > Should not use the error handler of the sub app that it has left",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "de68e34c37d7bdc2",
+      "file": "src/hono-base.ts",
+      "functionName": "Hono.route.<anonymous>.handler",
+      "mutator": "BlockStatement",
+      "original": "{\n            writable.errorHandler = outer\n          }",
+      "replacement": "{}",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'inner: boom' to be 'sub: boom' // Object.is equality",
+      "start": {
+        "line": 240,
+        "column": 21
+      },
+      "end": {
+        "line": 242,
+        "column": 12
+      },
+      "killedBy": [
+        {
+          "id": "2057",
+          "name": "composeHandlers > Error handling when it is called without an app > Should not use the error handler of the sub app that it has left",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "396",
+          "name": "Hono with `app.route` > onError > GET /posts/123 for sub",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "398",
+          "name": "Hono with `app.route` > onError > should be handled by sub",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "399",
+          "name": "Hono with `app.route` > onError for a single handler > ok",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "400",
+          "name": "Hono with `app.route` > onError for a single handler > error",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "942",
+          "name": "defineHandler > middleware > errors > Should use onError of a sub app",
+          "file": "src/helper/handler/define-handler.test.ts"
+        },
+        {
+          "id": "2054",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2055",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the nested sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2056",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app whose middleware is around it",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2057",
+          "name": "composeHandlers > Error handling when it is called without an app > Should not use the error handler of the sub app that it has left",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        }
+      ]
+    },
+    {
+      "key": "377dff1057fa7f00",
+      "file": "src/hono-base.ts",
+      "functionName": "Hono.route.<anonymous>",
+      "mutator": "CallExpression",
+      "original": "subApp.#addRoute(r.method, r.path, handler, r.basePath)",
+      "replacement": ";",
+      "status": "Killed",
+      "verdict": "caught",
+      "statusReason": "expected 'SmartRouter + RegExpRouter' to be 'SmartRouter + TrieRouter' // Object.is equality",
+      "start": {
+        "line": 247,
+        "column": 7
+      },
+      "end": {
+        "line": 247,
+        "column": 62
+      },
+      "killedBy": [
+        {
+          "id": "292",
+          "name": "Routing > Should match a suffix wildcard after falling back to TrieRouter",
+          "file": "src/hono.test.ts"
+        }
+      ],
+      "coveredBy": [
+        {
+          "id": "292",
+          "name": "Routing > Should match a suffix wildcard after falling back to TrieRouter",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "293",
+          "name": "Routing > Nested route - subApp with basePath",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "294",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should set basePath to the mount path",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "295",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should accumulate basePath through nested route() calls",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "296",
+          "name": "Routing > Nested route - basePath of the mounted routes > Should merge the basePath of a subApp created with basePath()",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "297",
+          "name": "Routing > Multiple route",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "298",
+          "name": "Routing > Nested route with middleware > Should mount routes with no type errors",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "299",
+          "name": "Routing > Grouped route > only works with correct order",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "300",
+          "name": "Routing > Grouped route > fails with incorrect order 1",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "303",
+          "name": "Routing > Grouped route > fails with incorrect order 4",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "305",
+          "name": "Routing > routing with hostname",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "306",
+          "name": "Routing > routing with request header",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "365",
+          "name": "Error handle > Should use the sub-app onError for a non-Error throw",
+          "file": "src/hono.test.ts"
+        },
+        {
+          "id": "942",
+          "name": "defineHandler > middleware > errors > Should use onError of a sub app",
+          "file": "src/helper/handler/define-handler.test.ts"
+        },
+        {
+          "id": "986",
+          "name": "Merge path with `app.route()` > Should have correct types",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "988",
+          "name": "Merge path with `app.route()` > Should have correct types - basePath(), route(), get()",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "998",
+          "name": "Use custom fetch method > Should call the custom fetch method when provided",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "999",
+          "name": "Use custom fetch method > Should return Response from custom fetch method",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1082",
+          "name": "ApplyGlobalResponse Type Helper > Should keep route() paths when global responses are applied",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1085",
+          "name": "PickResponseByStatusCode Type Helper > Should work with route() paths",
+          "file": "src/client/client.test.ts"
+        },
+        {
+          "id": "1534",
+          "name": "JSX renderer > basic",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "1538",
+          "name": "JSX renderer > nested layout with Layout",
+          "file": "src/middleware/jsx-renderer/index.test.tsx"
+        },
+        {
+          "id": "1727",
+          "name": "mount() > With dynamic prefixes > Should use the current route captures with a merged basePath",
+          "file": "src/middleware/mount/index.test.ts"
+        },
+        {
+          "id": "1755",
+          "name": "mount() > With duplicate parameter names > Should detect duplicate names introduced by merging route prefixes",
+          "file": "src/middleware/mount/index.test.ts"
+        },
+        {
+          "id": "1889",
+          "name": "Routes before .use() with explicit paths (#4388) > should preserve routes through .route() wrapping",
+          "file": "src/types.test.ts"
+        },
+        {
+          "id": "1947",
+          "name": "basePath > should return the fully expanded basePath for nested route() apps",
+          "file": "src/helper/route/index.test.ts"
+        },
+        {
+          "id": "1949",
+          "name": "basePath > should return basePath with custom regex pattern mounted with app.route()",
+          "file": "src/helper/route/index.test.ts"
+        },
+        {
+          "id": "1997",
+          "name": "Method Not Allowed Middleware > works with routes mounted using app.route()",
+          "file": "src/middleware/method-not-allowed/index.test.ts"
+        },
+        {
+          "id": "1998",
+          "name": "Method Not Allowed Middleware > works when installed in an app mounted using app.route()",
+          "file": "src/middleware/method-not-allowed/index.test.ts"
+        },
+        {
+          "id": "2054",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2055",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the nested sub app",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2056",
+          "name": "composeHandlers > Error handling when it is called without an app > Should use the error handler of the sub app whose middleware is around it",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2057",
+          "name": "composeHandlers > Error handling when it is called without an app > Should not use the error handler of the sub app that it has left",
+          "file": "src/helper/handler/compose-handlers.test.ts"
+        },
+        {
+          "id": "2217",
+          "name": "inspectRoutes() > should return [handler] also for sub app",
+          "file": "src/helper/dev/index.test.ts"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": true,
+  "approved": [],
+  "message": "task B may start on src/hono-base.ts: all 13 mutants on line 228-248 caught"
+}

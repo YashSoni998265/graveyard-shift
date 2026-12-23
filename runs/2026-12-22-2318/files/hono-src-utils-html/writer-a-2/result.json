@@ -1,0 +1,192 @@
+{
+  "status": "failed",
+  "exitCode": 1,
+  "attempts": [
+    {
+      "status": "failed",
+      "exitCode": 1,
+      "durationMs": 233888,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/hono-src-utils-html/writer-a-2/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_e1b5bf2425c86cb9",
+        "provider": "claude_code",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 232997,
+        "sonarCalls": [
+          {
+            "callId": "toolu_01SDHy72iS8a3nNXWVhrVhmG",
+            "tool": "search_sonar_issues_in_projects",
+            "arguments": {
+              "projects": [
+                "YashSoni998265_hono"
+              ],
+              "files": [
+                "src/utils/html.ts"
+              ],
+              "organization": "yashsoni998265"
+            },
+            "status": "Error",
+            "isError": true,
+            "resultPreview": "Tool (search_sonar_issues_in_projects) input validation failed: Validation failed: JSON schema validation errors: [: property 'projects' is not defined in the schema and the schema does not allow additional properties]"
+          },
+          {
+            "callId": "toolu_015UPZ9BYvmuLicYLzPoPkUZ",
+            "tool": "search_sonar_issues_in_projects",
+            "arguments": {
+              "projectKeys": [
+                "YashSoni998265_hono"
+              ],
+              "files": [
+                "YashSoni998265_hono:src/utils/html.ts"
+              ],
+              "branch": "graveyard/hono-src-utils-html"
+            },
+            "status": "Success",
+            "isError": false,
+            "resultPreview": "{\"issues\":[],\"paging\":{\"pageIndex\":1,\"pageSize\":50,\"total\":0}}"
+          },
+          {
+            "callId": "toolu_017tcUhSJt1kVMCWgEECyEB8",
+            "tool": "search_sonar_issues_in_projects",
+            "arguments": {
+              "projectKeys": [
+                "YashSoni998265_hono"
+              ],
+              "files": [
+                "YashSoni998265_hono:src/utils/html.ts"
+              ]
+            },
+            "status": "Error",
+            "isError": true,
+            "resultPreview": "An error occurred during the tool execution: Error 400 on https://webnodes.internal.sonarcloud.io/api/issues/search?componentKeys=YashSoni998265_hono,YashSoni998265_hono%3Asrc%2Futils%2Fhtml.ts&organization=yashsoni998265: All components must have the same qualifier, found FIL,TRK"
+          },
+          {
+            "callId": "toolu_015u3rySfMEpiwuwGDbe2qHi",
+            "tool": "list_branches",
+            "arguments": {
+              "projectKey": "YashSoni998265_hono"
+            },
+            "status": "Success",
+            "isError": false,
+            "resultPreview": "{\"projectKey\":\"YashSoni998265_hono\",\"totalBranches\":1,\"branches\":[{\"name\":\"main\",\"isMain\":true,\"type\":\"LONG\",\"qualityGateStatus\":\"OK\",\"analysisDate\":\"2026-12-22T12:08:17+0000\",\"branchId\":\"01c751f1-a369-4478-a936-8ebacf1f9890\"}]}"
+          },
+          {
+            "callId": "toolu_01KG6r5xeTYdkuBbZUu1FEuL",
+            "tool": "search_sonar_issues_in_projects",
+            "arguments": {
+              "files": [
+                "YashSoni998265_hono:src/utils/html.ts"
+              ]
+            },
+            "status": "Success",
+            "isError": false,
+            "resultPreview": "{\"issues\":[{\"key\":\"AaKTD5GfJ7EgO8WEZdLr\",\"rule\":\"typescript:S7727\",\"project\":\"YashSoni998265_hono\",\"component\":\"YashSoni998265_hono:src/utils/html.ts\",\"severity\":\"MAJOR\",\"status\":\"OPEN\",\"message\":\"Do not pass function directly to `.filter(���)`.\",\"cleanCodeAttribute\":\"CLEAR\",\"cleanCodeAttributeCategory\":\"INTENTIONAL\",\"author\":\"(author)\",\"creationDate\":\"2024-01-02T13:47:42+0000\",\"textRange\":{\"startLine\":180,\"endLine\":180}}],\"paging\":{\"pageIndex\":1,\"pageSize\":50,\"total\":1}}"
+          },
+          {
+            "callId": "toolu_01NDEGvjSG39VSreGQe383dd",
+            "tool": "list_pull_requests",
+            "arguments": {
+              "projectKey": "YashSoni998265_hono"
+            },
+            "status": "Success",
+            "isError": false,
+            "resultPreview": "{\"projectKey\":\"YashSoni998265_hono\",\"totalPullRequests\":14,\"pullRequests\":[{\"key\":\"14\",\"title\":\"Graveyard Shift: fix 1 SonarQube issue in src/helper/css/index.ts\",\"branch\":\"graveyard/hono-src-helper-css-index\"},{\"key\":\"13\",\"title\":\"Graveyard Shift: fix 1 SonarQube issue in src/router/trie-router/node.ts\",\"branch\":\"graveyard/hono-src-router-trie-router-node\"},{\"key\":\"12\",\"title\":\"Graveyard Shift: fix 1 SonarQube issue in src/router/reg-exp-router/trie.ts\",\"branch\":\"graveyard/hono-src-router-reg-exp-router-trie\"},{\"key\":\"11\",\"title\":\"Graveyard Shift: fix 2 SonarQube issues in src/jsx/children.ts"
+          }
+        ],
+        "toolCalls": 11,
+        "outcome": "failed",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_e1b5bf2425c86cb9\ntirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session\nwarning: session finalization is waiting for 1 background task (#4 shell running — shell yielded its task handle after 120000 ms and is still running); no later turn can use its result, so it has 60s to finish before this run stops it and exits\nwarning: 1 background task (#4 shell running — shell yielded its task handle after 120000 ms and is still running) still running after the 60s grace for work no later turn can use; requesting stop before this one-shot run exits\nerror: provider stream failed: Claude Code stopped before it answered · try again; gave up after 5 reconnect attempts over 22s; try again\n  next: retry it in the session with `tirion --resume sess_e1b5bf2425c86cb9`\n"
+    }
+  ],
+  "sessionId": "sess_e1b5bf2425c86cb9",
+  "costUsdMicros": 232997,
+  "savingsUsdMicros": 68610,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [
+    {
+      "callId": "toolu_01SDHy72iS8a3nNXWVhrVhmG",
+      "tool": "search_sonar_issues_in_projects",
+      "arguments": {
+        "projects": [
+          "YashSoni998265_hono"
+        ],
+        "files": [
+          "src/utils/html.ts"
+        ],
+        "organization": "yashsoni998265"
+      },
+      "status": "Error",
+      "isError": true,
+      "resultPreview": "Tool (search_sonar_issues_in_projects) input validation failed: Validation failed: JSON schema validation errors: [: property 'projects' is not defined in the schema and the schema does not allow additional properties]"
+    },
+    {
+      "callId": "toolu_015UPZ9BYvmuLicYLzPoPkUZ",
+      "tool": "search_sonar_issues_in_projects",
+      "arguments": {
+        "projectKeys": [
+          "YashSoni998265_hono"
+        ],
+        "files": [
+          "YashSoni998265_hono:src/utils/html.ts"
+        ],
+        "branch": "graveyard/hono-src-utils-html"
+      },
+      "status": "Success",
+      "isError": false,
+      "resultPreview": "{\"issues\":[],\"paging\":{\"pageIndex\":1,\"pageSize\":50,\"total\":0}}"
+    },
+    {
+      "callId": "toolu_017tcUhSJt1kVMCWgEECyEB8",
+      "tool": "search_sonar_issues_in_projects",
+      "arguments": {
+        "projectKeys": [
+          "YashSoni998265_hono"
+        ],
+        "files": [
+          "YashSoni998265_hono:src/utils/html.ts"
+        ]
+      },
+      "status": "Error",
+      "isError": true,
+      "resultPreview": "An error occurred during the tool execution: Error 400 on https://webnodes.internal.sonarcloud.io/api/issues/search?componentKeys=YashSoni998265_hono,YashSoni998265_hono%3Asrc%2Futils%2Fhtml.ts&organization=yashsoni998265: All components must have the same qualifier, found FIL,TRK"
+    },
+    {
+      "callId": "toolu_015u3rySfMEpiwuwGDbe2qHi",
+      "tool": "list_branches",
+      "arguments": {
+        "projectKey": "YashSoni998265_hono"
+      },
+      "status": "Success",
+      "isError": false,
+      "resultPreview": "{\"projectKey\":\"YashSoni998265_hono\",\"totalBranches\":1,\"branches\":[{\"name\":\"main\",\"isMain\":true,\"type\":\"LONG\",\"qualityGateStatus\":\"OK\",\"analysisDate\":\"2026-12-22T12:08:17+0000\",\"branchId\":\"01c751f1-a369-4478-a936-8ebacf1f9890\"}]}"
+    },
+    {
+      "callId": "toolu_01KG6r5xeTYdkuBbZUu1FEuL",
+      "tool": "search_sonar_issues_in_projects",
+      "arguments": {
+        "files": [
+          "YashSoni998265_hono:src/utils/html.ts"
+        ]
+      },
+      "status": "Success",
+      "isError": false,
+      "resultPreview": "{\"issues\":[{\"key\":\"AaKTD5GfJ7EgO8WEZdLr\",\"rule\":\"typescript:S7727\",\"project\":\"YashSoni998265_hono\",\"component\":\"YashSoni998265_hono:src/utils/html.ts\",\"severity\":\"MAJOR\",\"status\":\"OPEN\",\"message\":\"Do not pass function directly to `.filter(���)`.\",\"cleanCodeAttribute\":\"CLEAR\",\"cleanCodeAttributeCategory\":\"INTENTIONAL\",\"author\":\"(author)\",\"creationDate\":\"2024-01-02T13:47:42+0000\",\"textRange\":{\"startLine\":180,\"endLine\":180}}],\"paging\":{\"pageIndex\":1,\"pageSize\":50,\"total\":1}}"
+    },
+    {
+      "callId": "toolu_01NDEGvjSG39VSreGQe383dd",
+      "tool": "list_pull_requests",
+      "arguments": {
+        "projectKey": "YashSoni998265_hono"
+      },
+      "status": "Success",
+      "isError": false,
+      "resultPreview": "{\"projectKey\":\"YashSoni998265_hono\",\"totalPullRequests\":14,\"pullRequests\":[{\"key\":\"14\",\"title\":\"Graveyard Shift: fix 1 SonarQube issue in src/helper/css/index.ts\",\"branch\":\"graveyard/hono-src-helper-css-index\"},{\"key\":\"13\",\"title\":\"Graveyard Shift: fix 1 SonarQube issue in src/router/trie-router/node.ts\",\"branch\":\"graveyard/hono-src-router-trie-router-node\"},{\"key\":\"12\",\"title\":\"Graveyard Shift: fix 1 SonarQube issue in src/router/reg-exp-router/trie.ts\",\"branch\":\"graveyard/hono-src-router-reg-exp-router-trie\"},{\"key\":\"11\",\"title\":\"Graveyard Shift: fix 2 SonarQube issues in src/jsx/children.ts"
+    }
+  ],
+  "task": "A",
+  "label": "a-2",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/hono-src-utils-html/writer-a-2/handback.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/hono-src-utils-html/writer-a-2/result.json"
+}

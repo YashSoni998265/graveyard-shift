@@ -1,0 +1,19 @@
+{
+  "content": "## ☀️ Good morning\nHere is what happened while you were asleep.\n-# Tue 22 Dec 2026 · 23:18 – Wed 23 Dec 2026, 06:55 IST · cron-parser, actual and hono\n\n### ✅ Done\n- **6 SonarQube issues fixed** in 6 pull requests, ready to merge\n- SonarQube's quality gate passed on 6 of 7 pull requests\n- Tests: 36 of 36 planted bugs caught before, **36 of 36** after; then CI found 2 more on [#16](<https://github.com/YashSoni998265/actual/pull/16>)'s changed lines that no test catches\n\n### ⚠️ What went wrong\n- [#16](<https://github.com/YashSoni998265/actual/pull/16>) fails its SonarQube gate\n- The Prover could not prove the tests or the fix on 10 files\n- Time ran out at 06:55 with 6 files not started\n-# 4 more causes in the full report.\n\n### 🙋 Needs you · about 1 h 45 min\n- Review and merge 6 pull requests (links in the card below)\n- Add the test or close actual #16\n- Decide on 17 planted bugs in 4 files: `npm run approve`\n\n### 🕐 Every hour\n🟩🟩🟩🟩🟩🟩🟩🟩 Tirion · 55 runs\n🟩🟩🟩🟩🟩🟩🟩🟩 SonarQube · 460 gate reads\n🟩🟩🟩🟩🟩🟩🟩🟩 Omega agents · 113 calls\n-# One square per hour, 23:00–06:55; ⬜ = idle.\n\n### 🎞️ The night in 4 panels\n🌙 **23:18** I clocked in on cron-parser, actual and hono and started planting bugs to see who would notice.\n⛈️ **23:55** Actual #16 passed all the Prover's checks, then failed its SonarQube gate: CI found 2 planted bugs on its changed lines that no test catches.\n🛠️ **hono #12** Fixes 1 SonarQube issue in trie.ts, a regex that backtracked too much; the tests caught all 5 planted bugs, and it is ready to merge.\n☕ **06:55** 6 pull requests are ready, but I never merge, so the button is yours; 11 things need you, about 1 h 45 min.\n\n-# 🎧 Voice note attached · 📄 Full report: runs/2026-12-22-2318/morning-report.md · no restarts · cost $19.13, all of it estimates: Tirion and the agents ran on our Team plan",
+  "embeds": [
+    {
+      "title": "🔗 Tonight’s pull requests",
+      "color": 14917640,
+      "fields": [
+        {
+          "name": "✅ Ready to merge",
+          "value": "**hono** [#12](https://github.com/YashSoni998265/hono/pull/12) [#13](https://github.com/YashSoni998265/hono/pull/13) [#14](https://github.com/YashSoni998265/hono/pull/14) [#15](https://github.com/YashSoni998265/hono/pull/15) [#16](https://github.com/YashSoni998265/hono/pull/16) [#17](https://github.com/YashSoni998265/hono/pull/17)"
+        },
+        {
+          "name": "⚠️ Needs a look",
+          "value": "**actual** [#16](https://github.com/YashSoni998265/actual/pull/16) its quality gate failed"
+        }
+      ]
+    }
+  ]
+}

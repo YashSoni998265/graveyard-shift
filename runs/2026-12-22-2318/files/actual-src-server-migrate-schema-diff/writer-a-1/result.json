@@ -1,0 +1,34 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "attempts": [
+    {
+      "status": "succeeded",
+      "exitCode": 0,
+      "durationMs": 161546,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/actual-src-server-migrate-schema-diff/writer-a-1/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_a0ce5bee6aa42760",
+        "provider": "claude_code",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 374740,
+        "sonarCalls": [],
+        "toolCalls": 11,
+        "outcome": "completed",
+        "finalText": "I added one test file, `packages/loot-core/src/server/migrate/schema-diff.test.ts` (82 lines), and changed nothing else. The migrate tests pass: 60 of 60 in the last run, covering `schema-diff.test.ts`, `additive-migrations.test.ts` and `migrations.test.ts`. I did not run any mutant against the tests. The mutant mapping below comes from reading the code, so Stryker may not agree with it. The 5-run loop printed a single summary line (60 passed, 0 failed), so I can't show each run separately. I did not run the whole loot-core suite, only the `src/server/migrate` folder. The default run without `--exclude '**/.stryker-tmp/**'` also picks up the stale Stryker sandbox copies, and those fail on a database error.\n\n**What each test catches**\n- **Line 40 regex, 12 mutants:** `preserves the case of a …` runs one case per quoting form. It checks `snapshotSchema(...).checks` keeps the case of quoted text and lowercases the code around it.\n  - **Double-quoted identifier:** catches `\"(?:[\"]|\"\")*\"` and `\"(?:[^\"]|\"\")\"`.\n  - **Double-quoted identifier with an escaped quote:** a second case on the same two mutants.\n  - **Backtick identifier:** catches `` `(?:[`]|``)*` `` and `` `(?:[^`]|``)` ``.\n  - **Bracket identifier `[Amount]`:** catches `\\[[\\]]*\\]` and `\\[[^\\]]\\]`.\n  - **Line comment:** catches `--[^\\n]` and `--[\\n]*`.\n  - **Block comment:** catches `[\\s\\S]` without the repeat, `[^\\s\\S]*?`, `[\\S\\S]*?` and `[\\s\\s]*?`.\n  - **Code and string literal case:** this case checks the normal lowercasing, so it does not target a specific mutant.\n- **Line 84, `clauses.sort()`:** `returns CHECK clauses sorted regardless of declaration order` declares `CHECK(b > 0)` before `CHECK(a > 0)` and expects `['a > 0', 'b > 0']`.\n- **Lines 142, 143, 150 and 152:** these are caught by the `snapshotSchema UNIQUE column lists` tests.\n  - **`index => undefined` (142) and `column => undefined` (150):** `records a single-column unique by its column name` expects `['a']`.\n  - **Dropped `.sort()` (143) and `','` → `\"\"` (152):** `records a composite unique as sorted, comma-joined column names` uses `UNIQUE (b, a)` and expects `['a,b']`.\n\nNo mutants were left as equivalent, and none depends on a mode switch such as `IS_TESTING`.\n\nI ran `oxfmt` and `oxlint` on the new file, and both were clean. The test file is untracked and nothing is committed.\n\nThe migrate folder tests pass when run on their own: 60 of 60 across 3 test files, with 0 failures. I ran this once, not five times in a row. The stderr lines come from existing `migrations.test.ts` cases that deliberately trigger those out-of-sync errors.\n\nI still haven't checked any mutant against the tests. The mutant-to-test mapping in my earlier summary comes from reading the code, so Stryker may not agree with it.",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_a0ce5bee6aa42760\ntirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session\n"
+    }
+  ],
+  "sessionId": "sess_a0ce5bee6aa42760",
+  "costUsdMicros": 374740,
+  "savingsUsdMicros": 441677,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "finalText": "I added one test file, `packages/loot-core/src/server/migrate/schema-diff.test.ts` (82 lines), and changed nothing else. The migrate tests pass: 60 of 60 in the last run, covering `schema-diff.test.ts`, `additive-migrations.test.ts` and `migrations.test.ts`. I did not run any mutant against the tests. The mutant mapping below comes from reading the code, so Stryker may not agree with it. The 5-run loop printed a single summary line (60 passed, 0 failed), so I can't show each run separately. I did not run the whole loot-core suite, only the `src/server/migrate` folder. The default run without `--exclude '**/.stryker-tmp/**'` also picks up the stale Stryker sandbox copies, and those fail on a database error.\n\n**What each test catches**\n- **Line 40 regex, 12 mutants:** `preserves the case of a …` runs one case per quoting form. It checks `snapshotSchema(...).checks` keeps the case of quoted text and lowercases the code around it.\n  - **Double-quoted identifier:** catches `\"(?:[\"]|\"\")*\"` and `\"(?:[^\"]|\"\")\"`.\n  - **Double-quoted identifier with an escaped quote:** a second case on the same two mutants.\n  - **Backtick identifier:** catches `` `(?:[`]|``)*` `` and `` `(?:[^`]|``)` ``.\n  - **Bracket identifier `[Amount]`:** catches `\\[[\\]]*\\]` and `\\[[^\\]]\\]`.\n  - **Line comment:** catches `--[^\\n]` and `--[\\n]*`.\n  - **Block comment:** catches `[\\s\\S]` without the repeat, `[^\\s\\S]*?`, `[\\S\\S]*?` and `[\\s\\s]*?`.\n  - **Code and string literal case:** this case checks the normal lowercasing, so it does not target a specific mutant.\n- **Line 84, `clauses.sort()`:** `returns CHECK clauses sorted regardless of declaration order` declares `CHECK(b > 0)` before `CHECK(a > 0)` and expects `['a > 0', 'b > 0']`.\n- **Lines 142, 143, 150 and 152:** these are caught by the `snapshotSchema UNIQUE column lists` tests.\n  - **`index => undefined` (142) and `column => undefined` (150):** `records a single-column unique by its column name` expects `['a']`.\n  - **Dropped `.sort()` (143) and `','` → `\"\"` (152):** `records a composite unique as sorted, comma-joined column names` uses `UNIQUE (b, a)` and expects `['a,b']`.\n\nNo mutants were left as equivalent, and none depends on a mode switch such as `IS_TESTING`.\n\nI ran `oxfmt` and `oxlint` on the new file, and both were clean. The test file is untracked and nothing is committed.\n\nThe migrate folder tests pass when run on their own: 60 of 60 across 3 test files, with 0 failures. I ran this once, not five times in a row. The stderr lines come from existing `migrations.test.ts` cases that deliberately trigger those out-of-sync errors.\n\nI still haven't checked any mutant against the tests. The mutant-to-test mapping in my earlier summary comes from reading the code, so Stryker may not agree with it.",
+  "task": "A",
+  "label": "a-1",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/actual-src-server-migrate-schema-diff/writer-a-1/task.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/actual-src-server-migrate-schema-diff/writer-a-1/result.json"
+}

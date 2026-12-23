@@ -1,0 +1,32 @@
+{
+  "ranges": [
+    {
+      "startLine": 30,
+      "endLine": 37
+    }
+  ],
+  "widened": [
+    {
+      "from": {
+        "startLine": 34,
+        "endLine": 34
+      },
+      "to": {
+        "startLine": 30,
+        "endLine": 37
+      },
+      "functionName": "<anonymous>.(res as any)[DOM_ERROR_HANDLER]"
+    }
+  ],
+  "inScope": [],
+  "invalid": [],
+  "allowed": false,
+  "reason": "nothing_to_prove",
+  "emptyRanges": [
+    {
+      "startLine": 30,
+      "endLine": 37
+    }
+  ],
+  "message": "refused src/jsx/dom/components.ts: nothing to prove on line 30-37 (no mutants even in the enclosing function)"
+}

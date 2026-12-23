@@ -1,0 +1,13 @@
+diff --git a/src/utils/cookie.ts b/src/utils/cookie.ts
+index 4eb6b8d1..0f7f46e5 100644
+--- a/src/utils/cookie.ts
++++ b/src/utils/cookie.ts
+@@ -221,7 +221,7 @@ const _serialize = (name: string, value: string, opt: CookieOptions = {}): strin
+         'Cookies Max-Age SHOULD NOT be greater than 400 days (34560000 seconds) in duration.'
+       )
+     }
+-    cookie += `; Max-Age=${opt.maxAge | 0}`
++    cookie += `; Max-Age=${Math.trunc(opt.maxAge)}`
+   }
+ 
+   if (opt.domain && opt.prefix !== 'host') {

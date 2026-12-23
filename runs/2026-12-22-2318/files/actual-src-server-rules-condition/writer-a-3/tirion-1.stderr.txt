@@ -1,0 +1,4 @@
+tirion: session sess_2592d22b11fe59df
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+error: provider stream failed: Claude Code stopped before it answered · try again; try again
+  next: retry it in the session with `tirion --resume sess_2592d22b11fe59df`

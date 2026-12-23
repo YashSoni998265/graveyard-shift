@@ -97,7 +97,9 @@ describe('collectResults', () => {
       files: 3,
       pullRequests: [{ number: 4, url: 'https://github.com/o/cron/pull/4' }, { number: 9, url: 'https://github.com/o/cron/pull/9' }],
       green: [{ number: 4 }, { number: 9 }],
-      issuesFixed: 3,
+      // "Fixed" is SonarQube's word: neither run with pull requests was confirmed (no confirmed.json), so none counts.
+      issuesFixed: 0,
+      unconfirmedRuns: 2,
       notFixed: 1,
       // 12 in 2026-12-19 (one repo: all of it), 4 in 2026-12-20's cron file.
       planted: 16,

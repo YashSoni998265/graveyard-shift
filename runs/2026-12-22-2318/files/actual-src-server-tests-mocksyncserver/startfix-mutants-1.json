@@ -1,0 +1,119 @@
+{
+  "ranges": [
+    {
+      "startLine": 36,
+      "endLine": 36
+    }
+  ],
+  "widened": [],
+  "inScope": [
+    {
+      "key": "9560543a98d4b847",
+      "file": "src/server/tests/mockSyncServer.ts",
+      "functionName": "deserializeValue",
+      "mutator": "MethodExpression",
+      "original": "value.slice(2)",
+      "replacement": "value",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 36,
+        "column": 25
+      },
+      "end": {
+        "line": 36,
+        "column": 39
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "616",
+          "name": "Sync > should resend old messages to the server",
+          "file": "src/server/sync/sync.test.ts"
+        },
+        {
+          "id": "617",
+          "name": "Sync > should send a large backlog to the server in batches",
+          "file": "src/server/sync/sync.test.ts"
+        },
+        {
+          "id": "618",
+          "name": "Sync > should sync multiple clients",
+          "file": "src/server/sync/sync.test.ts"
+        },
+        {
+          "id": "626",
+          "name": "Sync projections > synced categories should have budgets deleted",
+          "file": "src/server/sync/sync.test.ts"
+        },
+        {
+          "id": "628",
+          "name": "Sync projections > synced groups should have budgets deleted",
+          "file": "src/server/sync/sync.test.ts"
+        },
+        {
+          "id": "629",
+          "name": "Sync projections > categories should update the budget when moved",
+          "file": "src/server/sync/sync.test.ts"
+        }
+      ]
+    }
+  ],
+  "invalid": [],
+  "allowed": false,
+  "reason": "not_caught",
+  "notCaught": [
+    {
+      "key": "9560543a98d4b847",
+      "file": "src/server/tests/mockSyncServer.ts",
+      "functionName": "deserializeValue",
+      "mutator": "MethodExpression",
+      "original": "value.slice(2)",
+      "replacement": "value",
+      "status": "Survived",
+      "verdict": "not_caught",
+      "start": {
+        "line": 36,
+        "column": 25
+      },
+      "end": {
+        "line": 36,
+        "column": 39
+      },
+      "killedBy": [],
+      "coveredBy": [
+        {
+          "id": "616",
+          "name": "Sync > should resend old messages to the server",
+          "file": "src/server/sync/sync.test.ts"
+        },
+        {
+          "id": "617",
+          "name": "Sync > should send a large backlog to the server in batches",
+          "file": "src/server/sync/sync.test.ts"
+        },
+        {
+          "id": "618",
+          "name": "Sync > should sync multiple clients",
+          "file": "src/server/sync/sync.test.ts"
+        },
+        {
+          "id": "626",
+          "name": "Sync projections > synced categories should have budgets deleted",
+          "file": "src/server/sync/sync.test.ts"
+        },
+        {
+          "id": "628",
+          "name": "Sync projections > synced groups should have budgets deleted",
+          "file": "src/server/sync/sync.test.ts"
+        },
+        {
+          "id": "629",
+          "name": "Sync projections > categories should update the budget when moved",
+          "file": "src/server/sync/sync.test.ts"
+        }
+      ]
+    }
+  ],
+  "message": "the tests miss 1 of 1 planted bugs (mutants) on line 36 of src/server/tests/mockSyncServer.ts, so Writer A writes tests that catch them first: src/server/tests/mockSyncServer.ts:36:25 deserializeValue MethodExpression: value.slice(2) → value"
+}

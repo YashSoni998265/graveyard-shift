@@ -1,0 +1,32 @@
+{
+  "status": "failed",
+  "exitCode": 1,
+  "attempts": [
+    {
+      "status": "failed",
+      "exitCode": 1,
+      "durationMs": 236215,
+      "transcriptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/actual-src-server-rules-condition/writer-a-2/tirion-1.jsonl",
+      "stream": {
+        "sessionId": "sess_2592d22b11fe59df",
+        "provider": "claude_code",
+        "model": "claude-sonnet-5-5",
+        "costUsdMicros": 453879,
+        "sonarCalls": [],
+        "toolCalls": 5,
+        "outcome": "cancelled",
+        "malformedLines": 0
+      },
+      "stderrTail": "tirion: session sess_2592d22b11fe59df\nwarning: session finalization is waiting for 1 background task (#12 shell running — shell yielded its task handle after 30000 ms and is still running); work remains owned and no observation deadline will stop it; cooperative prompt cancellation is active; retained work keeps running; send ctrl+c (or the terminating signal) again to exit now\nwarning: background work is still retained after a 30s observation window (#12 shell running — shell yielded its task handle after 30000 ms and is still running); continuing to wait without stopping it\nwarning: background work is still retained after a 30s observation window (#12 shell running — shell yielded its task handle after 30000 ms and is still running); continuing to wait without stopping it\nwarning: background work is still retained after a 30s observation window (#12 shell running — shell yielded its task handle after 30000 ms and is still running); continuing to wait without stopping it\nwarning: background work is still retained after a 30s observation window (#12 shell running — shell yielded its task handle after 30000 ms and is still running); continuing to wait without stopping it\nwarning: background work is still retained after a 30s observation window (#12 shell running — shell yielded its task handle after 30000 ms and is still running); continuing to wait without stopping it\nerror: non-interactive prompt requested permission; this permission needs an explicit non-interactive choice; --prompt-permission-mode allow-and-record allows this request once and records it, --prompt-permission-mode auto-approve-ask allows each request once without saving rules, and a matching PermissionRequest hook can answer the request\n"
+    }
+  ],
+  "sessionId": "sess_2592d22b11fe59df",
+  "costUsdMicros": 453879,
+  "savingsUsdMicros": 44037,
+  "savingsSource": "tirion_savings",
+  "sonarCalls": [],
+  "task": "A",
+  "label": "a-2",
+  "promptPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/actual-src-server-rules-condition/writer-a-2/handback.md",
+  "resultPath": "/Users/yashsoni/Toggle/graveyard-shift/runs/2026-12-22-2318/files/actual-src-server-rules-condition/writer-a-2/result.json"
+}

@@ -107,6 +107,15 @@ export function durationText(ms: number): string {
   return rest === 0 ? `${String(hours)} h` : `${String(hours)} h ${String(rest)} min`;
 }
 
+/**
+ * The same as `durationText`, rounded up to the next whole minute: for a gap, which must never be said shorter than it
+ * was (Run 4's 5 min 59 s is `6 min`, not `5 min`).
+ */
+export function durationUpText(ms: number): string {
+  assertAmount(ms, 'the duration', { positive: false });
+  return durationText(Math.ceil(ms / MINUTE_MS) * MINUTE_MS);
+}
+
 /** Milliseconds until the night ends; 0 once it has. */
 export function timeLeftMs(window: NightWindow, now: Date): number {
   assertValidDate(now, 'now');
